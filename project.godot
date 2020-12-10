@@ -15,9 +15,12 @@ _global_script_class_icons={
 
 [application]
 
-config/name="rithmatics"
-config/icon="res://icon.png"
+config/icon="res://godot/icon.png"
+
+[debug]
+
+gdscript/warnings/enable=false
 
 [rendering]
 
-environment/default_environment="res://default_env.tres"
+environment/default_environment="res://godot/default_env.tres"
