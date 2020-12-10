@@ -1,17 +1,17 @@
+use cloudevents::{AttributesReader, AttributesWriter};
+use sled::{transaction::TransactionResult, Db, IVec, Transactional, Tree};
 use std::convert::TryInto;
-use cloudevents::{AttributesReader};
-use sled::{transaction::TransactionResult, Config, Db, Transactional, Tree, IVec};
 
-const EVENTS_TREE: &'static str = "events";
 const LOG_TREE: &'static str = "log";
+const EVENTS_TREE: &'static str = "events";
+const STREAMS_TREE: &'static str = "streams";
 
 #[derive(Debug)]
 pub struct SledEventStore {
-    path: String,
-    temporary: bool,
-    db: Option<Db>,
-    events: Option<Tree>,
-    log: Option<Tree>,
+    db: Db,
+    log: Tree,
+    events: Tree,
+    streams: Tree,
 }
 
 struct EventAppendError;
@@ -20,96 +20,80 @@ fn u64_to_ivec(number: u64) -> IVec {
     IVec::from(number.to_be_bytes().to_vec())
 }
 
-fn ivec_to_u64(bytes: IVec) -> u64 {
-    u64::from_be_bytes(bytes.as_ref().try_into().unwrap())
+fn ivec_to_u64(bytes: IVec) -> Option<u64> {
+    match bytes.as_ref().try_into() {
+        Ok(byte_array) => Some(u64::from_be_bytes(byte_array)),
+        Err(_) => None,
+    }
 }
 
 impl SledEventStore {
-    fn temporary(path: String) -> SledEventStore {
-        SledEventStore {
-            path,
-            temporary: true,
-            db: None,
-            events: None,
-            log: None,
-        }
-    }
-
-    fn new(path: String) -> SledEventStore {
-        SledEventStore {
-            path,
-            temporary: false,
-            db: None,
-            events: None,
-            log: None,
-        }
-    }
-
-    fn open(&mut self) -> sled::Result<()> {
-        let db = Config::default()
-            .path(&self.path.to_owned())
-            .temporary(self.temporary)
-            .open()?;
-        self.events = Some(db.open_tree(String::from(EVENTS_TREE))?);
-        self.log = Some(db.open_tree(String::from(LOG_TREE))?);
-        self.db = Some(db);
-        Ok(())
-    }
-
-    fn close(&mut self) -> sled::Result<()> {
-        self.db = None;
-        self.events = None;
-        self.log = None;
-        Ok(())
+    fn new(db: Db) -> sled::Result<SledEventStore> {
+        let log = db.open_tree(String::from(LOG_TREE))?;
+        let events = db.open_tree(String::from(EVENTS_TREE))?;
+        let streams = db.open_tree(String::from(STREAMS_TREE))?;
+        Ok(SledEventStore {
+            db,
+            log,
+            events,
+            streams,
+        })
     }
 
     fn append(&self, event: &cloudevents::Event) -> TransactionResult<u64, EventAppendError> {
-        // TODO: don't use unwrap(), but rather properly handle errors here
-        (self.events.as_ref().unwrap(), self.log.as_ref().unwrap()).transaction(
-            |(tx_events, tx_log)| {
-                // Generate log id and insert event in log
-                let id = tx_events.generate_id()?;
-                let id_vec = u64_to_ivec(id);
-                tx_log.insert(
-                    &id_vec,
-                    serde_json::to_vec(event).unwrap(), // TODO: properly handle error instead of unwrap()
-                )?;
+        (&self.log, &self.events, &self.streams).transaction(|(tx_log, tx_events, tx_streams)| {
+            // Generate log id for this event and insert event into log
+            let id = tx_log.generate_id()?;
+            let id_vec = u64_to_ivec(id);
+            tx_log.insert(
+                &id_vec,
+                serde_json::to_vec(event).unwrap(), // TODO: properly handle error instead of unwrap()
+            )?;
 
-                // Insert Event ID lookup index
-                tx_events.insert(
-                    event.id(),
-                    &id_vec,
-                )?;
+            // Insert Event ID lookup index
+            tx_events.insert(event.id(), &id_vec)?;
 
-                tx_events.flush();
-                tx_log.flush();
+            // If subject is present, increment subject offset and append onto subject index
+            if let Some(subject) = event.subject() {
+                let mut stream = tx_streams.get(subject)?
+                    .map(|ov| ov.to_vec())
+                    .unwrap_or_else(|| vec![]);
+                stream.extend_from_slice(id_vec.as_ref());
+                tx_streams.insert(subject, stream)?;
+            }
 
-                Ok(id)
-            },
-        )
+            tx_log.flush();
+            tx_events.flush();
+            tx_streams.flush();
+
+            Ok(id)
+        })
+    }
+
+    // Changes the given event's subject to the given subject
+    fn publish(
+        &self,
+        subject: impl Into<String>,
+        event: &mut cloudevents::Event,
+    ) -> TransactionResult<u64, EventAppendError> {
+        event.set_subject(Some(subject));
+        self.append(event)
     }
 
     fn get(&self, offset: u64) -> sled::Result<Option<cloudevents::Event>> {
-        match self
-            .log
-            .as_ref()
-            .unwrap() // TODO: handle error here
-            .get(u64_to_ivec(offset))?
-        {
+        match self.log.get(u64_to_ivec(offset))? {
             None => Ok(None),
             Some(value_bytes) => Ok(serde_json::from_slice(&value_bytes).unwrap()), // TODO: handle error here
         }
     }
 
     fn lookup(&self, id: impl Into<String>) -> sled::Result<Option<cloudevents::Event>> {
-        match self
-            .events
-            .as_ref()
-            .unwrap() // TODO: handle error here
-            .get(&id.into())?
-        {
+        match self.events.get(&id.into())? {
             None => Ok(None),
-            Some(offset) => self.get(ivec_to_u64(offset)),
+            Some(offset_bytes) => match ivec_to_u64(offset_bytes) {
+                None => Ok(None),
+                Some(offset) => self.get(offset),
+            },
         }
     }
 }
@@ -121,38 +105,10 @@ mod tests {
     use cloudevents::{EventBuilder, EventBuilderV10};
 
     #[test]
-    fn construction_initiation_close() {
-        let path = "construction_initiation_close".to_string();
-        let p = path.clone();
+    fn append_get_lookup() -> sled::Result<()> {
+        let db = sled::Config::new().temporary(true).open()?;
 
-        let mut event_store = SledEventStore::temporary(path);
-        assert_eq!(event_store.path, p);
-        assert!(event_store.db.is_none());
-        assert!(event_store.events.is_none());
-        assert!(event_store.log.is_none());
-
-        let open_result = event_store.open();
-        assert!(open_result.is_ok());
-        assert_eq!(event_store.path, p);
-        assert!(event_store.db.is_some());
-        assert!(event_store.events.is_some());
-        assert!(event_store.log.is_some());
-
-        let close_result = event_store.close();
-        assert!(close_result.is_ok());
-        assert_eq!(event_store.path, p);
-        assert!(event_store.db.is_none());
-        assert!(event_store.events.is_none());
-        assert!(event_store.log.is_none());
-    }
-
-    #[test]
-    fn append_get_lookup() -> Result<(), String> {
-        let path = "append_get_lookup".to_string();
-        let mut event_store = SledEventStore::temporary(path);
-        let open_result = event_store.open();
-
-        assert!(open_result.is_ok());
+        let event_store = SledEventStore::new(db)?;
 
         let event = EventBuilderV10::new()
             .id("foo")
@@ -166,25 +122,59 @@ mod tests {
 
         if let Ok(append_result) = event_store.append(&event) {
             println!("Append result {}", append_result);
-            let event_get = event_store.get(append_result).expect(
-                &*format!("Can't get event with id {}", append_result)
-            );
+            let event_get = event_store
+                .get(append_result)
+                .expect(&*format!("Can't get event with id {}", append_result));
             println!("event_store.get({}) => {:?}", append_result, event_get);
             assert!(event_get.is_some());
 
-            let event_lookup  = event_store.lookup("foo").expect(
-                "Can't lookup key \"foo\""
-            );
+            let event_lookup = event_store.lookup("foo").expect("Can't lookup key \"foo\"");
             println!("event_store.lookup(\"foo\") => {:?}", event_lookup);
             assert!(event_lookup.is_some());
 
             assert_eq!(event_get, event_lookup);
         } else {
-            return Err("Append failed".to_string())
+            return Err(sled::Error::Unsupported("Append failed".to_string()));
         }
 
-        let close_result = event_store.close();
-        assert!(close_result.is_ok());
+        Ok(())
+    }
+
+    #[test]
+    fn publish_get_lookup() -> sled::Result<()> {
+        let db = sled::Config::new().temporary(true).open()?;
+
+        let event_store = SledEventStore::new(db)?;
+
+        let mut event = EventBuilderV10::new()
+            .id("foo")
+            .source("http://localhost:8080")
+            .ty("barred")
+            .time(Utc::now())
+            .build()
+            .unwrap();
+
+        println!("Created event {:?}", event);
+
+        if let Ok(publish_result) = event_store.publish("my-stream", &mut event) {
+            println!("Publish result {}", publish_result);
+            let event_get = event_store
+                .get(publish_result)
+                .expect(&*format!("Can't get event with id {}", publish_result));
+            println!("event_store.get({}) => {:?}", publish_result, event_get);
+            assert!(event_get.is_some());
+
+            let event_lookup = event_store.lookup("foo").expect("Can't lookup key \"foo\"");
+            println!("event_store.lookup(\"foo\") => {:?}", event_lookup);
+            assert!(event_lookup.is_some());
+
+            assert_eq!(event_get, event_lookup);
+
+            let stream_lookup = event_store.streams.get("my-stream")?.unwrap();
+            assert_eq!(stream_lookup, u64_to_ivec(publish_result));
+        } else {
+            return Err(sled::Error::Unsupported("Publish failed".to_string()));
+        }
 
         Ok(())
     }
