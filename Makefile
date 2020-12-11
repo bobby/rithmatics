@@ -37,14 +37,16 @@ bench:
 .PHONY: dev
 dev:
 	cargo build
+	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: lib
 lib:
 	cargo build --release
+	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
 
 # Game Dev Workflow
 
-GODOT:=/Applications/Godot.app/Contents/MacOS/Godot --path .
+GODOT:=/Applications/Godot.app/Contents/MacOS/Godot --path ./godot
 
 .PHONY: editor
 editor:

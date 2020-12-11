@@ -8,19 +8,21 @@
 
 config_version=4
 
-_global_script_classes=[  ]
+_global_script_classes=[ {
+"base": "Node",
+"class": "Rithmatics",
+"language": "NativeScript",
+"path": "res://main.gdns"
+} ]
 _global_script_class_icons={
-
+"Rithmatics": ""
 }
 
 [application]
 
-config/icon="res://godot/icon.png"
-
-[debug]
-
-gdscript/warnings/enable=false
+run/main_scene="res://main.tscn"
+config/icon="res://icon.png"
 
 [rendering]
 
-environment/default_environment="res://godot/default_env.tres"
+environment/default_environment="res://default_env.tres"

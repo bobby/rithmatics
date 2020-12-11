@@ -1,0 +1,6 @@
+[gd_resource type="GDNativeLibrary" format=2]
+
+[resource]
+resource_name = "librithmatics.dylib"
+entry/OSX.64 = "res://librithmatics.dylib"
+dependency/OSX.64 = [  ]
