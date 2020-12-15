@@ -4,6 +4,7 @@ export.cfg
 export_presets.cfg
 *.import
 logs/
+data/events/
 
 # Imported translations (automatically generated from CSV files)
 *.translation
