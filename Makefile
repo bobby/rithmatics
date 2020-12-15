@@ -100,7 +100,7 @@ editor:
 SCENE:=
 
 .PHONY: debug
-debug: $(addsufix -debug, $(TARGETS))
+debug: $(addsuffix -debug, $(TARGETS))
 	$(GODOT) -d $(SCENE)
 
 .PHONY: run
