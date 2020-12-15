@@ -14,7 +14,7 @@ pub struct EventStore {
     streams: Tree,
 }
 
-struct EventAppendError;
+pub struct EventAppendError;
 
 fn u64_to_ivec(number: u64) -> IVec {
     IVec::from(number.to_be_bytes().to_vec())
@@ -28,7 +28,7 @@ fn ivec_to_u64(bytes: IVec) -> Option<u64> {
 }
 
 impl EventStore {
-    fn new(db: Db) -> sled::Result<EventStore> {
+    pub fn new(db: Db) -> sled::Result<EventStore> {
         let log = db.open_tree(String::from(LOG_TREE))?;
         let events = db.open_tree(String::from(EVENTS_TREE))?;
         let streams = db.open_tree(String::from(STREAMS_TREE))?;
@@ -40,7 +40,7 @@ impl EventStore {
         })
     }
 
-    fn append(&self, event: &cloudevents::Event) -> TransactionResult<u64, EventAppendError> {
+    pub fn append(&self, event: &cloudevents::Event) -> TransactionResult<u64, EventAppendError> {
         (&self.log, &self.events, &self.streams).transaction(|(tx_log, tx_events, tx_streams)| {
             // Generate log id for this event and insert event into log
             let id = tx_log.generate_id()?;
@@ -72,7 +72,7 @@ impl EventStore {
     }
 
     // Changes the given event's subject to the given subject
-    fn publish(
+    pub fn publish(
         &self,
         subject: impl Into<String>,
         event: &mut cloudevents::Event,
@@ -81,14 +81,14 @@ impl EventStore {
         self.append(event)
     }
 
-    fn get(&self, offset: u64) -> sled::Result<Option<cloudevents::Event>> {
+    pub fn get(&self, offset: u64) -> sled::Result<Option<cloudevents::Event>> {
         match self.log.get(u64_to_ivec(offset))? {
             None => Ok(None),
             Some(value_bytes) => Ok(serde_json::from_slice(&value_bytes).unwrap()), // TODO: handle error here
         }
     }
 
-    fn lookup(&self, id: impl Into<String>) -> sled::Result<Option<cloudevents::Event>> {
+    pub fn lookup(&self, id: impl Into<String>) -> sled::Result<Option<cloudevents::Event>> {
         match self.events.get(&id.into())? {
             None => Ok(None),
             Some(offset_bytes) => match ivec_to_u64(offset_bytes) {
