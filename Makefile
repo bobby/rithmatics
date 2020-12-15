@@ -10,6 +10,8 @@ default: build
 
 TARGETS = x86_64-apple-darwin aarch64-apple-ios x86_64-apple-ios aarch64-linux-android x86_64-linux-android
 
+RELATIVE_TARGET_PATH:=../target
+
 # Dev Util
 
 .PHONY: bootstrap
@@ -42,52 +44,52 @@ bench:
 .PHONY: x86_64-apple-darwin-debug
 x86_64-apple-darwin-debug:
 	cargo build --target=x86_64-apple-darwin
-	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
+	ln -sf $(RELATIVE_TARGET_PATH)/x86_64-apple-darwin/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: x86_64-apple-darwin
 x86_64-apple-darwin:
 	cargo build --release --target=x86_64-apple-darwin
-	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
+	ln -sf $(RELATIVE_TARGET_PATH)/x86_64-apple-darwin/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: aarch64-apple-ios-debug
 aarch64-apple-ios-debug:
 #	cargo build --target=aarch64-apple-ios
-#	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: aarch64-apple-ios
 aarch64-apple-ios:
 #	cargo build --release --target=aarch64-apple-ios
-#	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/release/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: x86_64-apple-ios-debug
 x86_64-apple-ios-debug:
 #	cargo build --target=x86_64-apple-ios
-#	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: x86_64-apple-ios
 x86_64-apple-ios:
 #	cargo build --release --target=x86_64-apple-ios
-#	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/release/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: aarch64-linux-android-debug
 aarch64-linux-android-debug:
 #	cargo build --target=aarch64-linux-android
-#	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: aarch64-linux-android
 aarch64-linux-android:
 #	cargo build --release --target=aarch64-linux-android
-#	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/release/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: x86_64-linux-android-debug
 x86_64-linux-android-debug:
 #	cargo build --target=x86_64-linux-android
-#	ln -sf ../target/debug/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/debug/librithmatics.dylib godot/librithmatics.dylib
 
 .PHONY: x86_64-linux-android
 x86_64-linux-android:
 #	cargo build --release --target=x86_64-linux-android
-#	ln -sf ../target/release/librithmatics.dylib godot/librithmatics.dylib
+#	ln -sf $(RELATIVE_TARGET_PATH)/release/librithmatics.dylib godot/librithmatics.dylib
 
 # Game Dev Workflow
 
@@ -113,4 +115,4 @@ FORMAT:="Mac OSX"
 
 .PHONY: build
 build: $(TARGETS)
-	$(GODOT) --export $(FORMAT) ../target/rithmatics.zip
+	$(GODOT) --export $(FORMAT) $(RELATIVE_TARGET_PATH)/rithmatics.zip
