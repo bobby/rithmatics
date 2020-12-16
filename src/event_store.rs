@@ -1,14 +1,15 @@
+use std::sync::Arc;
+use std::convert::TryInto;
 use cloudevents::{AttributesReader, AttributesWriter};
 use sled::{transaction::TransactionResult, Db, IVec, Transactional, Tree};
-use std::convert::TryInto;
 
-const LOG_TREE: &'static str = "log";
-const EVENTS_TREE: &'static str = "events";
+const LOG_TREE:     &'static str = "log";
+const EVENTS_TREE:  &'static str = "events";
 const STREAMS_TREE: &'static str = "streams";
 
 #[derive(Debug)]
 pub struct EventStore {
-    db: Db,
+    db: Arc<Db>,
     log: Tree,
     events: Tree,
     streams: Tree,
@@ -28,7 +29,7 @@ fn ivec_to_u64(bytes: IVec) -> Option<u64> {
 }
 
 impl EventStore {
-    pub fn new(db: Db) -> sled::Result<EventStore> {
+    pub fn new(db: Arc<Db>) -> sled::Result<EventStore> {
         let log = db.open_tree(String::from(LOG_TREE))?;
         let events = db.open_tree(String::from(EVENTS_TREE))?;
         let streams = db.open_tree(String::from(STREAMS_TREE))?;

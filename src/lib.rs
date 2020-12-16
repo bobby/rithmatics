@@ -1,19 +1,47 @@
-pub mod event_store;
+mod event_store;
 
+use std::sync::Arc;
+use sled::Db;
 use event_store::EventStore;
 use gdnative::prelude::*;
+
+#[derive(Debug)]
+pub struct InputEventTranslator {
+    event_store: Arc<EventStore>,
+}
+
+impl InputEventTranslator {
+    pub fn new(event_store: Arc<EventStore>) -> Self {
+        InputEventTranslator {
+            event_store
+        }
+    }
+
+    pub fn translate(&self, local_event: Ref<InputEvent, Shared>) {
+        // TODO: temporary!
+        unsafe {
+            godot_print!("input event: {:?}", local_event.assume_safe().as_text().to_string());
+        }
+    }
+}
 
 #[derive(NativeClass)]
 #[inherit(Node)]
 pub struct Rithmatics {
-    event_store: Option<EventStore>,
+    db: Option<Arc<Db>>,
+    event_store: Option<Arc<EventStore>>,
+    input_translator: Option<InputEventTranslator>,
 }
 
 const EVENTS_PATH: &str = "data/events/";
 
 impl Rithmatics {
     fn new(_owner: &Node) -> Self {
-        Rithmatics { event_store: None }
+        Rithmatics {
+            db: None,
+            event_store: None,
+            input_translator: None,
+        }
     }
 
     fn open(&mut self, db_path: &str) -> Result<(), GodotError> {
@@ -31,9 +59,13 @@ impl Rithmatics {
         godot_print!("Sled DB path for EventStore, full_path: {}", full_path);
         match sled::open(full_path) {
             Ok(db) => {
-                match EventStore::new(db) {
+                let db_arc = Arc::new(db);
+                self.db = Some(db_arc.clone());
+                match EventStore::new(db_arc.clone()) {
                     Ok(event_store) => {
-                        self.event_store = Some(event_store);
+                        let event_store_arc = Arc::new(event_store);
+                        self.event_store = Some(event_store_arc.clone());
+                        self.input_translator = Some(InputEventTranslator::new(event_store_arc.clone()));
                         Ok(())
                     },
                     Err(e) => {
@@ -80,6 +112,13 @@ impl Rithmatics {
                 };
             }
         };
+    }
+
+    #[export]
+    fn _unhandled_input(&self, _owner: &Node, local_event: Ref<InputEvent, Shared>) {
+        if let Some(translator) = &self.input_translator {
+            translator.translate(local_event);
+        }
     }
 }
 
