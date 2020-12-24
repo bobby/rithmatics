@@ -4,23 +4,85 @@ use std::sync::Arc;
 use sled::Db;
 use event_store::EventStore;
 use gdnative::prelude::*;
+use rust_fsm::*;
 
-#[derive(Debug)]
+state_machine! {
+    derive(Debug)
+    Line(NotDrawing)
+
+    NotDrawing(StartWarding)     => Warding,
+    Warding(StartDrawing)        => DrawingWarding,
+    DrawingWarding(StopDrawing)  => NotDrawing [WardingLine],
+    Warding(StartForbiddance)    => Forbiddance,
+    Warding(StartVigor)          => Vigor,
+    Warding(StartMaking)         => Making,
+
+    NotDrawing(StartForbiddance) => Forbiddance,
+    Forbiddance(StartDrawing)    => DrawingForbiddance,
+    DrawingForbiddance(StopDrawing) => NotDrawing [ForbiddanceLine],
+    Forbiddance(StartWarding)    => Warding,
+    Forbiddance(StartVigor)      => Vigor,
+    Forbiddance(StartMaking)     => Making,
+
+    NotDrawing(StartVigor)       => Vigor,
+    Vigor(StartDrawing)          => DrawingVigor,
+    DrawingVigor(StopDrawing)    => NotDrawing [VigorLine],
+    Vigor(StartWarding)          => Warding,
+    Vigor(StartForbiddance)      => Forbiddance,
+    Vigor(StartMaking)           => Making,
+
+    NotDrawing(StartMaking)      => Making,
+    Making(StartDrawing)         => DrawingMaking,
+    DrawingMaking(StopDrawing)   => Making,
+    Making(StopDrawing)          => NotDrawing [MakingLine],
+    Making(StartWarding)         => Warding,
+    Making(StartForbiddance)     => Forbiddance,
+    Making(StartVigor)           => Vigor,
+}
+
 pub struct InputEventTranslator {
-    event_store: Arc<EventStore>,
+    event_store:   Arc<EventStore>,
+    state_machine: StateMachine<Line>,
 }
 
 impl InputEventTranslator {
     pub fn new(event_store: Arc<EventStore>) -> Self {
         InputEventTranslator {
-            event_store
+            event_store,
+            state_machine: StateMachine::new(),
         }
     }
 
-    pub fn translate(&self, local_event: Ref<InputEvent, Shared>) {
-        // TODO: temporary!
-        unsafe {
-            godot_print!("input event: {:?}", local_event.assume_safe().as_text().to_string());
+    pub fn translate(&mut self, input_event: Ref<InputEvent, Shared>) {
+        let mut machine = &mut self.state_machine;
+        godot_print!("old state {:?}", machine.state());
+
+        let event = unsafe {
+            input_event.assume_safe()
+        };
+
+        let signal =
+            if event.is_action_released("warding") {
+                Some(LineInput::StartWarding)
+            } else if event.is_action_released("forbiddance") {
+                Some(LineInput::StartForbiddance)
+            } else if event.is_action_released("vigor") {
+                Some(LineInput::StartVigor)
+            } else if event.is_action_released("making") {
+                Some(LineInput::StartMaking)
+            } else if event.is_action_released("stop_drawing") {
+                Some(LineInput::StopDrawing)
+            } else {
+                None
+            };
+
+        if let Some(signal) = signal {
+            let output = machine.consume(&signal);
+
+            // TODO: temporary!
+            godot_print!("new state {:?}", machine.state());
+            godot_print!("output {:?}", output);
+            godot_print!("input event: {:?}", event.as_text().to_string());
         }
     }
 }
@@ -115,8 +177,8 @@ impl Rithmatics {
     }
 
     #[export]
-    fn _unhandled_input(&self, _owner: &Node, local_event: Ref<InputEvent, Shared>) {
-        if let Some(translator) = &self.input_translator {
+    fn _unhandled_input(&mut self, _owner: &Node, local_event: Ref<InputEvent, Shared>) {
+        if let Some(translator) = &mut self.input_translator {
             translator.translate(local_event);
         }
     }

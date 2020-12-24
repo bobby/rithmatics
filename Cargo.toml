@@ -12,6 +12,7 @@ sled            = "0.34"
 cloudevents-sdk = "0.3"
 chrono          = "0.4"
 serde_json      = "1.0"
+rust-fsm        = "0.4"
 
 [lib]
 crate-type = ["cdylib"]
