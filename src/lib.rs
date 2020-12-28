@@ -54,7 +54,7 @@ impl InputEventTranslator {
     }
 
     pub fn translate(&mut self, input_event: Ref<InputEvent, Shared>) {
-        let mut machine = &mut self.state_machine;
+        let machine = &mut self.state_machine;
         godot_print!("old state {:?}", machine.state());
 
         let event = unsafe {
@@ -163,7 +163,7 @@ impl Rithmatics {
         // The `godot_print!` macro works like `println!` but prints to the Godot-editor
         // output tab as well.
         match self.open(EVENTS_PATH) {
-            Ok(()) => godot_print!("Hello, world!"),
+            Ok(()) => godot_print!("Game event engine ready!"),
             Err(e) => {
                 godot_print!("Exiting due to Error! {}", e);
                 match owner.get_tree() {
