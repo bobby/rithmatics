@@ -7,12 +7,14 @@ edition = "2018"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-gdnative        = "0.9"
-sled            = "0.34"
-cloudevents-sdk = "0.3"
+euclid          = "0.22"
 chrono          = "0.4"
-serde_json      = "1.0"
+cloudevents-sdk = "0.3"
+gdnative        = "0.9"
 rust-fsm        = "0.4"
+serde_json      = "1.0"
+sled            = "0.34"
+uuid            = { version = "0.8", features = ["serde", "v4"] }
 
 [lib]
 crate-type = ["cdylib"]

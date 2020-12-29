@@ -15,6 +15,7 @@ pub struct EventStore {
     streams: Tree,
 }
 
+#[derive(Debug)]
 pub struct EventAppendError;
 
 fn u64_to_ivec(number: u64) -> IVec {
