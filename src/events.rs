@@ -48,8 +48,8 @@ pub fn warding_line_drawn(points: Vec<Point>) -> Option<Event> {
     let points = Points(points);
     EventBuilderV10::new()
         .id(gen_id())
-        .source("http://localhost:8080")
-        .ty("warding_line_drawn")
+        .source("rithmatist://input-event-translator")
+        .ty("line.drawn.warding")
         .time(Utc::now())
         .data("application/json", Data::Json(points.into()))
         .build()
@@ -60,8 +60,8 @@ pub fn forbiddance_line_drawn(points: Vec<Point>) -> Option<Event> {
     let points = Points(points);
     EventBuilderV10::new()
         .id(gen_id())
-        .source("http://localhost:8080")
-        .ty("forbiddance_line_drawn")
+        .source("rithmatist://input-event-translator")
+        .ty("line.drawn.forbiddance")
         .time(Utc::now())
         .data("application/json", Data::Json(points.into()))
         .build()
@@ -72,8 +72,8 @@ pub fn vigor_line_drawn(points: Vec<Point>) -> Option<Event> {
     let points = Points(points);
     EventBuilderV10::new()
         .id(gen_id())
-        .source("http://localhost:8080")
-        .ty("vigor_line_drawn")
+        .source("rithmatist://input-event-translator")
+        .ty("line.drawn.vigor")
         .time(Utc::now())
         .data("application/json", Data::Json(points.into()))
         .build()
@@ -84,8 +84,8 @@ pub fn making_line_drawn(points: Vec<Point>) -> Option<Event> {
     let points = Points(points);
     EventBuilderV10::new()
         .id(gen_id())
-        .source("http://localhost:8080")
-        .ty("making_line_drawn")
+        .source("rithmatist://input-event-translator")
+        .ty("line.drawn.making")
         .time(Utc::now())
         .data("application/json", Data::Json(points.into()))
         .build()
