@@ -55,14 +55,9 @@ impl EventStore {
             // Insert Event ID lookup index
             tx_events.insert(event.id(), &id_vec)?;
 
-            // If subject is present, increment subject offset and append onto subject index
+            // If subject is present, insert into subject index
             if let Some(subject) = event.subject() {
-                let mut stream = tx_streams
-                    .get(subject)?
-                    .map(|ov| ov.to_vec())
-                    .unwrap_or_else(|| vec![]);
-                stream.extend_from_slice(id_vec.as_ref());
-                tx_streams.insert(subject, stream)?;
+                tx_streams.insert([subject.as_bytes().to_vec(), (&id_vec).to_vec()].concat(), &id_vec)?;
             }
 
             tx_log.flush();
