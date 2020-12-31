@@ -49,7 +49,7 @@ impl EventStore {
             let id_vec = u64_to_ivec(id);
             tx_log.insert(
                 &id_vec,
-                serde_json::to_vec(event).unwrap(), // TODO: properly handle error instead of unwrap()
+                bincode::serialize(event).unwrap(), // TODO: properly handle error instead of unwrap()
             )?;
 
             // Insert Event ID lookup index
@@ -81,7 +81,7 @@ impl EventStore {
     pub fn get(&self, offset: u64) -> sled::Result<Option<cloudevents::Event>> {
         match self.log.get(u64_to_ivec(offset))? {
             None => Ok(None),
-            Some(value_bytes) => Ok(serde_json::from_slice(&value_bytes).unwrap()), // TODO: handle error here
+            Some(value_bytes) => Ok(bincode::deserialize(&value_bytes).unwrap()), // TODO: handle error here
         }
     }
 
