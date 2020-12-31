@@ -16,7 +16,7 @@ cloudevents-sdk = "0.3"
 rust-fsm        = "0.4"
 
 # Database
-sled            = "0.34"
+sled            = { version = "0.34", features = ["compression"] }
 
 # Serialization
 serde           = "1.0"

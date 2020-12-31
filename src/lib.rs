@@ -3,7 +3,7 @@ mod events;
 mod input;
 
 use std::sync::Arc;
-use sled::Db;
+use sled::{Config, Db};
 use event_store::EventStore;
 use input::InputEventTranslator;
 use gdnative::prelude::*;
@@ -40,7 +40,11 @@ impl Rithmatics {
             db_path
         );
         godot_print!("Sled DB path for EventStore, full_path: {}", full_path);
-        match sled::open(full_path) {
+
+        let config = Config::default()
+            .path(full_path)
+            .use_compression(true);
+        match config.open() {
             Ok(db) => {
                 let db_arc = Arc::new(db);
                 self.db = Some(db_arc.clone());
