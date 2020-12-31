@@ -96,14 +96,14 @@ impl InputEventTranslator {
 
         if let Some(signal) = signal {
             if let Some(output) = machine.consume(&signal).ok() {
-                if let Some(event) = match output {
+                if let Some(mut event) = match output {
                     Some(LineOutput::WardingLine)     => warding_line_drawn(self.points.drain(..).collect()),
                     Some(LineOutput::ForbiddanceLine) => forbiddance_line_drawn(self.points.drain(..).collect()),
                     Some(LineOutput::VigorLine)       => vigor_line_drawn(self.points.drain(..).collect()),
                     Some(LineOutput::MakingLine)      => making_line_drawn(self.points.drain(..).collect()),
                     None => None,
                 } {
-                    match self.event_store.append(&event) {
+                    match self.event_store.publish("rithmatics", &mut event) {
                         Ok(id) => godot_print!("event added: {:?}", id),
                         Err(e) => godot_print!("event error: {:?}", e),
                     }
