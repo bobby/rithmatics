@@ -21,46 +21,29 @@ fn serialized_points(points: Vec<Vector2D<f32, UnknownUnit>>) -> Vec<u8> {
     bincode::serialize(&pts).unwrap()
 }
 
-pub fn warding_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
+fn line_drawn(ty: &str, points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
     EventBuilderV10::new()
         .id(gen_id())
         .source("rithmatist://input-event-translator")
-        .ty("line.drawn.warding")
+        .ty(ty)
         .time(Utc::now())
         .data("application/octet-stream+bincode", serialized_points(points))
         .build()
         .map_or(None, |event| Some(event))
+}
+
+pub fn warding_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
+    line_drawn("line.drawn.warding", points)
 }
 
 pub fn forbiddance_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
-    EventBuilderV10::new()
-        .id(gen_id())
-        .source("rithmatist://input-event-translator")
-        .ty("line.drawn.forbiddance")
-        .time(Utc::now())
-        .data("application/octet-stream+bincode", serialized_points(points))
-        .build()
-        .map_or(None, |event| Some(event))
+    line_drawn("line.drawn.forbiddance", points)
 }
 
 pub fn vigor_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
-    EventBuilderV10::new()
-        .id(gen_id())
-        .source("rithmatist://input-event-translator")
-        .ty("line.drawn.vigor")
-        .time(Utc::now())
-        .data("application/octet-stream+bincode", serialized_points(points))
-        .build()
-        .map_or(None, |event| Some(event))
+    line_drawn("line.drawn.vigor", points)
 }
 
 pub fn making_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
-    EventBuilderV10::new()
-        .id(gen_id())
-        .source("rithmatist://input-event-translator")
-        .ty("line.drawn.making")
-        .time(Utc::now())
-        .data("application/octet-stream+bincode", serialized_points(points))
-        .build()
-        .map_or(None, |event| Some(event))
+    line_drawn("line.drawn.making", points)
 }
