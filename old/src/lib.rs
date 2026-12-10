@@ -71,18 +71,8 @@ impl Rithmatics {
 
 #[methods]
 impl Rithmatics {
-    // To make a method known to Godot, use the #[export] attribute.
-    // In Godot, script "classes" do not actually inherit the parent class.
-    // Instead, they are "attached" to the parent object, called the "owner".
-    //
-    // In order to enable access to the owner, it is passed as the second
-    // argument to every single exposed method. As a result, all exposed
-    // methods MUST have `owner: &BaseClass` as their second arguments,
-    // before all other arguments in the signature.
     #[export]
     fn _ready(&mut self, owner: &Node) {
-        // The `godot_print!` macro works like `println!` but prints to the Godot-editor
-        // output tab as well.
         match self.open(EVENTS_PATH) {
             Ok(()) => godot_print!("Game event engine ready!"),
             Err(e) => {
@@ -109,11 +99,8 @@ impl Rithmatics {
     }
 }
 
-// Function that registers all exposed classes to Godot
 fn init(handle: InitHandle) {
-    // Register the new `Rithmatics` type we just declared.
     handle.add_class::<Rithmatics>();
 }
 
-// Macro that creates the entry-points of the dynamic library.
 godot_init!(init);

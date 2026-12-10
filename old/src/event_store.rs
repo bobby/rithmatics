@@ -1,5 +1,6 @@
 use std::sync::Arc;
 use std::convert::TryInto;
+use core::time::Duration;
 use cloudevents::{AttributesReader, AttributesWriter};
 use sled::{transaction::TransactionResult, Db, IVec, Transactional, Tree};
 
@@ -106,7 +107,7 @@ mod tests {
     fn append_get_lookup() -> sled::Result<()> {
         let db = sled::Config::new().temporary(true).open()?;
 
-        let event_store = EventStore::new(db)?;
+        let event_store = EventStore::new(Arc::new(db))?;
 
         let event = EventBuilderV10::new()
             .id("foo")
@@ -142,7 +143,7 @@ mod tests {
     fn publish_get_lookup() -> sled::Result<()> {
         let db = sled::Config::new().temporary(true).open()?;
 
-        let event_store = EventStore::new(db)?;
+        let event_store = EventStore::new(Arc::new(db))?;
 
         let mut event = EventBuilderV10::new()
             .id("foo")

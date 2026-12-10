@@ -2,6 +2,7 @@ extern crate euclid;
 
 use chrono::Utc;
 use cloudevents::{Event, EventBuilder, EventBuilderV10};
+use crate::event_store::EventStore;
 use euclid::*;
 use serde::{Serialize, Deserialize};
 use uuid::Uuid;
@@ -46,4 +47,18 @@ pub fn vigor_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event
 
 pub fn making_line_drawn(points: Vec<Vector2D<f32, UnknownUnit>>) -> Option<Event> {
     line_drawn("line.drawn.making", points)
+}
+
+// Event Processing
+
+#[derive(Debug)]
+struct EventProcessor {
+    event_store: EventStore,
+    read_model:  Arc<>,
+}
+
+impl EventProcessor {
+    pub fn process(&mut self) {
+
+    }
 }

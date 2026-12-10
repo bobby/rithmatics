@@ -86,8 +86,6 @@ impl InputEventTranslator {
             LineState::DrawingVigor |
             LineState::DrawingMaking => {
                 if let Some(mouse_event) = event.cast::<InputEventMouseMotion>() {
-                    // godot_print!("mouse motion event: {:?}", mouse_event.as_text().to_string());
-                    // godot_print!("point count {:?}", self.points.len());
                     self.points.push(mouse_event.position().clone());
                 }
             },
