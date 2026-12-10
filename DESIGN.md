@@ -1,0 +1,312 @@
+# Rithmatics: game and technical design
+
+Authoritative design, established 2026-12-10. Status: pre-implementation.
+
+This document describes the intended product, not implemented functionality. **Decided** items reflect the owner's direction. **Proposed** items are defaults to test. **Open** items require evidence or a product decision. Update this document when decisions change; README.md and AGENTS.md summarize it.
+
+## 1. Vision and decisions
+
+Rithmatics is a first-person, freehand chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*. Players prepare chalk, construct geometric defenses, launch waves, and create chalklings. Persistent AI rivals remember encounters and develop tactics. Wild chalklings offer asymmetric encounters. Shared spatial arenas eventually support co-located PvP and cooperation.
+
+The defining experience is drawing a defense with a tracked finger, seeing an opponent exploit a specific weakness, and learning to construct something better. Generative systems must affect encounters and relationships, rather than merely vary descriptive text.
+
+Decided:
+
+- Godot 4 and godot-rust GDExtension (`gdext`) provide the client engine integration.
+- Pure Rust game core uses `glam` for public mathematical types and `rapier3d` for appropriate physical interactions.
+- Three architectural layers: engine adapter; engine-independent game core; state management and multiplayer backends.
+- Primary input is freehand drawing with a computer-vision-tracked finger serving as chalk.
+- Circle integrity, combining geometric analysis with accumulated damage, is the central combat mechanic.
+- Chalk supply is the magic resource: no separate mana/manna pool. Player vitality/HP is separate.
+- First experience: persistent AI rival duel; subsequently co-located PvP and cooperative combat.
+- Models should discover combinations and logical extensions of the source rules. Wild chalklings do not require their own defensive circles.
+- Target order: (1) Android XR/XREAL Aura and Quest/Quest 3; (2) Steam Frame and tethered display glasses; (3) Apple Vision Pro.
+- `old/` is an obsolete, broken prototype. It establishes no architectural or dependency precedent.
+
+Proposed: evaluate SpacetimeDB as the first network backend, preserve event-sourced domain history, and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
+
+## 2. Player experience
+
+### World and session loop
+
+Prepare in a safe area; obtain or craft chalk; choose supplies and constructions; explore; meet a rival or wild chalkling; fight; recover; study the encounter; unlock knowledge and change relationships.
+
+Two presentation modes share one character and history:
+
+- Third-person world/map: exploration, encounter discovery, social presence, preparation, quests, and safe areas.
+- First-person combat: a stable chalk surface, direct drawing, defensive inspection, attacks, chalklings, and readable enemy intent.
+
+The first slice uses a small authored hub and arena. A geographic world is a later milestone. Whether exploration uses fictional geography, real-world location, or both remains open. Phone map/companion support is a possible later client, not an initial combat requirement.
+
+### Persistent rival
+
+One recognizable rival has a name, motives, relationship state, a remembered history, and a bounded construction vocabulary. They observe player habits, adapt between encounters, converse about actual events, and offer lessons or rematches. Long-term knowledge and what the rival could observe during combat are separate. The rival must not inspect hidden inventory or privileged state to choose an attack.
+
+Example: repeated investment in elaborate defenses prompts a rival to test early pressure. After the match, dialogue refers to the actual damaged arc and proposes a construction exercise. A later rematch tests whether the player learned it. Adaptation should preserve personality and reveal counterplay.
+
+### Progression
+
+Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.
+
+Campaign equipment may carry advantages. Competitive rules should declare allowed constructions, chalk formulations, assistance settings, and progression normalization. Exact matchmaking and economy remain open.
+
+## 3. Source rules and extensions
+
+Maintain a rule catalog with identifiers, source provenance, verification status, geometric constraints, interactions, and test fixtures. Distinguish:
+
+1. Verified source behavior: supported by the book or authoritative material.
+2. Gameplay adaptation: an explicit translation needed for input, timing, feedback, or multiplayer.
+3. Logical extension: a new composition consistent with established primitives.
+4. Experimental phenomenon: opt-in mechanics whose consistency or balance is still being studied.
+
+Candidate primitives include Lines of Warding, Forbiddance, Vigor, and Making. Defensive constructions involve circle geometry, internal constructions, and binding relationships. Do not assume arbitrary inscribed polygons or evenly spaced points are valid canonical defenses. Round and saw-wave attacks are requested features; their terminology, distinction, and exact interactions need source verification before being labeled canon.
+
+Unverified formulas and invented recipes must remain labeled proposals. Record source references without copying substantial book text or illustrations. Branding, licensed assets, and public distribution rights remain a release-planning question; this design makes no claim of authorization.
+
+## 4. Drawing and spatial interaction
+
+### Input pipeline
+
+Platform tracking → normalized pose samples → surface selection → fingertip projection → conservative noise filtering → stroke chunks → geometric analysis → accepted construction events.
+
+Use platform hand tracking first; a custom camera vision model is optional research. Each sample carries monotonic time, joint identity, pose, tracking validity/confidence where available, and coordinate-frame identity. No raw camera frames are required in the core.
+
+Proposed input: index fingertip near the drawing plane engages chalk; leaving a hysteresis band lifts it. Compare this with a deliberate non-drawing-hand gesture to engage/disengage. Avoid a gesture that occludes the drawing finger. Erasure is a separate intentional action. Validate seated/tabletop and floor-scale drawing before selecting defaults.
+
+Filtering removes sensor noise without turning an irregular circle into a perfect circle. Show the interpreted stroke immediately. Tracking loss visibly lifts chalk, breaks the sample sequence, and requires reacquisition; never connect distant samples across a dropout. Local feedback is immediate while authoritative acceptance may lag.
+
+### Coordinates and surfaces
+
+Use meters and seconds. Define a versioned right-handed core coordinate convention: +Y up, -Z forward, +X right. A combat surface has an origin, orthonormal tangent basis `(u, v)`, normal, stable ID, boundary, and revision. Its two-dimensional coordinates express chalk geometry independently of the rendered room.
+
+The adapter converts Godot/platform types to core types once at the boundary. Rapier/nalgebra conversion helpers remain private to the physics implementation. Anchor handles, tracking-origin changes, and native resources stay in the adapter; core receives identifiers and normalized values.
+
+Physical planes seed arena placement. Once accepted, logical arena geometry is authoritative; changing room meshes must not silently alter defenses. Relocalization changes the render-space mapping, not logical chalk coordinates. Large alignment errors require recalibration with visible feedback.
+
+### Device capabilities
+
+Negotiate head position/orientation tracking, hand joints, confidence, planes, scene mesh, anchors, passthrough, and shared alignment independently. A plane is not an anchor; an anchor is not a mesh. Core OpenXR availability does not imply every extension exists.
+
+Display-only or 3DoF glasses need a desktop pointer/controller input path and a declared limited presentation mode. They cannot be advertised as tracked-finger spatial combat devices without the missing tracking hardware and runtime. Developer pointer input and recorded pose replay are required for development without new hardware.
+
+## 5. Combat: geometry is the defense
+
+### Circle representation
+
+Keep the sampled stroke, interpreted geometric construction, topology/binding graph, and local damage field. Rendering meshes are derived outputs, never the source of combat truth. Analyze closure, local curvature/radius variation, intersections, supported construction relationships, and rule-specific bind points. Exact quality functions and thresholds require canon review and playtesting.
+
+Proposed model: partition the circle into stable arc segments. Each segment has geometric quality `q`, construction support `s`, deposited material `m`, and damage `d`. An illustrative local remaining resistance is:
+
+`R(segment) = max(0, capacity(q, s, m, chalk_properties) - d)`
+
+This is a design shape, not a canonical equation. Internal constructions affect capacity through verified relationships, not generic polygon bonuses. A global UI summary may aid readability, but one HP bar must not replace spatial damage resolution.
+
+Attacks target positions; local resistance and connectivity determine damage, reflection, passage, or breach. A zero-resistance segment becomes a breach only when the configured gap/connectivity rule is met. Distinguish pre-existing gaps, valid closed circles, partial constructions, and damage-created openings. Repair adds new material and changes local topology; retracing cannot reset damage for free.
+
+Inspecting a defense should explain the threatened arc, the geometric weakness, and damage already suffered. In-match feedback should remain readable without exposing all opponent information. Post-match replay can provide a detailed learning view.
+
+### Attacks and resolution
+
+Wave strokes determine a constrained trajectory/profile; validated rule definitions determine interactions. Chalklings have a geometric footprint, appearance, behavior, commands, attachments, and permitted attacks. Their authoritative footprint and capabilities come from validated data, independently of generated artwork.
+
+Use explicit 2D chalk-surface geometry for circle topology and intersections. Rapier3D handles suitable movement, scene queries, and volumetric interactions; rigid-body collisions do not define bind-point validity or circle integrity. Constrain planar agents to their logical surface. Whether advanced encounters span multiple surfaces is open.
+
+Combat advances at a fixed logical timestep. Proposed initial simulation target: 60 Hz locally; benchmark authoritative scheduling before setting network rates. Rendering and XR pose updates run at device cadence. Accepted inputs are ordered per encounter, with stable tie-breaking. The authority decides damage, resource consumption, rewards, and outcomes.
+
+### Chalk, vitality, and preparation
+
+Chalk is both inventory and magical capacity. Players buy it using in-game currency or craft it before leaving safe areas. Real-money sales are not decided. No separate regenerating magic meter exists.
+
+Proposed consumption depends on accepted stroke length, deposition/width, and formulation. Server validation checks available quantity and deducts it atomically with accepted stroke events. Chunk long strokes so chalk can run out mid-drawing; local prediction displays provisional consumption. Define refunds for rejected technical input separately from intentional cancellation. Duplicate commands must not consume chalk twice.
+
+Candidate formulations, explicitly non-canonical: durable chalk resists abrasion but costs more material; quick-mark chalk deposits faster but wears sooner; binding chalk supports certain attachments at the expense of other uses. Recipes carry bounded properties and compatibility rules. Bonuses cannot make invalid geometry valid or eliminate all counterplay. Durability, rarity, recipe costs, carrying capacity, switching, and recovery are open balancing choices.
+
+Player HP represents harm after exposure or a creature's permitted attack. Circle breaches create vulnerability; a duel may instead end at a defined breach condition. Do not equate every loss with HP depletion. Training provides plentiful chalk so poverty cannot prevent learning. Exhausted expedition supplies should permit retreat/recovery; exact defeat penalties remain open. No stamina pool is initially required.
+
+## 6. Wild chalklings and afflictions
+
+Wild chalklings have no required warding circle. They possess bodies or formations with observable vulnerabilities, behaviors, health/resilience, and bounded abilities. Players fight them using chalk constructions, waves, and summoned chalklings. Proposed species include eraser swarms, burrowers, mimics, resource leeches, and coordinated colonies.
+
+Each creature definition declares movement constraints, attack telegraphs, affected player metrics, defenses/counters, spawn context, rewards, and a difficulty budget. Resource drains consume declared chalk quantities; they do not introduce a hidden mana pool. Cooperative encounters can require containment, interception, and construction roles.
+
+Temporary effects might reduce a declared chalk property, disrupt a binding, or alter a creature's behavior toward the player. Persistent effects create treatment, research, or recovery goals. Permanent debuffs were requested as a possibility, not accepted as a default: scope, consent, recoverability, and competitive treatment remain open. Never implement difficulty by corrupting pose tracking or hiding what the player actually drew.
+
+Generated creatures must pass validity, solvability, resource-budget, and counterplay checks. Generation cannot introduce unavoidable permanent harm into an otherwise ordinary encounter.
+
+## 7. Generative intelligence
+
+### Model roles
+
+| System | Responsibility | Committed output |
+| --- | --- | --- |
+| LLM | Dialogue, motives, lessons, quests, encounter and code proposals | Validated dialogue/story/behavior artifacts |
+| Jev-style decision model | Semantic interpretation, relationship signals, branch selection, tactical option selection | Typed decision with context/version |
+| Learned combat world model | Predict transitions/outcomes and guide planning | Proposed action or evaluated trajectory |
+| Art model | Chalkling appearances, motifs, visual studies | Cached asset with provenance and fixed gameplay footprint |
+| Deterministic simulation | Evaluate legal actions, geometry, damage, resources, outcomes | Authoritative events |
+
+Models are genuine gameplay participants. A behavior-tree fallback keeps encounters available during failures, but is not the long-term replacement for model-driven opponents. Cloud inference runs outside the render loop and authoritative transaction. Decision cadence is independently budgeted; no provider latency is assumed to meet a combat tick.
+
+### Runtime and memory
+
+Provide typed observations containing visible geometry, recent actions, personality, relevant memory, and legal action candidates. Validate model proposals against current state, stale-state limits, construction vocabulary, and resource constraints. Queue accepted commands; never give a model direct state/database mutation rights.
+
+Rival memory combines immutable encounter evidence, structured relationship facts, and replaceable summaries. Record whether an assertion is observed fact, rival belief, or generated hypothesis. Quest promises and relationship transitions require accepted events. Private player information must not enter another player's model context.
+
+External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
+
+### Discovery and learned world models
+
+Generation loop: observe → propose a combination/extension → validate its rule relationships → simulate counterplay → evaluate → introduce a versioned artifact through an encounter → review player outcomes.
+
+Train/evaluate combat models using accepted input/event trajectories, ruleset versions, and snapshots. Compare learned predictions with authoritative simulation, measuring outcome error, illegal proposals, win-rate distribution, exploitability, and inference latency/cost. Begin with bounded horizons and legal action spaces. Learned predictions guide behavior; multiplayer collision and damage remain authoritative.
+
+Pin encounter rules and artifacts at start. Newly generated mechanics enter later encounters or explicitly announced phase transitions, not silent mid-match rule changes. Competitive rulesets admit reviewed versions; campaign experimental encounters can accept broader generation after validation.
+
+Track narrative contradiction rate, memory accuracy, repeated encounters, tactical diversity, solvability, latency, and cost per player session. No fixed provider or model version is settled. AI costs require per-session caps, caching, cancellation, and graceful fallback behavior. Offline training and cached conversations may work; fresh hosted generation requires connectivity.
+
+## 8. Three-layer Rust architecture
+
+The core mediates between engine presentation/input and persistence/multiplayer. It depends on neither.
+
+```text
+Layer 1: Godot scenes + engine_adapter (gdext)
+                   | normalized input / render descriptions
+                   v
+Layer 2: game_core + protocol + plugin contracts
+                   ^ commands / events / snapshots / AI proposals
+                   |
+Layer 3: state_local | state_spacetimedb | AI/plugin workers
+```
+
+Arrows express data flow; compile-time dependencies point from adapters/backends toward the core. A composition root connects them through core-defined interfaces. No circular dependencies.
+
+Proposed workspace (directories do not exist yet):
+
+```text
+Cargo.toml
+crates/
+  game_core/          # rules, geometry, physics, state transitions, AI contracts
+  game_protocol/      # engine/backend-independent wire and event types
+  engine_adapter/     # Godot GDExtension, XR input, rendering/audio binding
+  state_local/        # local authority, durable journals/snapshots, test backend
+  state_spacetimedb/  # optional database module + client integration
+  plugin_api/        # versioned capability/schema definitions
+  plugin_host/       # execution host; target-specific runtime behind interface
+  ai_worker/         # provider I/O, generation and evaluation jobs
+godot/               # scenes, resources, export presets, extension descriptors
+fixtures/            # strokes, pose traces, replay histories, rules examples
+tools/               # build/export/replay helpers
+```
+
+The logical layers may contain multiple crates. Start with the minimum useful crates rather than empty scaffolding. `game_core` remains headless and usable in tests, local authority, and network authority. Its AI and plugin interfaces consume explicit values; HTTP, async runtimes, filesystem access, Godot objects, and SpacetimeDB types live outside it. `game_protocol` is a shared leaf and must not depend back on core implementations.
+
+### Engine adapter
+
+Read poses, joint tracking, planes, anchors, and scene meshes through Godot XR APIs/platform bridges. Normalize them, invoke local core processing, route commands through the selected backend, and apply output descriptions to scenes. Keep Godot lifecycle/threading and resource ownership here. Thin GDScript for scene/UI glue is permitted; game rules stay in Rust.
+
+The provider abstraction is XR-neutral: OpenXR is the route for applicable Android/Quest/Steam runtimes, while visionOS uses the supported Godot/Apple path. Do not build a second competing raw OpenXR session beside Godot's session. Vendor extensions belong behind capability checks.
+
+### Game core
+
+Own geometric analysis, surface coordinates, combat semantics, chalk accounting, HP/effects, progression rules, legal AI actions, and plugin output validation. Expose explicit commands, accepted events, state transitions, and render/query descriptions. Inject time, random seeds, and externally generated results; do not read wall-clock time or perform provider calls implicitly.
+
+Use `glam` at boundaries and isolate Rapier's mathematical types internally. Avoid exposing either Godot or backend SDK structures in core interfaces. Separate serializable domain state from runtime physics caches. Reconstruct caches with stable ordering. Version snapshots, rules, geometry algorithms, and content artifacts.
+
+### State management and multiplayer
+
+Own authentication, authorization, transport, durable event sequencing, snapshots, projection delivery, matchmaking/presence, and authoritative simulation hosting. Backend SDK details remain here. Local and remote authorities use the same game rules; local development must not require cloud services.
+
+Use SpacetimeDB as a candidate first remote implementation, not a decided requirement. Validate Rust module compatibility, state representation, scheduled ticks, subscription filtering, durability, restart behavior, deployment/licensing, and operating cost before adoption. A shared core must compile for its WASM environment; a native dynamic plugin runtime is not assumed available inside a database module.
+
+## 9. Events, replication, and CRDTs
+
+### Domain history and projections
+
+An accepted command validates authority, expected state, geometry, and inventory. The authority appends events and updates projections atomically. Events include event ID, stream ID, sequence, schema version, logical tick, actor, command/idempotency ID, causation/correlation, and ruleset/artifact references.
+
+Candidate events: `StrokeChunkAccepted`, `StrokeCompleted`, `ConstructionRecognized`, `ChalkConsumed`, `ChalklingBound`, `ArcDamaged`, `CircleBreached`, `VitalityChanged`, `AfflictionApplied`, `EncounterEnded`, and `RivalMemoryUpdated`. Names are provisional. Several events may belong to one command transaction. Preserve commands and canonical stroke data as required for simulation replay.
+
+SpacetimeDB's recovery commit log is not the domain event model. Its subscriptions deliver current synchronized views; they are not a substitute for durable catch-up of narrative/combat history. Explicit events and stream cursors support replay, workers, and consumers. Bound hot-table history with archival/checkpoint policies; validate before deleting or migrating records.
+
+Use per-encounter ordering rather than a global world sequence. Inventory and cross-encounter rewards need a transaction boundary that prevents double spending/claiming. Rejected inputs do not produce accepted gameplay effects. Retried command IDs return the existing result. External jobs use an outbox/job table and idempotent result application; do not claim exactly-once network delivery.
+
+### Replication
+
+Send bounded stroke chunks and interpreted geometry; do not replicate raw camera feeds or every hand joint at display frequency. Predict drawing locally, reconcile canonical strokes, interpolate remote entities, and show provisional resource changes. Authority timestamps/order inputs and bounds late-input policy. Do not let client clocks or arbitrary backdating determine hits.
+
+Subscriptions expose only relevant arena/public information and private owner views. Reconnect fetches a consistent snapshot/cursor and subsequent changes, with gap detection. Disconnect handling differs by solo training, campaign, and competitive mode; define grace periods and outcomes before PvP release.
+
+### CRDT scope
+
+Use convergent documents for collaborative construction notebooks, annotations, and non-authoritative planning. A potential stroke set uses stable IDs and explicit removal semantics. Choose a CRDT implementation only after specifying offline, deletion, history, and conflict requirements.
+
+Combat outcomes, HP, inventory spending, rewards, and irreversible afflictions require authoritative validation. A cooperative construction can merge editing intent, then submit a versioned snapshot for atomic validation and activation. Concurrent erasure and placement need declared combat ordering even if their planning document converges.
+
+### Co-location
+
+Session membership and shared spatial alignment are separate. Establish a common logical arena, calibrate each device's local-to-arena transform, and validate alignment using known reference points or supported shared anchors. Never assume anchors are interoperable across vendors. Track drift and invalidate/recalibrate bad mappings without moving authoritative chalk. Local-network authority is a later option requiring explicit trust and result-persistence policy; co-location initially may still use an online authority.
+
+## 10. WASM extensibility
+
+Support user-written and model-generated plugins for encounter logic, bounded chalkling behavior, lessons, and proposed rule extensions. Generation happens outside authoritative combat. Artifacts receive content hashes, API versions, provenance, capabilities, resource budgets, and compatibility metadata.
+
+Pipeline: generate/upload → build → inspect imports → validate schemas/capabilities → execute in isolation → run simulation/counterplay fixtures → approve for an allowed ruleset → activate at a declared boundary. Never execute generated native libraries or give plugins direct database mutation, camera, filesystem, or network access by default.
+
+The host exposes observations and bounded requests for legal actions/effects. Enforce fuel/instruction or time budgets, memory/output limits, deterministic host calls, and cancellation. A trap or timeout uses a declared fallback and records the outcome. Replay pins plugin bytes/hashes, accepted results, and runtime version as needed.
+
+Runtime selection remains open. Evaluate an interpreter for mobile/visionOS portability and a native runtime for servers; do not assume JIT availability or cross-runtime determinism. SpacetimeDB modules being WASM does not establish nested WASM execution. If necessary, execute plugins in a separate authority/worker and validate returned commands, or admit generated declarative behavior into the module. Client presentation plugins and authoritative rule plugins have distinct capabilities. Downloaded executable code needs platform-specific distribution review.
+
+## 11. Device matrix and technical evidence
+
+Research snapshot: 2026-12-10. Engine/runtime support is evidence for feasibility, not a completed game port. Select and pin an exact Godot/gdext/toolchain/vendor-plugin tuple during implementation.
+
+| Priority | Target | Integration plan | Proof required |
+| --- | --- | --- | --- |
+| 1 | Quest 3 | Godot Android OpenXR + vendor extensions | gdext package, hands, passthrough, surface stability, suspend/resume |
+| 1 | XREAL Aura / Android XR | Godot Android XR/OpenXR | device-specific joints/planes/anchors, rendering and thermal performance |
+| 2 | Steam Frame | Evaluate native Linux ARM64 and tethered PCVR | choose supported mode; input/tracking/scene capability audit |
+| 2 | Tethered display glasses | Host application plus capability-based display/input | exact model/runtime; tracked spatial or limited display mode |
+| 3 | Apple Vision Pro | Godot visionOS immersive integration | gdext toolchain, joint input, placement, plugin runtime/distribution |
+
+Godot reports Android XR and Steam Frame support; see [March XR update](https://godotengine.org/article/godot-xr-update-mar-2026/). Google documents [Aura and Android XR tooling](https://developer.android.com/blog/posts/build-android-xr-devices-tools) and [OpenXR capabilities](https://developer.android.com/develop/xr/openxr). Godot documents Vision Pro immersive rendering and hand input starting with 4.8; see [Vision Pro announcement](https://godotengine.org/article/godot-apple-vision-pro/) and [export guide](https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_visionos.html). These do not establish our gdext compatibility.
+
+Additional implementation references: [gdext](https://github.com/godot-rust/gdext), [Rapier determinism requirements](https://rapier.rs/docs/user_guides/rust/determinism/), [glam](https://docs.rs/glam/latest/glam/), [SpacetimeDB architecture](https://spacetimedb.com/docs/intro/key-architecture/), [reducers](https://spacetimedb.com/docs/functions/reducers/), [Rust SDK](https://spacetimedb.com/docs/clients/rust/), [Jev typed decisions](https://docs.typesafe.ai/introduction), [Apple distribution guidelines](https://developer.apple.com/app-store/review/guidelines/).
+
+The owner currently has an older Oculus device, exact model unknown. Quest 3 is the proposed first new test device; Aura should validate the glasses path within the first target tier. Do not assume older hardware exposes required tracking. No purchase has been made or authorized through this project.
+
+## 12. Verification, performance, and privacy
+
+Require headless fixtures for valid/invalid constructions, closure, bind relationships, local damage, breaches, repair, chalk exhaustion, and malformed strokes. Add properties for translation/rotation invariance within numeric tolerances and explicit scale behavior. Metamorphic tests must not erase intended size-dependent rules.
+
+Replay tests cover stable input ordering, recorded model results, snapshot restoration, schema/rules versions, and interrupted sessions. Rapier's default determinism is local; cross-target behavior needs documented feature settings, stable initialization/order, controlled math, and ARM64/x86/WASM fixtures. Do not promise bit-identical results from using a fixed timestep alone. Server authority plus snapshots/reconciliation remains the multiplayer baseline.
+
+Backend integration checks must exercise duplicate delivery, reconnect, authorization, double-spend prevention, stale AI results, and event/projection atomicity. Plugin tests cover forbidden imports, excessive execution, malformed output, traps, and fallback behavior.
+
+Hardware tests measure static fingertip noise, moving-stroke error, dropout frequency, end-to-end latency, anchor drift, readability, and comfort across representative lighting/surfaces. Record device/runtime versions. Proposed targets: stable native XR frame cadence, local visible stroke update within one rendered frame after input receipt, and no unexplained joins across tracking loss. Establish numeric drawing tolerances from measurements before using them to score skill. Profile thermal behavior and crowded chalkling scenes.
+
+Retain local normalized pose samples only as needed; uploaded diagnostic traces require explicit collection controls. Raw camera footage, room meshes, precise location, and voice are sensitive and are not default model context. Keep world/arena identifiers separate from precise location. Define retention, deletion, reporting/blocking, and generated-content review before public multiplayer. Test telemetry must not expose credentials or other players' private histories.
+
+## 13. Delivery milestones and exit criteria
+
+1. **Architecture and hardware spike:** minimal Rust workspace and Godot scene; desktop pose replay and target-device gdext export; tracked fingertip draws on a stable plane. Record coordinate, capability, latency, and dropout findings. Engine choice is settled, but failed support paths require adapter investigation.
+2. **Geometry combat laboratory:** validated circle analysis, visible local resistance/damage, repairs, chalk consumption, waves, one chalkling, and deterministic scripted opponent. Exit when replay explains a localized breach and supplies cannot be duplicated.
+3. **Persistent AI rival vertical slice:** one rival, live model dialogue and meaningful tactical decisions, durable history, rematches, progression, offline/failure fallback. Add learned-model planning experiments with explicit baselines; full generative combat intelligence is iterative research, not an assumed capability.
+4. **Remote authority and co-located PvP:** benchmark/adopt or replace SpacetimeDB; two target devices share aligned arena state, reconnect correctly, and resolve hits/resources consistently. Rules and artifacts pinned for the match.
+5. **Cooperative expedition:** preparation/crafting, one wild encounter with readable counters, shared construction, safe-area recovery, and bounded afflictions. Validate resource economy and defeat behavior.
+6. **Generative extension workshop and wider targets:** user/model plugins, evaluated discoveries, richer world/map, Steam/display-glasses coverage, then Vision Pro coverage. Expand earlier if platform findings warrant it without blocking the first tier.
+
+## 14. Open decisions and change discipline
+
+- Exact source constructions, wave semantics, geometric strength functions, and canonical size effects.
+- Surface engagement gesture, default scale, erasure, assistance and competitive classification.
+- Chalk recipes, costs, buffs/tradeoffs, depletion/refunds, carrying limits, and crafting.
+- Duel win conditions versus expedition HP damage and defeat/recovery policy.
+- Permanent afflictions and their consent, reversibility, and multiplayer treatment.
+- SpacetimeDB adoption, sharding, authoritative tick/subscription rates, and history archival.
+- WASM runtime/API, nested-runtime feasibility, and allowed plugin activation boundaries.
+- Godot/gdext versions and per-device capability baselines.
+- Models/providers, inference hosting, budget thresholds, and learned-world-model training strategy.
+- Geographic world scope, phone companion scope, distribution rights, and business model.
+
+Resolve routine implementation choices autonomously within the decided boundaries. Record consequential choices here with rationale and evidence. Do not present proposed values, research results, platform support, or gameplay content as implemented until verified.

@@ -1,48 +1,53 @@
-## Rithmatics
+# Rithmatics
 
-A game, written in Rust, bringing to life the Rithmatics magic system
-and dueling format from Brandon Sanderson's novel *The Rithmatist*.
+A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-### Architecture and Philosophy
+**Status: design phase.** The new Rust workspace and Godot client have not been implemented. `old/` contains an obsolete, broken prototype; it is not the foundation or a supported build path.
 
-Let's experiment with using:
+## Start here
 
-* The [Godot game engine](https://godotengine.org/) via its [rust bindings](https://godot-rust.github.io/)
-* A custom Event Store built atop [Sled](https://crates.io/crates/sled) for event storage
-* [CloudEvents](https://cloudevents.io/) via its [rust-sdk](https://crates.io/crates/cloudevents) as our event format
-* An ECS system for storing Read Models, either [Legion](https://github.com/amethyst/legion) or [Specs](https://github.com/amethyst/specs)
-* A re-frame-like CQRS+ES architecture, with view rendering and event
-  origination at the edge in Godot, and everything else in Rust
+- [DESIGN.md](DESIGN.md) is the authoritative game and technical design. It distinguishes decisions, proposals, and unresolved questions.
+- [AGENTS.md](AGENTS.md) gives instructions for agent development sessions.
 
-### Usage
+## Core ideas
 
-This project uses a Makefile for building, testing, etc.
+- Circle integrity comes from geometric analysis and damage to specific parts of the defense.
+- Chalk supply is the magic resource. Buy or craft supplies before venturing beyond safe areas; formulations may carry tactical tradeoffs.
+- Player HP is separate from chalk and circle integrity.
+- Freehand drawing is a skill; tracking noise and tracking loss must be handled explicitly.
+- Real models drive dialogue, memories, decisions, planning, art, and evaluated new combinations of the rules.
+- Begin with one persistent AI rival, then add co-located PvP and cooperative wild-chalkling encounters.
 
-To install all dependencies (only tested on Mac OS!):
+## Technical direction
 
-``` bash
-make bootstrap
-```
+Godot 4 with godot-rust (`gdext`), organized into three layers:
 
-To test, build, etc. the Rust library that comprises the heart of the game:
+| Layer | Owns |
+| --- | --- |
+| Engine adapter | XR/platform input normalization, Godot lifecycle, scene updates, presentation |
+| Pure Rust game core | Geometry, `glam` math, `rapier3d` physics, rules, state transitions, AI/plugin contracts |
+| State and multiplayer | Local/remote authority, persistence, events, synchronization, external workers |
 
-``` bash
-make clean
-make test
-make bench
-make dev # debug build
-make lib # release build
-```
+The core has zero engine or backend SDK dependencies. SpacetimeDB is a candidate remote backend. Domain events support replay and persistent relationships; CRDTs support collaborative planning/editing where appropriate. WASM plugins are planned for user and model-generated extensibility; runtime selection remains open.
 
-The project also uses the Godot game engine as its runtime environment.  To interact with Godot:
+Targets, in order:
 
-``` bash
-make editor # runs the Godot editor for this project
-make debug  # runs the game in debug mode
-make run    # runs the game
-make build  # or just `make`, the default, builds the game and exports it in the given FORMAT (defaults to Linux/X11)
-```
+1. Android XR/XREAL Aura and Quest/Quest 3.
+2. Steam Frame and tethered display glasses, with capabilities checked per device.
+3. Apple Vision Pro through the Godot visionOS path.
 
-#### Configuring Godot
+Platform APIs differ. OpenXR support alone does not guarantee hand joints, planes, anchors, scene meshes, or a working gdext export. See the device matrix in DESIGN.md.
 
-You'll need to download and install the Godot Export Templates.
+## Development
+
+There are currently no supported root build, run, or test commands. Do not use the old prototype's Makefile or dependency versions to bootstrap the new application.
+
+The first implementation milestone establishes the Rust workspace, pins a compatible Godot/gdext/toolchain tuple, and implements a minimal drawing scene with desktop pose replay and target-device export. At that point, document exact prerequisites, build/test commands, extension installation, and device launch steps here.
+
+Develop headless geometry and state transitions independently of headset availability. Use recorded pose traces and canonical stroke fixtures. Keep Godot and backend concerns in their adapters. Validate localized breaches, chalk accounting, replay, and failure behavior before expanding content.
+
+When contributing, update DESIGN.md for consequential design changes and keep this guide aligned. Report what was implemented, what was verified, and what still needs hardware or external services. Do not commit credentials, room scans, private player data, or generated build artifacts.
+
+## Project and source material
+
+This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
