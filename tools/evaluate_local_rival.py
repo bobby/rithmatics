@@ -31,6 +31,22 @@ def api(path, body=None):
     return json.loads(raw)
 
 
+def run_realtime(command, env, timeout=70):
+    """Own the entire process group through normal exit, failure, timeout and interruption."""
+    with subprocess.Popen(command, env=env, start_new_session=True) as process:
+        try:
+            code = process.wait(timeout=timeout)
+            if code:
+                raise subprocess.CalledProcessError(code, process.args)
+        finally:
+            # This also catches a worker orphaned by an abnormal driver exit.
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+
+
 tags = api('/api/tags')['models']
 tag = next((m for m in tags if m.get('name') == args.model), None)
 if tag is None or tag.get('size', 0) <= 0 or ':cloud' in args.model:
@@ -69,19 +85,7 @@ try:
         report['latency_scope'] = 'wall time to scheduled action, including worker polling and authority persistence'
         report['logical_clock'] = 'advances with monotonic wall time during tactical inference; pauses only for post-action dialogue'
         try:
-            # A timeout must terminate the worker descendant too, not leave a watch process behind.
-            with subprocess.Popen([str(driver), str(args.output), str(worker)], env=env, start_new_session=True) as process:
-                try:
-                    code = process.wait(timeout=70)
-                except subprocess.TimeoutExpired:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    process.wait()
-                    raise
-                if code:
-                    raise subprocess.CalledProcessError(code, process.args)
+            run_realtime([str(driver), str(args.output), str(worker)], env)
         finally:
             evidence = args.output / 'realtime.json'
             if evidence.exists():
@@ -115,6 +119,9 @@ try:
             subprocess.run([str(driver), 'apply', str(args.output), pattern], check=True)
             report['cases'].append(json.loads((args.output / f'{pattern}.json').read_text()))
     report['status'] = 'accepted_and_replayed'
+except KeyboardInterrupt:
+    report['status'] = 'interrupted'
+    raise
 except Exception as error:
     report['status'] = 'failed'
     report['error_type'] = type(error).__name__

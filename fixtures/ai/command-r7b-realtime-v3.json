@@ -1,0 +1,474 @@
+{
+  "model": "command-r7b:latest",
+  "model_digest": "ff4e9696ef9f19b62e3f7d7261c95dcc9bb15a7c0398493366d851119fe2e1ef",
+  "source_commit": "e80e2511a3f4041f10ad25dfa14f4f38add16684",
+  "source_dirty": false,
+  "latency_scope": "wall time to scheduled action, including worker polling and authority persistence",
+  "logical_clock": "advances with monotonic wall time during tactical inference; pauses only for post-action dialogue",
+  "cases": [
+    {
+      "accepted": [
+        {
+          "job": {
+            "id": 7,
+            "kind": "Tactic",
+            "observation": {
+              "encounter": 1,
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "memory": {
+                "braced_encounters": 0,
+                "encounters": 0,
+                "last_breached_arc": null,
+                "player_wins": 0
+              },
+              "player_weak_arc": 5,
+              "revision": 6,
+              "tick": 0,
+              "visible_braces": 0,
+              "visible_player_scouts": 0
+            },
+            "prompt_version": "sera-v3",
+            "scheduled_tick": 180
+          },
+          "result": {
+            "context_revision": 6,
+            "input_tokens": 541,
+            "job_id": 7,
+            "model": "command-r7b:latest",
+            "output": {
+              "Tactic": {
+                "tactic": "ProbeWeakArc"
+              }
+            },
+            "output_tokens": 14,
+            "prompt_version": "sera-v3",
+            "response_hash": "59e1e8700a96cfa4a5005b86013c473af7e358d396604f56fc102c94289cbd38"
+          },
+          "request": {
+            "max_tokens": 32,
+            "messages": [
+              {
+                "content": "You are Sera. Counter the visible defense using one legal tactic. ProbeWeakArc tests exposed weak geometry with a wave. PressureBrace avoids supported arcs in a braced defense; without braces it has no targeting advantage over a probe. SendChalkling sends a moving biting scout that enemy guards can intercept. Use only observed facts. Return JSON: {\"tactic\": one legal tactic}.",
+                "role": "system"
+              },
+              {
+                "content": "Observed player facts: 0 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. No other past events are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling].",
+                "role": "user"
+              }
+            ],
+            "model": "command-r7b:latest",
+            "response_format": {
+              "json_schema": {
+                "name": "rival_tactic",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "tactic": {
+                      "enum": [
+                        "ProbeWeakArc",
+                        "PressureBrace",
+                        "SendChalkling"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "tactic"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "temperature": 0
+          }
+        },
+        {
+          "job": {
+            "id": 39,
+            "kind": "Dialogue",
+            "observation": {
+              "encounter": 1,
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "memory": {
+                "braced_encounters": 0,
+                "encounters": 0,
+                "last_breached_arc": null,
+                "player_wins": 0
+              },
+              "player_weak_arc": 5,
+              "revision": 38,
+              "tick": 183,
+              "visible_braces": 0,
+              "visible_player_scouts": 0
+            },
+            "prompt_version": "sera-v3"
+          },
+          "result": {
+            "context_revision": 38,
+            "input_tokens": 535,
+            "job_id": 39,
+            "model": "command-r7b:latest",
+            "output": {
+              "Dialogue": {
+                "text": "You have 0 visible braces in this circle. Focus on the weak circle arc. Draw a straight diameter brace across the circle center to strengthen your position."
+              }
+            },
+            "output_tokens": 47,
+            "prompt_version": "sera-v3",
+            "response_hash": "e7864b70bbe9d929c5491f05ec01d090d99f9cb8b7cfa834c1961789d2245549"
+          },
+          "request": {
+            "max_tokens": 96,
+            "messages": [
+              {
+                "content": "Speak as Sera TO the human player. Select one exact observation from the allowed factual sentences. Add one short original practical lesson, at most 240 characters. Lessons may advise tracing the weak arc in repair mode or drawing a straight diameter brace across the circle center. Use I for yourself and you for the player. No invented rules, past events, habits, rewards, injuries or secret supplies. Return JSON with observation and lesson only.",
+                "role": "system"
+              },
+              {
+                "content": "Observed player facts: 0 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. No other past events are known.",
+                "role": "user"
+              }
+            ],
+            "model": "command-r7b:latest",
+            "response_format": {
+              "json_schema": {
+                "name": "grounded_dialogue",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "lesson": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "observation": {
+                      "enum": [
+                        "You have 0 visible braces in this circle.",
+                        "We have completed 0 duels together.",
+                        "Your weakest visible arc is 5."
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "observation",
+                    "lesson"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "temperature": 0.2
+          }
+        }
+      ],
+      "ai_requests": 2,
+      "attack_tick": 183,
+      "dialogue": "You have 0 visible braces in this circle. Focus on the weak circle arc. Draw a straight diameter brace across the circle center to strengthen your position.",
+      "due_tick": 180,
+      "elapsed_seconds": 3.090750833,
+      "fallback": false,
+      "memory": {
+        "braced_encounters": 0,
+        "encounters": 0,
+        "last_breached_arc": null,
+        "player_wins": 0
+      },
+      "pattern": "plain",
+      "queued_job": {
+        "id": 7,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 6,
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v3",
+        "scheduled_tick": 180
+      },
+      "ready_seen_tick": 146,
+      "replay_matches": true
+    },
+    {
+      "accepted": [
+        {
+          "job": {
+            "id": 56,
+            "kind": "Tactic",
+            "observation": {
+              "encounter": 2,
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "memory": {
+                "braced_encounters": 0,
+                "encounters": 1,
+                "last_breached_arc": null,
+                "player_wins": 0
+              },
+              "player_weak_arc": 5,
+              "revision": 55,
+              "tick": 0,
+              "visible_braces": 1,
+              "visible_player_scouts": 0
+            },
+            "prompt_version": "sera-v3",
+            "scheduled_tick": 180
+          },
+          "result": {
+            "context_revision": 55,
+            "input_tokens": 541,
+            "job_id": 56,
+            "model": "command-r7b:latest",
+            "output": {
+              "Tactic": {
+                "tactic": "PressureBrace"
+              }
+            },
+            "output_tokens": 13,
+            "prompt_version": "sera-v3",
+            "response_hash": "7cd29357d884815586c6e9d044d2cd073d4ed5fc08b449445eeaf1e0e172dc13"
+          },
+          "request": {
+            "max_tokens": 32,
+            "messages": [
+              {
+                "content": "You are Sera. Counter the visible defense using one legal tactic. ProbeWeakArc tests exposed weak geometry with a wave. PressureBrace avoids supported arcs in a braced defense; without braces it has no targeting advantage over a probe. SendChalkling sends a moving biting scout that enemy guards can intercept. Use only observed facts. Return JSON: {\"tactic\": one legal tactic}.",
+                "role": "system"
+              },
+              {
+                "content": "Observed player facts: 1 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 1; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. No other past events are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling].",
+                "role": "user"
+              }
+            ],
+            "model": "command-r7b:latest",
+            "response_format": {
+              "json_schema": {
+                "name": "rival_tactic",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "tactic": {
+                      "enum": [
+                        "ProbeWeakArc",
+                        "PressureBrace",
+                        "SendChalkling"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "tactic"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "temperature": 0
+          }
+        },
+        {
+          "job": {
+            "id": 88,
+            "kind": "Dialogue",
+            "observation": {
+              "encounter": 2,
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "memory": {
+                "braced_encounters": 0,
+                "encounters": 1,
+                "last_breached_arc": null,
+                "player_wins": 0
+              },
+              "player_weak_arc": 5,
+              "revision": 87,
+              "tick": 184,
+              "visible_braces": 1,
+              "visible_player_scouts": 0
+            },
+            "prompt_version": "sera-v3"
+          },
+          "result": {
+            "context_revision": 87,
+            "input_tokens": 535,
+            "job_id": 88,
+            "model": "command-r7b:latest",
+            "output": {
+              "Dialogue": {
+                "text": "You have 1 visible braces in this circle. Focus on the weak arc and brace it with a straight line. This will help secure your position and potentially win duels."
+              }
+            },
+            "output_tokens": 50,
+            "prompt_version": "sera-v3",
+            "response_hash": "603bdfb5a552326c73be873e36d9e63da0fd17028b8eda94b32513097a5c1d30"
+          },
+          "request": {
+            "max_tokens": 96,
+            "messages": [
+              {
+                "content": "Speak as Sera TO the human player. Select one exact observation from the allowed factual sentences. Add one short original practical lesson, at most 240 characters. Lessons may advise tracing the weak arc in repair mode or drawing a straight diameter brace across the circle center. Use I for yourself and you for the player. No invented rules, past events, habits, rewards, injuries or secret supplies. Return JSON with observation and lesson only.",
+                "role": "system"
+              },
+              {
+                "content": "Observed player facts: 1 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 1; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. No other past events are known.",
+                "role": "user"
+              }
+            ],
+            "model": "command-r7b:latest",
+            "response_format": {
+              "json_schema": {
+                "name": "grounded_dialogue",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "lesson": {
+                      "maxLength": 240,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "observation": {
+                      "enum": [
+                        "You have 1 visible braces in this circle.",
+                        "We have completed 1 duels together.",
+                        "Your weakest visible arc is 5."
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "observation",
+                    "lesson"
+                  ],
+                  "type": "object"
+                },
+                "strict": true
+              },
+              "type": "json_schema"
+            },
+            "temperature": 0.2
+          }
+        }
+      ],
+      "ai_requests": 2,
+      "attack_tick": 184,
+      "dialogue": "You have 1 visible braces in this circle. Focus on the weak arc and brace it with a straight line. This will help secure your position and potentially win duels.",
+      "due_tick": 180,
+      "elapsed_seconds": 3.111761208,
+      "fallback": false,
+      "memory": {
+        "braced_encounters": 0,
+        "encounters": 1,
+        "last_breached_arc": null,
+        "player_wins": 0
+      },
+      "pattern": "braced",
+      "queued_job": {
+        "id": 56,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 2,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 55,
+          "tick": 0,
+          "visible_braces": 1,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v3",
+        "scheduled_tick": 180
+      },
+      "ready_seen_tick": 134,
+      "replay_matches": true
+    },
+    {
+      "accepted": [],
+      "ai_requests": 1,
+      "attack_tick": 300,
+      "dialogue": "Model dialogue appears here when a separate worker is enabled.",
+      "due_tick": 180,
+      "elapsed_seconds": 5.050532833,
+      "fallback": true,
+      "memory": {
+        "braced_encounters": 1,
+        "encounters": 2,
+        "last_breached_arc": null,
+        "player_wins": 0
+      },
+      "pattern": "unavailable",
+      "queued_job": {
+        "id": 100,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 3,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 1,
+            "encounters": 2,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 99,
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v3",
+        "scheduled_tick": 180
+      },
+      "ready_seen_tick": null,
+      "replay_matches": true
+    }
+  ],
+  "job_timings": [],
+  "warmup_seconds": 0.2927,
+  "status": "accepted_and_replayed"
+}

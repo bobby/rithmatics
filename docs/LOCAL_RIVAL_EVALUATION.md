@@ -51,4 +51,18 @@ python3 tools/evaluate_local_rival.py --realtime --output /tmp/rithmatics-rival-
 
 This POSIX-only mode runs a guarded worker process and advances the authority clock from monotonic wall time during tactical inference. It uses exactly the same scheduling policy and authority orchestration as the native client. Two encounters request actual local tactics, then pause for post-action dialogue; a third stops the worker and requires one fallback from one request. Requests/results, due/ready/action ticks, fallback status and restart equality are retained. One warmup and at most four successful-case game jobs are issued; the stopped-worker case makes no inference call. The frozen-clock mode above remains available for provider/grounding comparisons.
 
-A development probe accepted R7B tactics while the clock advanced and produced a bounded fallback after the worker stopped. Clean-commit measurements are recorded separately after the scheduling implementation is frozen. This does not prove headset frame cadence, arbitrary provider latency or quality across a campaign. Models remain outside damage authority and may fall back when observations change or requests miss the declared deadline.
+A development probe accepted R7B tactics while the clock advanced and produced a bounded fallback after the worker stopped. The clean-commit measurements below were recorded from `e80e251`; later edits only add the evidence and improve process cleanup on interruption. This does not prove headset frame cadence, arbitrary provider latency or quality across a campaign. Models remain outside damage authority and may fall back when observations change or requests miss the declared deadline.
+
+### Recorded scheduled run
+
+[Full R7B wall-clock artifact](../fixtures/ai/command-r7b-realtime-v3.json), clean source `e80e251`, same model digest as the frozen run:
+
+| Encounter | Result first observed ready | Attack due / actual tick | Wall time to action | Outcome |
+| --- | --- | --- | --- | --- |
+| Plain circle | 146 | 180 / 183 | 3.0908 s | Model ProbeWeakArc |
+| Braced rematch | 134 | 180 / 184 | 3.1118 s | Model PressureBrace |
+| Worker stopped | No result | 180 / 300 | 5.0505 s | One baseline fallback from one request |
+
+Ready results were held before their due turn. The two real model choices executed while the tactical clock advanced, rather than being accepted only with a frozen simulation. Each successful encounter also accepted a real post-action dialogue result while paused. The four game requests used 2,276 tokens; warmup is excluded. All three journal restarts reproduced the resulting state.
+
+These measurements establish local headless runtime participation and the stopped-worker fallback on this machine. They do not establish headset frame timing, multi-user network behavior, arbitrary model latency or broad lesson quality. The generated braced lesson is loosely phrased; the exact observed brace-count sentence remains validated separately. A standalone process-lifecycle check confirmed that normal exit, timeout and Ctrl-C terminate the evaluator's owned driver/worker process group, including orphaned descendants. No model calls are needed for that cleanup check.
