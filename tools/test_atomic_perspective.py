@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -158,6 +159,33 @@ class PerspectiveTests(unittest.TestCase):
         self.assertEqual(retained['status'], 'interrupted_no_resume')
         with self.assertRaises(FileExistsError):
             evaluator.execute(self.plan, self.manifest, self.tools, ledger, {}, report())
+
+    def test_worker_replacement_is_rejected_or_isolated_from_execution(self):
+        tools = {name: dict(value) for name, value in self.tools.items()}
+        source = self.root / 'mutable-worker'
+        shutil.copyfile(tools['atomic_review_once']['path'], source)
+        tools['atomic_review_once']['path'] = str(source)
+        source.write_bytes(b'changed after preflight')
+        with self.assertRaises(ValueError):
+            evaluator.execute(self.plan, self.manifest, tools, self.ledger('changed-worker'), {}, report())
+        shutil.copyfile(self.tools['atomic_review_once']['path'], source)
+        captured = []
+        original_run = subprocess.run
+
+        def replaced_after_copy(command, **kwargs):
+            # A concurrent build can replace the original Cargo artifact after the copy.
+            source.write_bytes(b'new build bytes')
+            captured.append(Path(command[0]))
+            return original_run(command, **kwargs)
+
+        with MockProvider(self.manifest, 'outage') as provider:
+            ledger = self.ledger('pinned-worker')
+            with patch('evaluate_atomic_perspective.subprocess.run', side_effect=replaced_after_copy):
+                outcome = evaluator.execute(self.plan, self.manifest, tools, ledger, provider.env(), report())
+            self.assertEqual(outcome['request_reservations'], 1)
+            self.assertEqual(len(provider.requests), 1)
+            self.assertEqual(captured, [ledger / 'atomic_review_once'])
+            self.assertEqual(evaluator.sha(captured[0].read_bytes()), tools['atomic_review_once']['sha256'])
 
     def test_outage_and_model_mismatch_stop_after_one_attempt(self):
         for mode in ['outage', 'wrong_model']:

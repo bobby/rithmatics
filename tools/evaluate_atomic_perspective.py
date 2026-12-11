@@ -153,6 +153,12 @@ def execute(plan, manifest, tools, ledger, env, report):
         raise ValueError('Expected exactly25 unique frozen cases')
     create_ledger(ledger)
     save_new(ledger / 'allowance.json', json.dumps({'manifest_sha256': MANIFEST_SHA, 'limit': LIMIT, 'retries': 0}).encode())
+    worker_bytes = Path(tools['atomic_review_once']['path']).read_bytes()
+    if sha(worker_bytes) != tools['atomic_review_once']['sha256']:
+        raise ValueError('Worker changed after preflight; allowance remains claimed')
+    worker_path = ledger / 'atomic_review_once'
+    save_new(worker_path, worker_bytes)
+    worker_path.chmod(0o500)
     report['status'] = 'running'
     try:
         for index, (case, job_bytes) in enumerate(plan):
@@ -171,7 +177,7 @@ def execute(plan, manifest, tools, ledger, env, report):
             save_report(ledger / 'report.json', report)
             started = time.monotonic()
             try:
-                worker = subprocess.run([tools['atomic_review_once']['path'], str(directory)], env=env,
+                worker = subprocess.run([str(worker_path), str(directory)], env=env,
                                         capture_output=True, timeout=20)
                 save_new(directory / 'worker.log', worker.stdout + worker.stderr)
                 budget = json.loads((directory / 'budget.json').read_text())
@@ -226,6 +232,8 @@ def main():
               'manifest_sha256': MANIFEST_SHA, 'host_target': host, 'tools': tools,
               'driver_sha256': sha(Path(__file__).read_bytes()),
               'request_reservations': 0, 'max_physical_requests': LIMIT, 'questions_per_request': 4,
+              'validated_cases': len(plan),
+              'allowance_scope': 'One designated checkout; other worktrees/clones do not share this local ledger.',
               'retries': 0, 'cases': [], 'status': 'preflight_passed',
               'scope': 'Frozen development diagnostics only; shadow policy is report-only. No game commands or model promotion.'}
     if args.live:
