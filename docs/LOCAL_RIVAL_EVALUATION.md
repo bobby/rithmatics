@@ -42,3 +42,13 @@ R7B used 2,265 game-request tokens; Phi used 813. Warmup is excluded from those 
 R7B demonstrated context-dependent tactic variation in this small sample and produced useful brace advice. Its tactical jobs exceeded the current two-second client fallback deadline, so successful frozen-tick acceptance does **not** establish realtime rival participation. Phi met that timing in this sample but repeated its tactic; its braced lesson said “practicing with the player bracing you,” which is awkward and not a useful supported construction instruction. Neither model is selected as the completed demo's default.
 
 Both models referenced current brace counts accurately through the constrained fact slot. Neither selected the completed-duel fact, so these runs establish persisted context and accepted-result replay, not convincing narrative memory/adaptation. V3 does not eliminate semantic errors in the generated lesson. Next steps are background decision scheduling/deadline evaluation, a broader pattern/lesson rubric, and progression grounded in accepted outcomes. Headset behavior, hosted provider failure/cost and Jev quality remain unmeasured.
+
+## Wall-clock scheduling evaluation
+
+```sh
+python3 tools/evaluate_local_rival.py --realtime --output /tmp/rithmatics-rival-realtime
+```
+
+This POSIX-only mode runs a guarded worker process and advances the authority clock from monotonic wall time during tactical inference. It uses exactly the same scheduling policy and authority orchestration as the native client. Two encounters request actual local tactics, then pause for post-action dialogue; a third stops the worker and requires one fallback from one request. Requests/results, due/ready/action ticks, fallback status and restart equality are retained. One warmup and at most four successful-case game jobs are issued; the stopped-worker case makes no inference call. The frozen-clock mode above remains available for provider/grounding comparisons.
+
+A development probe accepted R7B tactics while the clock advanced and produced a bounded fallback after the worker stopped. Clean-commit measurements are recorded separately after the scheduling implementation is frozen. This does not prove headset frame cadence, arbitrary provider latency or quality across a campaign. Models remain outside damage authority and may fall back when observations change or requests miss the declared deadline.

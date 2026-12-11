@@ -184,6 +184,16 @@ impl LocalAuthority {
             }
             let result_path = spool.join(format!("{}.result.json", job.id));
             if result_path.exists() {
+                // Ready scheduled proposals wait for their pinned turn (and a resumed clock).
+                // A changed/ended turn is not held: completion will reject and retire it.
+                if job
+                    .scheduled_tick
+                    .is_some_and(|due| due == self.state.next_rival_tick)
+                    && self.state.phase == Phase::Dueling
+                    && (self.state.paused || self.state.tick < self.state.next_rival_tick)
+                {
+                    continue;
+                }
                 let mut bytes = Vec::new();
                 File::open(&result_path)?
                     .take(65_537)
@@ -298,6 +308,24 @@ impl LocalAuthority {
         }
         self.journal = journal;
         Ok(events)
+    }
+
+    /// Shared orchestration for native clients and headless real-time evaluation.
+    /// Retiring a failed job may be followed by one fallback action in the same poll.
+    pub fn drive_rival(&mut self, models: bool) -> Result<Vec<Event>, StoreError> {
+        let mut accepted = Vec::new();
+        for _ in 0..2 {
+            let Some((actor, command)) = game_core::ai::next_rival_command(&self.state, models)
+            else {
+                break;
+            };
+            let retiring = matches!(command, Command::ExpireAi { .. });
+            accepted.extend(self.command(actor, command)?);
+            if !retiring {
+                break;
+            }
+        }
+        Ok(accepted)
     }
 
     pub fn command(&mut self, actor: Actor, command: Command) -> Result<Vec<Event>, StoreError> {

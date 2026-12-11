@@ -78,6 +78,10 @@ pub enum Command {
         kind: JobKind,
         prompt_version: String,
     },
+    QueueTactic {
+        due_tick: u64,
+        prompt_version: String,
+    },
     CompleteAi {
         result: ModelResult,
     },
@@ -162,6 +166,8 @@ pub struct State {
     pub next_rival_tick: u64,
     pub next_projectile_id: u64,
     pub pending_ai: Vec<AiJob>,
+    #[serde(default)]
+    pub ai_failed_turn: Option<u64>,
     pub ai_jobs_requested: u32,
     pub dialogue: String,
 }
@@ -202,6 +208,7 @@ impl Default for State {
             next_rival_tick: 180,
             next_projectile_id: 1,
             pending_ai: Vec::new(),
+            ai_failed_turn: None,
             ai_jobs_requested: 0,
             dialogue: "Model dialogue appears here when a separate worker is enabled.".into(),
         }
@@ -364,6 +371,7 @@ impl State {
                     | Command::SetPaused { .. }
                     | Command::QueueAi { .. }
                     | Command::QueueAiVersioned { .. }
+                    | Command::QueueTactic { .. }
                     | Command::CompleteAi { .. }
                     | Command::ExpireAi { .. }
             ) | (Actor::Rival, Command::RivalPlan { .. })
@@ -439,37 +447,13 @@ impl State {
                     Command::QueueAiVersioned { prompt_version, .. } => prompt_version.as_str(),
                     _ => PROMPT_VERSION,
                 };
-                if ![PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&prompt_version) {
-                    return Err(CommandError::Invalid(
-                        "unsupported AI prompt version".into(),
-                    ));
-                }
-                if self.ai_jobs_requested >= 16 {
-                    return Err(CommandError::Invalid(
-                        "encounter AI request cap reached".into(),
-                    ));
-                }
-                if self.pending_ai.iter().any(|j| j.kind == *kind) {
-                    return Ok(Vec::new());
-                }
-                if *kind == JobKind::Tactic
-                    && (self.phase != Phase::Dueling
-                        || self.paused
-                        || self.tick < self.next_rival_tick)
-                {
-                    return Err(CommandError::WrongPhase);
-                }
-                if *kind == JobKind::Tactic && self.rival.chalk < 600 {
-                    return Err(CommandError::NoChalk);
-                }
-                tx.emit(Event::AiRequested {
-                    job: AiJob {
-                        id: self.revision + 1,
-                        kind: *kind,
-                        prompt_version: prompt_version.into(),
-                        observation: self.rival_observation(),
-                    },
-                });
+                tx.queue_ai(*kind, prompt_version, None)?;
+            }
+            Command::QueueTactic {
+                due_tick,
+                prompt_version,
+            } => {
+                tx.queue_ai(JobKind::Tactic, prompt_version, Some(*due_tick))?;
             }
             Command::CompleteAi { result } => {
                 let job = self
@@ -487,7 +471,18 @@ impl State {
                     if self.phase != Phase::Dueling
                         || self.paused
                         || self.tick < self.next_rival_tick
-                        || self.tick.saturating_sub(job.observation.tick) > 180
+                        || job
+                            .scheduled_tick
+                            .is_some_and(|tick| tick != self.next_rival_tick)
+                        || job
+                            .scheduled_tick
+                            .is_some_and(|due| self.tick > due.saturating_add(TACTIC_GRACE_TICKS))
+                        || self.tick.saturating_sub(job.observation.tick)
+                            > if job.scheduled_tick.is_some() {
+                                SCHEDULED_CONTEXT_MAX_AGE_TICKS
+                            } else {
+                                180
+                            }
                         || self.rival_observation().player_weak_arc
                             != job.observation.player_weak_arc
                         || self.braces != job.observation.visible_braces
@@ -642,6 +637,13 @@ impl State {
                 }
             }
             Event::AiExpired { job_id } => {
+                if let Some(job) = self
+                    .pending_ai
+                    .iter()
+                    .find(|j| j.id == *job_id && j.kind == JobKind::Tactic)
+                {
+                    self.ai_failed_turn = Some(job.scheduled_tick.unwrap_or(self.next_rival_tick));
+                }
                 if self
                     .pending_ai
                     .iter()
@@ -682,7 +684,10 @@ impl State {
                     defense.repair(*arc, *material);
                 }
             }
-            Event::RivalScheduled { tick } => self.next_rival_tick = *tick,
+            Event::RivalScheduled { tick } => {
+                self.next_rival_tick = *tick;
+                self.ai_failed_turn = None;
+            }
             Event::EncounterEnded {
                 player_won,
                 breached_arc,
@@ -771,6 +776,59 @@ pub struct RivalObservation {
 }
 
 impl Transaction {
+    fn queue_ai(
+        &mut self,
+        kind: JobKind,
+        prompt_version: &str,
+        scheduled_tick: Option<u64>,
+    ) -> Result<(), CommandError> {
+        if ![PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&prompt_version) {
+            return Err(CommandError::Invalid(
+                "unsupported AI prompt version".into(),
+            ));
+        }
+        if self.state.ai_jobs_requested >= 16 {
+            return Err(CommandError::Invalid(
+                "encounter AI request cap reached".into(),
+            ));
+        }
+        if self.state.pending_ai.iter().any(|j| j.kind == kind) {
+            return Ok(());
+        }
+        if kind == JobKind::Tactic {
+            let too_early = match scheduled_tick {
+                Some(due) => {
+                    if due != self.state.next_rival_tick
+                        || self.state.tick >= due.saturating_add(TACTIC_GRACE_TICKS)
+                        || self.state.ai_failed_turn == Some(due)
+                    {
+                        return Err(CommandError::Invalid(
+                            "tactical turn is obsolete, expired or already failed".into(),
+                        ));
+                    }
+                    self.state.tick.saturating_add(TACTIC_LOOKAHEAD_TICKS) < due
+                }
+                None => self.state.tick < self.state.next_rival_tick,
+            };
+            if self.state.phase != Phase::Dueling || self.state.paused || too_early {
+                return Err(CommandError::WrongPhase);
+            }
+            if self.state.rival.chalk < 600 {
+                return Err(CommandError::NoChalk);
+            }
+        }
+        self.emit(Event::AiRequested {
+            job: AiJob {
+                id: self.state.revision + 1,
+                kind,
+                prompt_version: prompt_version.into(),
+                scheduled_tick,
+                observation: self.state.rival_observation(),
+            },
+        });
+        Ok(())
+    }
+
     fn stroke_chunk(
         &mut self,
         stroke_id: u64,

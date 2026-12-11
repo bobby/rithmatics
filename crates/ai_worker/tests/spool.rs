@@ -45,6 +45,7 @@ fn queue(path: &Path, id: u64) {
         id,
         kind: JobKind::Dialogue,
         prompt_version: PROMPT_VERSION.into(),
+        scheduled_tick: None,
         observation: State::default().rival_observation(),
     };
     fs::write(

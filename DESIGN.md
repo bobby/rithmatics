@@ -147,7 +147,7 @@ Generated creatures must pass validity, solvability, resource-budget, and counte
 | Art model | Chalkling appearances, motifs, visual studies | Cached asset with provenance and fixed gameplay footprint |
 | Deterministic simulation | Evaluate legal actions, geometry, damage, resources, outcomes | Authoritative events |
 
-Models are genuine gameplay participants. A behavior-tree fallback keeps encounters available during failures, but is not the long-term replacement for model-driven opponents. Cloud inference runs outside the render loop and authoritative transaction. Decision cadence is independently budgeted; no provider latency is assumed to meet a combat tick.
+Models are genuine gameplay participants. A behavior-tree fallback keeps encounters available during failures, but is not the long-term replacement for model-driven opponents. The demo schedules tactical jobs up to 180 logical ticks before their pinned attack turn. Ready results wait until due time; they cannot execute early. The authority rejects a changed turn, changed visible construction, or a result past the 120-tick grace window. A durable per-turn failure marker prevents repeated requests from extending the same turn indefinitely. Core policy and local-authority orchestration are shared by Godot and wall-clock evaluation, with the clock advancing independently of inference. Legacy unscheduled commands retain their original validation/replay behavior. Cloud inference runs outside the render loop and authoritative transaction. Decision cadence is independently budgeted; no provider latency is assumed to meet a combat tick.
 
 ### Runtime and memory
 

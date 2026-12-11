@@ -50,9 +50,23 @@ impl RithmaticsGame {
                         return error.to_string().as_str().into();
                     }
                 }
+                if !self.ai_enabled
+                    && let Some(job) = authority
+                        .state()
+                        .pending_ai
+                        .iter()
+                        .find(|j| j.kind == JobKind::Tactic)
+                {
+                    let job_id = job.id;
+                    if let Err(error) =
+                        authority.command(Actor::System, Command::ExpireAi { job_id })
+                    {
+                        return error.to_string().as_str().into();
+                    }
+                }
                 self.authority = authority;
                 self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
-                GString::new()
+                self.poll_ai()
             }
             Err(error) => error.to_string().as_str().into(),
         }
@@ -240,56 +254,38 @@ impl RithmaticsGame {
 
     #[func]
     fn rival_turn(&mut self) -> GString {
-        if self.ai_enabled && self.ai_spool.is_some() {
-            let _ = self.poll_ai();
-            let state = self.authority.state();
-            if state.tick < state.next_rival_tick {
-                return GString::new();
+        let models = self.ai_enabled && self.ai_spool.is_some();
+        if models {
+            let error = self.poll_ai();
+            if !error.is_empty() {
+                return error;
             }
-            if let Some(job) = state
+        }
+        match self.authority.drive_rival(models) {
+            Ok(events) if !events.is_empty() => self.poll_ai(),
+            Ok(_) => GString::new(),
+            Err(error) => error.to_string().as_str().into(),
+        }
+    }
+
+    #[func]
+    fn set_ai_enabled(&mut self, enabled: bool) -> GString {
+        if !enabled
+            && let Some(job) = self
+                .authority
+                .state()
                 .pending_ai
                 .iter()
                 .find(|j| j.kind == JobKind::Tactic)
-                .cloned()
-            {
-                if state.tick.saturating_sub(job.observation.tick) < 120 {
-                    return GString::new();
-                }
-                let _ = self.dispatch(Actor::System, Command::ExpireAi { job_id: job.id });
-            } else {
-                let result = self.dispatch(
-                    Actor::System,
-                    Command::QueueAiVersioned {
-                        kind: JobKind::Tactic,
-                        prompt_version: CURRENT_PROMPT_VERSION.into(),
-                    },
-                );
-                if result.is_empty() {
-                    let _ = self.poll_ai();
-                    return result;
-                }
+        {
+            let job_id = job.id;
+            let error = self.dispatch(Actor::System, Command::ExpireAi { job_id });
+            if !error.is_empty() {
+                return error;
             }
         }
-        let observation = self.authority.state().rival_observation();
-        let tactic = if observation.visible_braces > 0 || observation.memory.braced_encounters > 0 {
-            Tactic::PressureBrace
-        } else {
-            Tactic::ProbeWeakArc
-        };
-        self.dispatch(Actor::Rival, Command::RivalPlan { tactic })
-    }
-
-    #[func]
-    fn set_ai_enabled(&mut self, enabled: bool) {
         self.ai_enabled = enabled;
-    }
-
-    #[func]
-    fn ai_spool_path(&self) -> GString {
-        self.ai_spool
-            .as_ref()
-            .map(|p| p.to_string_lossy().as_ref().into())
-            .unwrap_or_default()
+        GString::new()
     }
 
     #[func]

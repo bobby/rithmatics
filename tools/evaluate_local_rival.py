@@ -5,14 +5,18 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import time
 import urllib.request
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--model', default='command-r7b:latest')
+parser.add_argument('--realtime', action='store_true', help='advance combat with wall time, then test a missing worker')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
+if args.realtime and os.name != 'posix':
+    parser.error('The bounded realtime evaluation currently requires a POSIX host')
 root = Path(__file__).resolve().parent.parent
 origin = 'http://127.0.0.1:11434'
 
@@ -41,6 +45,9 @@ subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 
 suffix = '.exe' if os.name == 'nt' else ''
 worker = root / 'target/debug' / ('ai_worker' + suffix)
 driver = root / 'target/debug/examples' / ('rival_eval' + suffix)
+if args.realtime:
+    subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 'realtime_rival_eval'], cwd=root, check=True)
+    driver = root / 'target/debug/examples' / ('realtime_rival_eval' + suffix)
 request_fixture = root / 'target/debug/examples' / ('request_fixture' + suffix)
 env = {key: value for key, value in os.environ.items()
        if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'TYPESAFE_'))}
@@ -58,28 +65,55 @@ try:
     api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
                                'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
     report['warmup_seconds'] = round(time.monotonic() - started, 4)
-    for pattern in ['plain', 'braced']:
-        subprocess.run([str(driver), 'prepare', str(args.output), pattern], check=True)
-        spool = args.output / 'history.ai'
-        requests = [(json.loads(p.read_text()), p) for p in spool.glob('*.request.json')]
-        if len(requests) != 2:
-            raise RuntimeError('Expected exactly one dialogue and one tactical job')
-        requests.sort(key=lambda item: item[0]['kind'] != 'Tactic')
-        for job, request in requests:
-            call = args.output / f'call-{job["id"]}'
-            call.mkdir()
-            shutil.copy2(request, call / request.name)
-            started = time.monotonic()
-            subprocess.run([str(worker), '--once', str(call)], env=env, check=True, timeout=15)
-            elapsed = round(time.monotonic() - started, 4)
-            report['job_timings'].append({'id': job['id'], 'kind': job['kind'], 'seconds': elapsed,
-                                          'request': json.loads(subprocess.check_output([str(request_fixture), str(request), args.model], text=True))})
-            result = call / f'{job["id"]}.result.json'
-            if not result.exists():
-                raise RuntimeError('Local inference failed; inspect the call directory. No retry was made.')
-            shutil.copy2(result, spool / result.name)
-        subprocess.run([str(driver), 'apply', str(args.output), pattern], check=True)
-        report['cases'].append(json.loads((args.output / f'{pattern}.json').read_text()))
+    if args.realtime:
+        report['latency_scope'] = 'wall time to scheduled action, including worker polling and authority persistence'
+        report['logical_clock'] = 'advances with monotonic wall time during tactical inference; pauses only for post-action dialogue'
+        try:
+            # A timeout must terminate the worker descendant too, not leave a watch process behind.
+            with subprocess.Popen([str(driver), str(args.output), str(worker)], env=env, start_new_session=True) as process:
+                try:
+                    code = process.wait(timeout=70)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
+                    raise
+                if code:
+                    raise subprocess.CalledProcessError(code, process.args)
+        finally:
+            evidence = args.output / 'realtime.json'
+            if evidence.exists():
+                report['cases'] = json.loads(evidence.read_text())['cases']
+                for case in report['cases']:
+                    for trace in case['accepted']:
+                        job_file = args.output / f'context-{trace["job"]["id"]}.json'
+                        job_file.write_text(json.dumps(trace['job']))
+                        trace['request'] = json.loads(subprocess.check_output([str(request_fixture), str(job_file), args.model], text=True))
+    else:
+        for pattern in ['plain', 'braced']:
+            subprocess.run([str(driver), 'prepare', str(args.output), pattern], check=True)
+            spool = args.output / 'history.ai'
+            requests = [(json.loads(p.read_text()), p) for p in spool.glob('*.request.json')]
+            if len(requests) != 2:
+                raise RuntimeError('Expected exactly one dialogue and one tactical job')
+            requests.sort(key=lambda item: item[0]['kind'] != 'Tactic')
+            for job, request in requests:
+                call = args.output / f'call-{job["id"]}'
+                call.mkdir()
+                shutil.copy2(request, call / request.name)
+                started = time.monotonic()
+                subprocess.run([str(worker), '--once', str(call)], env=env, check=True, timeout=15)
+                elapsed = round(time.monotonic() - started, 4)
+                report['job_timings'].append({'id': job['id'], 'kind': job['kind'], 'seconds': elapsed,
+                                              'request': json.loads(subprocess.check_output([str(request_fixture), str(request), args.model], text=True))})
+                result = call / f'{job["id"]}.result.json'
+                if not result.exists():
+                    raise RuntimeError('Local inference failed; inspect the call directory. No retry was made.')
+                shutil.copy2(result, spool / result.name)
+            subprocess.run([str(driver), 'apply', str(args.output), pattern], check=True)
+            report['cases'].append(json.loads((args.output / f'{pattern}.json').read_text()))
     report['status'] = 'accepted_and_replayed'
 except Exception as error:
     report['status'] = 'failed'

@@ -59,6 +59,7 @@ fn job(kind: JobKind) -> AiJob {
         id: 12,
         kind,
         prompt_version: PROMPT_VERSION.into(),
+        scheduled_tick: None,
         observation: State::default().rival_observation(),
     }
 }

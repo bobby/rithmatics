@@ -131,8 +131,14 @@ func _build_ui() -> void:
 	xr_button.pressed.connect(_enable_xr)
 	column.add_child(xr_button)
 	var models := CheckButton.new()
-	models.text = "Use model sidecar for tactics (fallback after 2 s)"
-	models.toggled.connect(func(enabled: bool): game.set_ai_enabled(enabled))
+	models.text = "Use model rival (worker required)"
+	models.toggled.connect(func(enabled: bool):
+		var error := game.set_ai_enabled(enabled)
+		_refresh()
+		if not error.is_empty():
+			models.set_pressed_no_signal(not enabled)
+			message.text = error
+	)
 	column.add_child(models)
 	var talk := Button.new()
 	talk.text = "Ask Sera · separate model worker required"
@@ -425,9 +431,11 @@ func _process(delta: float) -> void:
 		_refresh()
 		if not error.is_empty():
 			message.text = error
-		if state.phase == "Dueling" and state.tick >= state.next_rival_tick:
-			game.rival_turn()
+		if state.phase == "Dueling":
+			var rival_error := game.rival_turn()
 			_refresh()
+			if not rival_error.is_empty():
+				message.text = rival_error
 
 func _enable_xr() -> void:
 	var interface := XRServer.find_interface("OpenXR")

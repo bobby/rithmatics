@@ -89,7 +89,7 @@ HTTPS is required except for loopback testing. The current v3 LLM endpoint must 
 cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai'
 ```
 
-Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and one-hour watch limit. Tactical choices fall back to the baseline after two simulated seconds. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
+Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and one-hour watch limit. Tactical jobs are requested up to three simulated seconds before an attack is due, held until that turn, and validated again on application. Inference never advances attack timing. A missing result falls back at the first scheduler poll at least two simulated seconds after the due tick; an explicitly failed job uses the baseline when the turn is due. One failed attempt cannot repeatedly requeue the same turn. Disabling model tactics or reopening with the default disabled setting cancels pending tactical requests. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
 
 Provider use may incur charges. Tests and launching Godot alone make no live calls. Normal tests use synthetic contracts. Opt-in local model evaluation uses real inference; see [local rival evaluation](docs/LOCAL_RIVAL_EVALUATION.md) for procedure, evidence and quality limitations. Token usage is recorded, but a dollar-based spending cap is not implemented. The file sidecar is single-user development transport, not the production multiplayer boundary. It contains visible combat observations/results, not credentials or camera footage. References: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice).
 
@@ -104,6 +104,8 @@ cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai
 ```
 
 No TypeSafe credentials are needed for this mode. The optional evaluation command `python3 tools/evaluate_local_rival.py --output /tmp/rithmatics-local-eval` uses a fresh synthetic encounter journal, four real local model jobs plus one warmup, then validates acceptance and restart/replay. It refuses cloud tags and downloads. It is separate from tests and CI. Use a fresh output directory for each run; model tags/digests and exact requests are recorded.
+
+Add `--realtime` to the local evaluation command to advance combat with wall time while the worker infers, then stop that worker and verify one bounded fallback. This mode currently requires a POSIX host and isolates/kills its worker process group on timeout. It uses the same core/authority scheduler as Godot; it remains a headless benchmark rather than a headset playtest.
 
 ## XR development
 
