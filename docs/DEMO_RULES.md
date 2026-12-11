@@ -23,7 +23,7 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | duel-breach | One fully depleted arc ends a training duel | Breach victory is a source concept in publisher chapter 1. The depleted-arc cutoff and gap width (radius × TAU / 48) are gameplay adaptations; multi-arc thresholds require future rules versions |
 | chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training defaults to 20,000, with optional pre-drawing ordinary-chalk presets of 10,000 or 5,000 retained across refill/rematch | Gameplay adaptation. No separate mana/manna pool |
 
-The evidence above verifies the broad concepts only. Exact internal layouts, canonical bind-point coordinates/tolerances, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
+The evidence above verifies the broad concepts only. Exact internal layouts, canonical bind-point coordinates/tolerances, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All simulation/recognition constants here are game rules.
 
 Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
 
