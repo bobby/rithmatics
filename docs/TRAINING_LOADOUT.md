@@ -17,3 +17,5 @@ The closed, versioned formulation identifier is `OrdinaryV1`. Unknown formulatio
 ## Validation
 
 Core scenarios check chosen-supply exhaustion, clipped marks, refill/rematch, no start refund, actor/phase/deposition guards and strict schema decoding. The local-authority test covers interrupted commit, duplicate selection after spending, checkpoint/reopen and full replay. Native smoke exercises the actual selector, invalid indices, exhaustion, disabled selection, refill and retained rematch choice; strict smoke requires `RITHMATICS_LOADOUT_OK` alongside existing markers. Hardware usability remains untested.
+
+Local verification on macOS ARM64 (Godot 4.7.2, Rust 1.99.0): all 136 workspace tests, formatting and clippy pass. Rebuilt strict smoke prints all five required markers. Seven pose scenarios match fast/30/144 FPS snapshots; 16 negative runs fail closed. Pure-core WASM compilation passes. A synthetic desktop capture confirms the selector fits the current layout. Independent core/authority and client simplification/code reviews approved. None of this establishes headset usability or device exports.
