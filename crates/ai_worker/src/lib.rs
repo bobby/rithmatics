@@ -39,6 +39,7 @@ impl HttpProvider {
                 .timeout(Duration::from_secs(8))
                 .connect_timeout(Duration::from_secs(3))
                 .redirect(Policy::none())
+                .retry(reqwest::retry::never())
                 .build()
                 .map_err(|_| WorkerError::Transport)?,
             config: Config::read(|name| std::env::var(name).ok())?,
