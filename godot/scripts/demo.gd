@@ -32,6 +32,16 @@ var message: Label
 var help: Label
 var loadout_picker: OptionButton
 var tool_picker: OptionButton
+var placement_panel: VBoxContainer
+var placement_label: Label
+var placement_buttons: Array[Button] = []
+var placement_initialized := false
+var placement_origin := Vector3.ZERO
+var placement_forward := Vector3.FORWARD
+var placement_distance := 1.1
+var placement_drop := 0.75
+var placement_yaw := 0.0
+var xr_camera: XRCamera3D
 var xr_origin: XROrigin3D
 var xr_active := false
 var xr_interface: OpenXRInterface
@@ -199,6 +209,26 @@ func _build_ui() -> void:
 	xr_button.text = "Enable XR (runtime required)"
 	xr_button.pressed.connect(_enable_xr)
 	column.add_child(xr_button)
+	placement_panel = VBoxContainer.new()
+	placement_panel.visible = false
+	column.add_child(placement_panel)
+	var place := Button.new()
+	place.text = "Place virtual slate in front of me"
+	place.pressed.connect(_recenter_slate)
+	placement_panel.add_child(place)
+	placement_label = Label.new()
+	placement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	placement_label.custom_minimum_size.x = 560
+	placement_panel.add_child(placement_label)
+	for entries in [[["Raise", "raise"], ["Lower", "lower"], ["Nearer", "near"], ["Farther", "far"]], [["Turn left", "left"], ["Turn right", "right"]]]:
+		var placement_row := HBoxContainer.new()
+		placement_panel.add_child(placement_row)
+		for entry in entries:
+			var button := Button.new()
+			button.text = entry[0]
+			button.pressed.connect(_nudge_slate.bind(entry[1]))
+			placement_buttons.append(button)
+			placement_row.add_child(button)
 	var models := CheckButton.new()
 	models.text = "Use model rival (worker required)"
 	models.toggled.connect(func(enabled: bool):
@@ -338,6 +368,7 @@ func _refresh() -> void:
 		status.text = "REPLAY · " + status.text
 		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
 	_render_inspection()
+	_update_placement_ui()
 
 func _select_loadout(index: int) -> void:
 	if not persistence_ok or pose_replay_requested or review_active or drawing:
@@ -727,7 +758,7 @@ func _enable_xr() -> void:
 	_connect_xr_lifecycle(interface)
 	xr_origin = XROrigin3D.new()
 	add_child(xr_origin)
-	var xr_camera := XRCamera3D.new()
+	xr_camera = XRCamera3D.new()
 	xr_origin.add_child(xr_camera)
 	xr_camera.current = true
 	get_viewport().use_xr = true
@@ -738,6 +769,79 @@ func _enable_xr() -> void:
 	_enable_spatial_menu()
 	_update_help()
 
+func _update_placement_ui() -> void:
+	placement_panel.visible = spatial_menu != null and not pose_replay_requested
+	for button in placement_buttons:
+		button.disabled = not placement_initialized or not persistence_ok
+	placement_label.text = "Place the virtual slate first, then adjust height, reach and heading."
+	if placement_initialized:
+		placement_label.text = "Manual: %.2f m below initial view · near circle %.2f m ahead · turn %.0f°\nThis placement is for this session; it is not attached to a physical surface." % [placement_drop, placement_distance - 0.75, rad_to_deg(placement_yaw)]
+
+func _recenter_slate() -> void:
+	if pose_replay_requested or not persistence_ok or not application_focused:
+		return
+	if xr_active and not xr_input_available:
+		message.text = "Restore tracked XR input before placing the slate."
+		return
+	var reference := xr_camera.global_transform if xr_active and is_instance_valid(xr_camera) else camera.global_transform
+	_place_slate_from(reference)
+
+func _place_slate_from(reference: Transform3D) -> bool:
+	if not reference.origin.is_finite() or not reference.basis.z.is_finite():
+		return false
+	var forward := -reference.basis.z
+	forward.y = 0
+	if forward.length() < 0.05:
+		message.text = "Look forward before placing the slate."
+		return false
+	forward = forward.normalized()
+	if not _apply_slate_placement(reference.origin, forward, 1.1, 0.75, 0.0):
+		return false
+	placement_initialized = true
+	_update_placement_ui()
+	return true
+
+func _nudge_slate(action: String) -> void:
+	if not placement_initialized or pose_replay_requested or not persistence_ok or not application_focused:
+		return
+	if xr_active and not xr_input_available:
+		message.text = "Restore tracked XR input before adjusting the slate."
+		return
+	var distance := placement_distance
+	var drop := placement_drop
+	var yaw := placement_yaw
+	match action:
+		"raise": drop -= 0.025
+		"lower": drop += 0.025
+		"near": distance -= 0.05
+		"far": distance += 0.05
+		"left": yaw += deg_to_rad(5)
+		"right": yaw -= deg_to_rad(5)
+		_: return
+	_apply_slate_placement(placement_origin, placement_forward, clampf(distance, 0.85, 1.6), clampf(drop, 0.2, 1.25), clampf(yaw, -PI/4, PI/4))
+
+func _apply_slate_placement(origin: Vector3, forward: Vector3, distance: float, drop: float, yaw: float) -> bool:
+	if pose_replay_requested or not persistence_ok or not origin.is_finite() or not forward.is_finite() or not Vector3(distance, drop, yaw).is_finite():
+		return false
+	var basis := Basis(Vector3.UP, atan2(-forward.x, -forward.z) + yaw)
+	# Turn around the near circle marker so heading changes preserve its reach.
+	var pivot := origin + forward * (distance - 0.75) - Vector3.UP * drop
+	var desired := Transform3D(basis, pivot - basis * Vector3(0, 0, 0.75))
+	if desired != arena.global_transform:
+		_interrupt_play("Slate placement changed; training paused.")
+		if not persistence_ok:
+			return false
+		arena.global_transform = desired
+		board_height = desired.origin.y
+	placement_origin = origin
+	placement_forward = forward
+	placement_distance = distance
+	placement_drop = drop
+	placement_yaw = yaw
+	_update_placement_ui()
+	message.text = "Slate placed. Check height and reach; resume paused training when ready."
+	return true
+
 func _enable_spatial_menu() -> void:
 	if spatial_menu != null or pose_replay_requested:
 		return
@@ -745,6 +849,7 @@ func _enable_spatial_menu() -> void:
 	arena.add_child(spatial_menu)
 	spatial_menu.position = Vector3(-0.6, 0.6, 0.45)
 	spatial_menu.configure(ui_panel)
+	_update_placement_ui()
 	if spatial_preview_requested:
 		camera.position = Vector3(0.6, 1.1, 1.65)
 		camera.look_at(arena.global_position + Vector3(-0.3, 0.35, 0.3))
@@ -802,6 +907,8 @@ func _update_hand() -> void:
 	var tracking_ready := xr_interface != null and xr_interface.get_tracking_status() in [XRInterface.XR_NORMAL_TRACKING, XRInterface.XR_UNKNOWN_TRACKING]
 	var available := application_focused and session_ready and tracking_ready and tracked and position.is_finite()
 	_observe_xr_input(available)
+	if available and not placement_initialized and is_instance_valid(xr_camera):
+		_place_slate_from(xr_camera.global_transform)
 	_consume_tracked_hand(position, Time.get_ticks_usec(), frame_id, available)
 
 func _consume_hand_update(update: Dictionary) -> bool:
@@ -942,6 +1049,7 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_slate_placement()
 	_smoke_arc_inspection()
 	_smoke_tracking_pause()
 	await _smoke_spatial_menu()
@@ -950,6 +1058,62 @@ func _smoke() -> void:
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_slate_placement() -> void:
+	var laboratory := game
+	var previous_transform := arena.global_transform
+	var previous_height := board_height
+	game = RithmaticsGame.new()
+	add_child(game)
+	_refresh()
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	var before := game.snapshot_json()
+	var reference := Transform3D(Basis(Vector3.UP, -PI/2), Vector3(2, 1.6, 3))
+	var original_frame := frame_id
+	assert(_place_slate_from(reference))
+	assert(frame_id == original_frame + 1 and game.snapshot_json() == before)
+	var expected_pivot := Vector3(2.35, 0.85, 3)
+	assert(arena.to_global(Vector3(0, 0, 0.75)).is_equal_approx(expected_pivot))
+	_nudge_slate("left")
+	assert(arena.to_global(Vector3(0, 0, 0.75)).is_equal_approx(expected_pivot))
+	_nudge_slate("raise")
+	assert(is_equal_approx(arena.global_position.y, 0.875))
+	_nudge_slate("far")
+	assert(is_equal_approx(arena.to_global(Vector3(0, 0, 0.75)).x, 2.4))
+	assert(game.snapshot_json() == before)
+	_action("begin")
+	tool = 4
+	_begin_contact()
+	for point in _wave_fixture(true): _append_point(point)
+	assert(_flush_stroke(false))
+	var chalk: int = state.player.chalk
+	var projectiles: int = state.next_projectile_id
+	_nudge_slate("lower")
+	assert(state.paused and state.pending_stroke == null and state.player.chalk == chalk)
+	assert(state.next_projectile_id == projectiles)
+	var paused := game.snapshot_json()
+	var stable := arena.global_transform
+	assert(not _place_slate_from(Transform3D(Basis(Vector3.RIGHT, PI/2), Vector3.ZERO)))
+	assert(not _place_slate_from(Transform3D(Basis.IDENTITY, Vector3(NAN, 0, 0))))
+	assert(arena.global_transform == stable and game.snapshot_json() == paused)
+	# Boundary samples still resolve to the same logical drawing after render placement.
+	var local := Vector3(0.2, 0, 0.75)
+	assert(arena.to_local(arena.to_global(local)).is_equal_approx(local))
+	game.free()
+	game = laboratory
+	arena.global_transform = previous_transform
+	board_height = previous_height
+	placement_initialized = false
+	placement_distance = 1.1
+	placement_drop = 0.75
+	placement_yaw = 0
+	tool = 0
+	_refresh()
+	print("RITHMATICS_SLATE_PLACEMENT_OK")
 
 func _smoke_arc_inspection() -> void:
 	# Inspect accepted historical damage, keeping the current live authority untouched.

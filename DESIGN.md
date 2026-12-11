@@ -91,6 +91,8 @@ The adapter converts Godot/platform types to core types once at the boundary. Ra
 
 Physical planes seed arena placement. Once accepted, logical arena geometry is authoritative; changing room meshes must not silently alter defenses. Relocalization changes the render-space mapping, not logical chalk coordinates. Large alignment errors require recalibration with visible feedback.
 
+The laboratory now supports session-local horizontal slate placement from the current view, followed by bounded height/distance/yaw nudges. It cancels contact and pauses an active duel before changing the render mapping; accepted logical geometry remains unchanged. This is virtual placement, not physical plane discovery or an anchor, and its initial bounds are unverified on hardware. See [placement contract](docs/SLATE_PLACEMENT.md).
+
 ### Device capabilities
 
 Negotiate head position/orientation tracking, hand joints, confidence, planes, scene mesh, anchors, passthrough, and shared alignment independently. A plane is not an anchor; an anchor is not a mesh. Core OpenXR availability does not imply every extension exists.
