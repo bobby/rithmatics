@@ -1,6 +1,6 @@
 {
-  "source_commit": "dc26860e3f2f2521657959a2f706b67455479ddb",
-  "source_dirty": true,
+  "source_commit": "d255f9743d4859242ebf3586aca43e975da7bc02",
+  "source_dirty": false,
   "godot": "4.7.2.stable.official.ed1daf0bf",
   "scope": "synthetic desktop; scripted rival; no live model/XR/restart evidence",
   "walkthrough": {
