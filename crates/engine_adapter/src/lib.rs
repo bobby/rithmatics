@@ -1,4 +1,4 @@
-use game_core::ai::{CURRENT_PROMPT_VERSION, JobKind};
+use game_core::ai::JobKind;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -206,7 +206,7 @@ impl RithmaticsGame {
     #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
-            "begin" => self.dispatch(Actor::Player, Command::StartDuel),
+            "begin" => self.dispatch(Actor::Player, Command::StartTrainingDuel),
             "rematch" => self.dispatch(Actor::Player, Command::Rematch),
             "refill" => self.dispatch(Actor::Player, Command::Refill),
             "pause" => self.dispatch(Actor::System, Command::SetPaused { paused: true }),
@@ -229,7 +229,12 @@ impl RithmaticsGame {
                     Actor::System,
                     Command::QueueAiVersioned {
                         kind: JobKind::Dialogue,
-                        prompt_version: CURRENT_PROMPT_VERSION.into(),
+                        prompt_version: self
+                            .authority
+                            .state()
+                            .rival_profile
+                            .prompt_version()
+                            .into(),
                     },
                 );
                 let _ = self.poll_ai();

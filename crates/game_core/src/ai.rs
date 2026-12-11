@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 // Legacy QueueAi remains pinned so historical commands still re-decide identically.
 pub const PROMPT_VERSION: &str = "sera-v2";
 pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
+pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
 pub const TACTIC_LOOKAHEAD_TICKS: u64 = 180;
 pub const TACTIC_GRACE_TICKS: u64 = 120;
 pub const SCHEDULED_CONTEXT_MAX_AGE_TICKS: u64 = TACTIC_LOOKAHEAD_TICKS + TACTIC_GRACE_TICKS;
@@ -97,7 +98,7 @@ pub fn next_rival_command(state: &State, models: bool) -> Option<(Actor, Command
             Actor::System,
             Command::QueueTactic {
                 due_tick: state.next_rival_tick,
-                prompt_version: CURRENT_PROMPT_VERSION.into(),
+                prompt_version: state.rival_profile.prompt_version().into(),
             },
         ));
     }

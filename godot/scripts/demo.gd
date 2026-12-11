@@ -169,7 +169,6 @@ func _build_ui() -> void:
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue)
 	help = Label.new()
-	help.text = "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position\nScripted baseline unless model sidecar enabled; see README"
 	column.add_child(help)
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -266,6 +265,7 @@ func _refresh() -> void:
 		if scout.has("anchor"):
 			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
 	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
+	_update_help()
 	message.text = state.message if persistence_ok else "SAVE UNAVAILABLE. Close other sessions / inspect the journal error before playing."
 	dialogue.text = "Sera: " + state.dialogue
 	if review_active:
@@ -303,6 +303,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish_stroke(false, true)
 	elif event is InputEventMouseMotion and drawing:
 		_pointer(event.position)
+
+func _update_help() -> void:
+	if pose_replay_requested:
+		return
+	var controls := "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position"
+	if xr_active:
+		controls = "XR: right index fingertip touches the virtual slate to draw.\nManual table at 0.75 m; automatic planes/anchors pending."
+	var profile := "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
+	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
+	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
+		moves = "Legacy probe/pressure: round 3 damage / 0.5 s"
+	help.text = controls + "\n" + profile + "\n" + moves + "; guards intercept both\nScripted baseline unless model sidecar enabled; see README"
 
 func _pointer(screen: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(screen)
@@ -487,7 +499,7 @@ func _enable_xr() -> void:
 	# Manual table placement is explicit until plane/anchor providers are integrated.
 	board_height = 0.75
 	arena.position = Vector3(0, board_height, -1.0)
-	help.text = "XR: touch the virtual slate with your right index fingertip to draw.\nManual table at 0.75 m; automatic plane/anchor placement is pending."
+	_update_help()
 
 func _update_hand() -> void:
 	var hand := XRServer.get_tracker("/user/hand_tracker/right") as XRHandTracker

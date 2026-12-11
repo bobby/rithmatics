@@ -43,6 +43,27 @@ pub enum Tactic {
     SendChalkling,
 }
 
+/// Encounter-pinned gameplay adaptations, independent of provider prompt versions.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub enum RivalProfile {
+    #[default]
+    LegacyV2,
+    CounterplayV1,
+}
+
+impl RivalProfile {
+    pub fn is_legacy(&self) -> bool {
+        *self == Self::LegacyV2
+    }
+
+    pub fn prompt_version(self) -> &'static str {
+        match self {
+            Self::LegacyV2 => CURRENT_PROMPT_VERSION,
+            Self::CounterplayV1 => COUNTERPLAY_PROMPT_VERSION,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Command {
     Draw {
@@ -60,6 +81,7 @@ pub enum Command {
         stroke_id: u64,
     },
     StartDuel,
+    StartTrainingDuel,
     Advance {
         ticks: u32,
     },
@@ -170,6 +192,8 @@ pub struct State {
     pub ai_failed_turn: Option<u64>,
     pub ai_jobs_requested: u32,
     pub dialogue: String,
+    #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
+    pub rival_profile: RivalProfile,
 }
 
 impl Default for State {
@@ -211,6 +235,7 @@ impl Default for State {
             ai_failed_turn: None,
             ai_jobs_requested: 0,
             dialogue: "Model dialogue appears here when a separate worker is enabled.".into(),
+            rival_profile: RivalProfile::LegacyV2,
         }
     }
 }
@@ -246,6 +271,9 @@ pub enum Event {
         text: String,
     },
     DuelStarted,
+    RivalProfilePinned {
+        profile: RivalProfile,
+    },
     TickAdvanced {
         tick: u64,
     },
@@ -361,6 +389,7 @@ impl State {
                     | Command::StrokeChunk { .. }
                     | Command::CancelStroke { .. }
                     | Command::StartDuel
+                    | Command::StartTrainingDuel
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -382,7 +411,11 @@ impl State {
         if self.pending_stroke.is_some()
             && matches!(
                 request.command,
-                Command::Draw { .. } | Command::StartDuel | Command::Refill | Command::Rematch
+                Command::Draw { .. }
+                    | Command::StartDuel
+                    | Command::StartTrainingDuel
+                    | Command::Refill
+                    | Command::Rematch
             )
         {
             return Err(CommandError::Invalid(
@@ -461,7 +494,10 @@ impl State {
                     .iter()
                     .find(|j| j.id == result.job_id)
                     .ok_or_else(|| CommandError::Invalid("unknown/completed AI job".into()))?;
-                if !result.valid_for(job) || job.observation.encounter != self.encounter {
+                if !result.valid_for(job)
+                    || job.observation.encounter != self.encounter
+                    || job.observation.rival_profile != self.rival_profile
+                {
                     return Err(CommandError::Invalid("invalid AI result or context".into()));
                 }
                 if job.kind == JobKind::Dialogue && job.observation.memory != self.memory {
@@ -531,12 +567,21 @@ impl State {
                 );
             }
             Command::Draw { tool, points } => tx.draw(*tool, points)?,
-            Command::StartDuel => {
+            Command::StartDuel | Command::StartTrainingDuel => {
                 if self.phase != Phase::Preparing || self.player.defense.is_none() {
                     return Err(CommandError::WrongPhase);
                 }
+                if matches!(request.command, Command::StartTrainingDuel) {
+                    tx.emit(Event::RivalProfilePinned {
+                        profile: RivalProfile::CounterplayV1,
+                    });
+                }
                 tx.emit(Event::DuelStarted);
-                tx.message("Sera: Let us see where your circle holds. Watch the marked arc.");
+                if tx.state.rival_profile == RivalProfile::CounterplayV1 {
+                    tx.message("Sera: Probe is a quick round wave; brace pressure is a slower, heavier saw wave. Guards can intercept both. Watch the marked arc.");
+                } else {
+                    tx.message("Sera: Let us see where your circle holds. Watch the marked arc.");
+                }
             }
             Command::Advance { ticks } => {
                 if *ticks == 0 || *ticks > 120 {
@@ -667,6 +712,7 @@ impl State {
                 self.phase = Phase::Dueling;
                 self.next_rival_tick = self.tick + 180;
             }
+            Event::RivalProfilePinned { profile } => self.rival_profile = *profile,
             Event::TickAdvanced { tick } => self.tick = *tick,
             Event::Paused { paused } => self.paused = *paused,
             Event::ProjectileLaunched { projectile } => {
@@ -758,6 +804,7 @@ impl State {
                         < MAX_CHALKLINGS_PER_ACTOR
             })
             .collect(),
+            rival_profile: self.rival_profile,
         }
     }
 }
@@ -773,6 +820,8 @@ pub struct RivalObservation {
     pub visible_player_scouts: usize,
     pub memory: RivalMemory,
     pub legal_tactics: Vec<Tactic>,
+    #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
+    pub rival_profile: RivalProfile,
 }
 
 impl Transaction {
@@ -782,7 +831,15 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if ![PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&prompt_version) {
+        if ![
+            PROMPT_VERSION,
+            CURRENT_PROMPT_VERSION,
+            COUNTERPLAY_PROMPT_VERSION,
+        ]
+        .contains(&prompt_version)
+            || (prompt_version == COUNTERPLAY_PROMPT_VERSION)
+                != (self.state.rival_profile == RivalProfile::CounterplayV1)
+        {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));
@@ -1345,14 +1402,32 @@ impl Transaction {
             let mode = Chalkling::attack_mode(from, to, arc, self.state.tick);
             self.spawn_scout(Actor::Rival, sketch, mode);
         } else {
-            self.launch(Actor::Rival, Tool::RoundWave, RIVAL_CENTER, to, arc);
+            let tool = if self.state.rival_profile == RivalProfile::CounterplayV1
+                && tactic == Tactic::PressureBrace
+            {
+                Tool::SawWave
+            } else {
+                Tool::RoundWave
+            };
+            self.launch(Actor::Rival, tool, RIVAL_CENTER, to, arc);
         }
         self.emit(Event::RivalScheduled {
             tick: self.state.tick + 240,
         });
-        self.message(format!(
-            "Sera targets arc {arc}: {tactic:?}. Repair it or breach her circle first."
-        ));
+        if self.state.rival_profile == RivalProfile::CounterplayV1 {
+            let response = match tactic {
+                Tactic::ProbeWeakArc => "round wave: 3 damage, 30 ticks",
+                Tactic::PressureBrace => "saw wave: 4 damage, 42 ticks, prefers unsupported arcs",
+                Tactic::SendChalkling => "moving scout: 3 HP, repeated local bites",
+            };
+            self.message(format!(
+                "Sera targets arc {arc}: {tactic:?} ({response}). Repair or intercept the attack."
+            ));
+        } else {
+            self.message(format!(
+                "Sera targets arc {arc}: {tactic:?}. Repair it or breach her circle first."
+            ));
+        }
         Ok(())
     }
 }

@@ -1,21 +1,16 @@
 //! Opt-in local evaluation driver. Provider I/O remains in the separate worker process.
-use game_core::{
-    Vec2,
-    ai::{CURRENT_PROMPT_VERSION, JobKind},
-    geometry::circle_fixture,
-    simulation::*,
-};
+use game_core::{Vec2, ai::JobKind, geometry::circle_fixture, simulation::*};
 use serde_json::json;
 use state_local::LocalAuthority;
 use std::{collections::BTreeMap, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 3
+    if !(args.len() == 3 || (args.len() == 4 && args[3] == "counterplay"))
         || !matches!(args[0].as_str(), "prepare" | "apply")
         || !matches!(args[2].as_str(), "plain" | "braced")
     {
-        return Err("Usage: rival_eval prepare|apply DIRECTORY plain|braced".into());
+        return Err("Usage: rival_eval prepare|apply DIRECTORY plain|braced [counterplay]".into());
     }
     let directory = PathBuf::from(&args[1]);
     let path = directory.join("history.json");
@@ -55,7 +50,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 },
             )?;
         }
-        authority.command(Actor::Player, Command::StartDuel)?;
+        authority.command(
+            Actor::Player,
+            if args.len() == 4 {
+                Command::StartTrainingDuel
+            } else {
+                Command::StartDuel
+            },
+        )?;
         for ticks in [120, 60] {
             authority.command(Actor::System, Command::Advance { ticks })?;
         }
@@ -64,7 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Actor::System,
                 Command::QueueAiVersioned {
                     kind,
-                    prompt_version: CURRENT_PROMPT_VERSION.into(),
+                    prompt_version: authority.state().rival_profile.prompt_version().into(),
                 },
             )?;
         }
@@ -107,6 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let report = json!({"pattern":args[2], "encounter":state.encounter,
             "memory":state.memory, "dialogue":state.dialogue, "accepted":traces,
+            "profile":state.rival_profile, "projectiles":state.projectiles, "chalklings":state.chalklings,
             "replay_matches":true});
         std::fs::write(
             directory.join(format!("{}.json", args[2])),

@@ -131,3 +131,50 @@ fn prompts_exclude_private_inventory_and_keys() {
     assert!(!serialized.contains("API_KEY"));
     assert!(dialogue_request(&job, "llm-pinned")["messages"].is_array());
 }
+
+#[test]
+fn recorded_v3_request_bodies_are_preserved_exactly_after_profile_extension() {
+    let artifact: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/command-r7b-realtime-v3.json"
+    ))
+    .unwrap();
+    let mut checked = 0;
+    for case in artifact["cases"].as_array().unwrap() {
+        for trace in case["accepted"].as_array().unwrap() {
+            let job: AiJob = serde_json::from_value(trace["job"].clone()).unwrap();
+            let model = artifact["model"].as_str().unwrap();
+            let request = match job.kind {
+                JobKind::Tactic => ai_worker::chat_tactic_request(&job, model),
+                JobKind::Dialogue => dialogue_request(&job, model),
+            };
+            assert_eq!(request, trace["request"]);
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 4);
+}
+
+#[test]
+fn v4_typed_providers_describe_actual_counterplay_and_retain_grounded_dialogue() {
+    let mut job = job(JobKind::Tactic);
+    job.prompt_version = COUNTERPLAY_PROMPT_VERSION.into();
+    job.observation.rival_profile = RivalProfile::CounterplayV1;
+    let choice = choice_request(&job, "jev-fixture");
+    assert!(
+        choice["questions"]["tactic"]["criteria"]["PressureBrace"]
+            .as_str()
+            .unwrap()
+            .contains("4 damage, 42 ticks")
+    );
+    let chat = ai_worker::chat_tactic_request(&job, "local-fixture");
+    assert!(
+        chat["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("slower heavy saw")
+    );
+    job.kind = JobKind::Dialogue;
+    assert!(ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"We have completed 0 duels together.","lesson":"Trace your exposed arc in repair mode."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).is_ok());
+}

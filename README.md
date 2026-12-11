@@ -68,6 +68,8 @@ Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Br
 
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
 
+New native-client duels pin [CounterplayV1](docs/RIVAL_COUNTERPLAY.md): a quick round probe does 3 local damage after 30 ticks, while brace pressure uses a heavier saw wave doing 4 after 42 ticks. Both cost Sera 600 chalk and can be intercepted by scouts. The help panel discloses the profile before combat. Resuming a legacy duel retains its original behavior; its model jobs remain versioned separately.
+
 Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. These timings have not been measured on a headset.
 
 ## Saves and model worker
@@ -113,6 +115,8 @@ cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai
 No TypeSafe credentials are needed for this mode. The optional evaluation command `python3 tools/evaluate_local_rival.py --output /tmp/rithmatics-local-eval` uses a fresh synthetic encounter journal, four real local model jobs plus one warmup, then validates acceptance and restart/replay. It refuses cloud tags and downloads. It is separate from tests and CI. Use a fresh output directory for each run; model tags/digests and exact requests are recorded.
 
 Add `--realtime` to the local evaluation command to advance combat with wall time while the worker infers, then stop that worker and verify one bounded fallback. This mode currently requires a POSIX host and isolates/kills its worker process group on timeout. It uses the same core/authority scheduler as Godot; it remains a headless benchmark rather than a headset playtest.
+
+Add `--counterplay` to evaluate the new profile with sera-v4. Its report records actual projectile/scout effects and fails if the plain/braced cases do not produce different effects. Omit it to retain the legacy evaluation path.
 
 ## XR development
 
