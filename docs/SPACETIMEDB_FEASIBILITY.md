@@ -15,7 +15,7 @@ with Rust 1.99.0 on macOS ARM64. Neither the core nor Godot adapter takes a new
 dependency. The server is bound only to 127.0.0.1; no cloud account, deployment,
 global installation or model call is required.
 
-One synthetic 180-tick scripted duel uses a 193-point freehand-style circle in
+One synthetic scripted duel targeting at least 180 ticks uses a 193-point freehand-style circle in
 four ordered chunks. Two distinct identities subscribe to public projections
 and caller-filtered private views. These checks exercise the actual database:
 
@@ -25,7 +25,7 @@ and caller-filtered private views. These checks exercise the actual database:
   receipt. Conflicting IDs, stale revisions, forged system commands and foreign
   ownership are rejected. The expected circle costs 2,011 of 20,000 chalk.
 - Successful no-op commands retain their batch/receipt although event revision
-  does not advance. The main stream has 189 batches, 201 events, one no-op and
+  does not advance. The main stream has 190 batches, 202 events, one no-op and
   seven client receipts; the second identity has its own batch/receipt.
 - Caller-filtered inventory and receipt views return the caller's rows. A raw
   subscription to private snapshots is rejected. Public projections contain
@@ -44,20 +44,21 @@ core commands or cross-platform determinism.
 
 ## Measurements and limits
 
-An initial development run delivered 182 projection updates. Each newly
-delivered projection row encoded to **23,352 BSATN bytes**, about **4.25 MB** in
+The [clean a6822ef run](../fixtures/platforms/spacetimedb-local-feasibility-v1.json)
+delivered 183 projection updates, reaching 181 ticks before pause. Each newly
+delivered projection row encoded to **23,352 BSATN bytes**, about **4.27 MB** in
 new rows over the duel. This excludes old-row deletes, protocol envelopes,
 receipts and compression, so it is not measured wire bandwidth. Full JSON
 defenses are rewritten on each tick; replication needs compact geometry,
 change-based projections and a measured update rate before a mobile trial.
 
-That run took about 3.31 s to reach 180 ticks plus pause, with median/p95
-same-host projection age about 24/32 ms. Explicit reconnect took about 16 ms;
-server restart through subscribed recovery took about 0.87 s. These are single
+That run took about 3.33 s to reach 181 ticks plus pause, with median/p95
+same-host projection age about 19.5/29.3 ms (maximum 90.9 ms). Explicit reconnect
+took about 12 ms; server restart through subscribed recovery took about 0.74 s. These are single
 debug-build loopback observations, including local scheduling/processing. A
 nominal 60 Hz schedule is not proof of 60 Hz under load or a headset latency
 budget. The retained report records its own measurements and source/artifact
-hashes; use it rather than extrapolating these initial numbers.
+hashes; use it rather than extrapolating these single-run numbers.
 
 No remote network, mobile SDK integration, many-encounter load, automatic SDK
 reconnect, abrupt crash, power loss or storage fault was tested. Recovery here

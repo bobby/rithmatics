@@ -1,0 +1,114 @@
+{
+  "runtime_version": "2.18.0",
+  "source_commit": "a6822ef60247293273dcc55752eebde5fec7365f",
+  "source_dirty": false,
+  "host": "aarch64-apple-darwin",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "runner_sha256": "7f5f9de4b5d1c50b6861fff73beaae1b619ab4d0d839e80bce756bc0bc8f83af",
+  "cli_sha256": "48f2f9e838cbc9b1d39fd9a32afe8a02cd2178fc7551cc63ea817d67590d097c",
+  "server_sha256": "8e1f767a18cf7079fd8ae7009f34bbd15ac609d256144beec458238c64b24578",
+  "module_sha256": "170088c9819369c2877915367220bc6fb7b967417ee463508ec1416acc23bccd",
+  "client_sha256": "d73256ae2b9c352a1f2dc1e15693709d8d65ee15bc3dc89d0a06f6c531d3fcb3",
+  "cargo_lock_sha256": "5aefd6673393fe50cd44956bb841f8881fae118ef29e650039ed81bfd5134c1b",
+  "page_pool_limit_bytes": 134217728,
+  "prepare": {
+    "batches": 190,
+    "chalk": 17989,
+    "checks": [
+      "two_identities",
+      "caller_filtered_inventory",
+      "private_subscription_denied",
+      "foreign_command_denied",
+      "system_command_denied",
+      "noop_batch_retained",
+      "post_write_abort_rollback",
+      "duplicate_no_charge",
+      "id_conflict_rejected",
+      "stale_revision_rejected",
+      "chunked_circle",
+      "scheduled_duel"
+    ],
+    "elapsed_seconds": 3.332784334,
+    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "phase": "prepare",
+    "revision": 202,
+    "sequence": 202,
+    "tick": 181
+  },
+  "reconnect": {
+    "batches": 190,
+    "chalk": 17989,
+    "checks": [
+      "same_identity",
+      "snapshot_cursor_inventory_match",
+      "durable_duplicate_no_charge",
+      "receipts_filtered"
+    ],
+    "connect_subscribe_seconds": 0.012335375,
+    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "phase": "recover",
+    "revision": 202,
+    "sequence": 202
+  },
+  "restart": {
+    "batches": 190,
+    "chalk": 17989,
+    "checks": [
+      "same_identity",
+      "snapshot_cursor_inventory_match",
+      "durable_duplicate_no_charge",
+      "receipts_filtered"
+    ],
+    "connect_subscribe_seconds": 0.681716541,
+    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "phase": "recover",
+    "revision": 202,
+    "sequence": 202
+  },
+  "restart_to_subscribed_seconds": 0.7417065830000009,
+  "native_audit": [
+    {
+      "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+      "batches": 190,
+      "events": 202,
+      "noop_batches": 1,
+      "receipts": 7,
+      "native_redecision_matches": true
+    },
+    {
+      "owner": "c200595cf949fefb3d7e7113fb65730791b77040aa3c0fe106d0fe8246aed9e5",
+      "batches": 1,
+      "events": 2,
+      "noop_batches": 0,
+      "receipts": 1,
+      "native_redecision_matches": true
+    }
+  ],
+  "database_file_logical_bytes_after_graceful_stop": 257215094,
+  "database_file_allocated_bytes_after_graceful_stop": 273944576,
+  "projection_delivery": {
+    "observations": 183,
+    "same_host_age_micros_min": 12997,
+    "same_host_age_micros_median": 19499,
+    "same_host_age_micros_p95": 29343,
+    "same_host_age_micros_max": 90907,
+    "bsatn_row_bytes_min": 23352,
+    "bsatn_row_bytes_max": 23352,
+    "bsatn_new_rows_bytes_total": 4273416
+  },
+  "scope": {
+    "network": "loopback only",
+    "simulation": "one scripted duel, two identities, 180 ticks",
+    "restart": "graceful stop, same data and JWT keys; explicit SDK reconnect",
+    "payload": "BSATN new projection rows only; not measured wire bytes; excludes old rows, envelopes, receipts, compression",
+    "history": "explicit domain tables; no pruning/archival implemented",
+    "unverified": [
+      "crash/power-loss durability",
+      "automatic SDK reconnect",
+      "remote networking",
+      "multi-encounter load",
+      "nested WASM execution",
+      "mobile clients"
+    ]
+  }
+}

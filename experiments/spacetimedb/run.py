@@ -193,7 +193,7 @@ def main():
                     "same_host_age_micros_median":statistics.median(ages), "same_host_age_micros_p95":ages[int((len(ages)-1)*0.95)],
                     "same_host_age_micros_max":max(ages), "bsatn_row_bytes_min":min(sizes), "bsatn_row_bytes_max":max(sizes),
                     "bsatn_new_rows_bytes_total":sum(sizes)},
-                "scope":{"network":"loopback only", "simulation":"one scripted duel, two identities, 180 ticks",
+                "scope":{"network":"loopback only", "simulation":"one scripted duel, two identities, target at least 180 ticks",
                     "restart":"graceful stop, same data and JWT keys; explicit SDK reconnect",
                     "payload":"BSATN new projection rows only; not measured wire bytes; excludes old rows, envelopes, receipts, compression",
                     "history":"explicit domain tables; no pruning/archival implemented",
