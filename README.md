@@ -169,3 +169,5 @@ Opt-in [spatial tactical context](docs/SPATIAL_TACTICS.md) adds visible slate ge
 The [local spatial-tactics experiment](docs/LOCAL_SPATIAL_TACTICS.md) retained two bounded Bonsai attempts: three v5 choices accepted/replayed, no validated v11 response, and timeout/queue-monitor failures. This does not justify promotion to realtime tactics or a positional-quality claim.
 
 Pending Ask Sera requests can be cancelled with the same button. Native dialogue chains expire after a provisional 120-second session wait; review/revision does not restart it. Reopening a save grants recovered work a fresh wait. Existing call caps still apply to retries. See [outage recovery](docs/REVIEWED_DIALOGUE.md#client-outage-recovery).
+
+A [Quest3/3S debug export experiment](docs/QUEST_EXPORT.md) adds required-hand declarations and an immersive launcher using Godot's existing OpenXR path, without staging the Meta SDK/addon. Packaging and hardware evidence are reported separately; no Quest runtime support is assumed.

@@ -7,9 +7,11 @@ Three checked-in presets use the same scene and pure Rust rules:
 - **Android ARM64 laboratory:** ordinary Android window/pointer experiment, package `org.rithmatics.laboratory`.
 - **Generic OpenXR ARM64 experimental:** OpenXR export/startup mode, package `org.rithmatics.openxrlab`. This is a generic engine-package experiment, not a vendor-specific Quest or Android XR preset. The project reuses Godot's existing XR session if initialized; it never opens a competing raw session.
 
+- **Quest OpenXR ARM64 experimental:** manifest-only Gradle experiment for Quest3/3S using Godot's existing OpenXR support, min SDK32/target34, required hands and Quest launcher metadata. No Meta SDK/addon is staged. See [Quest experiment](QUEST_EXPORT.md); runtime remains unverified.
+
 - **Android XR ARM64 experimental:** vendor-specific Gradle export, min SDK34/target36 and the pinned AndroidXR plugin. See [Android XR build](ANDROID_XR_EXPORT.md) for required existing inputs and unverified runtime scope.
 
-The OpenXR feature override enables startup initialization in both XR exports. Desktop exports retain their normal default. The current client includes [spatial menu interaction](SPATIAL_CONTROLS.md); the Android XR Gradle path adds vendor manifest/hand-permission integration while the generic presets do not. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
+The OpenXR feature override enables startup initialization in the XR exports. Desktop exports retain their normal default. The current client includes [spatial menu interaction](SPATIAL_CONTROLS.md); the Android XR Gradle path adds vendor manifest/hand-permission integration while the generic presets do not. Debug Android builds can use the credential-free [ADB development bridge](ANDROID_AI_BRIDGE.md) to reach the separate host worker. Untethered transport remains open; the scripted baseline and unavailable-worker fallback remain available.
 
 ## Existing tool setup
 

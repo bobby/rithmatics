@@ -11,7 +11,7 @@ import shlex
 import subprocess
 import time
 
-PACKAGES = ['org.rithmatics.androidxrlab', 'org.rithmatics.openxrlab', 'org.rithmatics.laboratory']
+PACKAGES = ['org.rithmatics.androidxrlab', 'org.rithmatics.openxrlab', 'org.rithmatics.laboratory', 'org.rithmatics.questlab']
 REMOTE = 'files/demo-history-v2.ai'
 JOB_NAME = re.compile(r'([1-9][0-9]{0,19})\.request\.json\Z')
 

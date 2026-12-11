@@ -1,4 +1,4 @@
-"""Pinned Android XR staging; no downloads and no other vendor loader staging."""
+"""Pinned Gradle source staging and Android XR-only vendor staging; no downloads."""
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ PREFIX = 'asset/addons/godotopenxrvendors/'
 
 def verify(path, expected):
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-        raise ValueError('Pinned Android XR input hash mismatch: ' + path.name)
+        raise ValueError('Pinned Android export input hash mismatch: ' + path.name)
 
 
 def stage(project, addon, source, notice, java):
@@ -47,6 +47,18 @@ def stage(project, addon, source, notice, java):
         raise ValueError('Pinned addon missing required files')
     (destination / 'LICENSE').write_bytes(notice.read_bytes())
     selected['LICENSE'] = hashlib.sha256(notice.read_bytes()).hexdigest()
+    stage_source(project, source, java)
+    aar = destination / '.bin/android/debug/godotopenxr-androidxr-debug.aar'
+    with zipfile.ZipFile(aar) as archive:
+        android_native_sha256 = hashlib.sha256(archive.read('jni/arm64-v8a/libgodotopenxrvendors.so')).hexdigest()
+    return {'version': '5.2.1-stable', 'addon_sha256': ADDON_SHA256, 'android_source_sha256': SOURCE_SHA256,
+            'gradle_distribution_sha256': GRADLE_SHA256, 'staged_files_sha256': selected, 'android_native_sha256': android_native_sha256,
+            'scope': 'AndroidXR AAR plus host exporter/common ARM64 library; no Meta/Pico/MagicLeap/Lynx AAR or loader staged'}
+
+
+def stage_source(project, source, java):
+    """Shared pinned Godot Gradle template, without any vendor SDK/addon."""
+    verify(source, SOURCE_SHA256)
     build = project / 'android/build'
     build.mkdir(parents=True)
     with zipfile.ZipFile(source) as archive:
@@ -71,12 +83,6 @@ def stage(project, addon, source, notice, java):
     properties.write_text(properties.read_text() + '\nandroid.builder.sdkDownload=false\norg.gradle.java.home=' + java_path + '\n')
     presets = project / 'export_presets.cfg'
     presets.write_text(presets.read_text().replace('gradle_build/android_source_template=""', 'gradle_build/android_source_template=' + json.dumps(str(source))))
-    aar = destination / '.bin/android/debug/godotopenxr-androidxr-debug.aar'
-    with zipfile.ZipFile(aar) as archive:
-        android_native_sha256 = hashlib.sha256(archive.read('jni/arm64-v8a/libgodotopenxrvendors.so')).hexdigest()
-    return {'version': '5.2.1-stable', 'addon_sha256': ADDON_SHA256, 'android_source_sha256': SOURCE_SHA256,
-            'gradle_distribution_sha256': GRADLE_SHA256, 'staged_files_sha256': selected, 'android_native_sha256': android_native_sha256,
-            'scope': 'AndroidXR AAR plus host exporter/common ARM64 library; no Meta/Pico/MagicLeap/Lynx AAR or loader staged'}
 
 
 def verify_package(apk, expected_native_hash, manifest, notices):
