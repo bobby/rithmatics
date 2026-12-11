@@ -113,8 +113,11 @@ sys.exit(result.returncode)
             number = json.loads(requests[0].read_bytes())['id']
             raw = (root/'recorded-result.json').read_bytes()
             (scope/f'{number}.result.json').write_bytes(raw)
-            for _ in range(2):
-                self.assertEqual(bridge.sync(device,root/'host')['delivered'],1)
+            self.assertEqual(bridge.sync(device,root/'host')['delivered'],1)
+            wire = root/'app/files/demo-history-v2.ai'/f"{first['stream_id']}.{number}.bridge.json"
+            before = wire.stat().st_mtime_ns
+            self.assertEqual(bridge.sync(device,root/'host')['delivered'],1)
+            self.assertEqual(wire.stat().st_mtime_ns, before)
             accepted = subprocess.run([str(driver),'accept',str(root)],check=True,capture_output=True,text=True)
             self.assertIn('RITHMATICS_BRIDGE_FIXTURE_OK',accepted.stdout)
             last = bridge.sync(device,root/'host')

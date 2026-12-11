@@ -63,7 +63,7 @@ class Adb:
             raise ValueError('Invalid bridge delivery')
         # Scope is rechecked by the authoritative receiver, not trusted to a shell race guard.
         path = REMOTE + '/' + name
-        self.execute(f'cat > {path}.pending && mv {path}.pending {path}', data=data)
+        self.execute(f'if [ -f {path} ]; then exit 0; fi; cat > {path}.pending && mv {path}.pending {path}', data=data)
 
 
 def cancel_inactive(directory, active):
@@ -100,6 +100,7 @@ def sync(device, root):
     if not binding.exists(): atomic(binding, first)
     # Cancel only after obtaining a complete, stable snapshot; an unplug is not cancellation.
     current = root/'current.json'
+    previous = None
     if current.exists():
         previous = json.loads(current.read_bytes())
         old = previous.get('stream_id')
@@ -108,7 +109,8 @@ def sync(device, root):
         if old != scope['stream_id']:
             cancel_inactive(root/old, set())
     cancel_inactive(directory, set(jobs))
-    atomic(current, json.dumps({'stream_id':scope['stream_id']}).encode())
+    if previous != {'stream_id':scope['stream_id']}:
+        atomic(current, json.dumps({'stream_id':scope['stream_id']}).encode())
     delivered = 0
     for number, raw in jobs.items():
         request = directory/(number+'.request.json')

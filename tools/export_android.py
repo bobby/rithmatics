@@ -86,6 +86,7 @@ def main():
     parser.add_argument('--vendors-addon', type=Path, help='existing pinned OpenXR Vendors5.2.1 addon zip')
     parser.add_argument('--android-source', type=Path, help='existing matching pinned Godot Android source zip')
     parser.add_argument('--gradle-cache', type=Path, help='optional existing dedicated Gradle cache; default is isolated in output')
+    parser.add_argument('--debug-keystore', type=Path, help='existing Android debug keystore outside the source project; standard android alias/password')
     args = parser.parse_args()
     if args.xr and args.androidxr:
         parser.error('Choose generic --xr or vendor-specific --androidxr')
@@ -140,11 +141,16 @@ def main():
     if text.count('custom_template/debug=""') != 3:
         raise RuntimeError('Unexpected export template configuration')
     presets.write_text(text.replace('custom_template/debug=""', 'custom_template/debug='+json.dumps(str(template))))
-    key = output/'local-debug.keystore'
-    execute([str(java/'bin/keytool'), '-genkeypair', '-keystore', str(key), '-storepass', 'android',
-             '-alias', 'androiddebugkey', '-keypass', 'android', '-dname', 'CN=Rithmatics local debug,O=Development,C=US',
-             '-keyalg', 'RSA', '-validity', '3650'], output/'debug-key.log', environment)
-    key.chmod(0o600)
+    if args.debug_keystore:
+        key = args.debug_keystore.resolve(strict=True)
+        if not key.is_file() or ROOT/'godot' in key.parents:
+            raise ValueError('Existing debug key must be a file outside the Godot source project')
+    else:
+        key = output/'local-debug.keystore'
+        execute([str(java/'bin/keytool'), '-genkeypair', '-keystore', str(key), '-storepass', 'android',
+                 '-alias', 'androiddebugkey', '-keypass', 'android', '-dname', 'CN=Rithmatics local debug,O=Development,C=US',
+                 '-keyalg', 'RSA', '-validity', '3650'], output/'debug-key.log', environment)
+        key.chmod(0o600)
     environment.update(GODOT_ANDROID_KEYSTORE_DEBUG_PATH=str(key), GODOT_ANDROID_KEYSTORE_DEBUG_USER='androiddebugkey',
                        GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD='android')
     execute([args.godot, '--headless', '--path', str(project), '--editor', '--import', '--quit'], output/'import.log', environment)
@@ -178,7 +184,7 @@ def main():
     report = {'godot':version, 'source_commit':subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
               'source_dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),
               'preset':PRESETS[preset_index], 'vendor_plugin':vendor, 'androidxr_checks':vendor_checks, 'apk_bytes':apk.stat().st_size, 'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
-              'template_sha256':hashlib.sha256(template.read_bytes()).hexdigest(), 'native_profile':'release in debug APK',
+              'template_sha256':hashlib.sha256(template.read_bytes()).hexdigest(), 'native_profile':'release in debug APK', 'debug_key_reused':bool(args.debug_keystore),
               'package':expected_package, 'sdk_versions':sdk_versions, 'permissions':permissions,
               'java_version':subprocess.run([str(java/'bin/java'),'-version'],text=True,capture_output=True,check=True).stderr.strip(),
               'ndk':(ndk/'source.properties').read_text().strip(),

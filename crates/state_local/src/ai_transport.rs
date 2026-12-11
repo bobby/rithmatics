@@ -27,7 +27,7 @@ struct Envelope {
     transport_version: u32,
     stream_id: String,
     request_sha256: String,
-    outcome: Outcome,
+    outcome: Box<serde_json::value::RawValue>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -83,6 +83,11 @@ pub(crate) fn receive(
     if !path.exists() {
         return Ok(());
     }
+    let rejected = spool.join(format!(
+        "{}.{}.bridge-rejected.json",
+        authority.stream_id(),
+        job.id
+    ));
     let bytes = read(&path, 66_048)?;
     let envelope = (bytes.len() <= 66_048)
         .then(|| serde_json::from_slice::<Envelope>(&bytes).ok())
@@ -94,47 +99,45 @@ pub(crate) fn receive(
     });
     let Some(envelope) = valid else {
         // A delayed previous-save transport cannot retire a fresh job with the same number.
-        fs::rename(
-            &path,
-            spool.join(format!(
-                "{}.{}.bridge-rejected.json",
-                authority.stream_id(),
-                job.id
-            )),
-        )?;
+        fs::rename(&path, &rejected)?;
         return Ok(());
     };
-    match envelope.outcome {
+    // Check a readable result ID even when the rest of its typed payload is malformed.
+    let raw = serde_json::from_str::<serde_json::Value>(envelope.outcome.get()).ok();
+    let wrong_job = raw
+        .as_ref()
+        .and_then(|value| value.get("Result"))
+        .and_then(|result| result.get("job_id"))
+        .and_then(serde_json::Value::as_u64)
+        .is_some_and(|id| id != job.id);
+    if wrong_job {
+        fs::rename(&path, &rejected)?;
+        return Ok(());
+    }
+    let outcome = serde_json::from_str::<Outcome>(envelope.outcome.get());
+    let Ok(outcome) = outcome else {
+        authority.command(Actor::System, Command::ExpireAi { job_id: job.id })?;
+        fs::rename(&path, &rejected)?;
+        return Ok(());
+    };
+    match outcome {
         Outcome::Unavailable => {
             authority.command(Actor::System, Command::ExpireAi { job_id: job.id })?;
         }
         Outcome::Result(result) => {
-            if hold(authority.state(), job) {
+            if !result.valid_for(job) {
+                authority.command(Actor::System, Command::ExpireAi { job_id: job.id })?;
+                fs::rename(&path, &rejected)?;
                 return Ok(());
             }
-            if result.job_id != job.id || !result.valid_for(job) {
-                fs::rename(
-                    &path,
-                    spool.join(format!(
-                        "{}.{}.bridge-rejected.json",
-                        authority.stream_id(),
-                        job.id
-                    )),
-                )?;
+            if hold(authority.state(), job) {
                 return Ok(());
             }
             match authority.command(Actor::System, Command::CompleteAi { result }) {
                 Ok(_) => {}
                 Err(StoreError::Command(_)) => {
                     authority.command(Actor::System, Command::ExpireAi { job_id: job.id })?;
-                    fs::rename(
-                        &path,
-                        spool.join(format!(
-                            "{}.{}.bridge-rejected.json",
-                            authority.stream_id(),
-                            job.id
-                        )),
-                    )?;
+                    fs::rename(&path, &rejected)?;
                 }
                 Err(error) => return Err(error),
             }

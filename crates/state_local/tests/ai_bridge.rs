@@ -82,12 +82,19 @@ fn wrong_stream_hash_job_or_oversized_delivery_cannot_retire_fresh_work() {
     queued(&mut a);
     a.sync_ai(&spool).unwrap();
     let expected = a.state().clone();
-    for field in ["stream_id", "request_sha256", "job_id", "oversized"] {
+    for field in [
+        "stream_id",
+        "request_sha256",
+        "job_id",
+        "malformed_other_job",
+        "oversized",
+    ] {
         let mut payload = envelope(&a);
         match field {
             "stream_id" => payload[field] = json!("0".repeat(64)),
             "request_sha256" => payload[field] = json!("0".repeat(64)),
             "job_id" => payload["outcome"]["Result"][field] = json!(999),
+            "malformed_other_job" => payload["outcome"] = json!({"Result":{"job_id":999}}),
             _ => {}
         }
         let bytes = if field == "oversized" {
@@ -178,4 +185,30 @@ fn scoped_unavailable_expires_only_its_bound_job_without_provider_text() {
     a.sync_ai(&spool).unwrap();
     assert_eq!(a.state(), &expired);
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn bound_invalid_dialogue_retires_and_allows_a_new_request() {
+    for failure in ["empty", "bad_output", "malformed"] {
+        let root = root(&format!("invalid-bound-{failure}"));
+        let spool = root.join("spool");
+        let mut a = LocalAuthority::memory();
+        queued(&mut a);
+        a.sync_ai(&spool).unwrap();
+        let id = a.state().pending_ai[0].id;
+        let mut payload = envelope(&a);
+        match failure {
+            "empty" => payload["outcome"]["Result"]["output"] = json!({"Dialogue":{"text":""}}),
+            "bad_output" => payload["outcome"]["Result"]["output"] = json!({"Unknown":{}}),
+            _ => payload["outcome"] = json!("malformed"),
+        }
+        std::fs::write(delivery(&a, &spool), serde_json::to_vec(&payload).unwrap()).unwrap();
+        a.sync_ai(&spool).unwrap();
+        assert!(a.state().pending_ai.is_empty());
+        queued(&mut a);
+        assert_eq!(a.state().pending_ai.len(), 1);
+        assert_ne!(a.state().pending_ai[0].id, id);
+        a.verify_history().unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

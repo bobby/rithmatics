@@ -34,7 +34,7 @@ python3 tools/export_android.py --xr \
 
 Each output directory must be new. The helper builds the host extension and optimized ARM64 extension, stages the project, imports and exports with matching templates, and records logs plus `report.json`. Partial files/logs remain on failure; only `RITHMATICS_ANDROID_EXPORT_OK` means every package check passed. It rejects logged Godot errors even when the process exits zero. The required original project icon and ETC2/ASTC import setting avoid reproduced export failures.
 
-The stage excludes editor caches, vendor build folders, source export credentials and common private env/key files. API credentials are not needed or passed to Godot. A new local debug signing key is generated outside staged assets with 0600 permissions; it is not a release/distribution identity. Build output and keys remain ignored. The process is repeatable; APK bytes/signatures are not claimed deterministic because keys/timestamps differ.
+The stage excludes editor caches, vendor build folders, source export credentials and common private env/key files. API credentials are not needed or passed to Godot. By default a new local debug signing key is generated outside staged assets with 0600 permissions; it is not a release/distribution identity. Pass `--debug-keystore /absolute/existing/debug.keystore` to retain a previous development signing identity for updates. It must remain outside the source Godot project and use the standard android debug alias/password; the helper neither copies nor changes it. Build output and keys remain ignored. The process is repeatable; APK bytes/signatures are not claimed deterministic because keys/timestamps differ.
 
 ## Package checks
 
