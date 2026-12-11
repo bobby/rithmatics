@@ -40,7 +40,16 @@ impl RithmaticsGame {
     #[func]
     fn open_journal(&mut self, path: GString) -> GString {
         match LocalAuthority::open(path.to_string()) {
-            Ok(authority) => {
+            Ok(mut authority) => {
+                // A restarted client cannot claim continuity with the old tracked contact.
+                if let Some(stroke) = &authority.state().pending_stroke {
+                    let id = stroke.id;
+                    if let Err(error) =
+                        authority.command(Actor::Player, Command::CancelStroke { stroke_id: id })
+                    {
+                        return error.to_string().as_str().into();
+                    }
+                }
                 self.authority = authority;
                 self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
                 GString::new()
@@ -100,6 +109,45 @@ impl RithmaticsGame {
         )
     }
 
+    /// New points only: the authority carries the previous endpoint between chunks.
+    #[func]
+    fn append_stroke(&mut self, tool: i32, points: PackedVector2Array, finish: bool) -> GString {
+        let Some(tool) = tool_from_id(tool) else {
+            return "Unknown drawing tool".into();
+        };
+        let (stroke_id, index) = self
+            .authority
+            .state()
+            .pending_stroke
+            .as_ref()
+            .map_or((self.authority.state().revision + 1, 0), |s| {
+                (s.id, s.next_chunk)
+            });
+        self.dispatch(
+            Actor::Player,
+            Command::StrokeChunk {
+                stroke_id,
+                tool,
+                index,
+                points: points
+                    .as_slice()
+                    .iter()
+                    .map(|p| Vec2::new(p.x, p.y))
+                    .collect(),
+                finish,
+            },
+        )
+    }
+
+    #[func]
+    fn cancel_stroke(&mut self) -> GString {
+        let Some(stroke) = &self.authority.state().pending_stroke else {
+            return GString::new();
+        };
+        let stroke_id = stroke.id;
+        self.dispatch(Actor::Player, Command::CancelStroke { stroke_id })
+    }
+
     /// Normalized, surface-local tracking data; raw camera/anchor handles never cross the boundary.
     #[func]
     fn finger_sample(
@@ -131,6 +179,10 @@ impl RithmaticsGame {
             }
             DrawingUpdate::Lifted => {
                 result.set("lifted", true);
+            }
+            DrawingUpdate::Interrupted => {
+                result.set("lifted", true);
+                result.set("cancelled", true);
             }
             DrawingUpdate::Ignored => {}
         }

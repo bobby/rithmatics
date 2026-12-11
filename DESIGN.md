@@ -69,6 +69,8 @@ Unverified formulas and invented recipes must remain labeled proposals. Record s
 
 Platform tracking → normalized pose samples → surface selection → fingertip projection → conservative noise filtering → stroke chunks → geometric analysis → accepted construction events.
 
+Implemented demo protocol: a stroke has a stable ID, fixed tool and ordered chunks of at most 64 new points, with at most 4,096 points per contact. The authority connects each chunk to its accepted predecessor, commits deposited points and inventory spending together, and activates geometry only on explicit completion. Cost uses cumulative path length, carrying fractional millimeters between chunks so transport partitioning cannot change the price. The numeric accumulator rounds each segment to integer nanometers; this is an accounting representation, not a tracking-precision claim. Exhaustion clips the current segment and closes the incomplete stroke. Technical rejection charges none of the rejected chunk; cancellation/interruption retains all earlier accepted spending without activating new magic. Tracking discontinuity, focus loss, pause and encounter completion cancel unfinished contact. A restarted client explicitly cancels recovered contact rather than connecting it to a new finger position. Erasure remains a separate preparation action.
+
 Use platform hand tracking first; a custom camera vision model is optional research. Each sample carries monotonic time, joint identity, pose, tracking validity/confidence where available, and coordinate-frame identity. No raw camera frames are required in the core.
 
 Proposed input: index fingertip near the drawing plane engages chalk; leaving a hysteresis band lifts it. Compare this with a deliberate non-drawing-hand gesture to engage/disengage. Avoid a gesture that occludes the drawing finger. Erasure is a separate intentional action. Validate seated/tabletop and floor-scale drawing before selecting defaults.
@@ -181,7 +183,7 @@ Layer 3: state_local | state_spacetimedb | AI/plugin workers
 
 Arrows express data flow; compile-time dependencies point from adapters/backends toward the core. A composition root connects them through core-defined interfaces. No circular dependencies.
 
-Proposed workspace (directories do not exist yet):
+Workspace plan (game_core, engine_adapter, state_local and ai_worker are implemented; other crates remain proposed):
 
 ```text
 Cargo.toml

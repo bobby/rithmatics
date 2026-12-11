@@ -1,5 +1,6 @@
 use crate::ai::*;
 use crate::chalkling::*;
+use crate::stroke::{MAX_STROKE_POINTS, PendingStroke, StrokeEnd};
 use crate::wave::{WaveKind, WaveStroke};
 use crate::{RULESET, SCHEMA_VERSION, Vec2, geometry::*};
 use serde::{Deserialize, Serialize};
@@ -44,17 +45,44 @@ pub enum Tactic {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Command {
-    Draw { tool: Tool, points: Vec<Vec2> },
+    Draw {
+        tool: Tool,
+        points: Vec<Vec2>,
+    },
+    StrokeChunk {
+        stroke_id: u64,
+        tool: Tool,
+        index: u32,
+        points: Vec<Vec2>,
+        finish: bool,
+    },
+    CancelStroke {
+        stroke_id: u64,
+    },
     StartDuel,
-    Advance { ticks: u32 },
-    SetPaused { paused: bool },
+    Advance {
+        ticks: u32,
+    },
+    SetPaused {
+        paused: bool,
+    },
     Refill,
     Rematch,
-    RivalPlan { tactic: Tactic },
-    QueueAi { kind: JobKind },
-    CompleteAi { result: ModelResult },
-    ExpireAi { job_id: u64 },
-    OrderScouts { order: ScoutOrder },
+    RivalPlan {
+        tactic: Tactic,
+    },
+    QueueAi {
+        kind: JobKind,
+    },
+    CompleteAi {
+        result: ModelResult,
+    },
+    ExpireAi {
+        job_id: u64,
+    },
+    OrderScouts {
+        order: ScoutOrder,
+    },
     Concede,
 }
 
@@ -118,6 +146,10 @@ pub struct State {
     pub projectiles: Vec<Projectile>,
     pub chalklings: Vec<Chalkling>,
     pub next_chalkling_id: u64,
+    #[serde(default)]
+    pub pending_stroke: Option<PendingStroke>,
+    #[serde(default)]
+    pub last_streamed_stroke_id: u64,
     pub last_stroke: Vec<Vec2>,
     pub last_tool: Tool,
     pub message: String,
@@ -156,6 +188,8 @@ impl Default for State {
             projectiles: Vec::new(),
             chalklings: Vec::new(),
             next_chalkling_id: 1,
+            pending_stroke: None,
+            last_streamed_stroke_id: 0,
             last_stroke: Vec::new(),
             last_tool: Tool::Circle,
             message: "Draw a closed circle around the near marker. Then begin the duel.".into(),
@@ -172,6 +206,18 @@ impl Default for State {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Event {
+    StrokeChunkAccepted {
+        stroke_id: u64,
+        tool: Tool,
+        index: u32,
+        points: Vec<Vec2>,
+        length_nm: u64,
+        charged: u32,
+    },
+    StrokeClosed {
+        stroke_id: u64,
+        reason: StrokeEnd,
+    },
     ChalkSpent {
         actor: Actor,
         amount: u32,
@@ -269,6 +315,20 @@ struct Transaction {
 }
 impl Transaction {
     fn emit(&mut self, event: Event) {
+        if matches!(
+            event,
+            Event::EncounterEnded { .. }
+                | Event::EncounterConceded
+                | Event::Paused { paused: true }
+        ) && let Some(stroke) = &self.state.pending_stroke
+        {
+            let closed = Event::StrokeClosed {
+                stroke_id: stroke.id,
+                reason: StrokeEnd::Interrupted,
+            };
+            self.state.apply(&closed);
+            self.events.push(closed);
+        }
         self.state.apply(&event);
         self.events.push(event);
     }
@@ -287,6 +347,8 @@ impl State {
             (
                 Actor::Player,
                 Command::Draw { .. }
+                    | Command::StrokeChunk { .. }
+                    | Command::CancelStroke { .. }
                     | Command::StartDuel
                     | Command::Refill
                     | Command::Rematch
@@ -303,6 +365,16 @@ impl State {
         );
         if !authorized {
             return Err(CommandError::Unauthorized);
+        }
+        if self.pending_stroke.is_some()
+            && matches!(
+                request.command,
+                Command::Draw { .. } | Command::StartDuel | Command::Refill | Command::Rematch
+            )
+        {
+            return Err(CommandError::Invalid(
+                "finish or cancel the active stroke first".into(),
+            ));
         }
         let mut tx = Transaction {
             state: self.clone(),
@@ -424,6 +496,31 @@ impl State {
                 }
                 tx.emit(Event::AiExpired { job_id: *job_id });
             }
+            Command::StrokeChunk {
+                stroke_id,
+                tool,
+                index,
+                points,
+                finish,
+            } => {
+                tx.stroke_chunk(*stroke_id, *tool, *index, points, *finish)?;
+            }
+            Command::CancelStroke { stroke_id } => {
+                if !self
+                    .pending_stroke
+                    .as_ref()
+                    .is_some_and(|s| s.id == *stroke_id)
+                {
+                    return Err(CommandError::Invalid("unknown active stroke".into()));
+                }
+                tx.emit(Event::StrokeClosed {
+                    stroke_id: *stroke_id,
+                    reason: StrokeEnd::Cancelled,
+                });
+                tx.message(
+                    "Stroke cancelled. Deposited chalk remains spent; no new effect activated.",
+                );
+            }
             Command::Draw { tool, points } => tx.draw(*tool, points)?,
             Command::StartDuel => {
                 if self.phase != Phase::Preparing || self.player.defense.is_none() {
@@ -471,6 +568,28 @@ impl State {
 
     pub fn apply(&mut self, event: &Event) {
         match event {
+            Event::StrokeChunkAccepted {
+                stroke_id,
+                tool,
+                index,
+                points,
+                length_nm,
+                charged,
+            } => {
+                if self.pending_stroke.is_none() {
+                    self.pending_stroke = Some(PendingStroke::new(*stroke_id, *tool));
+                    self.last_stroke.clear();
+                    self.last_streamed_stroke_id = *stroke_id;
+                }
+                let stroke = self.pending_stroke.as_mut().expect("chunk opens a stroke");
+                stroke.next_chunk = index + 1;
+                stroke.points.extend(points);
+                stroke.length_nm = *length_nm;
+                stroke.charged = *charged;
+                self.last_stroke.extend(points);
+                self.last_tool = *tool;
+            }
+            Event::StrokeClosed { .. } => self.pending_stroke = None,
             Event::EncounterConceded => {
                 self.phase = Phase::Lost;
                 self.memory.encounters += 1;
@@ -566,10 +685,12 @@ impl State {
                 let revision = self.revision;
                 let encounter = self.encounter + 1;
                 let memory = self.memory.clone();
+                let last_streamed_stroke_id = self.last_streamed_stroke_id;
                 *self = Self {
                     revision,
                     encounter,
                     memory,
+                    last_streamed_stroke_id,
                     ..Self::default()
                 };
             }
@@ -636,6 +757,75 @@ pub struct RivalObservation {
 }
 
 impl Transaction {
+    fn stroke_chunk(
+        &mut self,
+        stroke_id: u64,
+        tool: Tool,
+        index: u32,
+        points: &[Vec2],
+        finish: bool,
+    ) -> Result<(), CommandError> {
+        if self.state.paused || !matches!(self.state.phase, Phase::Preparing | Phase::Dueling) {
+            return Err(CommandError::WrongPhase);
+        }
+        if tool == Tool::Erase || (points.is_empty() && !finish) {
+            return Err(CommandError::Invalid("invalid deposition chunk".into()));
+        }
+        let stroke = match &self.state.pending_stroke {
+            Some(stroke) if stroke.id == stroke_id && stroke.tool == tool => stroke.clone(),
+            Some(_) => return Err(CommandError::Invalid("another stroke is active".into())),
+            None if stroke_id > self.state.last_streamed_stroke_id && !points.is_empty() => {
+                if self.state.player.chalk == 0 {
+                    return Err(CommandError::NoChalk);
+                }
+                PendingStroke::new(stroke_id, tool)
+            }
+            None => return Err(CommandError::Invalid("unknown or reused stroke ID".into())),
+        };
+        if index != stroke.next_chunk || !stroke.accepts(points) {
+            return Err(CommandError::Invalid(
+                "out-of-order, invalid or oversized stroke chunk".into(),
+            ));
+        }
+        let deposited = stroke.deposit(points, self.state.player.chalk);
+        let spent = deposited.charged - stroke.charged;
+        if spent > 0 {
+            self.spend(Actor::Player, spent)?;
+        }
+        self.emit(Event::StrokeChunkAccepted {
+            stroke_id,
+            tool,
+            index,
+            points: deposited.points,
+            length_nm: deposited.length_nm,
+            charged: deposited.charged,
+        });
+        let complete = self.state.pending_stroke.as_ref().expect("accepted chunk");
+        let reason = if deposited.exhausted {
+            Some(StrokeEnd::Exhausted)
+        } else if finish {
+            Some(StrokeEnd::Completed)
+        } else if complete.points.len() == MAX_STROKE_POINTS {
+            Some(StrokeEnd::PointLimit)
+        } else {
+            None
+        };
+        if let Some(reason) = reason {
+            let accepted = complete.points.clone();
+            self.emit(Event::StrokeClosed { stroke_id, reason });
+            match reason {
+                StrokeEnd::Completed if accepted.len() >= 2 && stroke_length(&accepted) >= 0.005 => {
+                    self.activate_stroke(tool, &accepted)?;
+                }
+                StrokeEnd::Completed => self.message("Mark too short to activate. Deposited chalk remains spent."),
+                StrokeEnd::Exhausted => self.message("Chalk exhausted mid-stroke. The unfinished mark has no new magical effect."),
+                StrokeEnd::PointLimit => self.message("Stroke point limit reached. Lift to draw another mark; deposited chalk remains spent."),
+                _ => unreachable!("only completion, exhaustion or point limit closes a chunk"),
+            }
+        }
+        Ok(())
+    }
+
     fn spend(&mut self, actor: Actor, amount: u32) -> Result<(), CommandError> {
         if self.state.fighter_mut(actor).chalk < amount {
             return Err(CommandError::NoChalk);
@@ -692,13 +882,17 @@ impl Transaction {
             );
             return Ok(());
         }
+        self.activate_stroke(tool, &accepted)
+    }
+
+    fn activate_stroke(&mut self, tool: Tool, accepted: &[Vec2]) -> Result<(), CommandError> {
         match tool {
             Tool::Circle => {
                 if self.state.player.defense.is_some() {
                     self.message("Repair the existing circle, or erase it during preparation.");
                     return Ok(());
                 }
-                match Defense::analyze(&accepted) {
+                match Defense::analyze(accepted) {
                     Ok(defense)
                         if defense.center.distance(PLAYER_CENTER) < 0.3
                             && defense.radius <= 0.6 =>
@@ -720,7 +914,7 @@ impl Transaction {
                     self.message("Draw a closed circle first.");
                     return Ok(());
                 };
-                if defense.brace(&accepted) {
+                if defense.brace(accepted) {
                     self.emit(Event::DefenseSet {
                         actor: Actor::Player,
                         defense: Some(defense),
@@ -736,7 +930,7 @@ impl Transaction {
                     self.message("No circle to repair.");
                     return Ok(());
                 };
-                let arcs = defense.repair_lengths(&accepted);
+                let arcs = defense.repair_lengths(accepted);
                 let circumference_per_arc =
                     std::f32::consts::TAU * defense.radius / ARC_COUNT as f32;
                 for (arc, length) in arcs {
@@ -752,7 +946,7 @@ impl Transaction {
                     self.message("Draw a defense before making a scout.");
                     return Ok(());
                 };
-                let sketch = match ScoutSketch::analyze(&accepted) {
+                let sketch = match ScoutSketch::analyze(accepted) {
                     Ok(sketch) => sketch,
                     Err(error) => {
                         self.message(error.to_string());
@@ -821,7 +1015,7 @@ impl Transaction {
                 } else {
                     WaveKind::Saw
                 };
-                let profile = match WaveStroke::analyze(&accepted, kind) {
+                let profile = match WaveStroke::analyze(accepted, kind) {
                     Ok(profile) => profile,
                     Err(error) => {
                         self.message(error.to_string());

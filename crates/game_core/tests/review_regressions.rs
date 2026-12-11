@@ -61,7 +61,7 @@ fn changing_surface_identity_or_revision_lifts_and_starts_a_separate_stroke() {
     surface.id = 2;
     assert_eq!(
         drawing.sample(sample(10_000), surface),
-        DrawingUpdate::Lifted
+        DrawingUpdate::Interrupted
     );
     assert!(matches!(
         drawing.sample(sample(20_000), surface),
@@ -73,7 +73,7 @@ fn changing_surface_identity_or_revision_lifts_and_starts_a_separate_stroke() {
     surface.revision += 1;
     assert_eq!(
         drawing.sample(sample(30_000), surface),
-        DrawingUpdate::Lifted
+        DrawingUpdate::Interrupted
     );
     assert!(matches!(
         drawing.sample(sample(40_000), surface),

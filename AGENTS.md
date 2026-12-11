@@ -29,6 +29,7 @@ The obsolete prototype has been removed from the working tree and remains in Git
 ## State, generation, and multiplayer
 
 - Validate commands authoritatively. Append accepted events and update projections atomically. Deduplicate command IDs, inventory charges, AI results, and rewards.
+- Live strokes use ordered chunks of at most 64 new points and 4,096 total points. Carry cumulative fractional cost across chunks; rejected chunks are free, previously deposited chalk is not refunded on cancellation. Never bridge a tracking interruption or restarted contact; activate geometry only on completion.
 - Preserve per-encounter order, schema/rules/artifact versions, replay inputs, and snapshot/cursor consistency. Inject clocks, seeds, and external outcomes.
 - Use CRDTs where concurrent editing benefits from convergence. Do not replace combat ordering, inventory validation, or authoritative damage with last-writer-wins merging.
 - Model dialogue/memory must be grounded in accepted events. Keep observed facts, beliefs, and hypotheses distinguishable.

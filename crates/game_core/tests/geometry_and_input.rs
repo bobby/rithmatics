@@ -114,7 +114,7 @@ fn dropout_frame_change_and_big_jumps_cannot_join_strokes() {
     ));
     let mut lost = finger(10_000, 0.01);
     lost.tracked = false;
-    assert_eq!(drawing.sample(lost, plane), DrawingUpdate::Lifted);
+    assert_eq!(drawing.sample(lost, plane), DrawingUpdate::Interrupted);
     assert!(matches!(
         drawing.sample(finger(20_000, 0.5), plane),
         DrawingUpdate::Point {
@@ -124,12 +124,12 @@ fn dropout_frame_change_and_big_jumps_cannot_join_strokes() {
     ));
     assert_eq!(
         drawing.sample(finger(30_000, 0.9), plane),
-        DrawingUpdate::Lifted
+        DrawingUpdate::Interrupted
     );
     drawing.sample(finger(40_000, 0.9), plane);
     let mut changed = finger(50_000, 0.91);
     changed.frame_id = 2;
-    assert_eq!(drawing.sample(changed, plane), DrawingUpdate::Lifted);
+    assert_eq!(drawing.sample(changed, plane), DrawingUpdate::Interrupted);
 }
 
 #[test]
@@ -145,7 +145,7 @@ fn invalid_planes_and_stale_samples_do_not_create_points() {
     invalid.v = invalid.u;
     assert_eq!(
         drawing.sample(finger(30_000, 0.1), invalid),
-        DrawingUpdate::Lifted
+        DrawingUpdate::Interrupted
     );
 }
 

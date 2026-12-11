@@ -5,6 +5,7 @@ pub mod drawing;
 pub mod geometry;
 pub mod physics;
 pub mod simulation;
+pub mod stroke;
 pub mod wave;
 
 pub use glam::{Vec2, Vec3};

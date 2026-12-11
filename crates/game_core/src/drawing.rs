@@ -61,6 +61,7 @@ pub enum DrawingUpdate {
     Ignored,
     Point { point: Vec2, begins_stroke: bool },
     Lifted,
+    Interrupted,
 }
 
 /// Spatial deadband, rather than circle snapping. Dropouts and frame changes lift chalk.
@@ -80,6 +81,13 @@ impl FingerDrawing {
         }
     }
 
+    fn interrupt(&mut self) -> DrawingUpdate {
+        match self.lift() {
+            DrawingUpdate::Lifted => DrawingUpdate::Interrupted,
+            other => other,
+        }
+    }
+
     pub fn sample(&mut self, sample: FingerSample, surface: Surface) -> DrawingUpdate {
         if let Some((time, frame)) = self.last_sample {
             if sample.time_us <= time {
@@ -88,7 +96,7 @@ impl FingerDrawing {
             if frame != sample.frame_id || sample.time_us - time > 150_000 {
                 self.last_sample = Some((sample.time_us, sample.frame_id));
                 self.last_surface = Some((surface.id, surface.revision));
-                return self.lift();
+                return self.interrupt();
             }
         }
         self.last_sample = Some((sample.time_us, sample.frame_id));
@@ -97,24 +105,27 @@ impl FingerDrawing {
             .replace((surface.id, surface.revision))
             .is_some_and(|previous| previous != (surface.id, surface.revision))
         {
-            return self.lift();
+            return self.interrupt();
         }
         let Some((point, distance)) = surface.project(sample.position) else {
-            return self.lift();
+            return self.interrupt();
         };
         let band = if self.last_point.is_some() {
             0.035
         } else {
             0.02
         };
-        if !sample.tracked || !sample.engaged || distance.abs() > band {
+        if !sample.tracked {
+            return self.interrupt();
+        }
+        if !sample.engaged || distance.abs() > band {
             return self.lift();
         }
         if self
             .last_point
             .is_some_and(|last| last.distance(point) > 0.15)
         {
-            return self.lift();
+            return self.interrupt();
         }
         if self
             .last_point

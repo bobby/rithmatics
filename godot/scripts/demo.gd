@@ -8,6 +8,10 @@ var marks := Node3D.new()
 var preview := Node3D.new()
 var stroke := PackedVector2Array()
 var drawing := false
+var stroke_blocked := false
+var last_input_valid := false
+var last_input_point := Vector2.ZERO
+var chunk_elapsed := 0.0
 var tool := 0
 var state: Dictionary = {}
 var tick_accumulator := 0.0
@@ -139,7 +143,7 @@ func _build_ui() -> void:
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue)
 	help = Label.new()
-	help.text = "Hold mouse to draw · 1–7 tools · Space begin\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position\nScripted baseline unless model sidecar enabled; see README"
+	help.text = "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position\nScripted baseline unless model sidecar enabled; see README"
 	column.add_child(help)
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -257,6 +261,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_action("scouts_attack")
 		elif event.keycode == KEY_H:
 			_action("scouts_hold")
+		elif event.keycode == KEY_ESCAPE:
+			_finish_stroke(true)
 	if xr_active:
 		return
 	if review_active:
@@ -280,28 +286,88 @@ func _pointer(screen: Vector2) -> void:
 	var local: Vector3 = arena.to_local(hit)
 	var point := Vector2(local.x, -local.z)
 	if absf(point.x) > 1.4 or absf(point.y) > 1.5:
-		_finish_stroke()
+		_finish_stroke(true)
 		return
-	if stroke.is_empty() or stroke[-1].distance_to(point) > 0.0015:
+	_append_point(point)
+
+func _append_point(point: Vector2) -> void:
+	if stroke_blocked or not persistence_ok:
+		return
+	if last_input_valid and last_input_point.distance_to(point) <= 0.0015:
+		return
+	drawing = true
+	last_input_valid = true
+	last_input_point = point
+	# Erasure is intentional and free; it does not deposit chalk.
+	if tool == 6 and stroke.size() == 64:
+		stroke[-1] = point
+	else:
 		stroke.append(point)
-		_preview()
+	_preview()
+	if tool != 6 and stroke.size() == 64:
+		_flush_stroke(false)
 
 func _preview() -> void:
 	_clear(preview)
 	var points: Array = []
+	if state.get("pending_stroke") != null:
+		var deposited: Array = state.pending_stroke.points
+		if not deposited.is_empty():
+			points.append(Vector2(deposited[-1][0], deposited[-1][1]))
 	for point in stroke:
 		points.append(point)
 	_add_line(preview, points, Color("ffffff"))
 
-func _finish_stroke() -> void:
+func _flush_stroke(finish: bool) -> bool:
+	if tool == 6 or not persistence_ok:
+		return false
+	if stroke.is_empty() and (not finish or state.get("pending_stroke") == null):
+		return true
+	var error := game.append_stroke(tool, stroke, finish)
+	stroke.clear()
+	chunk_elapsed = 0.0
+	_clear(preview)
+	_refresh()
+	if not error.is_empty():
+		stroke_blocked = true
+		drawing = false
+		message.text = error
+		return false
+	if state.pending_stroke == null and not finish:
+		# Exhaustion/point limit ends this contact; a lift is required before another mark.
+		stroke_blocked = true
+		drawing = false
+	return true
+
+func _finish_stroke(cancelled: bool = false) -> void:
+	cancelled = cancelled or stroke_blocked
 	drawing = false
-	if stroke.size() >= 2 and persistence_ok:
-		var error := game.draw_stroke(tool, stroke)
+	if tool == 6:
+		if not cancelled and stroke.size() >= 2 and persistence_ok:
+			var error := game.draw_stroke(tool, stroke)
+			_refresh()
+			if not error.is_empty():
+				message.text = error
+	elif cancelled:
+		# Valid points received before interruption remain deposited and paid.
+		_flush_stroke(false)
+	else:
+		_flush_stroke(true)
+	# A failed completion must never be joined to a later contact.
+	if state.get("pending_stroke") != null and persistence_ok:
+		var error := game.cancel_stroke()
 		_refresh()
 		if not error.is_empty():
-			message.text = error
+			persistence_ok = false
+			message.text = "Cannot persist stroke cancellation; restart after resolving storage: " + error
 	stroke.clear()
+	stroke_blocked = false
+	last_input_valid = false
 	_clear(preview)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message):
+		_finish_stroke(true)
 
 func _action(action: String) -> void:
 	_finish_stroke()
@@ -330,6 +396,10 @@ func _process(delta: float) -> void:
 		return
 	if xr_active:
 		_update_hand()
+	if drawing and tool != 6:
+		chunk_elapsed += delta
+		if chunk_elapsed >= 0.05 and not stroke.is_empty():
+			_flush_stroke(false)
 	ai_poll_accumulator += delta
 	if ai_poll_accumulator >= 0.25:
 		ai_poll_accumulator = 0
@@ -380,20 +450,41 @@ func _update_hand() -> void:
 			position = arena.to_local(xr_origin.global_transform * joint.origin)
 	var update := game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true)
 	if update.get("lifted", false):
-		_finish_stroke()
+		_finish_stroke(update.get("cancelled", false))
 	if update.has("point"):
 		if update.get("begins", false):
-			stroke.clear()
-		stroke.append(update.point)
-		_preview()
+			stroke_blocked = false
+			last_input_valid = false
+		_append_point(update.point)
 
 func _smoke() -> void:
 	assert(state.phase == "Preparing")
+	var contact := game.finger_sample(Vector3(0, 0, 0.75), 1, 1, true, true)
+	assert(contact.get("begins", false))
+	_append_point(contact.point)
+	contact = game.finger_sample(Vector3(0.01, 0, 0.75), 10001, 1, true, true)
+	_append_point(contact.point)
+	assert(_flush_stroke(false))
+	var paid_chalk: int = state.player.chalk
+	assert(paid_chalk < 20000 and state.pending_stroke != null)
+	var dropout := game.finger_sample(Vector3.ZERO, 20001, 1, false, true)
+	assert(dropout.get("cancelled", false) and dropout.get("lifted", false))
+	_finish_stroke(dropout.cancelled)
+	assert(state.pending_stroke == null and state.player.defense == null)
+	assert(state.player.chalk == paid_chalk and state.last_stroke.size() == 2)
+	assert(game.action("refill").is_empty())
+	_refresh()
 	var points := PackedVector2Array()
 	for i in range(193):
 		var angle := TAU * i / 192.0
 		points.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
-	assert(game.draw_stroke(0, points).is_empty())
+	# Exercise the real presentation path: chalk is spent before a circle activates.
+	for i in range(points.size()):
+		_append_point(points[i])
+		if i == 63:
+			assert(state.player.chalk < 20000 and state.player.defense == null)
+	_finish_stroke()
+	assert(state.player.defense != null and state.pending_stroke == null)
 	assert(game.draw_stroke(1, PackedVector2Array([Vector2(0, -1.07), Vector2(0, -0.43)])).is_empty())
 	var scout := PackedVector2Array([Vector2(0, -0.39), Vector2(0.04, -0.43), Vector2(0, -0.47), Vector2(-0.04, -0.43), Vector2(0, -0.39)])
 	assert(game.draw_stroke(5, scout).is_empty())
