@@ -51,7 +51,7 @@ godot --headless --path godot --editor --import --quit
 godot --path godot
 ```
 
-Replace `godot` with your executable path if needed. `tools/build.py` copies the extension into the library path declared in `godot/rithmatics.gdextension`. Stop Godot before rebuilding its loaded library. Import once after a clean checkout to register the extension.
+Replace `godot` with your executable path if needed. `tools/build.py` copies the extension into the library path declared in `godot/rithmatics.gdextension`. Stop Godot before rebuilding its loaded library. The helper also pre-registers the extension before the first editor import, following the [gdext bootstrap guidance](https://godot-rust.github.io/book/intro/hello-world.html#extension_listcfg), preserving other registrations. This avoids a reproduced Godot 4.7.2 first-discovery shutdown crash; import/smoke still rejects all native/script errors.
 
 ```sh
 # Isolated smoke test; no credentials or saved-game changes:
@@ -70,7 +70,7 @@ The default opponent is a labeled scripted baseline. Completed duels/bracing per
 
 ## Saves and model worker
 
-History lives at `user://demo-history-v2.json` in Godot's application user-data directory. The scene refuses gameplay if the save cannot open, preserving existing data. Only one writer can hold its lock. After a crash, remove `demo-history-v2.lock` only after confirming no process is using the save. Keep the history and sibling `demo-history-v2.ai/` together; never copy results into an unrelated save. The v2 ruleset introduces real scouts and waveform validation. Prior v1 journals remain at their original filename; they are not silently reinterpreted, overwritten or migrated. The current journal is intended for short laboratory sessions; snapshot compaction and legacy migration are pending.
+History lives at `user://demo-history-v2.json` in Godot's application user-data directory. The scene refuses gameplay if the save cannot open, preserving existing data. Only one writer can hold its lock. The OS releases journal and worker locks automatically when their processes exit or crash. Lock files may remain; do not delete a live lock file to force access. Keep the history and sibling `demo-history-v2.ai/` together; never copy results into an unrelated save. The v2 ruleset introduces real scouts and waveform validation. Prior v1 journals remain at their original filename; they are not silently reinterpreted, overwritten or migrated. The current journal is intended for short laboratory sessions and refuses transactions exceeding its 64 MiB read/write limit before replacing the last readable history; snapshot compaction and legacy migration are pending.
 
 The Rust `ai_worker` is a separate local process, calling a chat-completions-compatible endpoint for dialogue and TypeSafe's System One endpoint for tactics. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
 

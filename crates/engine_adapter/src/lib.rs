@@ -17,7 +17,6 @@ unsafe impl ExtensionLibrary for RithmaticsExtension {}
 struct RithmaticsGame {
     authority: LocalAuthority,
     drawing: FingerDrawing,
-    stroke: Vec<Vec2>,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
     base: Base<Node>,
@@ -29,7 +28,6 @@ impl INode for RithmaticsGame {
         Self {
             authority: LocalAuthority::memory(),
             drawing: FingerDrawing::default(),
-            stroke: Vec::new(),
             ai_spool: None,
             ai_enabled: false,
             base,
@@ -128,10 +126,6 @@ impl RithmaticsGame {
                 point,
                 begins_stroke,
             } => {
-                if begins_stroke {
-                    self.stroke.clear();
-                }
-                self.stroke.push(point);
                 result.set("point", Vector2::new(point.x, point.y));
                 result.set("begins", begins_stroke);
             }

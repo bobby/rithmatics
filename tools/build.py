@@ -28,3 +28,11 @@ if not args.android:
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(root / 'target' / profile / name, destination)
     print(destination)
+    # Register before the editor's first discovery pass (documented gdext setup).
+    # Preserve any other extension registrations, including future vendor plugins.
+    registry = root / 'godot/.godot/extension_list.cfg'
+    registry.parent.mkdir(parents=True, exist_ok=True)
+    entries = registry.read_text().splitlines() if registry.exists() else []
+    if 'res://rithmatics.gdextension' not in entries:
+        entries.append('res://rithmatics.gdextension')
+        registry.write_text('\n'.join(entries) + '\n')

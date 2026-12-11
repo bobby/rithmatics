@@ -149,7 +149,7 @@ func _material(color: Color) -> StandardMaterial3D:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material
 
-func _add_line(parent: Node3D, points: Array, color: Color) -> void:
+func _add_line(parent: Node3D, points: Array, color: Color, height: float = 0.006) -> void:
 	if points.size() < 2:
 		return
 	var mesh := ImmediateMesh.new()
@@ -161,7 +161,7 @@ func _add_line(parent: Node3D, points: Array, color: Color) -> void:
 			continue
 		var normal := (b - a).normalized().orthogonal() * 0.006
 		for point in [a + normal, b + normal, a - normal, a - normal, b + normal, b - normal]:
-			mesh.surface_add_vertex(Vector3(point.x, 0.006, -point.y))
+			mesh.surface_add_vertex(Vector3(point.x, height, -point.y))
 	mesh.surface_end()
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
@@ -203,8 +203,10 @@ func _refresh() -> void:
 		var points: Array = []
 		for point in state.last_stroke:
 			points.append(Vector2(point[0], point[1]))
-		if state.last_tool in ["Brace", "Repair"]:
-			_add_line(marks, points, Color("87c4b3"))
+		var deposited_color := Color("87c4b3") if state.last_tool in ["Brace", "Repair"] else Color("7b9695")
+		# The last deposited mark remains visible even when recognition failed or
+		# chalk ran out. Active geometry renders above it without z-fighting.
+		_add_line(marks, points, deposited_color, 0.004)
 	for projectile in state.projectiles:
 		var t := clampf(float(state.tick - projectile.launched_tick) / maxf(1, projectile.impact_tick - projectile.launched_tick), 0, 1)
 		var from := Vector2(projectile.from[0], projectile.from[1])
@@ -430,6 +432,12 @@ func _smoke() -> void:
 	assert(game.action("rematch").is_empty())
 	_refresh()
 	assert(state.phase == "Preparing")
+	var marks_before := marks.get_child_count()
+	var chalk_before: int = state.player.chalk
+	assert(game.draw_stroke(0, PackedVector2Array([Vector2(0, -0.75), Vector2(0.1, -0.75)])).is_empty())
+	_refresh()
+	assert(state.player.defense == null and state.player.chalk < chalk_before)
+	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
 
