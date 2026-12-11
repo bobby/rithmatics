@@ -35,7 +35,7 @@ The inspected JPEG has SHA-256 `9458f8773aa34996aa1c2ccbe4b4333938aa4137786cd745
 
 The author [announces the illustration gallery](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-illustrations-book-expo-america-updates) and [links a five-chapter excerpt](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-excerpt). Current gallery-widget/excerpt access failed in this environment. A [German preview indexed as 42 pages](https://www.lesejury.de/media/samples/866/9783453269866_leseprobe.pdf) has readable cached text naming two-/four-point circles and warning about misplaced attachments, but its live URL redirects to a site-closure page. Its bind-point diagrams could not be visually verified. A current retailer-linked German EPUB sample stops before those diagrams. Neither cached text nor a fan redraw establishes exact positions.
 
-Before implementing source-backed binding layouts, inspect the original two-/four-point, advanced binding and nine-point diagrams, and separate mathematical construction from recognition tolerances and gameplay strength. The current diameter-endpoint scout binding remains an adaptation. This audit supplies Easton topology evidence only; #1 and #5 remain open.
+Before implementing a source-backed binding layout, inspect its relevant original diagram and advanced binding notes, separating mathematical construction from recognition tolerances and gameplay strength. Two-/four-point layouts do not require nine-point verification; Easton does. The current diameter-endpoint scout binding remains an adaptation. This audit supplies Easton topology evidence only; #1 and #5 remain open.
 
 ## Recognition and integrity
 
