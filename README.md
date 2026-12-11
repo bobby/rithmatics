@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: implementation in progress.** A native Godot chalk laboratory and headless Rust combat/state tests are available. The milestone is incomplete: full offensive mechanics, live-model quality, and Quest/Aura validation still need evidence. See [implementation status](docs/IMPLEMENTATION_STATUS.md). The obsolete prototype has been removed; it remains available in Git history.
+**Status: implementation in progress.** A native Godot chalk laboratory and headless Rust combat/state tests are available. The [local adaptation and scripted loop](docs/LOCAL_DEMO_ACCEPTANCE.md) cover the minimal integrity/chalk/offense features. The milestone is incomplete: live-model quality and Quest/Aura validation still need evidence; broader canonical constructions remain unresolved. See [implementation status](docs/IMPLEMENTATION_STATUS.md). The obsolete prototype has been removed; it remains available in Git history.
 
 ## Start here
 
