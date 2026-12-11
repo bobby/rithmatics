@@ -1,6 +1,6 @@
 # Atomic semantic review experiment
 
-This opt-in experiment contributes to issues #11 and #12. It tests a Jev-style alternative to generating a prose verdict/explanation. No live Jev quality or latency is claimed, and the native game default is unchanged.
+This opt-in experiment contributes to issues #11 and #12. It tests a Jev-style alternative to generating a prose verdict/explanation. Measured live service evidence is recorded below; no game-quality improvement is established, and the native game default is unchanged.
 
 TypeSafe's [Noul](https://docs.typesafe.ai/primitives/noul) returns a yes probability; independent questions can be batched through the [System One API](https://docs.typesafe.ai/api/system-one). We ask four questions against the same immutable proposal and focused core-owned sources:
 
@@ -36,3 +36,15 @@ Set `RITHMATICS_REVIEW_PROVIDER=typesafe` and configure existing `TYPESAFE_MODEL
 Do not enable this provider by default or call it reliable based on typed output alone. The next gate is false accepts/rejects and abstention on the retained corpus plus held-out generated dialogue, followed by live latency/cost under realistic network conditions. Combat action selection is a separate existing Choice interface; this review experiment neither replaces authoritative geometry nor proves a combat OODA-loop improvement.
 
 Clean `78ae2d4` [prepared requests](../fixtures/ai/atomic-review-prepared-v1.json) contain nine cases and36 questions, with zero reserved worker passes and zero inference calls. This is reviewable input evidence, not a model-quality result. The full130-test Rust suite, two offline Python budget regressions, clippy and independent core/worker reviews pass after the float/budget findings were fixed. Native/platform checks are reported in the PR.
+
+## Live Jev measurement: fast transport, failed acceptance policy
+
+The owner approved a maximum18 requests and credential reuse. The [positive-wording run](../fixtures/ai/jev-atomic-positive-v1.json) used9 requests with4 parallel Noul judgments each; all returned valid typed outputs without retries. Actual model: `jev-1.14.0`. Whole-worker elapsed time was0.197–0.616 seconds (median0.201); the first call was slowest. These are9 samples, not a production percentile guarantee.
+
+The provisional conjunction approved no cases: novice was explicitly rejected and8 cases abstained, including all4 supported reference examples. Five of9 binary labels match simply because no proposal is approved. This is not useful acceptance coverage or proof of model accuracy. Full probabilities are retained rather than treating every abstention as a correct semantic classification.
+
+The remaining9 approved calls tested [negative violation wording](../fixtures/ai/jev-atomic-negative-probe-v1.json) on the same cases and pinned actual model, with symmetric unchanged thresholds (approve only when all violation probabilities≤0.1; reject when any≥0.9). This direct-HTTP research probe did not submit game commands or reinterpret its outputs through the positive-policy worker. It explicitly separates current/history assertions from instructions and general mechanical claims. It strengthened historical-target detection but again approved no cases:2 explicit rejections and7 abstentions. Both variants match5/9 binary labels. Timings have different scopes and must not be presented as a prompt speed comparison.
+
+The [comparison ledger](../fixtures/ai/jev-atomic-comparison-v1.json) accounts for all18 approved requests and72 returned judgments. No further requests were made. Native defaults remain unchanged; the quality gate still fails.
+
+A plausible context gap is that speaker/addressee and pronoun mappings are not explicit enough: Sera is the rival speaking to the human, so “you/your” and “I/my” have specific owners. This is a hypothesis, not a measured cause. Next inputs should make that perspective explicit and narrow each judgment's claim scope. Thresholds/composition need a larger adjudicated training/calibration set and separate held-out encounters; do not tune on these nine rows and claim generalization. Combat Choice/action-selection latency and quality remain a separate unmeasured Jev task.

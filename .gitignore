@@ -13,3 +13,6 @@ godot/export_credentials.cfg
 build/
 .DS_Store
 *.pending
+
+# Private worker credentials
+/.env.typesafe.local

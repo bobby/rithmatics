@@ -108,3 +108,24 @@ fn core_checks_thresholds_and_rejects_a_forged_composed_verdict() {
     scores.policy = "unknown".into();
     assert!(scores.verdict().is_none());
 }
+
+#[test]
+fn recorded_live_jev_requests_and_probability_evidence_remain_valid_and_replayable() {
+    let artifact: Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/jev-atomic-positive-v1.json"
+    ))
+    .unwrap();
+    for case in artifact["cases"].as_array().unwrap() {
+        let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+        let result: ModelResult = serde_json::from_value(case["result"].clone()).unwrap();
+        assert_eq!(
+            atomic_review_request(&job, artifact["model"].as_str().unwrap()).unwrap(),
+            case["request"]
+        );
+        assert!(result.valid_for(&job));
+        let restored: ModelResult =
+            serde_json::from_slice(&serde_json::to_vec(&result).unwrap()).unwrap();
+        assert_eq!(restored, result);
+        assert!(restored.valid_for(&job));
+    }
+}
