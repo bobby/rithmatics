@@ -1,0 +1,34 @@
+# Reviewed generated dialogue
+
+The v6 corpus shows that valid source IDs do not establish prose correctness. New native requests use **sera-v7** generation and a separate **sera-review-v1** semantic classification job. Both consume **demo-lessons-v2**, which adds core-owned invariants about freehand geometry, scout interception, player/rival targeting and review versus study. Older templates/catalogues and recorded outcomes remain pinned.
+
+## Durable workflow
+
+1. A generation job proposes a `DialogueDraft` containing an exact observation, applicable lesson ID and fresh prose. The core validates its structure and current teaching context, records it as a proposal, and queues a review. It does not display the draft.
+2. A separate model invocation classifies the immutable proposal as Supported, UnsupportedFact, UnsupportedRule, RoleConfusion, LessonMismatch or Unclear. The proposal is untrusted data in the review prompt. A typed Supported result is required before the core projects its prose and referenced rule into visible dialogue.
+3. A rejected initial proposal queues one generation revision with the prior draft and verdict as explicit feedback. The revision receives its own review. A second rejection ends the chain with unavailable-lesson feedback; it never displays the rejected prose or repeats indefinitely.
+
+Every stage is an ordinary authoritative job/result event, with provider/model/hash/token metadata. Review jobs reference the exact accepted generation job and proposal. Public queue commands cannot create arbitrary review jobs. Changed encounter, memory, teaching context or stale result prevents application. Snapshot/restart and full audit restore the pending stage without re-calling a provider for accepted results. Duplicate result commands cannot create extra follow-ups.
+
+The semantic reviewer is a model, not a proof system. By default it uses the configured chat model through a separate request; `RITHMATICS_REVIEW_MODEL` can select another model at the same endpoint/key. Shared weights may produce correlated mistakes. Neither a Supported verdict nor successful replay establishes general truth. Validate against the frozen failures and inspect newly accepted prose.
+
+## Budgets and real-time boundaries
+
+Each job makes at most one provider request per attempt, reserved durably before provider I/O. The existing worker cap remains 24 reservations per spool and two attempts per job, with an eight-second HTTP timeout. A successful two-stage dialogue normally uses two calls; one revision can require four stages, with retries still bounded by the same spool cap.
+
+The core reserves the entire remaining chain against its 16-job encounter cap. Initial generation reserves three follow-ups; its initial review reserves two; revision generation reserves one. Success or expiry releases unused reservations. Other model jobs cannot consume those slots, and tactical scheduling can fall back at the cap. At most one dialogue chain is active.
+
+Ready tactical requests precede dialogue/review in each worker pass. Jobs interleave between generation and review; an in-flight HTTP call is not preempted. This is not a promise that model inference meets a combat deadline. No provider call enters the core, render loop or transaction.
+
+## Evaluation
+
+```sh
+# Classify the frozen nine-case v6 corpus against its recorded agent labels.
+python3 tools/evaluate_local_rival.py --review-corpus --output /tmp/rithmatics-review-corpus
+# Generate, review, optionally revise, and checkpoint/replay nine game contexts.
+python3 tools/evaluate_local_rival.py --reviewed-dialogue --output /tmp/rithmatics-reviewed-dialogue
+```
+
+Both modes require already downloaded local Ollama models and refuse cloud tags/proxies/downloads. `--review-model` selects a separately validated local model. The classifier benchmark is not a game replay. The end-to-end evaluation freezes discussion clocks, limits each case to eight worker passes (four stages with two attempts), and records every accepted draft/review request/result, final source, physical-call reservations and checkpoint/full-audit/restart evidence. It reports unavailable results explicitly; it does not turn rejection into a successful generated answer.
+
+Runtime source/queue/budget checks and native synthetic smoke pass. Live classifier and end-to-end quality evidence is pending. The semantic milestone gate remains open until measured results support it; false accepts, false rejects, role ambiguity and latency must be reported separately.

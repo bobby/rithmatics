@@ -737,12 +737,24 @@ func _smoke_progression() -> void:
 		assert(game.action("ask_sera").is_empty())
 		_refresh()
 		var job: Dictionary = state.pending_ai[0]
-		assert(job.prompt_version == "sera-v6")
+		assert(job.prompt_version == "sera-v7")
 		var context: Dictionary = job.observation.dialogue_context
 		var result := {"job_id": int(job.id), "context_revision": int(job.observation.revision), "prompt_version": job.prompt_version,
 			"model": "recorded-contract-fixture", "response_hash": "a".repeat(64), "input_tokens": 0, "output_tokens": 0,
-			"output": {"GuidedDialogue": {"observation": context.facts[0], "lesson": context.lessons[0].id, "text": context.lessons[0].guidance}}}
+			"output": {"DialogueDraft": {"observation": context.facts[0], "lesson": context.lessons[0].id, "text": context.lessons[0].guidance}}}
 		var output := FileAccess.open(save.get_basename() + ".ai/" + str(int(job.id)) + ".result.json", FileAccess.WRITE)
+		assert(output != null)
+		output.store_string(JSON.stringify(result))
+		output.close()
+		assert(game.poll_ai().is_empty())
+		_refresh()
+		assert(state.get("dialogue_source") == null and not dialogue_rule.visible)
+		var review: Dictionary = state.pending_ai[0]
+		assert(review.kind == "DialogueReview" and review.prompt_version == "sera-review-v1")
+		result = {"job_id": int(review.id), "context_revision": int(review.observation.revision), "prompt_version": review.prompt_version,
+			"model": "recorded-review-fixture", "response_hash": "b".repeat(64), "input_tokens": 0, "output_tokens": 0,
+			"output": {"DialogueReview": {"verdict": "Supported"}}}
+		output = FileAccess.open(save.get_basename() + ".ai/" + str(int(review.id)) + ".result.json", FileAccess.WRITE)
 		assert(output != null)
 		output.store_string(JSON.stringify(result))
 		output.close()
@@ -751,6 +763,7 @@ func _smoke_progression() -> void:
 		assert(state.get("dialogue_source") != null and dialogue_rule.visible)
 		assert(dialogue_rule.text.contains(context.lessons[0].guidance))
 		print("RITHMATICS_GUIDED_DIALOGUE_OK")
+		print("RITHMATICS_REVIEWED_DIALOGUE_OK")
 		game.free()
 	game = laboratory
 	tool = 0

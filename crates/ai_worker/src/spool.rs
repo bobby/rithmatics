@@ -89,6 +89,7 @@ impl Spool {
             .filter(|path| path.to_string_lossy().ends_with(".request.json"))
             .collect();
         requests.sort();
+        let mut jobs = Vec::new();
         for path in requests {
             let file = match File::open(&path) {
                 Ok(file) => file,
@@ -107,6 +108,11 @@ impl Spool {
                     continue;
                 }
             };
+            jobs.push((path, job));
+        }
+        // A review round trip must not jump ahead of a ready tactical request.
+        jobs.sort_by_key(|(_, job)| (job.kind != game_core::ai::JobKind::Tactic, job.id));
+        for (path, job) in jobs {
             let output = self.directory.join(format!("{}.result.json", job.id));
             let cancelled = self.directory.join(format!("{}.cancelled.json", job.id));
             if !path.exists() || cancelled.exists() || output.exists() {

@@ -15,8 +15,15 @@ parser.add_argument('--model', default='command-r7b:latest')
 parser.add_argument('--realtime', action='store_true', help='advance combat with wall time, then test a missing worker')
 parser.add_argument('--counterplay', action='store_true', help='evaluate the encounter-pinned CounterplayV1 / sera-v5 profile')
 parser.add_argument('--dialogue-only', action='store_true', help='evaluate nine frozen teaching contexts using grounded sera-v6 dialogue')
+parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate the bounded sera-v7 generation/review/revision chain')
+parser.add_argument('--review-corpus', action='store_true', help='classify the frozen nine-case v6 semantic regression corpus')
+parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
+if args.reviewed_dialogue:
+    args.dialogue_only = True
+if args.review_corpus and (args.dialogue_only or args.realtime or args.counterplay):
+    parser.error('--review-corpus is a separate classification benchmark')
 if args.realtime and os.name != 'posix':
     parser.error('The bounded realtime evaluation currently requires a POSIX host')
 if args.dialogue_only and (args.realtime or args.counterplay):
@@ -58,6 +65,13 @@ if tag is None or tag.get('size', 0) <= 0 or ':cloud' in args.model:
 details = api('/api/show', {'model': args.model})
 if details.get('remote_host') or details.get('remote_model'):
     parser.error('Remote model proxies are not allowed in this local evaluation')
+review_model = args.review_model or args.model
+review_tag = next((model for model in tags if model.get('name') == review_model), None)
+if review_tag is None or review_tag.get('size', 0) <= 0 or ':cloud' in review_model:
+    parser.error('Select an already downloaded local review model; no cloud models/downloads')
+review_details = api('/api/show', {'model': review_model})
+if review_details.get('remote_host') or review_details.get('remote_model'):
+    parser.error('Remote review proxies are not allowed')
 args.output = args.output.resolve()
 args.output.mkdir(parents=True, exist_ok=False)
 subprocess.run(['cargo', 'build', '--locked', '-p', 'ai_worker', '--bin', 'ai_worker', '--example', 'request_fixture'], cwd=root, check=True)
@@ -71,14 +85,18 @@ if args.realtime:
 if args.dialogue_only:
     subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 'dialogue_eval'], cwd=root, check=True)
     driver = root / 'target/debug/examples' / ('dialogue_eval' + suffix)
+if args.review_corpus:
+    subprocess.run(['cargo', 'build', '--locked', '-p', 'ai_worker', '--example', 'review_fixture'], cwd=root, check=True)
+review_fixture = root / 'target/debug/examples' / ('review_fixture' + suffix)
 request_fixture = root / 'target/debug/examples' / ('request_fixture' + suffix)
 env = {key: value for key, value in os.environ.items()
-       if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'TYPESAFE_'))}
+       if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'RITHMATICS_REVIEW_', 'TYPESAFE_'))}
 env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
            RITHMATICS_LLM_MODEL=args.model, RITHMATICS_LLM_API_KEY='ignored-local',
-           RITHMATICS_TACTIC_PROVIDER='chat')
+           RITHMATICS_TACTIC_PROVIDER='chat', RITHMATICS_REVIEW_MODEL=review_model)
 report = {'model': args.model, 'model_digest': tag['digest'],
-          'profile': 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
+          'review_model': review_model, 'review_model_digest': review_tag['digest'],
+          'profile': 'sera-v7 reviewed dialogue' if args.reviewed_dialogue else 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
           'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
           'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root)),
           'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
@@ -86,22 +104,65 @@ report = {'model': args.model, 'model_digest': tag['digest'],
           'cases': [], 'job_timings': []}
 try:
     started = time.monotonic()
-    api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
+    api('/v1/chat/completions', {'model': review_model if args.review_corpus else args.model, 'max_tokens': 8, 'temperature': 0,
                                'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
     report['warmup_seconds'] = round(time.monotonic() - started, 4)
-    if args.dialogue_only:
+    if args.reviewed_dialogue and review_model != args.model:
+        started = time.monotonic()
+        api('/v1/chat/completions', {'model': review_model, 'max_tokens': 8, 'temperature': 0,
+                                   'messages': [{'role': 'user', 'content': 'Reply with ready.'}]})
+        report['review_warmup_seconds'] = round(time.monotonic() - started, 4)
+    if args.review_corpus:
+        report['profile'] = 'sera-review-v1 offline classifier benchmark, not a game replay'
+        report['logical_clock'] = 'offline frozen proposals; no game clock or replay'
+        original = json.loads((root / 'fixtures/ai/command-r7b-guided-v6.json').read_text())
+        labels = json.loads((root / 'fixtures/ai/command-r7b-guided-v6-review.json').read_text())
+        expected = {case['case']: case['finding'] == 'no_specific_error_found' for case in labels['cases']}
+        for case in original['cases']:
+            directory = args.output / case['case']
+            directory.mkdir()
+            source = directory / 'original.json'
+            source.write_text(json.dumps(case))
+            job = json.loads(subprocess.check_output([str(review_fixture), str(source)], text=True))
+            (directory / f'{job["id"]}.request.json').write_text(json.dumps(job))
+            started = time.monotonic()
+            subprocess.run([str(worker), '--once', str(directory)], env=env, check=True, timeout=15)
+            elapsed = round(time.monotonic() - started, 4)
+            result = json.loads((directory / f'{job["id"]}.result.json').read_text())
+            job_path = directory / 'job.json'
+            job_path.write_text(json.dumps(job))
+            verdict = result['output']['DialogueReview']['verdict']
+            report['cases'].append({'case':case['case'], 'job':job, 'result':result, 'worker_seconds':elapsed,
+                                    'expected_supported':expected[case['case']], 'supported':verdict == 'Supported',
+                                    'request':json.loads(subprocess.check_output([str(request_fixture), str(job_path), review_model], text=True))})
+        report['corpus_matches'] = sum(case['expected_supported'] == case['supported'] for case in report['cases'])
+        report['corpus_gate'] = 'passed' if report['corpus_matches'] == len(report['cases']) else 'failed'
+    elif args.dialogue_only:
         report['logical_clock'] = 'frozen while discussing; accepted gameplay creates each context'
+        report['latency_scope'] = 'whole case including worker process(es), authority application/audit/checkpoint'
         report['semantic_review'] = 'pending manual inspection; IDs/facts/replay validation alone do not prove prose correctness'
         for case in ['novice', 'learned', 'plain', 'braced', 'guarded', 'damaged', 'won', 'lost', 'conceded']:
-            subprocess.run([str(driver), 'prepare', str(args.output), case], check=True)
+            extra = ['reviewed'] if args.reviewed_dialogue else []
+            subprocess.run([str(driver), 'prepare', str(args.output), case, *extra], check=True)
             directory = args.output / case
             started = time.monotonic()
-            subprocess.run([str(worker), '--once', str(directory / 'history.ai')], env=env, check=True, timeout=15)
+            for _stage in range(8 if args.reviewed_dialogue else 1):
+                subprocess.run([str(worker), '--once', str(directory / 'history.ai')], env=env, check=True, timeout=15)
+                subprocess.run([str(driver), 'apply', str(args.output), case, *extra], check=True)
+                evidence = json.loads((directory / 'report.json').read_text())
+                if evidence['terminal']:
+                    break
+            if not evidence['terminal']:
+                raise RuntimeError('Dialogue exceeded the bounded stage/attempt count')
             elapsed = round(time.monotonic() - started, 4)
-            subprocess.run([str(driver), 'apply', str(args.output), case], check=True)
-            evidence = json.loads((directory / 'report.json').read_text())
             evidence['worker_seconds'] = elapsed
             evidence['request'] = json.loads(subprocess.check_output([str(request_fixture), str(directory / 'job.json'), args.model], text=True))
+            for trace in evidence['trace']:
+                job_path = directory / f'job-{trace["job"]["id"]}.json'
+                job_path.write_text(json.dumps(trace['job']))
+                model = review_model if trace['job']['kind'] == 'DialogueReview' else args.model
+                trace['request'] = json.loads(subprocess.check_output([str(request_fixture), str(job_path), model], text=True))
+            evidence['worker_budget'] = json.loads((directory / 'history.ai/budget.json').read_text())
             report['cases'].append(evidence)
     elif args.realtime:
         report['latency_scope'] = 'wall time to scheduled action, including worker polling and authority persistence'
@@ -170,7 +231,7 @@ try:
         report['meaningful_tactical_variation'] = len(effects) == 2 and effects[0] != effects[1]
         if not report['meaningful_tactical_variation']:
             raise RuntimeError('Model responses did not produce different combat effects across the two patterns')
-    report['status'] = 'accepted_and_replayed'
+    report['status'] = 'classified_corpus' if args.review_corpus else 'reviewed_and_replayed' if args.reviewed_dialogue else 'accepted_and_replayed'
 except KeyboardInterrupt:
     report['status'] = 'interrupted'
     raise

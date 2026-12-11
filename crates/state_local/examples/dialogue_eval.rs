@@ -65,7 +65,8 @@ fn finish(authority: &mut LocalAuthority, win: bool) {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 3
+    let reviewed = args.len() == 4 && args[3] == "reviewed";
+    if !(args.len() == 3 || reviewed)
         || !matches!(args[0].as_str(), "prepare" | "apply")
         || !matches!(
             args[2].as_str(),
@@ -168,7 +169,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Actor::System,
             Command::QueueAiVersioned {
                 kind: JobKind::Dialogue,
-                prompt_version: GUIDED_DIALOGUE_VERSION.into(),
+                prompt_version: if reviewed {
+                    REVIEWED_DIALOGUE_VERSION
+                } else {
+                    GUIDED_DIALOGUE_VERSION
+                }
+                .into(),
             },
         );
         authority.sync_ai(&spool)?;
@@ -178,6 +184,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut authority = LocalAuthority::open_existing(&path)?;
         let job: AiJob = serde_json::from_slice(&std::fs::read(directory.join("job.json"))?)?;
         authority.sync_ai(&spool)?;
+        authority.sync_ai(&spool)?; // Publish a follow-up job created by accepting a result.
         let result = authority
             .batches()
             .iter()
@@ -185,8 +192,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .find_map(|event| match event {
                 Event::AiCompleted { result } if result.job_id == job.id => Some(result.clone()),
                 _ => None,
-            })
-            .ok_or("No accepted dialogue result; inspect the case spool")?;
+            });
+        if !reviewed && result.is_none() {
+            return Err("No accepted dialogue result; inspect the case spool".into());
+        }
+        let mut jobs = std::collections::BTreeMap::new();
+        let mut trace = Vec::new();
+        for event in authority.batches().iter().flat_map(|batch| &batch.events) {
+            match event {
+                Event::AiRequested { job } => {
+                    jobs.insert(job.id, job.clone());
+                }
+                Event::AiCompleted { result } => trace.push(
+                    json!({"job":jobs.get(&result.job_id).ok_or("Missing job")?,"result":result}),
+                ),
+                _ => {}
+            }
+        }
         let expected = authority.state().clone();
         authority.verify_history()?;
         authority.checkpoint()?;
@@ -199,7 +221,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::fs::write(
             directory.join("report.json"),
             serde_json::to_vec_pretty(&json!({"case":args[2], "job":job, "result":result,
-            "dialogue":expected.dialogue, "source":expected.dialogue_source, "replay_matches":true}))?,
+            "dialogue":expected.dialogue, "source":expected.dialogue_source, "replay_matches":true,
+            "trace":trace,"pending":expected.pending_ai,"terminal":expected.pending_ai.is_empty()}))?,
         )?;
     }
     Ok(())

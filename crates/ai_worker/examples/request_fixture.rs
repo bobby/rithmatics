@@ -1,5 +1,5 @@
 //! Print the exact credential-free request body used by the local evaluation.
-use ai_worker::{chat_tactic_request, dialogue_request};
+use ai_worker::{chat_tactic_request, dialogue_request, review_request};
 use game_core::ai::{AiJob, JobKind};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -11,6 +11,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let body = match job.kind {
         JobKind::Tactic => chat_tactic_request(&job, &args[1]),
         JobKind::Dialogue => dialogue_request(&job, &args[1]),
+        JobKind::DialogueReview => review_request(&job, &args[1]),
     };
     println!("{}", serde_json::to_string(&body)?);
     Ok(())

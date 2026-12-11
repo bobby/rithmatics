@@ -1,4 +1,4 @@
-use game_core::ai::{GUIDED_DIALOGUE_VERSION, JobKind};
+use game_core::ai::{JobKind, REVIEWED_DIALOGUE_VERSION};
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -250,7 +250,7 @@ impl RithmaticsGame {
                     Actor::System,
                     Command::QueueAiVersioned {
                         kind: JobKind::Dialogue,
-                        prompt_version: GUIDED_DIALOGUE_VERSION.into(),
+                        prompt_version: REVIEWED_DIALOGUE_VERSION.into(),
                     },
                 );
                 let _ = self.poll_ai();

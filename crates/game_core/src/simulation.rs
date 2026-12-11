@@ -592,11 +592,23 @@ impl State {
                 {
                     return Err(CommandError::Invalid("invalid AI result or context".into()));
                 }
-                if job.kind == JobKind::Dialogue && job.observation.memory != self.memory {
+                if matches!(job.kind, JobKind::Dialogue | JobKind::DialogueReview)
+                    && job.observation.memory != self.memory
+                {
                     return Err(CommandError::Stale);
                 }
-                if job.prompt_version == GUIDED_DIALOGUE_VERSION
-                    && job.observation.dialogue_context.as_ref() != Some(&self.dialogue_context())
+                if [
+                    GUIDED_DIALOGUE_VERSION,
+                    REVIEWED_DIALOGUE_VERSION,
+                    DIALOGUE_REVIEW_VERSION,
+                ]
+                .contains(&job.prompt_version.as_str())
+                    && job.observation.dialogue_context.as_ref()
+                        != Some(&if job.prompt_version == GUIDED_DIALOGUE_VERSION {
+                            self.dialogue_context()
+                        } else {
+                            self.reviewed_dialogue_context()
+                        })
                 {
                     return Err(CommandError::Stale);
                 }
@@ -631,6 +643,40 @@ impl State {
                 tx.emit(Event::AiCompleted {
                     result: result.clone(),
                 });
+                if let ModelOutput::DialogueDraft {
+                    observation,
+                    lesson,
+                    text,
+                } = &result.output
+                {
+                    let proposal = DialogueProposal {
+                        generation_job_id: job.id,
+                        observation: observation.clone(),
+                        lesson: *lesson,
+                        text: text.clone(),
+                        revision: u8::from(job.revision.is_some()),
+                    };
+                    tx.queue_dialogue_followup(
+                        JobKind::DialogueReview,
+                        DIALOGUE_REVIEW_VERSION,
+                        Some(proposal),
+                        None,
+                    )?;
+                } else if let ModelOutput::DialogueReview { verdict } = result.output
+                    && verdict != ReviewVerdict::Supported
+                    && let Some(proposal) = job.proposal.as_deref()
+                    && proposal.revision == 0
+                {
+                    tx.queue_dialogue_followup(
+                        JobKind::Dialogue,
+                        REVIEWED_DIALOGUE_VERSION,
+                        None,
+                        Some(DialogueRevision {
+                            proposal: proposal.clone(),
+                            verdict,
+                        }),
+                    )?;
+                }
             }
             Command::ExpireAi { job_id } => {
                 if !self.pending_ai.iter().any(|j| j.id == *job_id) {
@@ -781,8 +827,17 @@ impl State {
             Event::AiRequested { job } => {
                 self.ai_jobs_requested += 1;
                 self.pending_ai.push(job.clone());
+                if job.revision.is_some() {
+                    self.dialogue = "Sera is revising her lesson.".into();
+                    self.dialogue_source = None;
+                }
             }
             Event::AiCompleted { result } => {
+                let proposal = self
+                    .pending_ai
+                    .iter()
+                    .find(|job| job.id == result.job_id)
+                    .and_then(|job| job.proposal.clone());
                 self.pending_ai.retain(|j| j.id != result.job_id);
                 if result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
                     && let ModelOutput::Tactic { tactic } = result.output
@@ -801,6 +856,23 @@ impl State {
                     // Decide checked this exact teaching context before accepting the result.
                     self.dialogue = format!("{observation} {text}");
                     self.dialogue_source = self.dialogue_context().source(observation, *lesson);
+                } else if matches!(result.output, ModelOutput::DialogueDraft { .. }) {
+                    self.dialogue = "Sera is checking her lesson.".into();
+                    self.dialogue_source = None;
+                } else if let ModelOutput::DialogueReview { verdict } = result.output {
+                    self.dialogue_source = None;
+                    if verdict == ReviewVerdict::Supported
+                        && let Some(proposal) = proposal
+                    {
+                        self.dialogue = format!("{} {}", proposal.observation, proposal.text);
+                        self.dialogue_source = self
+                            .reviewed_dialogue_context()
+                            .source(&proposal.observation, proposal.lesson);
+                    } else {
+                        self.dialogue =
+                            "Sera could not substantiate that lesson. Training remains playable."
+                                .into();
+                    }
                 }
             }
             Event::AiExpired { job_id } => {
@@ -811,11 +883,9 @@ impl State {
                 {
                     self.ai_failed_turn = Some(job.scheduled_tick.unwrap_or(self.next_rival_tick));
                 }
-                if self
-                    .pending_ai
-                    .iter()
-                    .any(|j| j.id == *job_id && j.kind == JobKind::Dialogue)
-                {
+                if self.pending_ai.iter().any(|j| {
+                    j.id == *job_id && matches!(j.kind, JobKind::Dialogue | JobKind::DialogueReview)
+                }) {
                     self.dialogue = "Model dialogue unavailable; training remains playable.".into();
                     self.dialogue_source = None;
                 }
@@ -981,17 +1051,21 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if !prompt_matches_job(prompt_version, self.state.rival_profile, kind) {
+        if kind == JobKind::DialogueReview
+            || !prompt_matches_job(prompt_version, self.state.rival_profile, kind)
+        {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));
         }
-        if self.state.ai_jobs_requested >= 16 {
+        if self.state.ai_slots_used() >= 16 {
             return Err(CommandError::Invalid(
                 "encounter AI request cap reached".into(),
             ));
         }
-        if self.state.pending_ai.iter().any(|j| j.kind == kind) {
+        if self.state.pending_ai.iter().any(|j| {
+            j.kind == kind || (kind == JobKind::Dialogue && j.kind == JobKind::DialogueReview)
+        }) {
             return Ok(());
         }
         if kind == JobKind::Tactic {
@@ -1017,19 +1091,59 @@ impl Transaction {
             }
         }
         let mut observation = self.state.rival_observation();
-        if prompt_version == GUIDED_DIALOGUE_VERSION {
-            observation.dialogue_context = Some(self.state.dialogue_context());
+        if [GUIDED_DIALOGUE_VERSION, REVIEWED_DIALOGUE_VERSION].contains(&prompt_version) {
+            observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {
+                self.state.dialogue_context()
+            } else {
+                self.state.reviewed_dialogue_context()
+            });
         }
-        self.emit(Event::AiRequested {
-            job: AiJob {
-                id: self.state.revision + 1,
-                kind,
-                prompt_version: prompt_version.into(),
-                scheduled_tick,
-                observation,
-            },
-        });
+        let job = AiJob {
+            id: self.state.revision + 1,
+            kind,
+            prompt_version: prompt_version.into(),
+            scheduled_tick,
+            observation,
+            proposal: None,
+            revision: None,
+        };
+        self.enqueue_job(job)?;
         Ok(())
+    }
+
+    fn enqueue_job(&mut self, job: AiJob) -> Result<(), CommandError> {
+        if self
+            .state
+            .ai_slots_used()
+            .saturating_add(1 + job.followup_slots())
+            > 16
+        {
+            return Err(CommandError::Invalid(
+                "encounter AI request cap reached".into(),
+            ));
+        }
+        self.emit(Event::AiRequested { job });
+        Ok(())
+    }
+
+    fn queue_dialogue_followup(
+        &mut self,
+        kind: JobKind,
+        version: &str,
+        proposal: Option<DialogueProposal>,
+        revision: Option<DialogueRevision>,
+    ) -> Result<(), CommandError> {
+        let mut observation = self.state.rival_observation();
+        observation.dialogue_context = Some(self.state.reviewed_dialogue_context());
+        self.enqueue_job(AiJob {
+            id: self.state.revision + 1,
+            kind,
+            prompt_version: version.into(),
+            scheduled_tick: None,
+            observation,
+            proposal: proposal.map(Box::new),
+            revision: revision.map(Box::new),
+        })
     }
 
     fn stroke_chunk(

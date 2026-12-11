@@ -17,6 +17,7 @@ pub(crate) struct Config {
     pub chat: Option<Endpoint>,
     pub choice: Option<Endpoint>,
     pub tactics: TacticSource,
+    pub review_model: Option<String>,
 }
 
 impl Config {
@@ -86,6 +87,7 @@ impl Config {
             chat,
             choice,
             tactics,
+            review_model: get("RITHMATICS_REVIEW_MODEL").filter(|model| !model.trim().is_empty()),
         })
     }
 }

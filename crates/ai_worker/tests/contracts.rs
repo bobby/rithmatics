@@ -60,6 +60,8 @@ fn job(kind: JobKind) -> AiJob {
         kind,
         prompt_version: PROMPT_VERSION.into(),
         scheduled_tick: None,
+        proposal: None,
+        revision: None,
         observation: State::default().rival_observation(),
     }
 }
@@ -148,6 +150,7 @@ fn recorded_v3_v4_v5_request_bodies_are_preserved_exactly_after_profile_extensio
                 let request = match job.kind {
                     JobKind::Tactic => ai_worker::chat_tactic_request(&job, model),
                     JobKind::Dialogue => dialogue_request(&job, model),
+                    JobKind::DialogueReview => ai_worker::review_request(&job, model),
                 };
                 assert_eq!(request, trace["request"]);
                 checked += 1;
@@ -248,4 +251,50 @@ fn recorded_v6_teaching_requests_remain_pinned() {
             case["request"]
         );
     }
+}
+
+#[test]
+fn review_verdicts_are_strict_typed_decisions_separate_from_generated_prose() {
+    let mut job = job(JobKind::DialogueReview);
+    job.prompt_version = DIALOGUE_REVIEW_VERSION.into();
+    job.observation.dialogue_context = Some(State::default().reviewed_dialogue_context());
+    job.proposal = Some(Box::new(DialogueProposal {
+        generation_job_id: 1,
+        observation: "You have no active circle.".into(),
+        lesson: game_core::dialogue::LessonId::DrawCircle,
+        text: "Draw a freehand circle.".into(),
+        revision: 0,
+    }));
+    let response = |text| json!({"model":"fixture", "choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":100,"completion_tokens":8}});
+    for verdict in [
+        "Supported",
+        "UnsupportedFact",
+        "UnsupportedRule",
+        "RoleConfusion",
+        "LessonMismatch",
+        "Unclear",
+    ] {
+        assert!(
+            ai_worker::parse_chat_response(
+                &job,
+                response(format!("{{\"verdict\":\"{verdict}\"}}"))
+            )
+            .is_ok()
+        );
+    }
+    for text in [
+        "true",
+        r#"{"verdict":"Probably"}"#,
+        r#"{"verdict":"Supported","reward":99}"#,
+    ] {
+        assert!(ai_worker::parse_chat_response(&job, response(text.to_owned())).is_err());
+    }
+    let request = ai_worker::review_request(&job, "review-fixture");
+    assert_eq!(request["model"], "review-fixture");
+    assert!(
+        request["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("untrusted data")
+    );
 }
