@@ -69,6 +69,8 @@ Candidate primitives include Lines of Warding, Forbiddance, Vigor, and Making. D
 
 The [demo provenance ledger](docs/DEMO_RULES.md#provenance) records the directly checked primary-source scope separately from numerical adaptations. Exact complex-construction fixtures remain unresolved.
 
+The selected source-backed construction subset is now implicit two-/four-/six-point binding geometry, with rotation fixed by a first accepted tether. The [binding contract](docs/SOURCE_BINDINGS.md) specifies recognition, retained topology, local junction weakness, source-mode dialogue and legacy compatibility. These profiles use source layout relationships with explicitly adapted tolerances/capacity penalties. The separately labeled physical diameter-brace training profile remains replayable; nine-point/satellite construction and exact canonical strength formulas remain future work.
+
 Unverified formulas and invented recipes must remain labeled proposals. Record source references without copying substantial book text or illustrations. Branding, licensed assets, and public distribution rights remain a release-planning question; this design makes no claim of authorization.
 
 ## 4. Drawing and spatial interaction

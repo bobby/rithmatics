@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 
 pub const LESSON_CATALOG_VERSION: &str = "demo-lessons-v1";
 pub const REVIEWED_LESSON_CATALOG_VERSION: &str = "demo-lessons-v2";
+pub const BINDING_LESSON_CATALOG_VERSION: &str = "binding-lessons-v1";
+pub const BINDING_REVIEW_CATALOG_VERSION: &str = "binding-review-v1";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum LessonId {
@@ -15,6 +17,7 @@ pub enum LessonId {
     RepairLocalArc,
     DiameterBracing,
     BindGuard,
+    BindSourceGuard,
     MakeScout,
     AimWave,
     ReviewBreach,
@@ -46,8 +49,13 @@ pub struct DialogueSource {
 
 impl DialogueContext {
     pub fn source(&self, observation: &str, lesson: LessonId) -> Option<DialogueSource> {
-        if ![LESSON_CATALOG_VERSION, REVIEWED_LESSON_CATALOG_VERSION]
-            .contains(&self.catalog_version.as_str())
+        if ![
+            LESSON_CATALOG_VERSION,
+            REVIEWED_LESSON_CATALOG_VERSION,
+            BINDING_LESSON_CATALOG_VERSION,
+            BINDING_REVIEW_CATALOG_VERSION,
+        ]
+        .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
         {
             return None;
@@ -165,7 +173,11 @@ impl State {
             if observed.visible_player_scouts < MAX_CHALKLINGS_PER_ACTOR {
                 add(
                     LessonId::MakeScout,
-                    "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                    if self.binding_pattern.is_some() {
+                        "Draw a small closed scout outline near your circle. It attacks until held or bound with a separate tether; a guide diameter is not a physical brace."
+                    } else {
+                        "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave."
+                    },
                 );
                 if defense.braces.iter().flatten().any(|point| {
                     let arc = defense.arc_at(*point);
@@ -178,6 +190,17 @@ impl State {
                     );
                 }
             }
+            if let Some(layout) = &defense.binding
+                && layout.links.len() < layout.pattern.count()
+                && self.chalklings.iter().any(|scout| {
+                    scout.owner == Actor::Player && !matches!(scout.mode, ScoutMode::Bound { .. })
+                })
+            {
+                add(
+                    LessonId::BindSourceGuard,
+                    "Tether a legal circle bind point to an unbound scout's current outline. First accepted tether fixes rotation; guide diameters are not drawn. Off-point contacts halve local capacity; repair retains the junction flaw.",
+                );
+            }
         }
         if matches!(self.phase, Phase::Won | Phase::Lost) {
             add(
@@ -187,7 +210,11 @@ impl State {
             if self.memory.last_breached_arc.is_some() {
                 add(
                     LessonId::ReviewBreach,
-                    "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.",
+                    if self.binding_pattern.is_some() {
+                        "Use before/after breach review to inspect the decisive local integrity change. A bad tether junction can cause a breach by reducing capacity below existing damage. A breach does not mean all vitality was lost."
+                    } else {
+                        "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost."
+                    },
                 );
             }
         }
@@ -198,11 +225,51 @@ impl State {
         {
             add(
                 LessonId::StudyBreach,
-                "Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words.",
+                if self.binding_pattern.is_some() {
+                    "Study the recorded breach to unlock the separate diameter-brace training technique. It does not add physical guide reinforcement to a binding circle. Only the accepted Study action grants the technique."
+                } else {
+                    "Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words."
+                },
             );
         }
+        if let Some(pattern) = self.binding_pattern {
+            facts.push(format!("Your selected circle uses {} equally spaced bind points. Its first accepted tether fixes their rotation.",pattern.count()));
+            if let Some(layout) = self
+                .player
+                .defense
+                .as_ref()
+                .and_then(|d| d.binding.as_ref())
+            {
+                facts.push(if layout.axis.is_some() {
+                    format!(
+                        "Your circle's binding rotation is fixed, with {} active guard tethers.",
+                        layout.links.len()
+                    )
+                } else {
+                    "Your circle's binding rotation is not fixed yet; no tether has been accepted."
+                        .into()
+                });
+                let weakened = self
+                    .player
+                    .defense
+                    .as_ref()
+                    .expect("layout has a circle")
+                    .arcs
+                    .iter()
+                    .filter(|a| a.weak_junction)
+                    .count();
+                if weakened > 0 {
+                    facts.push(format!("Your circle has {weakened} off-point tether junction arcs. Their capacity is halved; repair retains these geometric flaws."));
+                }
+            }
+        }
         DialogueContext {
-            catalog_version: LESSON_CATALOG_VERSION.into(),
+            catalog_version: if self.binding_pattern.is_some() {
+                BINDING_LESSON_CATALOG_VERSION
+            } else {
+                LESSON_CATALOG_VERSION
+            }
+            .into(),
             facts,
             lessons,
             review_invariants: Vec::new(),
@@ -217,7 +284,17 @@ impl State {
 impl DialogueContext {
     pub fn with_review_rules(self) -> Self {
         let mut context = self;
-        context.catalog_version = REVIEWED_LESSON_CATALOG_VERSION.into();
+        let binding = [
+            BINDING_LESSON_CATALOG_VERSION,
+            BINDING_REVIEW_CATALOG_VERSION,
+        ]
+        .contains(&context.catalog_version.as_str());
+        context.catalog_version = if binding {
+            BINDING_REVIEW_CATALOG_VERSION
+        } else {
+            REVIEWED_LESSON_CATALOG_VERSION
+        }
+        .into();
         context.review_invariants = [
             "Circles are drawn freehand. There is no perfect-circle snapping. Imperfect geometry retains its local flaws.",
             "A diameter brace supports endpoint arcs. It does not reflect waves, block scouts or protect every arc.",
@@ -226,6 +303,9 @@ impl DialogueContext {
             "ReviewBreach means using before/after impact review controls. StudyBreach means the separate Study action that unlocks a technique from a qualifying recorded breach. Sera's words cannot grant rewards.",
             "Only the supplied facts establish history. Advice may be encouraging and original, but must clearly express its selected lesson without adding abilities, injuries, hidden supplies or promises.",
         ].into_iter().map(str::to_owned).collect();
+        if binding {
+            context.review_invariants[1] = "This circle uses implicit 2/4/6-point bindings; no physical diameter brace is available. A valid tether binds a scout without adding circle support. Off-point tether junctions halve local capacity and retain damage; repair adds material without erasing the flaw.".into();
+        }
         context
     }
 }
@@ -249,7 +329,12 @@ impl DialogueContext {
         proposal: &crate::ai::DialogueProposal,
         observation: &RivalObservation,
     ) -> Option<FocusedReviewSources> {
-        if self.catalog_version != REVIEWED_LESSON_CATALOG_VERSION {
+        if ![
+            REVIEWED_LESSON_CATALOG_VERSION,
+            BINDING_REVIEW_CATALOG_VERSION,
+        ]
+        .contains(&self.catalog_version.as_str())
+        {
             return None;
         }
         let source = self.source(&proposal.observation, proposal.lesson)?;

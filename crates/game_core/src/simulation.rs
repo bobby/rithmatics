@@ -1,4 +1,5 @@
 use crate::ai::*;
+use crate::binding::{BindingError, BindingLayout, BindingLink, BindingPattern};
 use crate::chalk::TrainingLoadout;
 use crate::chalkling::*;
 use crate::dialogue::{DialogueContext, DialogueSource};
@@ -37,6 +38,7 @@ pub enum Tool {
     SawWave,
     Chalkling,
     Erase,
+    BindingTetherV1,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -116,6 +118,9 @@ pub enum Command {
     },
     SelectTrainingLoadout {
         loadout: TrainingLoadout,
+    },
+    SelectBindingPatternV1 {
+        pattern: Option<BindingPattern>,
     },
     Refill,
     Rematch,
@@ -231,6 +236,8 @@ pub struct State {
     pub dialogue_source: Option<DialogueSource>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub training_loadout: Option<TrainingLoadout>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding_pattern: Option<BindingPattern>,
 }
 
 impl Default for State {
@@ -277,6 +284,7 @@ impl Default for State {
             apprenticeship: None,
             dialogue_source: None,
             training_loadout: None,
+            binding_pattern: None,
         }
     }
 }
@@ -308,6 +316,12 @@ pub enum Event {
         defense: Option<Defense>,
     },
     BraceAdded,
+    BindingPatternSelectedV1 {
+        pattern: Option<BindingPattern>,
+    },
+    BindingJunctionWeakenedV1 {
+        arc: usize,
+    },
     Message {
         text: String,
     },
@@ -444,6 +458,7 @@ impl State {
                     | Command::BeginApprenticeship
                     | Command::StudyBreach { .. }
                     | Command::SelectTrainingLoadout { .. }
+                    | Command::SelectBindingPatternV1 { .. }
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -465,7 +480,13 @@ impl State {
         if let Command::Draw { tool, .. } | Command::StrokeChunk { tool, .. } = &request.command
             && !self.can_use_tool(*tool)
         {
-            return Err(CommandError::TechniqueLocked);
+            return Err(if *tool == Tool::Brace && self.binding_pattern.is_none() {
+                CommandError::TechniqueLocked
+            } else {
+                CommandError::Invalid(
+                    "This tool is unavailable under the selected circle rules.".into(),
+                )
+            });
         }
         if self.pending_stroke.is_some()
             && matches!(
@@ -529,7 +550,11 @@ impl State {
                         technique: Technique::DiameterBracing,
                         source: source.clone(),
                     });
-                    tx.message(format!("Diameter bracing learned from duel {}'s breach at arc {}. In your next defense, draw a straight diameter through the center to support its endpoint arcs. Drawing still costs chalk.", source.encounter, source.breached_arc));
+                    if self.binding_pattern.is_some() {
+                        tx.message(format!("Diameter-brace training learned from duel {}. Select that separate training profile in empty preparation to use it; binding circles do not gain physical guide reinforcement.",source.encounter));
+                    } else {
+                        tx.message(format!("Diameter bracing learned from duel {}'s breach at arc {}. In your next defense, draw a straight diameter through the center to support its endpoint arcs. Drawing still costs chalk.", source.encounter, source.breached_arc));
+                    }
                 }
             }
             Command::Concede => {
@@ -782,6 +807,21 @@ impl State {
                     tx.message(format!("{}. Refills and rematches restore this supply. Geometry and drawing cost are unchanged.", loadout.label()));
                 }
             }
+            Command::SelectBindingPatternV1 { pattern } => {
+                if !self.can_select_loadout() {
+                    return Err(CommandError::Invalid(
+                        "Choose circle rules in empty preparation; rematch before changing them."
+                            .into(),
+                    ));
+                }
+                if self.binding_pattern != *pattern {
+                    tx.emit(Event::BindingPatternSelectedV1 { pattern: *pattern });
+                    tx.message(match pattern {
+                        Some(p) => format!("{}-point binding circle selected. Draw a circle, scouts and tethers. The first accepted tether sets rotation; guide diameters are not drawn. Off-point junctions halve local capacity.",p.count()),
+                        None => "Diameter-brace training adaptation selected.".into(),
+                    });
+                }
+            }
             Command::Refill => {
                 if self.phase == Phase::Dueling {
                     return Err(CommandError::WrongPhase);
@@ -858,13 +898,19 @@ impl State {
                 if let Some(scout) = self.chalklings.iter_mut().find(|c| c.id == *id) {
                     scout.mode = mode.clone();
                 }
+                if !matches!(mode, ScoutMode::Bound { .. }) {
+                    self.remove_binding(*id);
+                }
             }
             Event::ScoutWounded { id, damage } => {
                 if let Some(scout) = self.chalklings.iter_mut().find(|c| c.id == *id) {
                     scout.health = (scout.health - damage).max(0.0);
                 }
             }
-            Event::ScoutDestroyed { id } => self.chalklings.retain(|c| c.id != *id),
+            Event::ScoutDestroyed { id } => {
+                self.chalklings.retain(|c| c.id != *id);
+                self.remove_binding(*id);
+            }
             Event::ScoutAttackScheduled { id, tick } => {
                 if let Some(scout) = self.chalklings.iter_mut().find(|c| c.id == *id) {
                     scout.next_attack_tick = *tick;
@@ -947,6 +993,12 @@ impl State {
                 self.fighter_mut(*actor).defense = defense.clone()
             }
             Event::BraceAdded => self.braces += 1,
+            Event::BindingPatternSelectedV1 { pattern } => self.binding_pattern = *pattern,
+            Event::BindingJunctionWeakenedV1 { arc } => {
+                if let Some(defense) = &mut self.player.defense {
+                    defense.arcs[*arc].weak_junction = true;
+                }
+            }
             Event::Message { text } => self.message = text.clone(),
             Event::DuelStarted => {
                 self.phase = Phase::Dueling;
@@ -1007,6 +1059,7 @@ impl State {
                 let last_model_tactic = self.last_model_tactic;
                 let apprenticeship = self.apprenticeship.clone();
                 let training_loadout = self.training_loadout;
+                let binding_pattern = self.binding_pattern;
                 *self = Self {
                     revision,
                     encounter,
@@ -1015,6 +1068,7 @@ impl State {
                     last_model_tactic,
                     apprenticeship,
                     training_loadout,
+                    binding_pattern,
                     ..Self::default()
                 };
                 self.player.chalk = self.training_chalk_capacity();
@@ -1072,11 +1126,25 @@ impl State {
     }
 
     pub fn can_use_tool(&self, tool: Tool) -> bool {
+        if tool == Tool::BindingTetherV1 {
+            return self.binding_pattern.is_some();
+        }
+        if tool == Tool::Brace && self.binding_pattern.is_some() {
+            return false;
+        }
         tool != Tool::Brace
             || self
                 .apprenticeship
                 .as_ref()
                 .is_none_or(|progress| progress.diameter_bracing.is_some())
+    }
+
+    fn remove_binding(&mut self, id: u64) {
+        for fighter in [&mut self.player, &mut self.rival] {
+            if let Some(layout) = fighter.defense.as_mut().and_then(|d| d.binding.as_mut()) {
+                layout.links.retain(|link| link.scout_id != id);
+            }
+        }
     }
 }
 
@@ -1436,21 +1504,39 @@ impl Transaction {
                     self.message("Repair the existing circle, or erase it during preparation.");
                     return Ok(());
                 }
-                let analysis = if tool == Tool::CircleSimpleV1 {
-                    Defense::analyze_simple_v1(accepted)
-                } else {
-                    Defense::analyze(accepted)
-                };
+                let analysis =
+                    if tool == Tool::CircleSimpleV1 || self.state.binding_pattern.is_some() {
+                        Defense::analyze_simple_v1(accepted)
+                    } else {
+                        Defense::analyze(accepted)
+                    };
                 match analysis {
-                    Ok(defense)
+                    Ok(mut defense)
                         if defense.center.distance(PLAYER_CENTER) < 0.3
                             && defense.radius <= 0.6 =>
                     {
+                        let source_feedback = self.state.binding_pattern.map(|_| {
+                            let gap = accepted[0].distance(*accepted.last().expect("circle points"));
+                            let limit = (defense.radius*0.12).max(0.012);
+                            let mean = defense.arcs.iter().map(|a| a.quality).sum::<f32>()/ARC_COUNT as f32;
+                            let warning = if gap >= limit*0.8 || mean <= 0.4 {
+                                " Near a recognition cutoff: small input changes may change activation. Check the circle's endpoints and local shape."
+                            } else { "" };
+                            format!(" Gap {:.1}/{:.1} mm; geometrically weakest arc {}.{}",gap*1000.0,limit*1000.0,defense.weakest_arc(),warning)
+                        });
+                        defense.binding = self.state.binding_pattern.map(BindingLayout::new);
+                        if defense.binding.is_some() {
+                            defense.measure_curvature_v1();
+                        }
                         self.emit(Event::DefenseSet {
                             actor: Actor::Player,
                             defense: Some(defense),
                         });
-                        self.message("Circle recognized. Colored arcs show local resistance. Add a diameter brace or begin.");
+                        if self.state.binding_pattern.is_some() {
+                            self.message(format!("Binding circle recognized. Draw scouts, then tether them at legal points. First tether chooses rotation; no physical guide diameters.{}",source_feedback.unwrap_or_default()));
+                        } else {
+                            self.message("Circle recognized. Colored arcs show local resistance. Add a diameter brace or begin.");
+                        }
                     }
                     Ok(_) => {
                         self.message("Draw around the near marker, with radius at most 0.6 m.")
@@ -1474,6 +1560,7 @@ impl Transaction {
                     self.message("Brace must be straight and cross the center between opposite circle edges.");
                 }
             }
+            Tool::BindingTetherV1 => self.bind_tether(accepted),
             Tool::Repair => {
                 let Some(defense) = &self.state.player.defense else {
                     self.message("No circle to repair.");
@@ -1503,7 +1590,11 @@ impl Transaction {
                     }
                 };
                 if sketch.center.distance(defense.center) > defense.radius + 0.2 {
-                    self.message("Draw scouts near your circle. A brace endpoint binds a guard.");
+                    self.message(if self.state.binding_pattern.is_some() {
+                        "Draw scouts near your circle, then use a tether to bind them."
+                    } else {
+                        "Draw scouts near your circle. A brace endpoint binds a guard."
+                    });
                     return Ok(());
                 }
                 if self
@@ -1552,7 +1643,7 @@ impl Transaction {
                     )
                 };
                 self.spawn_scout(Actor::Player, sketch, mode);
-                self.message("Scout created. Guards bind at brace endpoints; Attack releases them, Hold stops them.");
+                self.message(if self.state.binding_pattern.is_some() {"Scout created. Tether its outline to a legal circle point to bind it. Attack releases a guard; Hold stops a scout."}else{"Scout created. Guards bind at brace endpoints; Attack releases them, Hold stops them."});
             }
             Tool::RoundWave | Tool::SawWave => {
                 if self.state.phase != Phase::Dueling {
@@ -1626,6 +1717,10 @@ impl Transaction {
 
     fn damage_arc(&mut self, actor: Actor, arc: usize, damage: f32) -> bool {
         self.emit(Event::ArcDamaged { actor, arc, damage });
+        self.end_breach(actor, arc)
+    }
+
+    fn end_breach(&mut self, actor: Actor, arc: usize) -> bool {
         if self
             .state
             .fighter_mut(actor)
@@ -1646,6 +1741,96 @@ impl Transaction {
         } else {
             false
         }
+    }
+
+    fn bind_tether(&mut self, points: &[Vec2]) {
+        let Some(mut defense) = self.state.player.defense.clone() else {
+            self.message("Draw a binding circle before tethering a scout.");
+            return;
+        };
+        let Some(layout) = &defense.binding else {
+            self.message("Choose a binding circle in empty preparation first.");
+            return;
+        };
+        let placement = match layout.place(&defense, points) {
+            Ok(p) => p,
+            Err(BindingError::OffPoint { arc }) => {
+                let mut arcs = layout.illegal_contact_arcs(&defense, points);
+                if arcs.is_empty() {
+                    arcs.push(arc);
+                }
+                for arc in &arcs {
+                    if !defense.arcs[*arc].weak_junction {
+                        self.emit(Event::BindingJunctionWeakenedV1 { arc: *arc });
+                    }
+                    if self.state.phase == Phase::Dueling && self.end_breach(Actor::Player, *arc) {
+                        self.message(format!("Sera won: off-point tether junction at arc {arc} reduced capacity below existing damage. Review the geometric breach, then rematch."));
+                        return;
+                    }
+                }
+                self.message(format!("Off-point tether contacts at arcs {arcs:?}. Local capacity is halved; repair adds material but does not erase the junction. Repeated contact does not halve it again."));
+                return;
+            }
+            Err(error) => {
+                self.message(error.to_string());
+                return;
+            }
+        };
+        let target = self
+            .state
+            .chalklings
+            .iter()
+            .filter(|scout| scout.owner == Actor::Player)
+            .filter(|scout| !matches!(scout.mode, ScoutMode::Bound { .. }))
+            .map(|scout| {
+                (
+                    scout,
+                    crate::binding::outline_distance(
+                        placement.tip,
+                        scout.position_at(self.state.tick),
+                        &scout.outline,
+                    ),
+                )
+            })
+            .filter(|(_, distance)| *distance <= crate::binding::RADIAL_TOLERANCE)
+            .min_by(|(a, da), (b, db)| da.total_cmp(db).then(a.id.cmp(&b.id)))
+            .map(|(scout, distance)| (scout.id, scout.position_at(self.state.tick), distance));
+        let Some((id, position, distance)) = target else {
+            self.message("End the tether on an unbound friendly scout's current outline; no binding was activated.");
+            return;
+        };
+        let layout = defense.binding.as_mut().expect("source layout");
+        layout.axis = Some(placement.axis);
+        layout.links.push(BindingLink {
+            scout_id: id,
+            node: placement.node,
+            arc: placement.arc,
+            anchor: placement.anchor,
+            stroke: points.to_vec(),
+        });
+        self.emit(Event::DefenseSet {
+            actor: Actor::Player,
+            defense: Some(defense),
+        });
+        self.emit(Event::ScoutOrdered {
+            id,
+            mode: ScoutMode::Bound {
+                position,
+                arc: placement.arc,
+            },
+        });
+        let warning = if placement.near_cutoff || distance >= crate::binding::RADIAL_TOLERANCE * 0.8
+        {
+            " Near a recognition cutoff: check both endpoints."
+        } else {
+            ""
+        };
+        self.message(format!(
+            "Scout bound at point {} (arc {}). Layout rotation is now fixed.{}",
+            placement.node + 1,
+            placement.arc,
+            warning
+        ));
     }
 
     fn wound_scout(&mut self, id: u64, damage: f32) {

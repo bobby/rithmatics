@@ -70,6 +70,8 @@ var pose_replay: RefCounted
 var pose_replay_fast := false
 var pose_replay_requested := false
 var study_button: Button
+var binding_picker: OptionButton
+var desktop_scroll: ScrollContainer
 var enroll_button: Button
 
 func _ready() -> void:
@@ -177,9 +179,17 @@ func _build_ui() -> void:
 	add_child(layer)
 	var panel := PanelContainer.new()
 	ui_panel = panel
-	panel.position = Vector2(24, 20)
+	desktop_scroll = ScrollContainer.new()
+	layer.add_child(desktop_scroll)
+	desktop_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	desktop_scroll.offset_left = 24
+	desktop_scroll.offset_right = 624
+	desktop_scroll.offset_top = 20
+	desktop_scroll.offset_bottom = -20
+	desktop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.custom_minimum_size = Vector2(580, 0)
-	layer.add_child(panel)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desktop_scroll.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
@@ -200,8 +210,14 @@ func _build_ui() -> void:
 	loadout_picker.tooltip_text = "Choose before drawing. All supplies use ordinary chalk with the same geometry and cost. Rematch clears preparation; refills restore your selected amount."
 	loadout_picker.item_selected.connect(_select_loadout)
 	column.add_child(loadout_picker)
+	binding_picker = OptionButton.new()
+	for label in ["Circle rules: diameter-brace training", "Circle rules: 2-point bindings", "Circle rules: 4-point bindings", "Circle rules: 6-point bindings"]:
+		binding_picker.add_item(label)
+	binding_picker.tooltip_text = "Choose in empty preparation. Bindings use implicit points, not drawn guide diameters. First tether fixes rotation; off-point tether junctions halve local capacity."
+	binding_picker.item_selected.connect(_select_binding_pattern)
+	column.add_child(binding_picker)
 	tool_picker = OptionButton.new()
-	for text in ["1 · Circle (simple boundary)", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)"]:
+	for text in ["1 · Circle (simple boundary)", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)", "8 · Binding tether (point guides)"]:
 		tool_picker.add_item(text)
 	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = index)
 	column.add_child(tool_picker)
@@ -361,16 +377,30 @@ func _refresh() -> void:
 		var center := Vector2(defense.center[0], defense.center[1])
 		for brace in defense.braces:
 			_add_line(marks, [Vector2(brace[0][0], brace[0][1]), Vector2(brace[1][0], brace[1][1])], Color("87c4b3"))
+		var binding = defense.get("binding")
+		if binding != null:
+			for link in binding.links:
+				var tether: Array = []
+				for p in link.stroke: tether.append(Vector2(p[0], p[1]))
+				_add_line(marks, tether, Color("87c4b3"))
+			if binding.axis != null and (tool == 7 or inspect_mode):
+				for p in binding.guide_points:
+					var point := Vector2(p[0], p[1])
+					_add_line(marks, [point - Vector2(0.012, 0), point + Vector2(0.012, 0)], Color("54d9e5"), 0.012)
+					_add_line(marks, [point - Vector2(0, 0.012), point + Vector2(0, 0.012)], Color("54d9e5"), 0.012)
 		for index in range(defense.stroke.size() - 1):
 			var a := Vector2(defense.stroke[index][0], defense.stroke[index][1])
 			var b := Vector2(defense.stroke[index + 1][0], defense.stroke[index + 1][1])
 			var angle := fposmod((((a + b) * 0.5) - center).angle(), TAU)
-			var arc = defense.arcs[mini(int(angle / TAU * 48), 47)]
+			var index_arc: int = defense.stroke_arcs[index] if binding != null else mini(int(angle / TAU * 48), 47)
+			var arc = defense.arcs[index_arc]
 			var capacity: float = arc.capacity
 			var remaining: float = arc.remaining
 			var color := Color("e9e6d6") if actor == "player" else Color("b0cfe2")
 			if arc.damage > 0:
 				color = Color("e8a35b").lerp(Color("dc4c59"), 1.0 - remaining / capacity)
+			elif arc.get("weak_junction", false):
+				color = Color("d293d6")
 			elif arc.quality < 0.8:
 				color = Color("d5af71")
 			if remaining > 0:
@@ -409,10 +439,12 @@ func _refresh() -> void:
 			outline.append(position + Vector2(point[0], point[1]))
 		var color := Color("8de0b9") if scout.owner == "Player" else Color("f1848d")
 		_add_line(marks, outline, color)
-		if scout.has("anchor"):
+		if scout.has("anchor") and not scout.get("source_tether", false):
 			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
 	loadout_picker.select(state.loadout_menu.selected)
 	loadout_picker.disabled = not persistence_ok or pose_replay_requested or review_active or drawing or not state.loadout_menu.can_select
+	binding_picker.select(state.binding_menu.selected)
+	binding_picker.disabled = not persistence_ok or pose_replay_requested or review_active or drawing or not state.binding_menu.can_select
 	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
 	_update_help()
 	_refresh_progression()
@@ -427,7 +459,8 @@ func _refresh() -> void:
 		_add_line(marks, [impact + Vector2(-0.035, 0), impact + Vector2(0.035, 0)], Color("f6c274"))
 		_add_line(marks, [impact + Vector2(0, -0.035), impact + Vector2(0, 0.035)], Color("f6c274"))
 		status.text = "REPLAY · " + status.text
-		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
+		var junction: bool = breach_review.get("cause", "impact") == "junction"
+		message.text = "%s decisive %s · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · %s %.2f" % ["After" if review_after else "Before", "junction" if junction else "impact", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, "Capacity lost" if junction else "Incoming damage", breach_review.damage]
 	_render_inspection()
 	_update_placement_ui()
 
@@ -440,13 +473,21 @@ func _select_loadout(index: int) -> void:
 	if not error.is_empty():
 		message.text = error
 
+func _select_binding_pattern(index: int) -> void:
+	if not persistence_ok or pose_replay_requested or review_active or drawing:
+		_refresh()
+		return
+	var error := game.select_binding_pattern(index)
+	_refresh()
+	if not error.is_empty(): message.text = error
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pose_replay_requested or walkthrough_requested:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
 			if not game.tool_available(event.keycode - KEY_1):
-				message.text = "Diameter bracing is locked. Complete a breach duel, then study its outcome."
+				message.text = "Choose a binding profile in empty preparation to use tethers." if event.keycode == KEY_8 else ("Diameter bracing belongs to the separate training profile." if state.get("binding_pattern") != null else "Diameter bracing is locked. Complete a breach duel, then study its outcome.")
 				return
 			_finish_stroke()
 			tool = event.keycode - KEY_1
@@ -482,6 +523,8 @@ func _update_help() -> void:
 	if pose_replay_requested:
 		return
 	var controls := "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position"
+	if state.get("binding_pattern") != null:
+		controls = "Hold mouse to draw · 1, 3–8 tools · Space begin · Esc cancel\n6: scout · 8: tether circle point to scout outline (Hold can stop it)\nA/H release bindings · blue crosses are guides, not chalk"
 	if spatial_preview_requested:
 		controls = "SPATIAL PREVIEW · mouse picks sidebar; draw on slate.\nIsolated training; no player save or model worker."
 	if xr_active:
@@ -502,7 +545,8 @@ func _refresh_progression() -> void:
 	var progress = state.get("apprenticeship")
 	var unlocked := game.tool_available(1)
 	tool_picker.set_item_disabled(1, not unlocked)
-	if tool == 1 and not unlocked:
+	tool_picker.set_item_disabled(7, not game.tool_available(7))
+	if not game.tool_available(tool):
 		tool = 0
 		tool_picker.select(0)
 	enroll_button.visible = progress == null
@@ -555,7 +599,7 @@ func _pick_inspection(point: Vector2) -> void:
 					nearest = distance
 					actor_hit = actor
 					# Match the render segment's arc attribution; never decide damage here.
-					arc_hit = mini(int(fposmod(((a+b)*0.5-center).angle(), TAU) / TAU * 48), 47)
+					arc_hit = defense.stroke_arcs[i] if defense.get("binding") != null else mini(int(fposmod(((a+b)*0.5-center).angle(), TAU) / TAU * 48), 47)
 	if actor_hit != inspected_actor or arc_hit != inspected_arc:
 		inspected_actor = actor_hit
 		inspected_arc = arc_hit
@@ -576,6 +620,10 @@ func _render_inspection() -> void:
 	var view := "REPLAY · " if review_active else ""
 	var condition := "BREACHED" if arc.remaining <= 0 else "intact"
 	inspect_label.text = "%s%s arc %d · %s\nQuality %.3f · material %.2f · support %.2f\nCapacity %.3f · damage %.3f · remaining %.3f" % [view, owner, inspected_arc, condition, arc.quality, arc.material, arc.support, arc.capacity, arc.damage, arc.remaining]
+	if arc.get("weak_junction", false):
+		inspect_label.text += "\nOff-point junction: local capacity halved; damage retained."
+	if arc.has("curvature_per_m"):
+		inspect_label.text += "\nEstimated local curvature %.2f /m (not a strength formula)." % arc.curvature_per_m
 	var angle := (inspected_arc + 0.5) / 48.0 * TAU
 	var point: Vector2 = Vector2(defense.center[0], defense.center[1]) + Vector2(cos(angle), sin(angle)) * defense.radius
 	_add_line(inspection_marks, [point + Vector2(-0.02, 0), point + Vector2(0.02, 0)], Color("70e8ed"), 0.014)
@@ -931,6 +979,7 @@ func _enable_spatial_menu() -> void:
 	arena.add_child(spatial_menu)
 	spatial_menu.position = Vector3(-0.6, 0.6, 0.45)
 	spatial_menu.configure(ui_panel)
+	desktop_scroll.visible = false
 	_update_placement_ui()
 	if spatial_preview_requested:
 		camera.position = Vector3(0.6, 1.1, 1.65)
@@ -1188,10 +1237,78 @@ func _smoke() -> void:
 	_smoke_tracking_pause()
 	await _smoke_spatial_menu()
 	_smoke_simple_boundary()
+	await _smoke_source_bindings()
 	_smoke_loadout()
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_source_bindings() -> void:
+	var laboratory := game
+	var previous_tool := tool
+	game = RithmaticsGame.new()
+	add_child(game)
+	_refresh()
+	binding_picker.item_selected.emit(1)
+	assert(state.binding_pattern == "Two" and binding_picker.selected == 1)
+	assert(not game.tool_available(1) and game.tool_available(7))
+	assert(not game.select_binding_pattern(4).is_empty())
+	var points := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		points.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	tool = 0
+	_begin_contact()
+	for point in points: _append_point(point)
+	assert(_finish_stroke(false, true))
+	assert(state.player.defense.binding.axis == null and state.player.defense.braces.is_empty())
+	assert(binding_picker.disabled)
+	var center := Vector2(state.player.defense.center[0], state.player.defense.center[1])
+	var anchor: Vector2 = center + Vector2.RIGHT * state.player.defense.radius
+	var scout: Vector2 = anchor + Vector2.RIGHT * 0.08
+	assert(game.draw_stroke(5, PackedVector2Array([scout + Vector2(0.04, 0), scout + Vector2(0, 0.04), scout - Vector2(0.04, 0), scout - Vector2(0, 0.04), scout + Vector2(0.04, 0)])).is_empty())
+	_refresh()
+	assert(not state.chalklings[0].mode.has("Bound"))
+	tool = 7
+	tool_picker.select(7)
+	_begin_contact()
+	_append_point(anchor)
+	_append_point(scout - Vector2.RIGHT * 0.04)
+	var paid: int = state.player.chalk
+	assert(_finish_stroke(false, true))
+	assert(state.player.chalk < paid and state.chalklings[0].mode.has("Bound"))
+	assert(state.player.defense.binding.links.size() == 1 and state.braces == 0)
+	var linked: String = game.snapshot_json()
+	var guide_count := marks.get_child_count()
+	tool = 5
+	_refresh()
+	assert(marks.get_child_count() == guide_count - 4) # Two blue crosses are view-only guides.
+	assert(game.snapshot_json() == linked)
+	tool = 7
+	var bad: Vector2 = center + Vector2.UP * state.player.defense.radius
+	assert(game.append_stroke(7, PackedVector2Array([bad, bad + Vector2.UP * 0.07]), true).is_empty())
+	_refresh()
+	assert(state.player.defense.arcs.any(func(arc: Dictionary): return arc.get("weak_junction", false)))
+	inspect_toggle.button_pressed = true
+	_pick_inspection(bad)
+	assert(inspect_label.text.contains("junction"))
+	await get_tree().process_frame
+	var before_scroll: String = game.snapshot_json()
+	desktop_scroll.scroll_vertical = 10000
+	await get_tree().process_frame
+	assert(desktop_scroll.scroll_vertical > 0 and game.snapshot_json() == before_scroll)
+	desktop_scroll.scroll_vertical = 0
+	assert(game.action("ask_sera").is_empty())
+	_refresh()
+	assert(state.pending_ai[0].observation.dialogue_context.catalog_version == "binding-review-v1")
+	game.free()
+	game = laboratory
+	tool = previous_tool
+	inspect_mode = false
+	inspect_toggle.set_pressed_no_signal(false)
+	inspected_arc = -1
+	_refresh()
+	print("RITHMATICS_SOURCE_BINDING_OK")
 
 func _smoke_engagement() -> void:
 	var laboratory := game
@@ -1802,6 +1919,7 @@ func _smoke_spatial_menu() -> void:
 	placement_drop = saved_placement[4]
 	placement_yaw = saved_placement[5]
 	ui_panel.reparent(parent)
+	desktop_scroll.visible = true
 	ui_panel.position = old_position
 	ui_panel.size_flags_horizontal = old_flags
 	spatial_menu.queue_free()

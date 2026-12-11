@@ -47,6 +47,7 @@ pub struct Batch {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct BreachReview {
+    pub cause: &'static str,
     pub actor: Actor,
     pub arc: usize,
     pub tick: u64,
@@ -285,14 +286,23 @@ impl LocalAuthority {
         let mut review = None;
         for event in self.history.iter().flat_map(|batch| &batch.events) {
             if let Event::ArcDamaged { actor, arc, damage } = event {
-                last_damage = Some((replay.clone(), *actor, *arc, *damage));
+                last_damage = Some((replay.clone(), *actor, *arc, *damage, "impact"));
+            } else if let Event::BindingJunctionWeakenedV1 { arc } = event {
+                let capacity = replay.player.defense.as_ref()?.arcs[*arc].capacity();
+                last_damage = Some((
+                    replay.clone(),
+                    Actor::Player,
+                    *arc,
+                    capacity * 0.5,
+                    "junction",
+                ));
             }
             replay.apply(event);
             if let Event::EncounterEnded {
                 player_won,
                 breached_arc,
             } = event
-                && let Some((before, actor, arc, damage)) = last_damage.take()
+                && let Some((before, actor, arc, damage, cause)) = last_damage.take()
                 && arc == *breached_arc
                 && (actor == Actor::Rival) == *player_won
             {
@@ -302,6 +312,7 @@ impl LocalAuthority {
                 }?;
                 let local = &defense.arcs[arc];
                 review = Some(BreachReview {
+                    cause,
                     actor,
                     arc,
                     tick: replay.tick,

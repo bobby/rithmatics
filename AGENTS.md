@@ -6,6 +6,8 @@ Read DESIGN.md for authoritative game and technical decisions, then README.md fo
 
 For source diagrams, use docs/DIAGRAM_REFERENCES.md and the owner-downloaded JPGs in docs/the-rithmatist-interior-art_files/. Open the JPGs directly; do not read the saved HTML archive or depend on remote gallery access.
 
+Read docs/SOURCE_BINDINGS.md before changing binding geometry. Keep opt-in two-/four-/six-point topology, numerical recognition/weakening adaptations and the legacy diameter-brace profile distinct. Preserve raw strokes, pinned node/arc relationships, old request bytes and old history decisions.
+
 The obsolete prototype has been removed from the working tree and remains in Git history. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it unless requested. Preserve unrelated user changes.
 
 ## Settled scope

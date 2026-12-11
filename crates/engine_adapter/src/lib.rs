@@ -1,6 +1,7 @@
 mod dialogue_wait;
 
 use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
+use game_core::binding::BindingPattern;
 use game_core::chalk::TrainingLoadout;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
@@ -232,6 +233,18 @@ impl RithmaticsGame {
     }
 
     #[func]
+    fn select_binding_pattern(&mut self, index: i32) -> GString {
+        let pattern = match index {
+            0 => None,
+            1 => Some(BindingPattern::Two),
+            2 => Some(BindingPattern::Four),
+            3 => Some(BindingPattern::Six),
+            _ => return "Unknown circle binding pattern.".into(),
+        };
+        self.dispatch(Actor::Player, Command::SelectBindingPatternV1 { pattern })
+    }
+
+    #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
             "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
@@ -393,6 +406,7 @@ fn tool_from_id(id: i32) -> Option<Tool> {
         4 => Tool::SawWave,
         5 => Tool::Chalkling,
         6 => Tool::Erase,
+        7 => Tool::BindingTetherV1,
         _ => return None,
     })
 }
@@ -409,8 +423,23 @@ fn render_view(state: &State) -> serde_json::Value {
         "can_select": state.can_select_loadout(),
         "capacity": state.training_chalk_capacity(),
     });
+    view["binding_menu"] = serde_json::json!({
+        "selected":state.binding_pattern.map_or(0,|p|BindingPattern::ALL.iter().position(|other|*other==p).expect("supported pattern")+1),
+        "can_select":state.can_select_loadout(),
+    });
     for (actor, fighter) in [("player", &state.player), ("rival", &state.rival)] {
         if let Some(defense) = &fighter.defense {
+            if let Some(layout) = &defense.binding {
+                view[actor]["defense"]["binding"]["guide_points"] =
+                    serde_json::json!(layout.nodes(defense));
+                view[actor]["defense"]["stroke_arcs"] = serde_json::json!(
+                    defense
+                        .stroke
+                        .windows(2)
+                        .map(|p| defense.arc_at((p[0] + p[1]) * 0.5))
+                        .collect::<Vec<_>>()
+                );
+            }
             for (index, arc) in defense.arcs.iter().enumerate() {
                 view[actor]["defense"]["arcs"][index]["capacity"] =
                     serde_json::json!(arc.capacity());
@@ -427,7 +456,16 @@ fn render_view(state: &State) -> serde_json::Value {
                 _ => &state.rival.defense,
             };
             if let Some(defense) = defense {
-                view["chalklings"][index]["anchor"] = serde_json::json!(defense.point_on_arc(arc));
+                let source = defense
+                    .binding
+                    .as_ref()
+                    .and_then(|layout| layout.links.iter().find(|link| link.scout_id == scout.id));
+                view["chalklings"][index]["anchor"] = serde_json::json!(
+                    source.map_or_else(|| defense.point_on_arc(arc), |link| link.anchor)
+                );
+                if source.is_some() {
+                    view["chalklings"][index]["source_tether"] = serde_json::json!(true);
+                }
             }
         }
     }

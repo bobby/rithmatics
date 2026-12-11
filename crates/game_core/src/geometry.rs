@@ -26,11 +26,20 @@ pub struct ArcIntegrity {
     pub material: f32,
     pub support: f32,
     pub damage: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub weak_junction: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curvature_per_m: Option<f32>,
 }
 
 impl ArcIntegrity {
     pub fn capacity(&self) -> f32 {
-        (3.0 + 9.0 * self.quality) * self.material + self.support
+        let capacity = (3.0 + 9.0 * self.quality) * self.material + self.support;
+        if self.weak_junction {
+            capacity * 0.5
+        } else {
+            capacity
+        }
     }
     pub fn remaining(&self) -> f32 {
         (self.capacity() - self.damage).max(0.0)
@@ -44,6 +53,8 @@ pub struct Defense {
     pub radius: f32,
     pub arcs: Vec<ArcIntegrity>,
     pub braces: Vec<[Vec2; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding: Option<crate::binding::BindingLayout>,
 }
 
 pub fn stroke_length(points: &[Vec2]) -> f32 {
@@ -157,6 +168,8 @@ impl Defense {
                     material: 1.0,
                     support: 0.0,
                     damage: 0.0,
+                    weak_junction: false,
+                    curvature_per_m: None,
                 }
             })
             .collect();
@@ -169,6 +182,7 @@ impl Defense {
             radius,
             arcs,
             braces: Vec::new(),
+            binding: None,
         })
     }
 
@@ -182,7 +196,52 @@ impl Defense {
     }
 
     pub fn arc_at(&self, point: Vec2) -> usize {
+        if self.binding.is_some() {
+            let relative = point - self.center;
+            let scaled = relative
+                .y
+                .atan2(relative.x)
+                .rem_euclid(std::f32::consts::TAU)
+                / std::f32::consts::TAU
+                * ARC_COUNT as f32;
+            // Source-binding V1 tie rule: tiny root/endpoint rounding differences must
+            // not turn one contact into flaws in two adjacent arcs. No point is moved.
+            let nearest = scaled.round();
+            return if (scaled - nearest).abs() <= 0.001 {
+                nearest as usize % ARC_COUNT
+            } else {
+                scaled as usize
+            };
+        }
         angle_index(point - self.center)
+    }
+
+    /// Source-binding V1 diagnostic. Finite-window curvature is not a new strength formula.
+    /// Missing endpoint coverage stays absent rather than inventing a closure segment.
+    pub fn measure_curvature_v1(&mut self) {
+        let samples = resample(&self.stroke, 192);
+        let mut sums = [0.0_f64; ARC_COUNT];
+        let mut counts = [0_u32; ARC_COUNT];
+        for window in samples.windows(9) {
+            let a = window[0].as_dvec2();
+            let b = window[4].as_dvec2();
+            let c = window[8].as_dvec2();
+            let ab = b - a;
+            let bc = c - b;
+            let ac = c - a;
+            let denominator = ab.length() * bc.length() * ac.length();
+            if denominator > 1e-12 {
+                let k = 2.0 * ab.perp_dot(ac).abs() / denominator;
+                if k.is_finite() {
+                    let arc = self.arc_at(window[4]);
+                    sums[arc] += k;
+                    counts[arc] += 1;
+                }
+            }
+        }
+        for (i, arc) in self.arcs.iter_mut().enumerate() {
+            arc.curvature_per_m = (counts[i] > 0).then(|| (sums[i] / counts[i] as f64) as f32);
+        }
     }
     pub fn weakest_arc(&self) -> usize {
         self.arcs
@@ -275,6 +334,9 @@ impl Defense {
 
     /// Demo adaptation: a straight diameter braces its two endpoints. Not a canon binding rule.
     pub fn brace(&mut self, points: &[Vec2]) -> bool {
+        if self.binding.is_some() {
+            return false;
+        }
         if points.len() < 2 || !valid_points(points) {
             return false;
         }
