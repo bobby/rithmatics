@@ -27,6 +27,16 @@ The evidence above verifies the broad concepts only. Exact internal layouts, can
 
 Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
 
+### Construction illustration audit
+
+The [Spanish publisher preview](https://www.penguinlibros.com/ar/ciencia-ficcion/313545-libro-el-rithmatista-9788466655866/fragmento), translated by Albert Solé, links the original illustrated [Basic Easton construction](https://fragmentos.megustaleer.com/MES-091201/Images/1_defensaeastonbasica_fmt.jpeg). Inspected on 2026-12-11: nine satellite circles attach at bind points; the irregular internal nonagon omits three sides. Some guide lines shown are instructional and are not drawn in use. The polygon trades movement space for stability/protection; some variants bind defensive chalklings to the outer circles. These are source concepts, not numerical support/damage formulas.
+
+The inspected JPEG has SHA-256 `9458f8773aa34996aa1c2ccbe4b4333938aa4137786cd745ca84c591e0abc4e6`. It remains outside the repository; no diagram, tracing or transcription is included. This identifies the viewed edition/image without treating an illustration as a coordinate dataset. Do not implement all visible guide lines as physical reinforcement or treat nine evenly spaced points as verified Easton geometry.
+
+The author [announces the illustration gallery](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-illustrations-book-expo-america-updates) and [links a five-chapter excerpt](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-excerpt). Current gallery-widget/excerpt access failed in this environment. A [German preview indexed as 42 pages](https://www.lesejury.de/media/samples/866/9783453269866_leseprobe.pdf) has readable cached text naming two-/four-point circles and warning about misplaced attachments, but its live URL redirects to a site-closure page. Its bind-point diagrams could not be visually verified. A current retailer-linked German EPUB sample stops before those diagrams. Neither cached text nor a fan redraw establishes exact positions.
+
+Before implementing source-backed binding layouts, inspect the original two-/four-point, advanced binding and nine-point diagrams, and separate mathematical construction from recognition tolerances and gameplay strength. The current diameter-endpoint scout binding remains an adaptation. This audit supplies Easton topology evidence only; #1 and #5 remain open.
+
 ## Recognition and integrity
 
 Circle recognition requires at least 12 points, at least 0.4 m of path, finite coordinates within ±4 m, fitted radius 0.08–1.25 m, a closure gap no greater than `max(radius × 0.12, 0.012 m)`, and one full turn without excessive reversals. The laboratory additionally requires the player's circle within 0.3 m of the near marker and radius at most 0.6 m.

@@ -178,3 +178,5 @@ The XR chalk selector offers provisional surface contact and an opt-in surface-p
 A reproducible [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) records drawing, local damage/repair, breach study and a learned rematch with the scripted rival. It is isolated from player saves and model workers; headset/live-AI/restart validation remains separate.
 
 A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays recorded model decisions, compares legal action branches and tests local transition proxies without changing live combat. Run `python3 tools/evaluate_world_model.py --output /tmp/rithmatics-world-model` for the offline path.
+
+The [construction source audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's open internal polygon and distinguishes instructional guides from combat lines. Exact bind-point placement remains unresolved; current diameter support/binding is an adaptation.
