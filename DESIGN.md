@@ -155,7 +155,7 @@ Provide typed observations containing visible geometry, recent actions, personal
 
 Rival memory combines immutable encounter evidence, structured relationship facts, and replaceable summaries. Record whether an assertion is observed fact, rival belief, or generated hypothesis. Quest promises and relationship transitions require accepted events. Private player information must not enter another player's model context.
 
-External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
+External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. New clients request an explicit supported prompt version. Legacy `QueueAi` remains pinned to `sera-v2`; `QueueAiVersioned` pins new jobs to `sera-v3` without changing historical command decisions. Provider templates are selected by the recorded version, and accepted outputs replay without inference. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
 
 ### Discovery and learned world models
 
@@ -165,7 +165,7 @@ Train/evaluate combat models using accepted input/event trajectories, ruleset ve
 
 Pin encounter rules and artifacts at start. Newly generated mechanics enter later encounters or explicitly announced phase transitions, not silent mid-match rule changes. Competitive rulesets admit reviewed versions; campaign experimental encounters can accept broader generation after validation.
 
-Track narrative contradiction rate, memory accuracy, repeated encounters, tactical diversity, solvability, latency, and cost per player session. No fixed provider or model version is settled. AI costs require per-session caps, caching, cancellation, and graceful fallback behavior. Offline training and cached conversations may work; fresh hosted generation requires connectivity.
+Track narrative contradiction rate, memory accuracy, repeated encounters, tactical diversity, solvability, latency, and cost per player session. No fixed provider or model version is settled. The local worker now offers either Jev choice classification or a chat model constrained to the same legal tactic enum. A chat model is not advertised as a System One classifier. Opt-in local evaluation compares plain and braced defenses across an actual rematch and replays accepted model outputs. V3 dialogue lets the model select an exact sentence from observed facts and generate a bounded practical lesson; this constrains the factual reference but does not prove semantic correctness of the lesson. See [evaluation evidence](docs/LOCAL_RIVAL_EVALUATION.md). AI costs require per-session caps, caching, cancellation, and graceful fallback behavior. Offline training and cached conversations may work; fresh hosted generation requires connectivity.
 
 ## 8. Three-layer Rust architecture
 

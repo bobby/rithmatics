@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Opt-in evaluation using an existing local Ollama model; no downloads or hosted calls."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import urllib.request
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--model', default='command-r7b:latest')
+parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
+args = parser.parse_args()
+root = Path(__file__).resolve().parent.parent
+origin = 'http://127.0.0.1:11434'
+
+
+def api(path, body=None):
+    request = urllib.request.Request(origin + path, headers={'Content-Type': 'application/json'},
+                                    data=None if body is None else json.dumps(body).encode())
+    with urllib.request.urlopen(request, timeout=45) as response:
+        raw = response.read(1_048_577)
+    if len(raw) > 1_048_576:
+        raise RuntimeError('Oversized local model response')
+    return json.loads(raw)
+
+
+tags = api('/api/tags')['models']
+tag = next((m for m in tags if m.get('name') == args.model), None)
+if tag is None or tag.get('size', 0) <= 0 or ':cloud' in args.model:
+    parser.error('Select an already downloaded local model; cloud models/downloads are not allowed')
+details = api('/api/show', {'model': args.model})
+if details.get('remote_host') or details.get('remote_model'):
+    parser.error('Remote model proxies are not allowed in this local evaluation')
+args.output = args.output.resolve()
+args.output.mkdir(parents=True, exist_ok=False)
+subprocess.run(['cargo', 'build', '--locked', '-p', 'ai_worker', '--bin', 'ai_worker', '--example', 'request_fixture'], cwd=root, check=True)
+subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 'rival_eval'], cwd=root, check=True)
+suffix = '.exe' if os.name == 'nt' else ''
+worker = root / 'target/debug' / ('ai_worker' + suffix)
+driver = root / 'target/debug/examples' / ('rival_eval' + suffix)
+request_fixture = root / 'target/debug/examples' / ('request_fixture' + suffix)
+env = {key: value for key, value in os.environ.items()
+       if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'TYPESAFE_'))}
+env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
+           RITHMATICS_LLM_MODEL=args.model, RITHMATICS_LLM_API_KEY='ignored-local',
+           RITHMATICS_TACTIC_PROVIDER='chat')
+report = {'model': args.model, 'model_digest': tag['digest'],
+          'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
+          'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root)),
+          'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
+          'logical_clock': 'held at the decision tick during inference; this is not a realtime playtest',
+          'cases': [], 'job_timings': []}
+started = time.monotonic()
+api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
+                           'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
+report['warmup_seconds'] = round(time.monotonic() - started, 4)
+try:
+    for pattern in ['plain', 'braced']:
+        subprocess.run([str(driver), 'prepare', str(args.output), pattern], check=True)
+        spool = args.output / 'history.ai'
+        requests = [(json.loads(p.read_text()), p) for p in spool.glob('*.request.json')]
+        if len(requests) != 2:
+            raise RuntimeError('Expected exactly one dialogue and one tactical job')
+        requests.sort(key=lambda item: item[0]['kind'] != 'Tactic')
+        for job, request in requests:
+            call = args.output / f'call-{job["id"]}'
+            call.mkdir()
+            shutil.copy2(request, call / request.name)
+            started = time.monotonic()
+            subprocess.run([str(worker), '--once', str(call)], env=env, check=True, timeout=15)
+            elapsed = round(time.monotonic() - started, 4)
+            report['job_timings'].append({'id': job['id'], 'kind': job['kind'], 'seconds': elapsed,
+                                          'request': json.loads(subprocess.check_output([str(request_fixture), str(request), args.model], text=True))})
+            result = call / f'{job["id"]}.result.json'
+            if not result.exists():
+                raise RuntimeError('Local inference failed; inspect the call directory. No retry was made.')
+            shutil.copy2(result, spool / result.name)
+        subprocess.run([str(driver), 'apply', str(args.output), pattern], check=True)
+        report['cases'].append(json.loads((args.output / f'{pattern}.json').read_text()))
+    report['status'] = 'accepted_and_replayed'
+finally:
+    (args.output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+print(args.output / 'report.json')

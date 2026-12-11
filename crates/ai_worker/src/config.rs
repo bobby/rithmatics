@@ -1,0 +1,153 @@
+use crate::WorkerError;
+
+// Intentionally no Debug implementation: configuration contains credentials.
+pub(crate) struct Endpoint {
+    pub url: String,
+    pub model: String,
+    pub key: String,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum TacticSource {
+    Typesafe,
+    Chat,
+}
+
+pub(crate) struct Config {
+    pub chat: Option<Endpoint>,
+    pub choice: Option<Endpoint>,
+    pub tactics: TacticSource,
+}
+
+impl Config {
+    pub fn read(get: impl Fn(&str) -> Option<String>) -> Result<Self, WorkerError> {
+        let endpoint = |url_name: &'static str,
+                        model_name: &'static str,
+                        key_name: &'static str,
+                        default_url: Option<&str>| {
+            if [url_name, model_name, key_name]
+                .iter()
+                .all(|name| get(name).is_none())
+            {
+                return Ok(None);
+            }
+            let required = |name: &'static str| {
+                get(name)
+                    .filter(|s| !s.trim().is_empty())
+                    .ok_or(WorkerError::Missing(name))
+            };
+            let url = match get(url_name) {
+                Some(url) if !url.trim().is_empty() => url,
+                Some(_) => return Err(WorkerError::Missing(url_name)),
+                None => default_url
+                    .map(str::to_owned)
+                    .ok_or(WorkerError::Missing(url_name))?,
+            };
+            let parsed = reqwest::Url::parse(&url).map_err(|_| WorkerError::Invalid)?;
+            if (parsed.scheme() != "https"
+                && !(parsed.scheme() == "http"
+                    && matches!(parsed.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))))
+                || !parsed.username().is_empty()
+                || parsed.password().is_some()
+            {
+                return Err(WorkerError::Invalid);
+            }
+            Ok(Some(Endpoint {
+                url,
+                model: required(model_name)?,
+                key: required(key_name)?,
+            }))
+        };
+        let chat = endpoint(
+            "RITHMATICS_LLM_URL",
+            "RITHMATICS_LLM_MODEL",
+            "RITHMATICS_LLM_API_KEY",
+            None,
+        )?;
+        let choice = endpoint(
+            "TYPESAFE_ENDPOINT",
+            "TYPESAFE_MODEL",
+            "TYPESAFE_API_KEY",
+            Some("https://api.typesafe.ai/v1/systemone"),
+        )?;
+        let tactics = match get("RITHMATICS_TACTIC_PROVIDER")
+            .as_deref()
+            .unwrap_or("typesafe")
+        {
+            "typesafe" => TacticSource::Typesafe,
+            "chat" if chat.is_some() => TacticSource::Chat,
+            "chat" => return Err(WorkerError::Missing("RITHMATICS_LLM_URL")),
+            _ => return Err(WorkerError::Invalid),
+        };
+        if chat.is_none() && choice.is_none() {
+            return Err(WorkerError::Missing("RITHMATICS_LLM_URL or TYPESAFE_MODEL"));
+        }
+        Ok(Self {
+            chat,
+            choice,
+            tactics,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn read(pairs: &[(&str, &str)]) -> Result<Config, WorkerError> {
+        let values: BTreeMap<_, _> = pairs.iter().copied().collect();
+        Config::read(|key| values.get(key).map(|v| v.to_string()))
+    }
+
+    #[test]
+    fn local_chat_needs_no_typesafe_credentials() {
+        let config = read(&[
+            (
+                "RITHMATICS_LLM_URL",
+                "http://127.0.0.1:11434/v1/chat/completions",
+            ),
+            ("RITHMATICS_LLM_MODEL", "local-fixture"),
+            ("RITHMATICS_LLM_API_KEY", "ignored-local"),
+            ("RITHMATICS_TACTIC_PROVIDER", "chat"),
+        ])
+        .unwrap();
+        assert!(config.chat.is_some() && config.choice.is_none());
+        assert!(matches!(config.tactics, TacticSource::Chat));
+    }
+
+    #[test]
+    fn choice_only_needs_no_dialogue_configuration() {
+        let config = read(&[
+            ("TYPESAFE_MODEL", "choice-fixture"),
+            ("TYPESAFE_API_KEY", "test-key"),
+        ])
+        .unwrap();
+        assert!(config.chat.is_none());
+        assert_eq!(
+            config.choice.unwrap().url,
+            "https://api.typesafe.ai/v1/systemone"
+        );
+    }
+
+    #[test]
+    fn incomplete_or_unsafe_provider_configuration_is_rejected() {
+        assert!(read(&[]).is_err());
+        assert!(read(&[("RITHMATICS_TACTIC_PROVIDER", "chat")]).is_err());
+        assert!(read(&[("TYPESAFE_MODEL", "missing-key")]).is_err());
+        for url in [
+            "http://example.com/provider",
+            "https://user:password@example.com/provider",
+            "not a URL",
+        ] {
+            assert!(
+                read(&[
+                    ("TYPESAFE_ENDPOINT", url),
+                    ("TYPESAFE_MODEL", "test"),
+                    ("TYPESAFE_API_KEY", "test")
+                ])
+                .is_err()
+            );
+        }
+    }
+}

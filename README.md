@@ -74,14 +74,15 @@ Drawing now deposits paid chunks during contact (up to 64 points, normally flush
 
 History lives at `user://demo-history-v2.json` in Godot's application user-data directory. The scene refuses gameplay if the save cannot open, preserving existing data. Only one writer can hold its lock. The OS releases journal and worker locks automatically when their processes exit or crash. Lock files may remain; do not delete a live lock file to force access. Keep the history and sibling `demo-history-v2.ai/` together; never copy results into an unrelated save. The v2 ruleset introduces real scouts and waveform validation. Streamed commands are an additive v2 protocol extension: older v2 journals still replay, while older executables cannot read histories containing the new command variants. Restart cancels any recovered unfinished contact without refunding accepted chalk. Prior v1 journals remain at their original filename; they are not silently reinterpreted, overwritten or migrated. The current journal is intended for short laboratory sessions and refuses transactions exceeding its 64 MiB read/write limit before replacing the last readable history; snapshot compaction and legacy migration are pending.
 
-The Rust `ai_worker` is a separate local process, calling a chat-completions-compatible endpoint for dialogue and TypeSafe's System One endpoint for tactics. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
+The Rust `ai_worker` is a separate local process. It can use a chat-completions endpoint for dialogue and typed tactics, or TypeSafe's System One endpoint for tactics. Configure either provider independently. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
 
 - `RITHMATICS_LLM_URL`: full chat-completions URL.
 - `RITHMATICS_LLM_MODEL` and `RITHMATICS_LLM_API_KEY`: chosen model and credential.
-- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY`: chosen TypeSafe model and credential.
+- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY`: required only when configuring TypeSafe tactics.
+- `RITHMATICS_TACTIC_PROVIDER`: `typesafe` (default) or `chat` (use the configured LLM with a strict legal-action JSON schema).
 - Optional `TYPESAFE_ENDPOINT`: full URL, default `https://api.typesafe.ai/v1/systemone`.
 
-HTTPS is required except for loopback testing. The LLM endpoint must accept `messages`/`max_tokens` and return `choices[0].message.content`, a model ID, and token usage. Live provider compatibility is not yet verified.
+HTTPS is required except for loopback testing. The current v3 LLM endpoint must accept `messages`, `max_tokens` and JSON-schema `response_format`, and return `choices[0].message.content`, a model ID and token usage. Other provider compatibility must be verified separately. V3 dialogue selects an exact observed fact and generates a bounded lesson; factual slot membership and action legality are validated. Lessons still require quality evaluation.
 
 ```sh
 # Use the sibling .ai directory of your Godot save:
@@ -90,7 +91,19 @@ cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai
 
 Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and one-hour watch limit. Tactical choices fall back to the baseline after two simulated seconds. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
 
-Provider use may incur charges. Tests and launching Godot alone make no live calls. No live-provider or dialogue-quality verification has been performed; tests use synthetic recorded contracts. Token usage is recorded, but a dollar-based spending cap is not implemented. The file sidecar is single-user development transport, not the production multiplayer boundary. It contains visible combat observations/results, not credentials or camera footage. References: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice).
+Provider use may incur charges. Tests and launching Godot alone make no live calls. Normal tests use synthetic contracts. Opt-in local model evaluation uses real inference; see [local rival evaluation](docs/LOCAL_RIVAL_EVALUATION.md) for procedure, evidence and quality limitations. Token usage is recorded, but a dollar-based spending cap is not implemented. The file sidecar is single-user development transport, not the production multiplayer boundary. It contains visible combat observations/results, not credentials or camera footage. References: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice).
+
+For an already downloaded local Ollama model, set the worker terminal variables to the loopback endpoint (the key value is ignored by Ollama):
+
+```sh
+export RITHMATICS_LLM_URL=http://127.0.0.1:11434/v1/chat/completions
+export RITHMATICS_LLM_MODEL=command-r7b:latest
+export RITHMATICS_LLM_API_KEY=ignored-local
+export RITHMATICS_TACTIC_PROVIDER=chat
+cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai'
+```
+
+No TypeSafe credentials are needed for this mode. The optional evaluation command `python3 tools/evaluate_local_rival.py --output /tmp/rithmatics-local-eval` uses a fresh synthetic encounter journal, four real local model jobs plus one warmup, then validates acceptance and restart/replay. It refuses cloud tags and downloads. It is separate from tests and CI. Use a fresh output directory for each run; model tags/digests and exact requests are recorded.
 
 ## XR development
 

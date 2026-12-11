@@ -2,7 +2,9 @@
 use crate::simulation::{RivalObservation, Tactic};
 use serde::{Deserialize, Serialize};
 
+// Legacy QueueAi remains pinned so historical commands still re-decide identically.
 pub const PROMPT_VERSION: &str = "sera-v2";
+pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum JobKind {

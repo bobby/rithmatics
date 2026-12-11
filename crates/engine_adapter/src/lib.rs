@@ -1,4 +1,4 @@
-use game_core::ai::JobKind;
+use game_core::ai::{CURRENT_PROMPT_VERSION, JobKind};
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -213,8 +213,9 @@ impl RithmaticsGame {
             "ask_sera" => {
                 let result = self.dispatch(
                     Actor::System,
-                    Command::QueueAi {
+                    Command::QueueAiVersioned {
                         kind: JobKind::Dialogue,
+                        prompt_version: CURRENT_PROMPT_VERSION.into(),
                     },
                 );
                 let _ = self.poll_ai();
@@ -258,8 +259,9 @@ impl RithmaticsGame {
             } else {
                 let result = self.dispatch(
                     Actor::System,
-                    Command::QueueAi {
+                    Command::QueueAiVersioned {
                         kind: JobKind::Tactic,
+                        prompt_version: CURRENT_PROMPT_VERSION.into(),
                     },
                 );
                 if result.is_empty() {
@@ -306,7 +308,10 @@ impl RithmaticsGame {
     fn dispatch(&mut self, actor: Actor, command: Command) -> GString {
         let synchronize = matches!(
             command,
-            Command::QueueAi { .. } | Command::ExpireAi { .. } | Command::Rematch
+            Command::QueueAi { .. }
+                | Command::QueueAiVersioned { .. }
+                | Command::ExpireAi { .. }
+                | Command::Rematch
         );
         match self.authority.command(actor, command) {
             Ok(_) => {

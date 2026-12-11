@@ -74,6 +74,10 @@ pub enum Command {
     QueueAi {
         kind: JobKind,
     },
+    QueueAiVersioned {
+        kind: JobKind,
+        prompt_version: String,
+    },
     CompleteAi {
         result: ModelResult,
     },
@@ -359,6 +363,7 @@ impl State {
                 Command::Advance { .. }
                     | Command::SetPaused { .. }
                     | Command::QueueAi { .. }
+                    | Command::QueueAiVersioned { .. }
                     | Command::CompleteAi { .. }
                     | Command::ExpireAi { .. }
             ) | (Actor::Rival, Command::RivalPlan { .. })
@@ -429,7 +434,16 @@ impl State {
                     }
                 });
             }
-            Command::QueueAi { kind } => {
+            Command::QueueAi { kind } | Command::QueueAiVersioned { kind, .. } => {
+                let prompt_version = match &request.command {
+                    Command::QueueAiVersioned { prompt_version, .. } => prompt_version.as_str(),
+                    _ => PROMPT_VERSION,
+                };
+                if ![PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&prompt_version) {
+                    return Err(CommandError::Invalid(
+                        "unsupported AI prompt version".into(),
+                    ));
+                }
                 if self.ai_jobs_requested >= 16 {
                     return Err(CommandError::Invalid(
                         "encounter AI request cap reached".into(),
@@ -452,7 +466,7 @@ impl State {
                     job: AiJob {
                         id: self.revision + 1,
                         kind: *kind,
-                        prompt_version: PROMPT_VERSION.into(),
+                        prompt_version: prompt_version.into(),
                         observation: self.rival_observation(),
                     },
                 });

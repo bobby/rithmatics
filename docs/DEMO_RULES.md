@@ -60,3 +60,9 @@ Fingertip projection uses a frozen logical plane, 2 cm engagement / 3.5 cm lift 
 ## Remaining milestone evidence
 
 Track the complete acceptance criteria in [the milestone](https://github.com/bobby/rithmatics/milestone/1). In particular, the current scripted rival is not model-driven; the initial OpenXR hand input is not hardware verified; manual plane placement is not automatic plane detection or shared anchoring. No issue should be closed solely because a development proxy works.
+
+## Versioned local rival inference
+
+New clients pin requests to `sera-v3` with `QueueAiVersioned`. Legacy `QueueAi` stays pinned to `sera-v2`, so changing the default for new work cannot rewrite historical event decisions. Both versions remain supported by the worker. V3 dialogue uses a strict two-field response: an exact sentence chosen from supported observation facts, and a generated lesson of at most 240 characters. The worker rejects a fabricated observation sentence. This is a bounded grounding mechanism, not proof that arbitrary lesson text is semantically correct.
+
+Tactics can use TypeSafe choice probabilities or an explicitly selected chat model with a JSON-schema legal-action enum. Both produce the same validated core command and must meet the same staleness/chalk checks. Local evaluation holds the logical decision tick fixed while inference runs, so acceptance/replay does not by itself prove that a model beats the two-second realtime fallback deadline. See [local evaluation](LOCAL_RIVAL_EVALUATION.md).

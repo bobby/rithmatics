@@ -221,3 +221,59 @@ fn valid_model_tactic_is_applied_once_and_pending_requests_are_bounded() {
     );
     assert_eq!(authority.state().rival.chalk, chalk);
 }
+
+#[test]
+fn versioned_prompts_preserve_legacy_queue_replay_and_pin_new_requests() {
+    use game_core::ai::{CURRENT_PROMPT_VERSION, PROMPT_VERSION};
+    let path = std::env::temp_dir().join(format!(
+        "rithmatics-prompt-versions-{}.json",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_file(&path);
+    let mut authority = LocalAuthority::open(&path).unwrap();
+    authority
+        .command(
+            Actor::System,
+            Command::QueueAi {
+                kind: JobKind::Dialogue,
+            },
+        )
+        .unwrap();
+    let legacy = authority.state().pending_ai[0].clone();
+    assert_eq!(legacy.prompt_version, PROMPT_VERSION);
+    authority
+        .command(Actor::System, Command::ExpireAi { job_id: legacy.id })
+        .unwrap();
+    authority
+        .command(
+            Actor::System,
+            Command::QueueAiVersioned {
+                kind: JobKind::Dialogue,
+                prompt_version: CURRENT_PROMPT_VERSION.into(),
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        authority.state().pending_ai[0].prompt_version,
+        CURRENT_PROMPT_VERSION
+    );
+    let state = authority.state().clone();
+    assert!(
+        authority
+            .command(
+                Actor::System,
+                Command::QueueAiVersioned {
+                    kind: JobKind::Dialogue,
+                    prompt_version: "unreviewed-version".into()
+                }
+            )
+            .is_err()
+    );
+    assert_eq!(*authority.state(), state);
+    drop(authority);
+    let reopened = LocalAuthority::open(&path).unwrap();
+    assert_eq!(*reopened.state(), state);
+    drop(reopened);
+    std::fs::remove_file(&path).unwrap();
+    std::fs::remove_file(path.with_extension("lock")).unwrap();
+}

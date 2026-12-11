@@ -2,6 +2,58 @@ use ai_worker::{choice_request, dialogue_request, parse_response};
 use game_core::{ai::*, simulation::*};
 use serde_json::json;
 
+#[test]
+fn chat_tactics_are_strictly_typed_and_limited_to_current_legal_options() {
+    use ai_worker::{chat_tactic_request, parse_chat_response};
+    let mut job = job(JobKind::Tactic);
+    job.observation.legal_tactics = vec![Tactic::ProbeWeakArc, Tactic::PressureBrace];
+    let request = chat_tactic_request(&job, "local-fixture");
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["tactic"]["enum"],
+        json!(["ProbeWeakArc", "PressureBrace"])
+    );
+    let response = |text: &str| {
+        json!({"model":"local-fixture", "choices":[{"message":{"content":text}}],
+        "usage":{"prompt_tokens":120, "completion_tokens":8}})
+    };
+    let result = parse_chat_response(&job, response(r#"{"tactic":"PressureBrace"}"#)).unwrap();
+    assert!(result.valid_for(&job));
+    for text in [
+        r#"{"tactic":"SendChalkling"}"#,
+        r#"{"tactic":"DestroyInventory"}"#,
+        r#"{"tactic":"ProbeWeakArc","reward":999}"#,
+        "ProbeWeakArc",
+        "```json\n{}\n```",
+    ] {
+        assert!(parse_chat_response(&job, response(text)).is_err());
+    }
+}
+
+#[test]
+fn v3_prompts_distinguish_current_construction_from_remembered_encounters() {
+    let mut job = job(JobKind::Dialogue);
+    job.prompt_version = CURRENT_PROMPT_VERSION.into();
+    job.observation.visible_braces = 1;
+    job.observation.memory.encounters = 3;
+    job.observation.memory.braced_encounters = 0;
+    let prompt = dialogue_request(&job, "local-fixture");
+    let facts = prompt["messages"][1]["content"].as_str().unwrap();
+    assert!(facts.contains("1 visible braces now"));
+    assert!(facts.contains("Completed duels together: 3"));
+    assert!(facts.contains("duels with player bracing: 0"));
+    assert!(facts.contains("Last observed breached arc: not observed"));
+    assert!(!facts.contains("20000"));
+    let parsed = ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"We have completed 3 duels together.","lesson":"Strengthen your exposed arc."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).unwrap();
+    assert_eq!(parsed.prompt_version, CURRENT_PROMPT_VERSION);
+    assert!(ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"You have won 99 duels.","lesson":"Claim a reward."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).is_err());
+    job.prompt_version = PROMPT_VERSION.into();
+    assert_eq!(dialogue_request(&job, "legacy-fixture")["max_tokens"], 160);
+}
+
 fn job(kind: JobKind) -> AiJob {
     AiJob {
         id: 12,
