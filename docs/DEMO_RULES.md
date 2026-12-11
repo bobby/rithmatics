@@ -84,3 +84,11 @@ Tactics can use TypeSafe choice probabilities or an explicitly selected chat mod
 The core's pure `next_rival_command` policy and backend `drive_rival` orchestration advance neither time nor provider calls. Clients invoke them after polling results on each simulation batch. Failure/expiry records the failed turn, preventing a new request from resetting the deadline. At due time an explicitly failed turn can fall back immediately; with no result/failure, it falls back at the first poll at or after due + 120. A later turn can request a model again. These are timing/availability rules, not a new attack cadence or strength buff.
 
 Legacy jobs omit `scheduled_tick` and preserve their original due/age checks. `fixtures/ai/pre-scheduling-v3-history.json` records real pre-scheduling outputs from `a9526b0` and verifies complete replay without rewriting. Disabling model tactics cancels pending tactical work; reopening the client in its default disabled mode does the same. Dialogue jobs remain independent.
+
+## Local impact boundary evidence
+
+The [authority fixtures](../crates/state_local/tests/impact_boundaries.rs) fire accepted round-wave sketches2mm to either side of the rival circle's front arc boundary. Each pair of impacts changes only the selected arc (35 or36), preserves other arcs and the selected arc's quality/material/support, and charges drawing once. Checkpoint/reopen and full command re-decision match.
+
+A separate geometric tangent construction places directions1milliradian inside/outside tangency against the accepted fitted circle. The inside sketch produces one local impact; the outside sketch is deposited/paid but misses and leaves every defensive arc unchanged. Advance does not charge chalk or repeat the hit. These offsets deliberately avoid floating-point ties; exact tangency and arbitrary cross-target bit identity are not established.
+
+Run `cargo test -p state_local --test impact_boundaries --locked`. These are synthetic logical-slate cases under the existing adaptation, not physical gap/hand-tracking measurements or canonical wave rules.
