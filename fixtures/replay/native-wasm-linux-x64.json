@@ -1,0 +1,42 @@
+{
+  "probe": "native-wasm-replay-v1",
+  "source_commit": "5deed73516246b2663de4d2ca80a09ce6e5ba66a",
+  "source_dirty": true,
+  "native_host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "rust": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1\n",
+  "node": "v24.22.3",
+  "trace_sha256": "e92a9d6ec01df46f64cf5ff861cc00e0a6d2ca8a04f3284c66d6aa136d2bec61",
+  "wasm_sha256": "2c7fd6d5487b9862de0b0e39997e1ae4e1de0f74d9e0f136ad5de1158d9016d9",
+  "native_sha256": "6b92a6db2e5d0aadc9ed164a68a89745504f4a0e31c9406c749f402e0498c4d0",
+  "wasm_output_sha256": "6b92a6db2e5d0aadc9ed164a68a89745504f4a0e31c9406c749f402e0498c4d0",
+  "case_count": 4,
+  "command_count": 61,
+  "serialized_match": true,
+  "exact_value_match": true,
+  "difference_counts": {
+    "numeric": 0,
+    "other": 0
+  },
+  "maximum_numeric_delta": 0.0,
+  "first_differences": [],
+  "behavior": [
+    {
+      "case": "streamed-defense-repair",
+      "mismatches": []
+    },
+    {
+      "case": "interruption",
+      "mismatches": []
+    },
+    {
+      "case": "progression",
+      "mismatches": []
+    },
+    {
+      "case": "scouts-waves",
+      "mismatches": []
+    }
+  ],
+  "behavior_match": true,
+  "scope": "Recorded native host and Node WebAssembly on the same machine only; not SpacetimeDB runtime, multiplayer or universal cross-platform determinism."
+}

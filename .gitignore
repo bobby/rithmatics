@@ -17,3 +17,6 @@ build/
 # Private worker credentials
 /.env.typesafe.local
 /.env
+
+# Generated Python helper caches
+__pycache__/
