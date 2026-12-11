@@ -3,11 +3,13 @@ use game_core::ai::ModelResult;
 use game_core::{RULESET, SCHEMA_VERSION, simulation::*};
 use serde::{Deserialize, Serialize};
 use std::{
-    fs::{self, File, OpenOptions},
+    fs::{self, File, OpenOptions, TryLockError},
     io::{Read, Write},
     path::{Path, PathBuf},
 };
 use thiserror::Error;
+
+const MAX_JOURNAL_BYTES: usize = 64 * 1024 * 1024;
 
 #[derive(Debug, Error)]
 pub enum StoreError {
@@ -23,6 +25,8 @@ pub enum StoreError {
     IdCollision,
     #[error("Another writer is using this journal.")]
     Locked,
+    #[error("Journal exceeds the local size limit; archive/compact it before continuing.")]
+    JournalLimit,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -59,15 +63,7 @@ pub struct LocalAuthority {
     state: State,
     journal: Journal,
     path: Option<PathBuf>,
-    lock: Option<PathBuf>,
-}
-
-impl Drop for LocalAuthority {
-    fn drop(&mut self) {
-        if let Some(path) = &self.lock {
-            let _ = fs::remove_file(path);
-        }
-    }
+    _lock: Option<File>,
 }
 
 impl Default for LocalAuthority {
@@ -86,7 +82,7 @@ impl LocalAuthority {
                 batches: Vec::new(),
             },
             path: None,
-            lock: None,
+            _lock: None,
         }
     }
 
@@ -95,26 +91,30 @@ impl LocalAuthority {
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
             fs::create_dir_all(parent)?;
         }
-        let lock = path.with_extension("lock");
-        OpenOptions::new()
+        let lock = OpenOptions::new()
+            .read(true)
             .write(true)
-            .create_new(true)
-            .open(&lock)
-            .map_err(|e| {
-                if e.kind() == std::io::ErrorKind::AlreadyExists {
-                    StoreError::Locked
-                } else {
-                    StoreError::Io(e)
-                }
-            })?;
+            .create(true)
+            .truncate(false)
+            .open(path.with_extension("lock"))?;
+        lock.try_lock().map_err(|error| match error {
+            TryLockError::WouldBlock => StoreError::Locked,
+            TryLockError::Error(error) => StoreError::Io(error),
+        })?;
         let mut authority = Self::memory();
-        authority.lock = Some(lock);
+        authority._lock = Some(lock);
         authority.path = Some(path.clone());
         if path.exists() {
             let mut bytes = Vec::new();
-            File::open(&path)?
-                .take(64 * 1024 * 1024)
+            let file = File::open(&path)?;
+            if file.metadata()?.len() > MAX_JOURNAL_BYTES as u64 {
+                return Err(StoreError::JournalLimit);
+            }
+            file.take(MAX_JOURNAL_BYTES as u64 + 1)
                 .read_to_end(&mut bytes)?;
+            if bytes.len() > MAX_JOURNAL_BYTES {
+                return Err(StoreError::JournalLimit);
+            }
             let journal: Journal = serde_json::from_slice(&bytes)?;
             if journal.schema_version != SCHEMA_VERSION || journal.ruleset != RULESET {
                 return Err(StoreError::Incompatible);
@@ -192,7 +192,8 @@ impl LocalAuthority {
                     serde_json::from_slice::<ModelResult>(&bytes).ok()
                 } else {
                     None
-                };
+                }
+                .filter(|result| result.job_id == job.id);
                 let accepted = match parsed {
                     Some(result) => {
                         match self.command(Actor::System, Command::CompleteAi { result }) {
@@ -283,9 +284,6 @@ impl LocalAuthority {
             };
         }
         let events = self.state.decide(&request)?;
-        if events.is_empty() {
-            return Ok(events);
-        }
         let mut journal = self.journal.clone();
         journal.batches.push(Batch {
             first_sequence: self.state.revision + 1,
@@ -313,8 +311,15 @@ impl LocalAuthority {
 }
 
 fn persist(path: &Path, journal: &Journal) -> Result<(), StoreError> {
-    let temporary = path.with_extension("pending");
+    persist_bounded(path, journal, MAX_JOURNAL_BYTES)
+}
+
+fn persist_bounded(path: &Path, journal: &Journal, limit: usize) -> Result<(), StoreError> {
     let bytes = serde_json::to_vec(journal)?;
+    if bytes.len() > limit {
+        return Err(StoreError::JournalLimit);
+    }
+    let temporary = path.with_extension("pending");
     let mut file = OpenOptions::new()
         .create(true)
         .truncate(true)
@@ -327,4 +332,36 @@ fn persist(path: &Path, journal: &Journal) -> Result<(), StoreError> {
         File::open(parent)?.sync_all()?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod journal_limits {
+    use super::*;
+
+    #[test]
+    fn oversize_transaction_preserves_the_last_readable_journal() {
+        let path =
+            std::env::temp_dir().join(format!("rithmatics-size-limit-{}.json", std::process::id()));
+        let mut journal = LocalAuthority::memory().journal;
+        persist(&path, &journal).unwrap();
+        let saved = fs::read(&path).unwrap();
+        journal.batches.push(Batch {
+            request: Request {
+                id: 1,
+                expected_revision: 0,
+                actor: Actor::System,
+                command: Command::Advance { ticks: 1 },
+            },
+            first_sequence: 1,
+            events: Vec::new(),
+        });
+        assert!(matches!(
+            persist_bounded(&path, &journal, saved.len()),
+            Err(StoreError::JournalLimit)
+        ));
+        assert_eq!(fs::read(&path).unwrap(), saved);
+        drop(LocalAuthority::open(&path).unwrap());
+        fs::remove_file(&path).unwrap();
+        fs::remove_file(path.with_extension("lock")).unwrap();
+    }
 }
