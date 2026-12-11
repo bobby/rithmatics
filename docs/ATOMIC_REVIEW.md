@@ -64,3 +64,21 @@ python3 tools/analyze_atomic_thresholds.py --output /tmp/jev-threshold-sensitivi
 ```
 
 The output file must be new. The report pins source hashes/commit, raw support vectors, all shared-threshold acceptance changes, fitted thresholds and every leave-one-out decision. No worker, model endpoint, core policy or native default is changed. The next semantic gate needs prospectively fixed inputs/policy and separately adjudicated new dialogue, including role/target and negative-ability cases; tuning these nine rows alone cannot make #32 ready.
+
+## Prepared explicit-perspective diagnostic
+
+The [prepared v4 benchmark](../fixtures/ai/jev-perspective-prepared-v1.json) freezes25 exact requests: the original nine regression proposals plus sixteen authored paired perspective examples, each with four parallel Noul questions. The requested model is pinned to `jev-1.14.0`; actual availability/version must be checked when an approved run occurs. Explicit Sera→human speaker/addressee mappings come from the existing sera-review-v4 contract. Labels/rationales stay outside provider requests. No new question wording or production prompt/default is introduced.
+
+Two policies are declared **before new scores**: the existing atomic-review-v1 .9/.1 verdict policy, and a report-only shadow acceptance box frozen from the positive nine-case fit (facts≥.74, rules≥.84, roles≥.76, lesson≥.90). The shadow policy cannot produce accepted game commands. Each policy is measured separately against12 supported and13 unsupported labels; the diagnostic gate requires all supported labels accepted, all unsupported labels withheld and no unavailable responses. Raw probabilities, explicit rejections and abstentions must remain distinguishable. No thresholds may be selected after looking at these new scores and then called prospective.
+
+The paired cases have not been scored by Jev in the retained evidence, but were already authored/inspected and used in Bonsai diagnostics. They are **not independent held-out encounters**. The original nine are development regressions. Corpus and context change together, so this does not isolate a causal perspective-prompt effect. Even a diagnostic pass would need newly generated dialogue/manual review and live-loop evidence before promotion or #32 readiness.
+
+```sh
+python3 tools/prepare_atomic_perspective.py --output /tmp/jev-perspective-prepared
+```
+
+This offline-only helper has no live mode, credential loading or provider invocation. It builds the existing Rust fixture tools with explicit host target/target directory and locked offline dependencies, records executable/source hashes and writes isolated per-case job files plus exact HTTP request bodies. It refuses an existing output directory. Job IDs can repeat across cases; never combine these separate spools. The committed manifest retains parsed jobs/bodies and hashes of exact compact Rust-produced bytes.
+
+The proposed live budget is **at most25 additional physical requests /100 Noul judgments**, one attempt per case with **no retries**, separately authorized from the exhausted18-request allowance and the pending tactical probe. The manifest records zero reservations/calls; its proposed limit is a plan, not an implemented live runner or permission to execute. Before live work, enforce that total cap durably and validate the prepared hashes. Preserve unavailable results, returned model versions, full-precision probabilities, token usage, request hashes and timing scope. Do not modify native defaults or interpret the shadow policy as core-approved results.
+
+Preparation follows the current [state guidance](https://docs.typesafe.ai/concepts/state), [Noul guidance](https://docs.typesafe.ai/primitives/noul) and [source-verification example](https://docs.typesafe.ai/cookbooks/verify_llm_outputs): keep source context separate from judgments, use explicit identities and evaluate domain thresholds. Their published results/threshold examples are not evidence for this game's quality.
