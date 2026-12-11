@@ -63,6 +63,8 @@ Maintain a rule catalog with identifiers, source provenance, verification status
 
 Candidate primitives include Lines of Warding, Forbiddance, Vigor, and Making. Defensive constructions involve circle geometry, internal constructions, and binding relationships. Do not assume arbitrary inscribed polygons or evenly spaced points are valid canonical defenses. Round and saw-wave attacks are requested features; their terminology, distinction, and exact interactions need source verification before being labeled canon.
 
+The [demo provenance ledger](docs/DEMO_RULES.md#provenance) records the directly checked primary-source scope separately from numerical adaptations. Exact complex-construction fixtures remain unresolved.
+
 Unverified formulas and invented recipes must remain labeled proposals. Record source references without copying substantial book text or illustrations. Branding, licensed assets, and public distribution rights remain a release-planning question; this design makes no claim of authorization.
 
 ## 4. Drawing and spatial interaction

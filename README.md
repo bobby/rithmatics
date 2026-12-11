@@ -8,6 +8,7 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 - [DESIGN.md](DESIGN.md) is the authoritative game and technical design. It distinguishes decisions, proposals, and unresolved questions.
 - [AGENTS.md](AGENTS.md) gives instructions for agent development sessions.
+- [Demo rules](docs/DEMO_RULES.md) separates checked source concepts from implemented adaptations and remaining canon questions.
 
 ## Core ideas
 

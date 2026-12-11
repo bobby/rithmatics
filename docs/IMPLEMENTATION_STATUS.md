@@ -4,7 +4,7 @@ The [milestone](https://github.com/bobby/rithmatics/milestone/1) remains active.
 
 | Issue | Current evidence | Still required |
 | --- | --- | --- |
-| #1 rules | Provenance ledger, synthetic fixtures, explicit adaptation formulas | Canonical constructions/bind points, exact wave interactions |
+| #1 rules | Primary-source concept audit, provenance ledger, synthetic fixtures, explicit adaptation formulas | Canonical constructions/bind points, exact wave interactions |
 | #2 workspace | Four active Rust crates compile; native Godot smoke completes draw/duel/win/rematch; Android ARM64 library builds; debug APK packaging with signature/alignment/native-library checks | Device install/launch and target runtime verification |
 | #3 XR | Godot OpenXR hand-input adapter, manual plane, desktop input, isolated visual/headless normalized fingertip replay, world-space control panel with fingertip cancellation and mouse preview | Actual head/hand/device tests, plane/anchor providers, Quest/Aura vendor integration/install/runtime |
 | #4 freehand | Core dropout/frame/jump tests, immediate preview, bounded chunks and interrupted-contact cancellation | Real tracking quality/comfort measurements |
@@ -91,3 +91,5 @@ Offline analysis of the18 retained Jev review requests proves no single shared a
 A prospective Jev v4 diagnostic is prepared offline:25 exact requests cover nine regressions and sixteen authored perspective cases, with current and frozen report-only shadow policies. Zero calls/reservations; a separate25-request/100-judgment, no-retry allowance is proposed and not yet approved. These are development diagnostics, not independent held-out encounters or a quality pass. See [prepared perspective scope](ATOMIC_REVIEW.md#prepared-explicit-perspective-diagnostic).
 
 A Quest3/3S manifest-only Gradle debug experiment adds hand-required declarations, immersive launcher categories and supported-device/hand metadata using existing Godot OpenXR support. No Meta SDK/addon is staged. Clean7f1d9cd Quest packaging plus2c47b16 AndroidXR/generic export regressions pass. Ten packaging tests, three bridge tests, eleven-marker Godot smoke and pose replay pass. Independent reviews approved after fixing misplaced/lookalike manifest checks. ADB reports no attached devices. Hardware/runtime support remains unverified. See [Quest export](QUEST_EXPORT.md).
+
+The primary-source rules audit refines provenance without changing gameplay, formulas, histories or model contracts. Exact canonical complex-construction/bind-point fixtures remain unresolved and #1 remains open. See [checked scope](DEMO_RULES.md#provenance).

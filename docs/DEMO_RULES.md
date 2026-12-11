@@ -8,6 +8,10 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | --- | --- | --- |
 | warding-circle | A drawn warding circle provides defense; drawing quality matters | Source concept: [author's book introduction](https://www.brandonsanderson.com/pages/standalones-non-cosmere), introductory description of Lilly drawing a warding circle |
 | vigor-offense | Lines of Vigor attack an opponent's circle | Source concept: [publisher's chapter-one excerpt](https://us.macmillan.com/books/9781427221148/therithmatist/) |
+| activation-surface | Completed figures animate but remain two-dimensional on the drawing surface | Source concept: [author's launch description](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-out-now); timing/contact thresholds remain adaptations |
+| vigor-making | Waves damage chalklings; chalklings can intercept waves | Source concept: publisher chapter 1, Fitch/Nalizar duel; hitboxes, HP and cooldowns remain adaptations |
+| circle-binding | Chalklings may be bound to circles | Source concept: publisher chapter 1; our diameter-endpoint binding scheme is not established by that passage |
+| easton-concept | Easton uses nine satellite circles and internal bind-point lines forming an irregular nonagon | Source concept: publisher chapter 1 lecture; precise coordinates and stability formulas remain unverified |
 | local-resistance | A circle has 48 angular arcs with local quality, material, support, and damage | Gameplay adaptation; no canonical formula claimed |
 | diameter-brace | Straight opposite-edge diameter supports three arcs at each endpoint, at most four support points per arc | Provisional gameplay adaptation; not a verified canonical construction or binding scheme |
 | wave-profiles | Round and saw tools launch 3- and 4-damage packets with 30/42-tick travel | Gameplay adaptation: validate round/saw profiles before activation; reflection and exact canonical distinction remain unverified |
@@ -16,10 +20,12 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | making-scout | A validated closed footprint creates a 3 HP scout, moving at 0.35 m/s and biting one arc for 1.5 damage every 60 ticks | Gameplay adaptation; this is an entity with a route and attack timer, not a wave projectile |
 | scout-binding | Draw near a diameter endpoint to bind a guard; Attack releases it, Hold stops it | Gameplay adaptation, not a verified canonical bind-point construction |
 | scout-contact | Guards intercept enemy waves; opposing scouts exchange 1-damage contact attacks every 30 ticks | Gameplay adaptation; fixed 60 Hz checks and swept sphere queries define collisions |
-| duel-breach | One fully depleted arc ends a training duel | Gameplay adaptation. Physical gap width is radius × TAU / 48; multi-arc gap thresholds are future rules versions |
+| duel-breach | One fully depleted arc ends a training duel | Breach victory is a source concept in publisher chapter 1. The depleted-arc cutoff and gap width (radius × TAU / 48) are gameplay adaptations; multi-arc thresholds require future rules versions |
 | chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training defaults to 20,000, with optional pre-drawing ordinary-chalk presets of 10,000 or 5,000 retained across refill/rematch | Gameplay adaptation. No separate mana/manna pool |
 
-The evidence above verifies the broad concepts only. Internal polygon constructions, precise canonical bind points, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
+The evidence above verifies the broad concepts only. Exact internal layouts, canonical bind-point coordinates/tolerances, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
+
+Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
 
 ## Recognition and integrity
 
