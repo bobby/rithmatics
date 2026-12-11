@@ -15,3 +15,7 @@ sha2 = "=0.10.9"
 [[example]]
 name = "tactic_choice_eval"
 test = true
+
+[[example]]
+name = "combat_prediction_eval"
+test = true

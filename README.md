@@ -176,3 +176,4 @@ A [Quest3/3S debug export experiment](docs/QUEST_EXPORT.md) adds required-hand d
 The XR chalk selector offers provisional surface contact and an opt-in surface-plus-left-pinch experiment. Both use the same freehand geometry and spending rules. See [engagement comparison](docs/HARDWARE_FREE_VALIDATION.md#chalk-engagement-comparison); device comfort/latency comparison remains unrun.
 
 A reproducible [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) records drawing, local damage/repair, breach study and a learned rematch with the scripted rival. It is isolated from player saves and model workers; headset/live-AI/restart validation remains separate.
+A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays recorded model decisions, compares legal action branches and tests local transition proxies without changing live combat. Run `python3 tools/evaluate_world_model.py --output /tmp/rithmatics-world-model` for the offline path.

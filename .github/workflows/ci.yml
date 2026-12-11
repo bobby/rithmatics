@@ -45,6 +45,7 @@ jobs:
             ${{ runner.temp }}/wasm-replay/native.json
             ${{ runner.temp }}/wasm-replay/wasm.json
           if-no-files-found: ignore
+      - run: python3 tools/evaluate_world_model.py --output "$RUNNER_TEMP/world-model-evaluation"
       - run: python3 tools/build.py
       - name: Download and verify Godot 4.7.2
         env:
