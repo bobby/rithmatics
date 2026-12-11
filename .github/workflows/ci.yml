@@ -31,6 +31,7 @@ jobs:
       - run: python3 tools/test_quest_export.py
       - run: python3 tools/test_jev_tactics.py
       - run: python3 tools/test_local_tactics.py
+      - run: python3 tools/test_local_boolean_review.py
       - run: python3 tools/test_android_ai_bridge.py
       - run: cargo fmt --manifest-path experiments/wasm-replay/Cargo.toml -- --check
       - run: cargo test --manifest-path experiments/wasm-replay/Cargo.toml --locked

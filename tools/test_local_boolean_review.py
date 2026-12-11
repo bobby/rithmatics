@@ -39,6 +39,32 @@ class DiagnosticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             diagnostic.NoRedirect().redirect_request(None, None, 301, "redirect", {}, "https://example.com")
 
+    def test_null_output_stops_with_terminal_report_after_one_call(self):
+        self.check_invalid_output(None, "Invalid local message")
+        self.check_invalid_output("null", "Invalid boolean review")
+
+    def check_invalid_output(self, content, expected_error):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            model, receipt, output = root / "model.gguf", root / "receipt.json", root / "run"
+            model.write_bytes(b"synthetic test weights, never loaded")
+            receipt.write_text(json.dumps({"sha256":diagnostic.sha(model)}))
+            models = {"data":[{"id":"rithmatics-bonsai25-27b"}]}
+            invalid = {"model":"rithmatics-bonsai25-27b", "choices":[{
+                "finish_reason":"stop", "message":{"content":content}}]}
+            with patch("sys.argv", ["diagnostic", "--output", str(output), "--run-local", "--model-path", str(model)]), patch.object(
+                    diagnostic, "MODEL_RECEIPT", receipt), patch("urllib.request.build_opener") as builder:
+                opener = builder.return_value
+                opener.open.side_effect = [io.BytesIO(json.dumps(value).encode()) for value in (models, invalid)]
+                with self.assertRaisesRegex(ValueError, expected_error):
+                    diagnostic.main()
+                self.assertEqual(opener.open.call_count, 2)  # Model metadata plus one generation.
+            report = json.loads((output / "report.json").read_text())
+            self.assertEqual(report["status"], "stopped_unavailable")
+            self.assertEqual(report["generation_requests_reserved"], 1)
+            self.assertIn(expected_error, report["error"])
+            self.assertTrue(all("supported" not in case for case in report["cases"]))
+
 
 if __name__ == "__main__":
     unittest.main()

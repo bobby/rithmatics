@@ -83,6 +83,8 @@ Drawing now deposits paid chunks during contact (up to 64 points, normally flush
 
 ## Saves and model worker
 
+The [short-output local review diagnostic](docs/LOCAL_BOOLEAN_REVIEW.md) uses the existing Bonsai model and four boolean judgments. Its clean nine-request run still falsely approved three unsupported replies; it is research only and does not change native dialogue or review defaults.
+
 New **Ask Sera** requests use [reviewed dialogue](docs/REVIEWED_DIALOGUE.md): generation and semantic review are separate durable model jobs, and only an approved lesson is displayed. One rejected draft can be revised and reviewed again. `RITHMATICS_REVIEW_MODEL` optionally selects another chat model at the same endpoint; the default is the generation model. Model review is fallible; the current local reviewers fail the recorded semantic corpus, so this path remains experimental. Use `--review-corpus` or `--reviewed-dialogue` with the local evaluation helper for the new benchmark paths.
 
 **Ask Sera** now uses [guided dialogue](docs/GUIDED_DIALOGUE.md): the model writes fresh prose grounded in an accepted observation and an applicable training-rule ID. The referenced rule appears under the response. New teaching contexts exclude locked bracing and unavailable study actions; generated prose still needs semantic evaluation. Historical jobs and tactical prompts retain their versions. Use `python3 tools/evaluate_local_rival.py --dialogue-only --output /tmp/rithmatics-guided-dialogue` for the separate nine-context local-model evaluation.

@@ -135,13 +135,20 @@ def main():
             (args.output / f"{index:02d}-{case['case']}.response.json").write_bytes(raw)
             case["response_sha256"] = hashlib.sha256(raw).hexdigest()
             case["response"] = response
-            if response.get("model") != "rithmatics-bonsai25-27b":
+            if not isinstance(response, dict) or response.get("model") != "rithmatics-bonsai25-27b":
                 raise ValueError("Returned model mismatch")
+            if (not isinstance(response.get("choices"), list) or not response["choices"]
+                    or not isinstance(response["choices"][0], dict)):
+                raise ValueError("Invalid local response choices")
             choice = response["choices"][0]
             if choice.get("finish_reason") != "stop":
                 raise ValueError("Local output did not finish normally")
+            if (not isinstance(choice.get("message"), dict)
+                    or not isinstance(choice["message"].get("content"), str)):
+                raise ValueError("Invalid local message content")
             judgments = json.loads(choice["message"]["content"])
-            if set(judgments) != set(AXES) or any(type(v) is not bool for v in judgments.values()):
+            if (not isinstance(judgments, dict) or set(judgments) != set(AXES)
+                    or any(type(v) is not bool for v in judgments.values())):
                 raise ValueError("Invalid boolean review output")
             case["judgments"] = judgments
             case["supported"] = all(judgments.values())

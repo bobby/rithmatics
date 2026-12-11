@@ -18,6 +18,8 @@ Every stage is an ordinary authoritative job/result event, with provider/model/h
 
 The semantic reviewer is a model, not a proof system. By default it uses the configured chat model through a separate request; `RITHMATICS_REVIEW_MODEL` can select another model at the same endpoint/key. Shared weights may produce correlated mistakes. Neither a Supported verdict nor successful replay establishes general truth. Validate against the frozen failures and inspect newly accepted prose.
 
+The separate [four-boolean local diagnostic](LOCAL_BOOLEAN_REVIEW.md) removes quote/explanation output while retaining the frozen v4 source/proposal messages. Its clean Bonsai run still has three false accepts (6/9 matches), so shorter output does not resolve the recorded semantic gate. No production contract or defaults change.
+
 ## Budgets and real-time boundaries
 
 Each job makes at most one provider request per attempt, reserved durably before provider I/O. The existing worker cap remains 24 reservations per spool and two attempts per job, with an eight-second HTTP timeout for existing/generation requests and a twelve-second timeout for evidence-bearing v2 reviews. A successful two-stage dialogue normally uses two calls; one revision can require four stages, with retries still bounded by the same spool cap.
