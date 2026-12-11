@@ -1170,7 +1170,7 @@
     }
   ],
   "scope": "Rules-prompted pretrained LLM proxy, not a game-dynamics-trained world model. No game commands are generated/applied.",
-  "source_commit": "d1ed7ff",
+  "source_commit": "d1ed7ff37dedabc1a976b4649bd9d26366da5e04",
   "source_dirty": false,
   "stop_reason": "192-token ceiling visibly truncated the required48-number vectors; partial cases are not a complete model-quality comparison."
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline bounded planning evaluation; no provider calls, training or downloads."""
+"""Bounded replay/planning evaluation; optional local model calls, no training or downloads."""
 import argparse
 import hashlib
 import json
@@ -153,12 +153,12 @@ if args.llm_proxy_model:
     proxy['unavailable_cases'] = len(proxy['cases'])-len(valid)
     proxy['per_arc_mae'] = sum(case['per_arc_mae'] for case in valid)/len(valid) if valid else None
     proxy['total_loss_mae'] = sum(case['total_loss_absolute_error'] for case in valid)/len(valid) if valid else None
-    proxy['breach_errors'] = sum(case['breach_error'] for case in valid)
+    proxy['breach_errors'] = sum(case['breach_error'] for case in valid) if valid else None
     proxy['matched_persistence'] = {
         'cases':len(valid),
         'per_arc_mae':sum(sum(case['expected_losses'])/48 for case in valid)/len(valid) if valid else None,
         'total_loss_mae':sum(sum(case['expected_losses']) for case in valid)/len(valid) if valid else None,
-        'breach_errors':sum(case['expected_breach'] for case in valid)}
+        'breach_errors':sum(case['expected_breach'] for case in valid) if valid else None}
     (output / 'llm-proxy.json').write_text(json.dumps(proxy,indent=2)+'\n')
 report = {
     'benchmark_version':dataset['benchmark_version'], 'source_commit':source_commit, 'source_dirty':source_dirty,
