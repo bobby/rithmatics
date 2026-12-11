@@ -17,7 +17,7 @@ The [milestone](https://github.com/bobby/rithmatics/milestone/1) remains active.
 | #11 model jobs | Typed observations/jobs, durable outbox, separate HTTP worker, stale/duplicate/wrong-kind rejection, bounded retries/calls; recorded-contract/replay tests | Broader provider/failure/latency verification, money budgets and lesson semantic validation |
 | #12 rival | Scripted baseline, persisted encounter facts/model choice, real local dialogue/tactics; one realtime round→saw comparison; accepted-breach technique unlock | Broader adaptive/character evaluation and dialogue lesson semantics |
 | #13 SpacetimeDB | Current runtime/API requirements inspected; independent native/Node-WASM core probe implemented; runtime acquisition awaits approval | Actual SDK/module build, transactions/subscriptions/filtering/restart and adoption decision; Node is not database evidence |
-| #14 world model | Bounded replay/visible-transition benchmark implemented; historical/scripted policy comparison and optional local LLM proxy | Clean measurements, review and final research go/defer evidence; production learning remains deferred |
+| #14 world model | Clean four-context/12-action/48-transition benchmark, historical/scripted comparison, 24-call local proxy availability failure, explicit defer decision and bounded follow-up; see WORLD_MODEL_EVALUATION.md | User review/merge of bounded research PR; no production game-trained predictor or held-out quality claim |
 | #15 release | Native extension loads; headless scene smoke passes | Full demo, hardware evidence, install artifacts/walkthrough, model-failure checks |
 
 ## Environment (2026-12-10)
