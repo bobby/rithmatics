@@ -36,6 +36,12 @@ class SubqTests(unittest.TestCase):
         self.assertTrue(m.secret_in({'nested':[{'value':'secret'}]},'secret'))
         self.assertFalse(m.secret_in({'value':'public'},'secret'))
 
+    def test_executable_integrity_is_a_terminal_local_error(self):
+        with tempfile.TemporaryDirectory() as root:
+            p=Path(root)/'tool';p.write_bytes(b'changed')
+            with self.assertRaises(m.IntegrityError): m.verify_tools({'tool':{'path':str(p),'sha256':'0'*64}})
+            with self.assertRaises(m.IntegrityError): m.invoke({'tool':{'path':str(p),'sha256':'0'*64}},'tool')
+
     def test_incomplete_chat_is_not_parsed_or_applied(self):
         state=object.__new__(m.Live)
         for response in [{'choices':None},{'choices':[]},{'choices':[{'finish_reason':'length','message':{}}]},
@@ -101,14 +107,40 @@ class SubqTests(unittest.TestCase):
                 self.assertEqual(len(report['batch_choices']),4)
                 self.assertNotIn('mock-only-secret',(output/'report.json').read_text())
                 with self.assertRaises(FileExistsError): m.Live(prepared,root/'repeat','mock-only-secret')
+                for group in ('tactics','dialogue'):
+                    job=Path(plan[group][0]['job']);original=job.read_bytes()
+                    job.write_bytes(original+b' ')
+                    fresh=root/('mutated-'+group)
+                    with patch.object(m,'LEDGER',fresh):
+                        with self.assertRaises(ValueError): m.Live(prepared,root/('bad-'+group),'mock-only-secret')
+                        self.assertFalse(fresh.exists())
+                    job.write_bytes(original)
                 # Refuse a modified plan before making a fresh allowance or HTTP call.
                 changed=copy.deepcopy(plan);changed['reviews'][0]['expected_supported']=not changed['reviews'][0]['expected_supported']
                 m.save(prepared/'plan.json',changed)
                 with self.assertRaises(ValueError): m.Live(prepared,root/'tampered','mock-only-secret')
 
+    def test_authority_failure_stops_instead_of_becoming_provider_unavailability(self):
+        # No actual HTTP or files are needed to prove control flow around application.
+        class State:
+            tools={}
+            plan={'reviews':[],'tactics':[{'case':'plain','job':'/tmp/unused/job.json','body':{'model':m.SNAP}}],
+                  'dialogue':[],'memory':[],'tactic_batch':{}}
+            report={'status':'running','tactics':[]}
+            calls=0
+            def call(self,*args): self.calls+=1;return {}
+            def parse(self,*args): return {'job_id':1}
+            def persist(self): pass
+        state=State()
+        with patch.object(m,'verify_initial'),patch.object(m,'Live',return_value=state),patch.object(m,'save'),\
+             patch.object(m,'invoke',side_effect=m.subprocess.CalledProcessError(1,'mock-apply')):
+            with self.assertRaises(RuntimeError): m.live(Path('/tmp/unused'),Path('/tmp/unused'),'mock-only-secret')
+        self.assertEqual(state.calls,1)
+        self.assertEqual(state.report['status'],'stopped_after_local_failure')
+
     def test_failed_transport_is_reserved_once_and_never_retried(self):
         with tempfile.TemporaryDirectory() as root:
-            root=Path(root);state=object.__new__(m.Live)
+            root=Path(root);state=object.__new__(m.Live);state.tools={}
             state.output=root;state.key='mock-only-secret'
             state.report={'reservations':0,'reserved_guard_usd':0,'calls':[],'status':'running'}
             ledger=root/'ledger';ledger.mkdir()

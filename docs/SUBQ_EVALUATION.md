@@ -41,7 +41,7 @@ python3 tools/evaluate_subq.py --live \
 
 The output preserves exact request bodies, parsed/raw responses, wire hashes, actual model IDs, timing and usage. Batch API usage is counted once, not once per choice. Real single results pass the ordinary parser with configured provider label `subq`; accepted dialogue/tactics pass the existing authority and history audits. Memory answers and frozen review diagnostics are research results, not game commands. Inspect generated prose separately before any adopt/defer decision; correlated errors remain possible when Snap reviews Savant.
 
-Six offline/mock tests cover transport-only overrides, request/byte/cost bounds, incomplete outputs, escaped credential echoes, single-use/tamper refusal, terminal failure and the full synthetic authority/replay path. The fixture example verifies the public-history projection against accepted outcomes. Hardware and live-model quality are not established by these tests.
+Eight offline/mock tests cover transport-only overrides, request/byte/cost bounds, incomplete outputs, escaped credential echoes, single-use/job/body/tool-tamper refusal, terminal local/transport failure and the full synthetic authority/replay path. The fixture example verifies the public-history projection against accepted outcomes. Hardware and live-model quality are not established by these tests.
 
 ## Results and decision
 

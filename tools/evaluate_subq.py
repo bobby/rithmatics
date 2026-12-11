@@ -24,6 +24,23 @@ MAX_BODY = 524288
 # Byte count plus4096 bounds each reserved input estimate; reasoning shares output cap.
 GUARD_INPUT_PER_M, GUARD_OUTPUT_PER_M, GUARD_USD = 10, 50, 20
 
+class IntegrityError(RuntimeError):
+    """Local integrity failures must never be treated as malformed model output."""
+
+def sync_directory(path):
+    fd=os.open(path,os.O_RDONLY)
+    try: os.fsync(fd)
+    finally: os.close(fd)
+
+def durable_mkdir(path):
+    if not path.parent.exists(): durable_mkdir(path.parent)
+    path.mkdir()
+    sync_directory(path.parent)
+
+def verify_tools(t):
+    for row in t.values():
+        if sha(Path(row['path']).read_bytes())!=row['sha256']: raise IntegrityError('Private executable changed')
+
 def encoded(value): return json.dumps(value,ensure_ascii=True,separators=(',',':'),allow_nan=False).encode()
 def sha(raw): return hashlib.sha256(raw).hexdigest()
 def read(path): return json.loads(Path(path).read_text())
@@ -59,7 +76,7 @@ def tools(output):
 
 def invoke(t,name,*args):
     row=t[name];path=Path(row['path'])
-    if sha(path.read_bytes())!=row['sha256']: raise ValueError('Private executable changed')
+    if sha(path.read_bytes())!=row['sha256']: raise IntegrityError('Private executable changed')
     return run(str(path),*map(str,args))
 
 def savant(body):
@@ -105,6 +122,7 @@ def prepare(output):
     for name in ('plain','braced-after-probe','scout-on-line','scout-off-line'):
         d=tactical/name;data=read(d/'prepared.json');path=d/'job.json';save(path,data['job'],True)
         manifest['tactics'].append({'case':name,'job':str(path),'body':request(t,path,'choice'),
+                                  'job_sha256':sha(path.read_bytes()),
                                   'rollouts':data['rollouts'],'baseline':data['baseline']})
     # Same questions and legal options; each question explicitly selects its own case.
     batch={'model':SNAP,'state':{'cases':{r['case']:r['body']['state'] for r in manifest['tactics']}},'questions':{}}
@@ -116,7 +134,7 @@ def prepare(output):
     for name in CASES:
         invoke(t,'dialogue_eval','prepare',output/'dialogue',name,'reviewed')
         path=output/'dialogue'/name/'job.json'
-        manifest['dialogue'].append({'case':name,'job':str(path),'body':request(t,path,'chat')})
+        manifest['dialogue'].append({'case':name,'job':str(path),'job_sha256':sha(path.read_bytes()),'body':request(t,path,'chat')})
     invoke(t,'subq_eval','memory',output/'memory')
     for count in (8,16):
         data=read(output/'memory'/f'memory-{count}.json')
@@ -154,6 +172,10 @@ def reserve(report,body):
     report['reservations']+=1
     return guard
 
+def verify_initial(t,row,mode):
+    if row['job_sha256']!=sha(Path(row['job']).read_bytes()): raise ValueError('Prepared job changed')
+    if request(t,row['job'],mode)!=row['body']: raise ValueError('Prepared request no longer matches its job')
+
 class Live:
     def __init__(self,prepared,output,key):
         self.plan=read(prepared/'plan.json');self.tools=self.plan['tools'];self.key=key
@@ -162,10 +184,12 @@ class Live:
         if self.plan['driver_sha256']!=sha(Path(__file__).read_bytes()): raise ValueError('Driver changed since preparation')
         if self.plan['source_dirty'] or self.plan['source_commit']!=run('git','rev-parse','HEAD').decode().strip() or run('git','status','--porcelain').strip():
             raise ValueError('Live evaluation requires exact clean prepared source')
-        for row in self.plan['reviews']:
-            if row['job_sha256']!=sha(Path(row['job']).read_bytes()): raise ValueError('Frozen job changed')
+        if set(self.tools)!={'request_fixture','subq_eval','tactic_choice_eval','dialogue_eval'}: raise IntegrityError('Missing private tools')
+        verify_tools(self.tools)
+        for group,mode in (('reviews','atomic'),('tactics','choice'),('dialogue','chat')):
+            for row in self.plan[group]: verify_initial(self.tools,row,mode)
         output.mkdir(parents=True,exist_ok=False)
-        LEDGER.mkdir(parents=True,exist_ok=False)  # Fixed single-use authorization; never reset/resume.
+        durable_mkdir(LEDGER)  # Fixed single-use authorization; never reset/resume.
         self.output=output
         self.report={'experiment':'subq-assessment-v1','source_commit':self.plan['source_commit'],
                      'plan_sha256':sha((prepared/'plan.json').read_bytes()),'reservations':0,'reserved_guard_usd':0,
@@ -177,6 +201,7 @@ class Live:
     def persist(self): save(self.output/'report.json',self.report)
     def call(self,name,body):
         if self.report['status']!='running': raise ValueError('Stopped assessments cannot make another call')
+        verify_tools(self.tools)
         reserve(self.report,body)
         ident=self.report['reservations']
         save(LEDGER/f'{ident}.json',{'case':name,'body_sha256':sha(encoded(body))},True)
@@ -229,6 +254,7 @@ def live(prepared,output,key):
 
 def execute(state,prepared,output,p):
     for row in p['reviews']:
+        verify_initial(state.tools,row,'atomic')
         response=state.call('snap-'+row['case'],row['body'])
         item={'case':row['case'],'expected_supported':row['expected_supported']}
         try:
@@ -245,15 +271,17 @@ def execute(state,prepared,output,p):
             except (ValueError,subprocess.SubprocessError,KeyError,IndexError): item.update(supported=None,unavailable=True)
             state.report['savant_reviews'].append(item);state.persist()
     for row in p['tactics']:
+        verify_initial(state.tools,row,'choice')
         response=state.call('tactic-'+row['case'],row['body'])
         item={'case':row['case']}
         try:
             result=state.parse('choice',row['job'],response)
+        except (ValueError,subprocess.SubprocessError,KeyError): item['unavailable']=True
+        else:
             directory=Path(row['job']).parent
             save(directory/'history.ai'/f'{result["job_id"]}.result.json',result,True)
             invoke(state.tools,'tactic_choice_eval','apply',prepared/'tactics',row['case'])
             item.update(result=result,accepted=read(directory/'accepted.json'))
-        except (ValueError,subprocess.SubprocessError,KeyError): item['unavailable']=True
         state.report['tactics'].append(item);state.persist()
     response=state.call('tactic-batch',p['tactic_batch'])
     state.report['batch_response']=response
@@ -268,6 +296,7 @@ def execute(state,prepared,output,p):
             state.report['batch_choices'][row['case']]=None
     state.persist()
     for row in p['dialogue']:
+        verify_initial(state.tools,row,'chat')
         item={'case':row['case'],'stages':[]};state.report['dialogue'].append(item)
         job_path=Path(row['job']);job=read(job_path)
         for stage in range(4):
