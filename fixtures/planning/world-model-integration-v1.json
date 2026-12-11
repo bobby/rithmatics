@@ -1,7 +1,10 @@
 {
   "benchmark_version": "combat-prediction-v1",
-  "source_commit": "2537203ceebdef25a001058572eda73dfefcb583",
+  "source_commit": "96e15c4b3640a6d9c16547ac84b2207a9898e731",
   "source_dirty": false,
+  "host_target": "aarch64-apple-darwin",
+  "evaluator_sha256": "3e6bc7fd4c0b390865442e172444aecb8dca861a215acbae1ba72baf7a8408c6",
+  "driver_sha256": "b665ca6e3d1e8a04aa928db873745bf94e115f0fc1732fa006c3ab7002d4f403",
   "source_history_sha256": "ae2dcef86ce7751edc956c74caaea1ad8f88fad5afcc119526f905f8c3049dca",
   "recorded_model_artifact_sha256": "125f56b4895d7d2422974093dcbcc858a779ec25bdf507b83497a46e261cb7cb",
   "dataset_sha256": "52f9bff6854bd3ba673da067b854400bd982ea513d008470a1d7ff0fb823ee73",
@@ -741,68 +744,68 @@
   ],
   "timings": [
     {
-      "branch_eval_seconds": 0.001356416,
+      "branch_eval_seconds": 0.001382583,
       "case": "recorded-encounter-1",
       "tactic": "ProbeWeakArc"
     },
     {
-      "branch_eval_seconds": 0.00132175,
+      "branch_eval_seconds": 0.00133825,
       "case": "recorded-encounter-1",
       "tactic": "PressureBrace"
     },
     {
-      "branch_eval_seconds": 0.001407958,
+      "branch_eval_seconds": 0.001438542,
       "case": "recorded-encounter-1",
       "tactic": "SendChalkling"
     },
     {
-      "branch_eval_seconds": 0.001361208,
+      "branch_eval_seconds": 0.001380541,
       "case": "recorded-encounter-2",
       "tactic": "ProbeWeakArc"
     },
     {
-      "branch_eval_seconds": 0.001365041,
+      "branch_eval_seconds": 0.001386167,
       "case": "recorded-encounter-2",
       "tactic": "PressureBrace"
     },
     {
-      "branch_eval_seconds": 0.001485916,
+      "branch_eval_seconds": 0.001488625,
       "case": "recorded-encounter-2",
       "tactic": "SendChalkling"
     },
     {
-      "branch_eval_seconds": 0.001317875,
+      "branch_eval_seconds": 0.001320416,
       "case": "intervention-held-scout",
       "tactic": "ProbeWeakArc"
     },
     {
-      "branch_eval_seconds": 0.001328166,
+      "branch_eval_seconds": 0.001340875,
       "case": "intervention-held-scout",
       "tactic": "PressureBrace"
     },
     {
-      "branch_eval_seconds": 0.001412083,
+      "branch_eval_seconds": 0.001446167,
       "case": "intervention-held-scout",
       "tactic": "SendChalkling"
     },
     {
-      "branch_eval_seconds": 0.00120825,
+      "branch_eval_seconds": 0.001226834,
       "case": "intervention-damaged-circle",
       "tactic": "ProbeWeakArc"
     },
     {
-      "branch_eval_seconds": 0.001222958,
+      "branch_eval_seconds": 0.001241208,
       "case": "intervention-damaged-circle",
       "tactic": "PressureBrace"
     },
     {
-      "branch_eval_seconds": 0.001353125,
+      "branch_eval_seconds": 0.001385875,
       "case": "intervention-damaged-circle",
       "tactic": "SendChalkling"
     }
   ],
   "latency_scope": "Per-branch in-memory authority plus visible feature projections; excludes prefix replay, final audit and file I/O.",
-  "first_driver_wall_seconds": 0.42637208399999993,
+  "first_driver_wall_seconds": 0.29271433299999994,
   "same_host_repeat_matches": true,
   "recorded_model_measurements": [
     {
