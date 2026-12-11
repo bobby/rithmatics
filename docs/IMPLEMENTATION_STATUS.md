@@ -5,7 +5,7 @@ The [milestone](https://github.com/bobby/rithmatics/milestone/1) remains active.
 | Issue | Current evidence | Still required |
 | --- | --- | --- |
 | #1 rules | Provenance ledger, synthetic fixtures, explicit adaptation formulas | Canonical constructions/bind points, exact wave interactions |
-| #2 workspace | Four active Rust crates compile; native Godot smoke completes draw/duel/win/rematch; Android ARM64 library builds | APK/export/runtime verification, remotely executed CI |
+| #2 workspace | Four active Rust crates compile; native Godot smoke completes draw/duel/win/rematch; Android ARM64 library builds | APK/export/runtime verification |
 | #3 XR | Godot OpenXR hand-input adapter, manual plane, desktop input | Actual head/hand/device tests, plane/anchor providers, Quest/Aura export/install |
 | #4 freehand | Core dropout/frame/jump tests, immediate pointer preview | Real tracking quality/comfort measurements, streaming chunks |
 | #5 geometry | Fitted circles, local defects, diameter support; headless invariance/invalid-input tests | Verified canonical complex construction and binding relationships |
@@ -26,4 +26,4 @@ Rust 1.99.0, godot crate/gdext 0.5.6 targeting Godot API 4.6, Godot 4.6.3 stable
 
 Native ARM64 extension builds with cargo-ndk and Android NDK 27.0.12077973. The shared core also passes `cargo check` for `wasm32-unknown-unknown`; this establishes compilation, not cross-platform determinism or SpacetimeDB compatibility. ADB reports no attached devices, so no Quest 3/Aura install/runtime validation has been performed.
 
-The Rust suites cover geometry/input, authority/persistence and model contracts/jobs; formatting, clippy and the native scene smoke pass. A native rendered capture was inspected for board/control layout. No model credentials have been requested or consumed, and no paid inference has been run. Implementation is published as stacked draft PRs #19–#22 above cleanup #18. Independent-review fixes are being verified before readiness; CI status is tracked on those PRs.
+All 50 Rust tests pass across geometry/input, authority/persistence and model contracts/jobs; formatting, clippy and the native scene smoke also pass, including a fresh Godot extension import. A native rendered capture was inspected for board/control layout. No model credentials have been requested or consumed, and no paid inference has been run. Implementation is published as stacked PRs #19–#22 above cleanup #18. Each PR was opened as a draft, then independently reviewed for simplification and correctness. All findings were addressed and independently re-reviewed. Current Linux CI and review readiness are reported on those PRs.
