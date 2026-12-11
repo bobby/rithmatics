@@ -138,7 +138,7 @@ class JevTacticsTests(unittest.TestCase):
                 output = Path(directory) / "evaluation"
                 env = os.environ.copy()
                 env.update(
-                    TYPESAFE_API_KEY="mock-key-for-tests",
+                    TYPESAFE_API_KEY="mock-key-for-tests", TYPESAFE_PROVIDER_ID="typesafe-test",
                     TYPESAFE_ENDPOINT=f"http://127.0.0.1:{server.server_port}/v1/systemone",
                 )
                 run = subprocess.run(

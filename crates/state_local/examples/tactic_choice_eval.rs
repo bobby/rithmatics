@@ -40,6 +40,7 @@ fn setup_version(a: &mut LocalAuthority, name: &str, version: &str) {
         .unwrap();
         let job = &a.state().pending_ai[0];
         let seed = ModelResult {
+            provider_id: None,
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),
@@ -390,6 +391,7 @@ mod tests {
         let mut a = LocalAuthority::open_existing(&path).unwrap();
         assert_eq!(a.state().pending_ai[0], job);
         let result = ModelResult {
+            provider_id: None,
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),

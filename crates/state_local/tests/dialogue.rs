@@ -4,6 +4,7 @@ use state_local::LocalAuthority;
 fn response(job: &AiJob) -> ModelResult {
     let context = job.observation.dialogue_context.as_ref().unwrap();
     ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),

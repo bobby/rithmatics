@@ -277,12 +277,24 @@ pub struct ModelResult {
     pub context_revision: u64,
     pub prompt_version: String,
     pub model: String,
+    /// Configured logical service identity, never an endpoint or credential.
+    /// Absent on legacy results; absence must not be filled by guessing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<String>,
     pub response_hash: String,
     pub input_tokens: u32,
     pub output_tokens: u32,
     pub output: ModelOutput,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub review_judgments: Option<Box<ReviewJudgments>>,
+}
+
+pub fn valid_provider_id(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
 impl ModelResult {
@@ -292,6 +304,7 @@ impl ModelResult {
             && self.prompt_version == job.prompt_version
             && !self.model.is_empty()
             && self.model.len() <= 160
+            && self.provider_id.as_deref().is_none_or(valid_provider_id)
             && self.response_hash.len() == 64
             && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
             && self.review_judgments.as_ref().is_none_or(|scores| {

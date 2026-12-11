@@ -5,6 +5,7 @@ fn reply(authority: &mut LocalAuthority, verdict: Option<ReviewVerdict>) -> (Req
     let job = &authority.state().pending_ai[0];
     let context = job.observation.dialogue_context.as_ref().unwrap();
     let result = ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
@@ -121,6 +122,7 @@ fn atomic_probabilities_survive_checkpoint_replay_and_duplicate_completion() {
             lesson: 0.99,
         };
         let result = ModelResult {
+            provider_id: None,
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),

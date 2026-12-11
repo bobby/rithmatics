@@ -155,11 +155,14 @@ impl Provider for HttpProvider {
             body
         };
         let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
-        if atomic {
+        let mut result = if atomic {
             parse_atomic_review_response(job, response)
         } else {
             parse_with_format(job, response, chat)
-        }
+        }?;
+        // The worker configuration, not untrusted response JSON, owns this label.
+        result.provider_id = Some(endpoint.provider_id.clone());
+        Ok(result)
     }
 }
 
@@ -637,6 +640,7 @@ fn parse_with_format(job: &AiJob, response: Value, chat: bool) -> Result<ModelRe
         u32::try_from(value).map_err(|_| WorkerError::Invalid)
     };
     let result = ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),

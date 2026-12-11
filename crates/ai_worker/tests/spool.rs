@@ -20,6 +20,7 @@ impl Provider for Success {
     fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
         self.0.set(self.0.get() + 1);
         Ok(ModelResult {
+            provider_id: Some("synthetic-test".into()),
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),
@@ -56,6 +57,35 @@ fn queue(path: &Path, id: u64) {
         serde_json::to_vec(&job).unwrap(),
     )
     .unwrap();
+}
+
+#[test]
+fn new_provider_executions_cannot_publish_anonymous_results() {
+    struct Anonymous(Success);
+    impl Provider for Anonymous {
+        fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
+            let mut result = self.0.evaluate(job)?;
+            result.provider_id = None;
+            Ok(result)
+        }
+    }
+    let dir = directory("anonymous-result");
+    queue(&dir, 1);
+    let provider = Anonymous(Success(Cell::new(0)));
+    let mut spool = Spool::open(
+        &dir,
+        Limits {
+            calls: 1,
+            attempts_per_job: 1,
+        },
+    )
+    .unwrap();
+    assert!(spool.run_pass(&provider).unwrap());
+    assert_eq!(provider.0.0.get(), 1);
+    assert!(!dir.join("1.result.json").exists());
+    assert!(dir.join("1.failure.json").exists());
+    drop(spool);
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

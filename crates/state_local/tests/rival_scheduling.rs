@@ -35,6 +35,7 @@ fn directory(name: &str) -> PathBuf {
 }
 fn result(job: &AiJob) -> ModelResult {
     ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),

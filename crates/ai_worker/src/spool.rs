@@ -126,7 +126,7 @@ impl Spool {
             *self.budget.attempts.entry(job.id).or_default() += 1;
             atomic(&self.directory.join("budget.json"), &self.budget)?;
             match provider.evaluate(&job).and_then(|result| {
-                if result.valid_for(&job) {
+                if result.provider_id.is_some() && result.valid_for(&job) {
                     Ok(result)
                 } else {
                     Err(WorkerError::Invalid)

@@ -87,6 +87,7 @@ fn cross_job_result_filename_cannot_apply_a_different_pending_result() {
         .clone();
     authority.sync_ai(&dir).unwrap();
     let wrong_file_result = ModelResult {
+        provider_id: None,
         job_id: dialogue.id,
         context_revision: dialogue.observation.revision,
         prompt_version: dialogue.prompt_version,

@@ -241,7 +241,7 @@ def main():
         if not api_key:
             parser.error('Live execution requires TYPESAFE_API_KEY and an approved allowance')
         env = {key: value for key, value in os.environ.items() if not key.startswith(('RITHMATICS_', 'TYPESAFE_'))}
-        env.update(TYPESAFE_API_KEY=api_key, TYPESAFE_MODEL=MODEL, RITHMATICS_REVIEW_PROVIDER='typesafe')
+        env.update(TYPESAFE_API_KEY=api_key, TYPESAFE_MODEL=MODEL, RITHMATICS_REVIEW_PROVIDER='typesafe', TYPESAFE_PROVIDER_ID=os.environ.get('TYPESAFE_PROVIDER_ID','typesafe'))
         if os.environ.get('TYPESAFE_ENDPOINT'):
             env['TYPESAFE_ENDPOINT'] = os.environ['TYPESAFE_ENDPOINT']
     # Prove the requested report is writable before any possible provider launch.

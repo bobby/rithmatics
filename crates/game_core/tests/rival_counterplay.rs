@@ -163,6 +163,7 @@ fn profile_selects_the_matching_prompt_and_rejects_cross_profile_jobs() {
             }
         );
         let result = ModelResult {
+            provider_id: None,
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version,

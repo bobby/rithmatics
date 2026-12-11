@@ -40,6 +40,7 @@ fn cancelled_or_failed_jobs_are_retired_without_calling_a_provider() {
 
 fn result(job: &AiJob, output: ModelOutput) -> ModelResult {
     ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),

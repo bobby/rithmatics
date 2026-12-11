@@ -222,6 +222,7 @@ fn concessions_models_and_wrong_encounters_cannot_grant_a_technique() {
         Actor::System,
         Command::CompleteAi {
             result: ModelResult {
+                provider_id: None,
                 job_id: job.id,
                 context_revision: job.observation.revision,
                 prompt_version: job.prompt_version,

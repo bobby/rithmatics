@@ -106,9 +106,12 @@ The Rust `ai_worker` is a separate local process. It can use a chat-completions 
 
 - `RITHMATICS_LLM_URL`: full chat-completions URL.
 - `RITHMATICS_LLM_MODEL` and `RITHMATICS_LLM_API_KEY`: chosen model and credential.
-- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY`: required only when configuring TypeSafe tactics.
+- `RITHMATICS_LLM_PROVIDER_ID`: required logical provider label, such as `ollama-local`; use 1–64 ASCII letters/digits, dots, underscores or hyphens.
+- `TYPESAFE_MODEL`, `TYPESAFE_API_KEY` and `TYPESAFE_PROVIDER_ID` (for example `typesafe`): required when configuring that endpoint for tactics or review.
 - `RITHMATICS_TACTIC_PROVIDER`: `typesafe` (default) or `chat` (use the configured LLM with a strict legal-action JSON schema).
 - Optional `TYPESAFE_ENDPOINT`: full URL, default `https://api.typesafe.ai/v1/systemone`.
+
+See the [inference-job contract and evidence audit](docs/AI_JOB_CONTRACT.md). New worker configurations require these provider IDs; missing or invalid labels fail before HTTP. Labels identify the configured service, not a cryptographic vendor attestation. New HTTP results record the label beside model/prompt/hash/token metadata; endpoint URLs and API keys stay out of that record. Legacy results keep an absent provider ID rather than guessing one.
 
 HTTPS is required except for loopback testing. The current v3 LLM endpoint must accept `messages`, `max_tokens` and JSON-schema `response_format`, and return `choices[0].message.content`, a model ID and token usage. Other provider compatibility must be verified separately. V3 dialogue selects an exact observed fact and generates a bounded lesson; factual slot membership and action legality are validated. Lessons still require quality evaluation.
 
@@ -126,6 +129,7 @@ For an already downloaded local Ollama model, set the worker terminal variables 
 ```sh
 export RITHMATICS_LLM_URL=http://127.0.0.1:11434/v1/chat/completions
 export RITHMATICS_LLM_MODEL=command-r7b:latest
+export RITHMATICS_LLM_PROVIDER_ID=ollama-local
 export RITHMATICS_LLM_API_KEY=ignored-local
 export RITHMATICS_TACTIC_PROVIDER=chat
 cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai'
@@ -189,4 +193,4 @@ The [construction source audit](docs/DEMO_RULES.md#construction-illustration-aud
 
 The [authorized Jev perspective diagnostic](docs/ATOMIC_REVIEW.md#authorized-explicit-perspective-jev-measurement) completed25 requests /100 judgments without retries or unavailable results. The strict policy accepted0/12 supported examples; the predeclared report-only shadow policy accepted3/12. Both withheld all13 unsupported examples but failed coverage, so neither is promoted. The completed single-use allowance remains preserved; the tactical probe is a separate unapproved experiment.
 
-The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH; database feasibility testing remains incomplete.
+The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH. The [bounded local feasibility evaluation](docs/SPACETIMEDB_FEASIBILITY.md) is complete and defers adoption for the first demo; remote deployment/load/crash testing remains follow-up.

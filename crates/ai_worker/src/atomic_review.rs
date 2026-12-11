@@ -67,6 +67,7 @@ pub fn parse_atomic_review_response(
             .ok_or(WorkerError::Invalid)
     };
     let result = ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
@@ -168,6 +169,7 @@ mod transport_tests {
         );
         env.insert("TYPESAFE_MODEL", "fixture".into());
         env.insert("TYPESAFE_API_KEY", "test-only".into());
+        env.insert("TYPESAFE_PROVIDER_ID", "typesafe-test".into());
         env.insert("RITHMATICS_REVIEW_PROVIDER", "typesafe".into());
         let provider = HttpProvider {
             client: reqwest::blocking::Client::builder()
@@ -195,6 +197,7 @@ mod transport_tests {
         };
         let result = provider.evaluate(&job).unwrap();
         assert_eq!(result.model, "jev-mock");
+        assert_eq!(result.provider_id.as_deref(), Some("typesafe-test"));
         assert!(result.review_judgments.is_some());
         assert_eq!(
             result.output.review_verdict(),

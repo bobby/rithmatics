@@ -41,6 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         a.sync_ai(&spool)?;
         let job = &a.state().pending_ai[0];
         let result = ModelResult {
+            provider_id: None,
             job_id: job.id,
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),

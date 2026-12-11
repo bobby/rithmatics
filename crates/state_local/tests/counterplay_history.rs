@@ -33,6 +33,7 @@ fn pinned_profile_and_accepted_model_effect_survive_checkpoint_full_audit_and_re
             .unwrap();
     }
     let result = ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version,
