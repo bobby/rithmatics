@@ -1,0 +1,52 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "source_commit": "040591e7fe4d15eb6d15e254c30621879ccc1592",
+  "source_dirty": false,
+  "preset": "Generic OpenXR ARM64 experimental",
+  "apk_bytes": 32015512,
+  "apk_sha256": "712b05122d52459af57b7dbc83b9db229646a4867d2edd56314582e8d9a67e0a",
+  "template_sha256": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d",
+  "native_profile": "release in debug APK",
+  "package": "org.rithmatics.openxrlab",
+  "sdk_versions": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 36
+  },
+  "permissions": [],
+  "ndk": "Pkg.Desc = Android NDK\nPkg.Revision = 27.0.12077973\nPkg.BaseRevision = 27.0.12077973\nPkg.ReleaseName = r27",
+  "cargo_ndk": "cargo-ndk 4.1.2",
+  "verification_build_tools": "35.0.0",
+  "native_libraries": [
+    {
+      "file": "lib/arm64-v8a/libc++_shared.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgodot_android.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libengine_adapter.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    }
+  ],
+  "signature_verified": true,
+  "zipalign_16k_verified": true,
+  "device_tests": "unrun; packaging checks do not prove Android or XR runtime support",
+  "startup_blob_hex": "04000000100000002d2d78725f6d6f64655f6f70656e78720c0000002d2d66756c6c73637265656e120000002d2d6261636b67726f756e645f636f6c6f720700000023303030303030",
+  "openxr_startup_flag_recorded": true,
+  "postbuild_inspection": "APK startup blob recorded separately from exporter report for mode inspection; not runtime evidence."
+}

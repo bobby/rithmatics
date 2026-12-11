@@ -53,3 +53,10 @@ Godot 4.6+ can export generic OpenXR APKs without the vendors plugin on many dev
 For Android XR, Google's current instructions require Godot 4.6.2+, OpenXR Vendors 5.1+, a Gradle export with the AndroidXR plugin enabled, and min SDK 34 ([Android XR Godot integration](https://developer.android.com/develop/xr/godot/add-support)). Those settings/dependencies are not present in the generic preset, so Aura/Android XR remains unverified and requires a separate platform integration. Google's [OpenXR guide](https://developer.android.com/develop/xr/openxr) also states that the Android XR emulator does not support OpenXR apps. It cannot substitute for the missing headset tests.
 
 No platform issue or release criterion is closed merely because these APKs package successfully. Full model-driven rivalry, spatial UI/input and physical-device evidence remain required.
+
+
+## Recorded local package evidence
+
+Clean source `040591e` produced the [ordinary-window report](../fixtures/platforms/android-flat-arm64.json) and [generic OpenXR report](../fixtures/platforms/android-openxr-arm64.json). Each APK is 32,015,512 bytes and passes signature, ZIP alignment, ARM64 ELF/load alignment and exact extension checks. Manifests report min SDK 24, target SDK 36 and no requested permissions. The recorded startup blob distinguishes the OpenXR mode; this is still package inspection, not a session test. APKs remain under `/tmp/rithmatics-android-flat-clean-2/rithmatics.apk` and `/tmp/rithmatics-android-xr-clean-2/rithmatics.apk` for local inspection.
+
+All 140 Rust tests, formatting/clippy, three Python package regressions, rebuilt six-marker native smoke and pose replay pass locally. Independent packaging and engine/build reviews approved after fixing repeated XR activation: auto-start followed by another Enable XR action now adds no duplicate rig. Hardware/device tests remain unrun. Combat rules were unchanged by export work.
