@@ -132,7 +132,7 @@ func _build_ui() -> void:
 	loadout_picker.item_selected.connect(_select_loadout)
 	column.add_child(loadout_picker)
 	tool_picker = OptionButton.new()
-	for text in ["1 · Circle", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)"]:
+	for text in ["1 · Circle (simple boundary)", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)"]:
 		tool_picker.add_item(text)
 	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = index)
 	column.add_child(tool_picker)
@@ -356,7 +356,7 @@ func _update_help() -> void:
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
 		moves = "Legacy probe/pressure: round 3 damage / 0.5 s"
-	help.text = controls + "\n" + profile + "\n" + moves + "; guards intercept both\nScripted baseline unless model sidecar enabled; see README"
+	help.text = controls + "\nNew circles: one simple boundary; crossings are invalid.\n" + profile + "\n" + moves + "; guards intercept both\nScripted baseline unless model sidecar enabled; see README"
 
 func _refresh_progression() -> void:
 	var progress = state.get("apprenticeship")
@@ -700,10 +700,35 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_simple_boundary()
 	_smoke_loadout()
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_simple_boundary() -> void:
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	var crossing := circle.duplicate()
+	for i in range(12):
+		crossing[40+i] = circle[51-i]
+	assert(game.draw_stroke(0, crossing).is_empty())
+	_refresh()
+	assert(state.player.defense == null and state.player.chalk < 20000)
+	assert(state.last_tool == "CircleSimpleV1" and state.message.contains("crosses"))
+	_action("rematch")
+	assert(game.draw_stroke(0, circle).is_empty())
+	_refresh()
+	assert(state.player.defense != null)
+	game.queue_free()
+	game = laboratory
+	_refresh()
+	print("RITHMATICS_SIMPLE_BOUNDARY_OK")
 
 func _smoke_loadout() -> void:
 	var laboratory := game

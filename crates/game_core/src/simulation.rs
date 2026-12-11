@@ -30,6 +30,7 @@ pub enum Phase {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Tool {
     Circle,
+    CircleSimpleV1,
     Brace,
     Repair,
     RoundWave,
@@ -1328,12 +1329,17 @@ impl Transaction {
 
     fn activate_stroke(&mut self, tool: Tool, accepted: &[Vec2]) -> Result<(), CommandError> {
         match tool {
-            Tool::Circle => {
+            Tool::Circle | Tool::CircleSimpleV1 => {
                 if self.state.player.defense.is_some() {
                     self.message("Repair the existing circle, or erase it during preparation.");
                     return Ok(());
                 }
-                match Defense::analyze(accepted) {
+                let analysis = if tool == Tool::CircleSimpleV1 {
+                    Defense::analyze_simple_v1(accepted)
+                } else {
+                    Defense::analyze(accepted)
+                };
+                match analysis {
                     Ok(defense)
                         if defense.center.distance(PLAYER_CENTER) < 0.3
                             && defense.radius <= 0.6 =>

@@ -99,7 +99,7 @@ The laboratory now accepts bounded version-1 normalized fingertip traces through
 
 ### Circle representation
 
-Keep the sampled stroke, interpreted geometric construction, topology/binding graph, and local damage field. Rendering meshes are derived outputs, never the source of combat truth. Analyze closure, local curvature/radius variation, intersections, supported construction relationships, and rule-specific bind points. Exact quality functions and thresholds require canon review and playtesting.
+Keep the sampled stroke, interpreted geometric construction, topology/binding graph, and local damage field. Rendering meshes are derived outputs, never the source of combat truth. Analyze closure, local curvature/radius variation, intersections, supported construction relationships, and rule-specific bind points. Exact quality functions and thresholds require canon review and playtesting. New native circles use the additive CircleSimpleV1 mode: raw boundary crossings, self-touching and retracing prevent activation without refunding chalk. Legacy Circle inputs retain their historical interpretation. The fit and local quality are unchanged; this topology adaptation is not a canonical construction. See [versioned simple-boundary validation](docs/SIMPLE_BOUNDARY.md).
 
 Proposed model: partition the circle into stable arc segments. Each segment has geometric quality `q`, construction support `s`, deposited material `m`, and damage `d`. An illustrative local remaining resistance is:
 

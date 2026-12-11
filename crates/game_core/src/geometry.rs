@@ -10,6 +10,8 @@ pub const MAX_RADIUS: f32 = 1.25;
 pub enum GeometryError {
     #[error("Draw at least twelve distinct points around a circle.")]
     TooShort,
+    #[error("Circle boundary crosses, touches or retraces itself. Draw one simple closed loop.")]
+    SelfIntersection,
     #[error("Stroke contains invalid or out-of-arena coordinates.")]
     InvalidPoint,
     #[error("The stroke is not a closed, single-turn circle.")]
@@ -170,6 +172,15 @@ impl Defense {
         })
     }
 
+    /// New-input adaptation. Legacy `analyze` remains pinned for recorded Circle strokes.
+    pub fn analyze_simple_v1(points: &[Vec2]) -> Result<Self, GeometryError> {
+        let defense = Self::analyze(points)?;
+        if !simple_boundary(points, defense.radius) {
+            return Err(GeometryError::SelfIntersection);
+        }
+        Ok(defense)
+    }
+
     pub fn arc_at(&self, point: Vec2) -> usize {
         angle_index(point - self.center)
     }
@@ -310,4 +321,67 @@ pub fn circle_fixture(center: Vec2, radius: f32, dent: f32) -> Vec<Vec2> {
             center + Vec2::new(t.cos(), t.sin()) * r
         })
         .collect()
+}
+
+/// Topology uses the original deposited polyline, not the fit's 192 resampled points.
+/// AABB sweep prunes disjoint edges; the 4,096-point input bound caps worst-case work.
+fn simple_boundary(points: &[Vec2], radius: f32) -> bool {
+    let mut vertices: Vec<_> = points.iter().copied().map(Vec2::as_dvec2).collect();
+    vertices.dedup();
+    // Only normalize radius-relative floating closure noise (at most 12.5 micrometers), not tracking flaws.
+    // The raw stroke and quality fit stay unchanged. Other accepted gaps get an explicit closing edge.
+    let closure_epsilon = f64::from(radius) * 1e-5;
+    let first = vertices[0];
+    let last = vertices.last_mut().expect("validated circle has vertices");
+    if last.distance(first) <= closure_epsilon {
+        *last = first;
+    } else {
+        vertices.push(first);
+    }
+    vertices.dedup();
+    let edges: Vec<_> = vertices.windows(2).map(|pair| (pair[0], pair[1])).collect();
+    for index in 0..edges.len() {
+        let before = edges[index].1 - edges[index].0;
+        let after = edges[(index + 1) % edges.len()].1 - edges[(index + 1) % edges.len()].0;
+        if before.perp_dot(after) == 0.0 && before.dot(after) < 0.0 {
+            return false;
+        }
+    }
+    let mut ordered: Vec<_> = (0..edges.len()).collect();
+    ordered.sort_by(|&a, &b| {
+        edges[a]
+            .0
+            .x
+            .min(edges[a].1.x)
+            .total_cmp(&edges[b].0.x.min(edges[b].1.x))
+            .then(a.cmp(&b))
+    });
+    for (offset, &a) in ordered.iter().enumerate() {
+        let (from, to) = edges[a];
+        for &b in &ordered[offset + 1..] {
+            let (other_from, other_to) = edges[b];
+            if other_from.x.min(other_to.x) > from.x.max(to.x) {
+                break;
+            }
+            if a.abs_diff(b) == 1 || a.abs_diff(b) == edges.len() - 1 {
+                continue;
+            }
+            if from.y.min(to.y) > other_from.y.max(other_to.y)
+                || other_from.y.min(other_to.y) > from.y.max(to.y)
+            {
+                continue;
+            }
+            let side = |p: glam::DVec2, q: glam::DVec2, r: glam::DVec2| (q - p).perp_dot(r - p);
+            let opposite = |x: f64, y: f64| (x <= 0.0 && y >= 0.0) || (x >= 0.0 && y <= 0.0);
+            if opposite(side(from, to, other_from), side(from, to, other_to))
+                && opposite(
+                    side(other_from, other_to, from),
+                    side(other_from, other_to, to),
+                )
+            {
+                return false;
+            }
+        }
+    }
+    true
 }

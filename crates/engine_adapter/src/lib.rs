@@ -367,7 +367,7 @@ impl RithmaticsGame {
 
 fn tool_from_id(id: i32) -> Option<Tool> {
     Some(match id {
-        0 => Tool::Circle,
+        0 => Tool::CircleSimpleV1,
         1 => Tool::Brace,
         2 => Tool::Repair,
         3 => Tool::RoundWave,
