@@ -325,6 +325,7 @@ fn evidenced_review_parsing_checks_quotes_and_preserves_the_first_review_contrac
         include_str!("../../../fixtures/ai/command-r7b-review-v2.json"),
         include_str!("../../../fixtures/ai/dolphin-phi-review-v2.json"),
         include_str!("../../../fixtures/ai/command-r7b-review-v3.json"),
+        include_str!("../../../fixtures/ai/bonsai8-mlx-schema-review-v2.json"),
     ] {
         let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
         for case in artifact["cases"].as_array().unwrap() {
@@ -414,4 +415,22 @@ fn explicit_prompt_transport_keeps_output_validation_and_default_bodies_unchange
     let response = |text| json!({"model":"fixture","choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":1,"completion_tokens":1}});
     assert!(ai_worker::parse_chat_response(&job, response("**Verdict:** Supported")).is_err());
     assert!(ai_worker::parse_chat_response(&job,response(r#"{"claim":"Draw a circle.","assessment":"Matches the selected lesson.","verdict":"Supported"}"#)).is_ok());
+}
+
+#[test]
+fn recorded_bonsai_prompt_transport_requests_remain_reproducible() {
+    let artifact: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/bonsai8-mlx-prompt-review-v2.json"
+    ))
+    .unwrap();
+    for case in artifact["cases"].as_array().unwrap() {
+        let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+        assert_eq!(
+            ai_worker::prompt_json_schema(ai_worker::review_request(
+                &job,
+                artifact["review_model"].as_str().unwrap()
+            )),
+            case["request"]
+        );
+    }
 }
