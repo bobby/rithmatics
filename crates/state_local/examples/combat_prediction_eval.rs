@@ -269,7 +269,7 @@ fn main() -> Result<()> {
             "persistence_per_arc_mae":mean("per_arc_mae"),"persistence_total_loss_mae":mean("total_loss_absolute_error"),
             "persistence_breach_errors":transitions.iter().filter(|row|row["persistence_predictor"]["breach_error"]==true).count(),
             "legal_actions":results.len()*ACTIONS.len(),"replay_matches":true},
-        "learned_transition_model":{"status":"not_evaluated","reason":"No game-dynamics-trained model artifact is available. General dialogue weights are not an evaluated transition predictor."},
+        "learned_transition_model":{"status":"not_evaluated","reason":"No game-dynamics-trained model artifact is available; optional rules-prompted LLM proxy results are reported separately."},
         "decision":"defer learned prediction; retain typed actions and authoritative geometry; collect held-out trajectories before training"});
     fs::write(
         directory.join("transitions.json"),
