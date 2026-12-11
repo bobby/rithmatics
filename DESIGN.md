@@ -54,6 +54,8 @@ Campaign equipment may carry advantages. Competitive rules should declare allowe
 
 ## 3. Source rules and extensions
 
+The owner-downloaded original JPGs are the authoritative diagram reference: see the [local diagram index and inspected-file hashes](docs/DIAGRAM_REFERENCES.md), including [two-/four-point circles](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg) and [advanced bind points](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg). Open those files directly rather than fetching the remote gallery or reading the saved HTML. Source layouts and numerical gameplay adaptations remain distinct.
+
 Maintain a rule catalog with identifiers, source provenance, verification status, geometric constraints, interactions, and test fixtures. Distinguish:
 
 1. Verified source behavior: supported by the book or authoritative material.
@@ -369,7 +371,7 @@ Research implementation: the [bounded combat prediction benchmark](docs/WORLD_MO
 
 The publisher-preview [construction audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's nine satellite circles and irregular internal nonagon with three omitted sides. Instructional guide lines are not combat strokes. Exact bind-point placement and numerical support remain unresolved; the current diameter-brace adaptation is not promoted to a canonical defense.
 
-The prospective Jev diagnostic now has an [offline preflight and bounded execution helper](docs/ATOMIC_REVIEW.md#bounded-execution-preflight): exact frozen requests, durable single-use allowance and one physical attempt per case. The provider client disables implicit protocol retries so transport attempts require reservations. No additional paid evaluation, semantic-quality improvement or policy promotion is established.
+The Jev diagnostic uses an [offline preflight and bounded execution helper](docs/ATOMIC_REVIEW.md#bounded-execution-preflight): exact frozen requests, durable single-use allowance and one physical attempt per case. The provider client disables implicit protocol retries so transport attempts require reservations. The subsequently authorized25-request perspective run returned100 valid judgments: primary supported coverage0/12, frozen shadow coverage3/12, with neither accepting an unsupported example. Both gates fail; no semantic-quality pass or policy promotion is established. See [measured evidence](docs/ATOMIC_REVIEW.md#authorized-explicit-perspective-jev-measurement).
 
 The owner-authorized SpacetimeDB2.18.0 native runtime has been acquired and its published archive checksum and executable versions checked. The subsequent local evaluation below supplies bounded module/SDK, transaction, subscription, authorization and graceful restart evidence; it does not establish production readiness. See [acquisition scope](docs/WASM_REPLAY.md#spacetimedb-boundary).
 

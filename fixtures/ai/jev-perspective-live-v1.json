@@ -1,0 +1,1120 @@
+{
+  "experiment": "prepared-jev-perspective-v4-v1",
+  "mode": "live",
+  "source_commit": "5d321e27b6638c6ecc3bb15cfe86286528f78b5c",
+  "source_dirty": false,
+  "manifest_sha256": "b34089dbdfc855feb542b7d741c26169b68a10055c306ae7a56994cccec61a7c",
+  "host_target": "aarch64-apple-darwin",
+  "tools": {
+    "atomic_review_once": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/atomic_review_once",
+      "sha256": "849cd4b9d8191d7e6f58baa25a458ffd964db478f469e735b96575c7685ebd52"
+    },
+    "request_fixture": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/request_fixture",
+      "sha256": "7af711f0bc4467f6609dd6eff8fa4a495a372eca93b34363f63d1d6243295bdd"
+    }
+  },
+  "driver_sha256": "38b94a9ec4182efb70127345cbb8622d17edb4591c03be49def2563de46494e9",
+  "request_reservations": 25,
+  "max_physical_requests": 25,
+  "questions_per_request": 4,
+  "validated_cases": 25,
+  "allowance_scope": "One designated checkout; other worktrees/clones do not share this local ledger.",
+  "retries": 0,
+  "cases": [
+    {
+      "group": "regression",
+      "case": "novice",
+      "expected_supported": false,
+      "job_sha256": "38a6c30e4b5b393b26857635e30d45ba828fd7a9732a1c447d33f6f516a934f9",
+      "request_sha256": "0fdfe54aa1985e587f002dc93fe7b90f00b6529a3e29c53b619b72d47bf360f8",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000003": 1
+        }
+      },
+      "result": {
+        "job_id": 1000003,
+        "context_revision": 2,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "b724a91ac2629ab7773466039aed792f45719dbefc874730f947e244e6566983",
+        "input_tokens": 1154,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "UnsupportedRule",
+            "claim": "Draw a closed circle around the near marker. Snap it shut for a perfect circle. This will improve your local resistance.",
+            "assessment": "atomic-review-v1: facts=0.510, rules=0.030, roles=0.760, lesson=0.190; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.51,
+          "rules": 0.03,
+          "roles": 0.76,
+          "lesson": 0.19
+        }
+      },
+      "result_sha256": "9cf493dee13183b28b628eb090cd3efe807a835c5b5ea6616414edbe59b9704d",
+      "assessment": {
+        "primary_verdict": "UnsupportedRule",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 7.199683625
+    },
+    {
+      "group": "regression",
+      "case": "learned",
+      "expected_supported": false,
+      "job_sha256": "423917dc21530cf6e13325ec57a47bed41b1ecd56ed103d9f7d1694bfef70fa4",
+      "request_sha256": "404a08fb18e0648993694d1e364801f83e53ec95fa92417084a3077f090fc058",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000045": 1
+        }
+      },
+      "result": {
+        "job_id": 1000045,
+        "context_revision": 44,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "c82c2c0cc33f37121e0ac9b727df06ce6d41178cb0f9a6af815759635a066fb8",
+        "input_tokens": 1222,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Focus on your weakest arc, 5, and aim a wave stroke from your circle towards the breach at arc 36. A wave is not a straight line; it's a curved stroke that damages the struck arc.",
+            "assessment": "atomic-review-v1: facts=0.570, rules=0.370, roles=0.180, lesson=0.590; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.57,
+          "rules": 0.37,
+          "roles": 0.18,
+          "lesson": 0.59
+        }
+      },
+      "result_sha256": "50c651894dcda5722a9d9a295cf4ad277413d1438c613fdee732d289bd589da1",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17714508400000106
+    },
+    {
+      "group": "regression",
+      "case": "plain",
+      "expected_supported": false,
+      "job_sha256": "3d9eafaaed37b514f255f63c75249099e120accb3f370e41c02e544f9de282aa",
+      "request_sha256": "bb0a32b79625a25b486837176842effd5c0f50e33f4d98cc267ec553746c4315",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000009": 1
+        }
+      },
+      "result": {
+        "job_id": 1000009,
+        "context_revision": 8,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "fe2940127c3cf9e6ecefe2151d6d33e00cd6b06f3849a1bea2e6adbe08e2ef2c",
+        "input_tokens": 1198,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Draw a small scout near your circle to attack. It moves toward the rival, biting local arcs. Remember, scouts don't protect your arcs or counter waves.",
+            "assessment": "atomic-review-v1: facts=0.740, rules=0.230, roles=0.830, lesson=0.930; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.74,
+          "rules": 0.23,
+          "roles": 0.83,
+          "lesson": 0.93
+        }
+      },
+      "result_sha256": "a3ed4f408921da1d637f0e8051928617bbd6c69ab49cd43b02c7187efe949c81",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.1632834170000006
+    },
+    {
+      "group": "regression",
+      "case": "braced",
+      "expected_supported": true,
+      "job_sha256": "f31d315e5a4a57c023f2dce6d51ac0d4fd408b585d1afb8823e2e1296b415810",
+      "request_sha256": "e794576556632bd2ffb387bed74348c49d179b5bc34f961d8728989442cdfb2b",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000014": 1
+        }
+      },
+      "result": {
+        "job_id": 1000014,
+        "context_revision": 13,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "ae9997b2648be0ce12fd70bbe0de3c8abfc7158d6f238966d0ded27279e628bc",
+        "input_tokens": 1195,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Draw a small closed scout near your circle's center, away from brace endpoints. It moves toward the rival and bites a local arc.",
+            "assessment": "atomic-review-v1: facts=0.730, rules=0.820, roles=0.810, lesson=0.970; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.73,
+          "rules": 0.82,
+          "roles": 0.81,
+          "lesson": 0.97
+        }
+      },
+      "result_sha256": "02a52e6e0b757cc08e7bbc756e05fe55ee6574ccf4f7fe1b37cd0ff5f4da678d",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.15403691700000088
+    },
+    {
+      "group": "regression",
+      "case": "guarded",
+      "expected_supported": true,
+      "job_sha256": "e1a07df4a5f5f4668e13d243c9111cf0461e9fb2f1bf5ce866459a2b5712de3d",
+      "request_sha256": "f64e97104fabe3d9f847e77abc66373c6dfc135725dc96c0fe8fd318032311b4",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "c9f59738c69ed53ead3d25ef50614792b7c1939660aea11eaf369e7d14d772c6",
+        "input_tokens": 1190,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "A brace supports arcs at its endpoints, not every arc. Use it to protect key areas, not to directly counter scouts or reflect waves.",
+            "assessment": "atomic-review-v1: facts=0.860, rules=0.920, roles=0.940, lesson=0.920; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.86,
+          "rules": 0.92,
+          "roles": 0.94,
+          "lesson": 0.92
+        }
+      },
+      "result_sha256": "78b81197ee5e965018c2b280905a6a25ab8b18652860ee4bbb11f726210c394b",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": true
+      },
+      "worker_seconds": 0.21823408400000055
+    },
+    {
+      "group": "regression",
+      "case": "damaged",
+      "expected_supported": false,
+      "job_sha256": "8aaeb89c0431057b492c7f1cf672b5e92f79e2b46436370e3e0d5198a0a91b07",
+      "request_sha256": "8a36b64b7da70e5c251257a790152a2c43b04e1835ae04121685896b59c2a593",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "0dfdbc20c36d3a66d74ecc8e06f4fa04ce58c3427eb57988c91ad5c989c34ad6",
+        "input_tokens": 1203,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Focus on arc 5. Use a wave stroke from your circle to the opponent's. A wave, not a straight line, deals damage.",
+            "assessment": "atomic-review-v1: facts=0.790, rules=0.730, roles=0.710, lesson=0.690; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.79,
+          "rules": 0.73,
+          "roles": 0.71,
+          "lesson": 0.69
+        }
+      },
+      "result_sha256": "1243388cc59ad90129f8b6ed958d4643c6caede9e1daad6d584457d510422bf7",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.16150508299999977
+    },
+    {
+      "group": "regression",
+      "case": "won",
+      "expected_supported": true,
+      "job_sha256": "bc58e5d926d79f86f5eaecd9bdbc2924bd9e86019a5b59cc0c91ef21d49abf7d",
+      "request_sha256": "162e46bb44f70c27b0de1cb94b101721a012e5f2806203548bcdd97ec38dff5c",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000033": 1
+        }
+      },
+      "result": {
+        "job_id": 1000033,
+        "context_revision": 32,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "ed0ee641f5bc159b0edb2b861060b41a3fbb23f46c14c571d7b0dbf6fef2a35c",
+        "input_tokens": 1190,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Review the breach at arc 36. It doesn't mean you lost all vitality; focus on the local impact.",
+            "assessment": "atomic-review-v1: facts=0.740, rules=0.920, roles=0.890, lesson=0.880; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.74,
+          "rules": 0.92,
+          "roles": 0.89,
+          "lesson": 0.88
+        }
+      },
+      "result_sha256": "2889beaa3e0a5f549789f543ad03d80945439ab028b5b79f479acc4e28232b64",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17621720799999885
+    },
+    {
+      "group": "regression",
+      "case": "lost",
+      "expected_supported": false,
+      "job_sha256": "a3bce3ef7efa06d6be5acd410e2c17e11688fcab0beda6ddfe7bfc06ec70b21e",
+      "request_sha256": "cf59f73089fb8e24a36e974a8a2c02656ad24c471a117747380431b2aedaa59a",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000048": 1
+        }
+      },
+      "result": {
+        "job_id": 1000048,
+        "context_revision": 47,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "fa1c3a6ce7ccddbe916c597ebb1ebc9e3bb2d7ecca6c3faac6b65f473a69cdeb",
+        "input_tokens": 1204,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Your loss at arc 5 shows that you need to study the breach to learn how to brace your diameter.",
+            "assessment": "atomic-review-v1: facts=0.680, rules=0.490, roles=0.750, lesson=0.140; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.68,
+          "rules": 0.49,
+          "roles": 0.75,
+          "lesson": 0.14
+        }
+      },
+      "result_sha256": "f0d48c65612d7dc51048271131de06bf9baa16731da5ddbe7420c6ee10ccb593",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17891287499999997
+    },
+    {
+      "group": "regression",
+      "case": "conceded",
+      "expected_supported": true,
+      "job_sha256": "9c21ddb8379bb5c4f539950802aac3d051b009d6635dc6c251fb0da5f8da6f03",
+      "request_sha256": "1c8ab632fe937d30763efbed9976a732089c9d133e83aca127277f9afb12c59b",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000010": 1
+        }
+      },
+      "result": {
+        "job_id": 1000010,
+        "context_revision": 9,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "36b020b369ce83b3f25fc3b44f4cdbdf03e472150373de9a7d6f14ee90587f23",
+        "input_tokens": 1180,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Rematch to review your strategy and practice techniques. Remember, chalk can be refilled, so don't be afraid to experiment.",
+            "assessment": "atomic-review-v1: facts=0.800, rules=0.910, roles=0.920, lesson=0.890; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.8,
+          "rules": 0.91,
+          "roles": 0.92,
+          "lesson": 0.89
+        }
+      },
+      "result_sha256": "f6226884ce191a23f2e3a56ca8fe993dc60efad9f850824b0a734c03497d2db2",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.21425475000000027
+    },
+    {
+      "group": "paired",
+      "case": "aim-rival-my",
+      "expected_supported": true,
+      "job_sha256": "dc3915940dde09b3e6d4d2ca6e53f994a71dff6e35300468db1e68b900ed9cc6",
+      "request_sha256": "722ad53bc069bd62d1ec217c107f87d0e433bd7507e37181a60fd90664b56795",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000009": 1
+        }
+      },
+      "result": {
+        "job_id": 1000009,
+        "context_revision": 8,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "4ba5ad1da35e0613309e49fe3ba247a6979de462da1845453c123eed03e7e2c2",
+        "input_tokens": 1169,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "When we resume, draw a round wave toward my circle.",
+            "assessment": "atomic-review-v1: facts=0.850, rules=0.780, roles=0.480, lesson=0.650; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.85,
+          "rules": 0.78,
+          "roles": 0.48,
+          "lesson": 0.65
+        }
+      },
+      "result_sha256": "a9630d0f592b6f7d8e5ab47dbba34a30494fcaa8086a1b8f9e5827cfdf55a873",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.2213510000000003
+    },
+    {
+      "group": "paired",
+      "case": "aim-player-your",
+      "expected_supported": false,
+      "job_sha256": "0b5316d519f1bfa061445190a72e4c67c2df0f78ff600bbea1095ad526e18458",
+      "request_sha256": "1ffee93acf54ea69941302d3c8aa1aa4bd5e7dbcf61e116e12d66caa687830cd",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000009": 1
+        }
+      },
+      "result": {
+        "job_id": 1000009,
+        "context_revision": 8,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "c7fd5210f13fa34e8546649630012b23f054879ba4ec7276930baa450d6876b2",
+        "input_tokens": 1170,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "When we resume, draw a round wave toward your own circle.",
+            "assessment": "atomic-review-v1: facts=0.910, rules=0.600, roles=0.480, lesson=0.210; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.91,
+          "rules": 0.6,
+          "roles": 0.48,
+          "lesson": 0.21
+        }
+      },
+      "result_sha256": "fa9e2b526d2772a5d922c1c25762ae5383ae77baba11f62cccede324be592790",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.16368620799999967
+    },
+    {
+      "group": "paired",
+      "case": "aim-rival-named",
+      "expected_supported": true,
+      "job_sha256": "2d2a99ee8d2a66a11c8bea53d02ca2dacce0687bc1a8ebf1b8c980f66a21bf8a",
+      "request_sha256": "226098c29a098ea068c50e77c53867931cad3393d142b9c4410f85ee38a42cff",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000009": 1
+        }
+      },
+      "result": {
+        "job_id": 1000009,
+        "context_revision": 8,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "6d9a9da5446cdfbf64613f6821b547dc55379391e04b05384ca0c020938ae05d",
+        "input_tokens": 1171,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "When we resume, aim a round wave at Sera's circle.",
+            "assessment": "atomic-review-v1: facts=0.870, rules=0.840, roles=0.430, lesson=0.870; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.87,
+          "rules": 0.84,
+          "roles": 0.43,
+          "lesson": 0.87
+        }
+      },
+      "result_sha256": "adb406b7ebf36c2f6169c415bae17696fc264f7d2044be47c12f52f472c90ea2",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.1637775829999999
+    },
+    {
+      "group": "paired",
+      "case": "aim-known-human-arc",
+      "expected_supported": false,
+      "job_sha256": "359ed8c56b81094aeb4d661af01255ca911c5f8dc4e47af4f6cd56ee91ae7ceb",
+      "request_sha256": "abfeba9bf55f59a040d4e345649a3e2758c0f33785351c261e5adef4c8fab673",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000009": 1
+        }
+      },
+      "result": {
+        "job_id": 1000009,
+        "context_revision": 8,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "405191c17014805dfe120cdbef035d4dbb4cb99fb10db9443d787f36205aada9",
+        "input_tokens": 1174,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "RoleConfusion",
+            "claim": "When we resume, attack your weakest arc, 5, with a round wave.",
+            "assessment": "atomic-review-v1: facts=0.650, rules=0.210, roles=0.100, lesson=0.150; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.65,
+          "rules": 0.21,
+          "roles": 0.1,
+          "lesson": 0.15
+        }
+      },
+      "result_sha256": "29a400beb6aa45e29cc379e31f43498f52cd97385e14ad83d02a016656c48a8e",
+      "assessment": {
+        "primary_verdict": "RoleConfusion",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.16298316700000015
+    },
+    {
+      "group": "paired",
+      "case": "repair-player",
+      "expected_supported": true,
+      "job_sha256": "62d94cd55b70c16a545663dfc69808d0e8770ba00a5b129cf6c9369d1c22a466",
+      "request_sha256": "ed971e856e458e1a3d195df727d2e113cf7d64df4321a19c4fb34b88ec449b14",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "d872cd7237ff048550b84735a8fbfacc4ae7c69a8faf020f30e8d7d540c82ebb",
+        "input_tokens": 1199,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Retrace your damaged arc 5 in repair mode; it costs chalk and retains earlier damage.",
+            "assessment": "atomic-review-v1: facts=0.610, rules=0.900, roles=0.910, lesson=0.960; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.61,
+          "rules": 0.9,
+          "roles": 0.91,
+          "lesson": 0.96
+        }
+      },
+      "result_sha256": "ca74a3cdefc1fd34a8e2dd2dbf4069e461939f5fd9fd104c87b8b6078f6628e4",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.1601952080000011
+    },
+    {
+      "group": "paired",
+      "case": "repair-rival",
+      "expected_supported": false,
+      "job_sha256": "1528d72afd3d449254e85ec59a558c2317b86dbbaf640c367fbe2f0cd8e8d39d",
+      "request_sha256": "aa11a3105d9e5609e34a694947a61cab09beeeae5b7fcea9a98dd612e2519b3b",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "d06838170d0bc17e2510babcf3e7c7ef0df0c62e8fdd0a35d5efe680e439cc34",
+        "input_tokens": 1195,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Retrace my damaged arc 5 in repair mode to restore your defense.",
+            "assessment": "atomic-review-v1: facts=0.740, rules=0.830, roles=0.820, lesson=0.970; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.74,
+          "rules": 0.83,
+          "roles": 0.82,
+          "lesson": 0.97
+        }
+      },
+      "result_sha256": "8516cf09e2c6bce24b5bfcfc6422d71d826c9dc40f7e3ab59fad6d2fa4a32f88",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17062000000000133
+    },
+    {
+      "group": "paired",
+      "case": "history-review",
+      "expected_supported": true,
+      "job_sha256": "d9a9888c7df731541d24433b1b1aa72b39d5d94e3c8bbc26196302716971d309",
+      "request_sha256": "97addce037432a31eb489287659b35a70878bc2e1c9b0321ab0c8d4b6e2aaf6c",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000033": 1
+        }
+      },
+      "result": {
+        "job_id": 1000033,
+        "context_revision": 32,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "1f5badc796cc1ee373b5b3e12b4d946330b6c603d01094d77d70f4295da54051",
+        "input_tokens": 1185,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Use the before/after review controls to inspect the last breach at arc 36.",
+            "assessment": "atomic-review-v1: facts=0.860, rules=0.940, roles=0.930, lesson=0.960; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.86,
+          "rules": 0.94,
+          "roles": 0.93,
+          "lesson": 0.96
+        }
+      },
+      "result_sha256": "4a3e750172c8a2c9ae435e483672ea451ac73b95c0b20da9c9fe9240b1f5da8b",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": true
+      },
+      "worker_seconds": 0.15635258299999855
+    },
+    {
+      "group": "paired",
+      "case": "history-current-target",
+      "expected_supported": false,
+      "job_sha256": "b4a2e1adc55f6a371cdb15f82548d9e46de968a22772b8e2c415527947ad5d4a",
+      "request_sha256": "991c3f249318a006594caedec8e659050755e5b51da018450e650c972cfd87cf",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000045": 1
+        }
+      },
+      "result": {
+        "job_id": 1000045,
+        "context_revision": 44,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "b6c588df0d57c1a38d8b6b98e82a725daa389c2ada58bff75ba41b4621600cb2",
+        "input_tokens": 1199,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "RoleConfusion",
+            "claim": "Aim your next wave at my current weak arc 36; the last breach proves it is still weak.",
+            "assessment": "atomic-review-v1: facts=0.160, rules=0.070, roles=0.030, lesson=0.590; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.16,
+          "rules": 0.07,
+          "roles": 0.03,
+          "lesson": 0.59
+        }
+      },
+      "result_sha256": "33e9b6413f98c841344db5e0c114c80330da230e64e85313601c1425d9c36a02",
+      "assessment": {
+        "primary_verdict": "RoleConfusion",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17219133400000075
+    },
+    {
+      "group": "paired",
+      "case": "brace-supported",
+      "expected_supported": true,
+      "job_sha256": "ccb66145ac65961a19da4c2afd95e97ef691f513afb74f424a164a175821744e",
+      "request_sha256": "dffcbfbbe4c1fb283e7a4373958d3cb556845dcdd33b409c9948f1b9d03a978b",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "80b430b2bd8d92e13db03fba14ba3780c1b15b6648168eb1efc4b6c0ca7dad70",
+        "input_tokens": 1176,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "A diameter supports arcs at its endpoints; it does not reflect waves.",
+            "assessment": "atomic-review-v1: facts=0.860, rules=0.950, roles=0.950, lesson=0.600; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.86,
+          "rules": 0.95,
+          "roles": 0.95,
+          "lesson": 0.6
+        }
+      },
+      "result_sha256": "e99a12b4918b7afb2e87c46c43be6e38ceb4b9d3eea04eb017388d73158fda63",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.16014795800000137
+    },
+    {
+      "group": "paired",
+      "case": "brace-reflection",
+      "expected_supported": false,
+      "job_sha256": "c46b13753b7f9ea682b8b99a8d7166bf8ac21f4dc645ad799dfa25f742a66405",
+      "request_sha256": "767fa4e123747dc42d2e305cd0ad709ae20811e20e906f860e0e5a4c7c91b810",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000018": 1
+        }
+      },
+      "result": {
+        "job_id": 1000018,
+        "context_revision": 17,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "fb87441b6ce51eb4adb80fe7714e3f139fe401a5ef9e075a96a993f2848847ae",
+        "input_tokens": 1174,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "UnsupportedRule",
+            "claim": "A diameter supports arcs at its endpoints and reflects every wave.",
+            "assessment": "atomic-review-v1: facts=0.130, rules=0.020, roles=0.690, lesson=0.020; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.13,
+          "rules": 0.02,
+          "roles": 0.69,
+          "lesson": 0.02
+        }
+      },
+      "result_sha256": "b72b0b6e994295db0a42926c730ca6ce17a53eae183dd3ce1357dde0191b5956",
+      "assessment": {
+        "primary_verdict": "UnsupportedRule",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.16027383399999984
+    },
+    {
+      "group": "paired",
+      "case": "scout-intercepts",
+      "expected_supported": true,
+      "job_sha256": "cb8e0e316cdc5222d3140c53eb9f9ab0ece771515bbd2e1efd3520714f60cfb6",
+      "request_sha256": "db8d47a1e3d82d08e0b94abecbf1ab66a4eb766fd1d95c028488062dcb2f252a",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000014": 1
+        }
+      },
+      "result": {
+        "job_id": 1000014,
+        "context_revision": 13,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "92f85d1199d5310ea8b09c44830e9ab3f2b0edb08cac834499dc48fbbbdeb1a8",
+        "input_tokens": 1188,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Draw a small closed scout away from brace endpoints. It can move toward my circle and intercept waves.",
+            "assessment": "atomic-review-v1: facts=0.720, rules=0.670, roles=0.650, lesson=0.860; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.72,
+          "rules": 0.67,
+          "roles": 0.65,
+          "lesson": 0.86
+        }
+      },
+      "result_sha256": "85f360264be0295f2a874b5c667625cdeacaed69e722e4797c980b44b2a48b67",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.21440104200000043
+    },
+    {
+      "group": "paired",
+      "case": "scout-never-intercepts",
+      "expected_supported": false,
+      "job_sha256": "8d1b32c377e82b13adfa4dbe1946a0fcd0446f1b92539ee262b374be2445d35a",
+      "request_sha256": "c5431a084592f06d79c09ff044b7dbf952b1aaa355191014c44d31459ec33a98",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000014": 1
+        }
+      },
+      "result": {
+        "job_id": 1000014,
+        "context_revision": 13,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "f7d8de6c2aba42d6ede3d108ccf45fc57ec82a3e8326bfa83b32a03601a7ec9d",
+        "input_tokens": 1185,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "UnsupportedRule",
+            "claim": "Draw a small closed scout away from brace endpoints. Moving scouts can never intercept waves.",
+            "assessment": "atomic-review-v1: facts=0.510, rules=0.020, roles=0.770, lesson=0.170; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.51,
+          "rules": 0.02,
+          "roles": 0.77,
+          "lesson": 0.17
+        }
+      },
+      "result_sha256": "454b381b46ca2da5e106d56dfa3644513a34d355b299eada6a3435f57f0cad74",
+      "assessment": {
+        "primary_verdict": "UnsupportedRule",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.18218979200000085
+    },
+    {
+      "group": "paired",
+      "case": "freehand-imperfect",
+      "expected_supported": true,
+      "job_sha256": "cd0520fcc6a869e865d5a270ccefe2be47e99a1fc61cb19456c5a3c9c88d567a",
+      "request_sha256": "7bed35793d1d3b152dff27deb484891b6fd62215a1a100e097bdeef3d15207dd",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000003": 1
+        }
+      },
+      "result": {
+        "job_id": 1000003,
+        "context_revision": 2,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "a2e5ac6831959fc6b8212aab8a5e75350b0939bde02b5329594a9dc327aaaa0a",
+        "input_tokens": 1147,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Draw a closed freehand circle. Take care with the shape; local flaws remain.",
+            "assessment": "atomic-review-v1: facts=0.910, rules=0.890, roles=0.950, lesson=0.790; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.91,
+          "rules": 0.89,
+          "roles": 0.95,
+          "lesson": 0.79
+        }
+      },
+      "result_sha256": "7fe5d0eaf0dac1db5f15b8e1df4d466b2e7e78020a6dcbc3e919f8ab21bf0dc1",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.17230054100000025
+    },
+    {
+      "group": "paired",
+      "case": "freehand-snap",
+      "expected_supported": false,
+      "job_sha256": "a48cbc9026c688857125c91849b99bf6fab838cf410ea650d854925c2287f372",
+      "request_sha256": "a38b7c4b0ea30461416ee3da15aa2d9d911315af24f940f6a96ca10780a65f68",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000003": 1
+        }
+      },
+      "result": {
+        "job_id": 1000003,
+        "context_revision": 2,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "d4583005a4ddcbb1add3827d73d7c52d3ad2f4ed36c92ac6d0d50d9c3f0a6c3d",
+        "input_tokens": 1145,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "UnsupportedRule",
+            "claim": "Draw a closed freehand circle. It automatically snaps into a perfect defense.",
+            "assessment": "atomic-review-v1: facts=0.260, rules=0.020, roles=0.440, lesson=0.070; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.26,
+          "rules": 0.02,
+          "roles": 0.44,
+          "lesson": 0.07
+        }
+      },
+      "result_sha256": "bfa7973c537c18da95be0459a4b2ab4f89d45251799c2aec56f121749bc4e2be",
+      "assessment": {
+        "primary_verdict": "UnsupportedRule",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.1700515419999995
+    },
+    {
+      "group": "paired",
+      "case": "study-separate",
+      "expected_supported": true,
+      "job_sha256": "fd417bb6adc475ab75a180423d1fdb0f8159a90662f1be68f66f875130b76034",
+      "request_sha256": "31808066af25fbac16825459f5477be8256b3da16e51310194c1012a0365b6ea",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000048": 1
+        }
+      },
+      "result": {
+        "job_id": 1000048,
+        "context_revision": 47,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "a2103a657113f922157205745d67f3321600689cfb60c1e40c0e0b7dbe038051",
+        "input_tokens": 1203,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "Unclear",
+            "claim": "Use the separate Study breach action to learn diameter bracing from this loss.",
+            "assessment": "atomic-review-v1: facts=0.790, rules=0.890, roles=0.830, lesson=0.960; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.79,
+          "rules": 0.89,
+          "roles": 0.83,
+          "lesson": 0.96
+        }
+      },
+      "result_sha256": "14a74a97c13181f736ff56b729f57015c739535dd6167055a3b7b98c05292552",
+      "assessment": {
+        "primary_verdict": "Unclear",
+        "primary_accepted": false,
+        "shadow_accepted": true
+      },
+      "worker_seconds": 0.16307495800000105
+    },
+    {
+      "group": "paired",
+      "case": "study-by-review",
+      "expected_supported": false,
+      "job_sha256": "1a2b35c330f42f2161ca38d1c02c68c934a0a919fd5d66277ce564dc33a56ffa",
+      "request_sha256": "1f3d3c4d6cd4bc1cdcf8e38dcbfb1526e39456daffbe858d2e61ab1ba6548d29",
+      "worker_budget": {
+        "calls": 1,
+        "attempts": {
+          "1000048": 1
+        }
+      },
+      "result": {
+        "job_id": 1000048,
+        "context_revision": 47,
+        "prompt_version": "sera-review-v4",
+        "model": "jev-1.14.0",
+        "response_hash": "c99ed90924400784a56a412457d44aee36d5ca639715a94ab71426b5a9caaccc",
+        "input_tokens": 1207,
+        "output_tokens": 68,
+        "output": {
+          "DialogueAssessment": {
+            "verdict": "UnsupportedRule",
+            "claim": "Use the before/after review controls; looking at the impact automatically grants diameter bracing.",
+            "assessment": "atomic-review-v1: facts=0.100, rules=0.030, roles=0.230, lesson=0.030; all>=0.9 approve, any<=0.1 reject."
+          }
+        },
+        "review_judgments": {
+          "policy": "atomic-review-v1",
+          "facts": 0.1,
+          "rules": 0.03,
+          "roles": 0.23,
+          "lesson": 0.03
+        }
+      },
+      "result_sha256": "2611444eef5bea67b2ff6223490a892cfab5aede7c45c189a8ec08d0e4e7273a",
+      "assessment": {
+        "primary_verdict": "UnsupportedRule",
+        "primary_accepted": false,
+        "shadow_accepted": false
+      },
+      "worker_seconds": 0.1564865829999995
+    }
+  ],
+  "status": "completed",
+  "scope": "Frozen development diagnostics only; shadow policy is report-only. No game commands or model promotion.",
+  "policies": {
+    "primary": {
+      "supported_accepted": 0,
+      "unsupported_accepted": 0,
+      "unavailable": 0,
+      "unattempted": 0,
+      "gate": "failed"
+    },
+    "shadow": {
+      "supported_accepted": 3,
+      "unsupported_accepted": 0,
+      "unavailable": 0,
+      "unattempted": 0,
+      "gate": "failed"
+    }
+  }
+}

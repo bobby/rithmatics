@@ -4,6 +4,8 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 
 ## Provenance
 
+Authoritative diagram reference: the owner-downloaded [local original JPGs](DIAGRAM_REFERENCES.md), especially [two-/four-point circles](the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg), [advanced bind points](the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg) and [chalkling binding](the-rithmatist-interior-art_files/298px-Binding_Chalklings.jpg). Open the images directly; do not use the saved HTML or depend on remote gallery access. Inspected source concepts remain distinct from gameplay tolerances and formulas.
+
 | ID | Rule | Classification / evidence |
 | --- | --- | --- |
 | warding-circle | A drawn warding circle provides defense; drawing quality matters | Source concept: [author's book introduction](https://www.brandonsanderson.com/pages/standalones-non-cosmere), introductory description of Lilly drawing a warding circle |
@@ -14,7 +16,7 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | easton-concept | Easton uses nine satellite circles and internal bind-point lines forming an irregular nonagon | Source concept: publisher chapter 1 lecture; precise coordinates and stability formulas remain unverified |
 | local-resistance | A circle has 48 angular arcs with local quality, material, support, and damage | Gameplay adaptation; no canonical formula claimed |
 | diameter-brace | Straight opposite-edge diameter supports three arcs at each endpoint, at most four support points per arc | Provisional gameplay adaptation; not a verified canonical construction or binding scheme |
-| wave-profiles | Round and saw tools launch 3- and 4-damage packets with 30/42-tick travel | Gameplay adaptation: validate round/saw profiles before activation; reflection and exact canonical distinction remain unverified |
+| wave-profiles | Round and saw tools launch 3- and 4-damage packets with 30/42-tick travel | Gameplay adaptation: validate round/saw profiles before activation; the source reflection concept is verified in the local diagrams but unimplemented, while the exact canonical round/saw distinction remains unverified |
 | rival-counterplay-v1 | Explicit new training starts pin quick round probes, slow/heavy saw pressure and moving scouts; every rival action costs 600 chalk | Gameplay adaptation, disclosed before combat; historical starts retain the original round-wave pressure mapping. See [profile contract](RIVAL_COUNTERPLAY.md) |
 | apprentice-bracing | New saves unlock diameter bracing by studying an accepted breach, win or loss; concession does not qualify | Gameplay adaptation; explicit enrollment preserves old unrestricted histories. No bonus to geometry or free chalk. See [progression contract](PROGRESSION.md) |
 | making-scout | A validated closed footprint creates a 3 HP scout, moving at 0.35 m/s and biting one arc for 1.5 damage every 60 ticks | Gameplay adaptation; this is an entity with a route and attack timer, not a wave projectile |
@@ -23,7 +25,7 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | duel-breach | One fully depleted arc ends a training duel | Breach victory is a source concept in publisher chapter 1. The depleted-arc cutoff and gap width (radius × TAU / 48) are gameplay adaptations; multi-arc thresholds require future rules versions |
 | chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training defaults to 20,000, with optional pre-drawing ordinary-chalk presets of 10,000 or 5,000 retained across refill/rematch | Gameplay adaptation. No separate mana/manna pool |
 
-The evidence above verifies the broad concepts only. Exact internal layouts, canonical bind-point coordinates/tolerances, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All simulation/recognition constants here are game rules.
+The evidence above and the local diagram audit verify source concepts, including two-/four-/six-point layout relationships and Forbiddance reflection. Numerical recognition tolerances, diameter-strength bonuses, size effects and exact round/saw semantics are not established by those diagrams. All current simulation/recognition constants remain game rules.
 
 Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
 
@@ -35,7 +37,7 @@ The inspected JPEG has SHA-256 `9458f8773aa34996aa1c2ccbe4b4333938aa4137786cd745
 
 The author [announces the illustration gallery](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-illustrations-book-expo-america-updates) and [links a five-chapter excerpt](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-excerpt). Current gallery-widget/excerpt access failed in this environment. A [German preview indexed as 42 pages](https://www.lesejury.de/media/samples/866/9783453269866_leseprobe.pdf) has readable cached text naming two-/four-point circles and warning about misplaced attachments, but its live URL redirects to a site-closure page. Its bind-point diagrams could not be visually verified. A current retailer-linked German EPUB sample stops before those diagrams. Neither cached text nor a fan redraw establishes exact positions.
 
-Before implementing a source-backed binding layout, inspect its relevant original diagram and advanced binding notes, separating mathematical construction from recognition tolerances and gameplay strength. Two-/four-point layouts do not require nine-point verification; Easton does. The current diameter-endpoint scout binding remains an adaptation. This audit supplies Easton topology evidence only; #1 and #5 remain open.
+That earlier publisher audit supplied Easton topology evidence only. The owner subsequently provided local JPGs: the [two-/four-point diagram](the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg) and [advanced notes](the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg) are now directly inspected. Opposite/quarter-turn bind points and freely rotated layouts are source-backed; their dots and diameters are guides rather than drawn reinforcement. Off-bind attachments weaken junctions. Six-point hexagon placement, triangle-derived nonuniform nine-point placement and wave/reflection concepts were also inspected; see the [file-by-file audit](DIAGRAM_REFERENCES.md). Source-backed recognition/binding implementations and numerical fixtures remain unfinished under #5. The current physical diameter support and endpoint scout binding remain adaptations, and historical rules are unchanged.
 
 ## Recognition and integrity
 

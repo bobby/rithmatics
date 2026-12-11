@@ -4,6 +4,8 @@
 
 Read DESIGN.md for authoritative game and technical decisions, then README.md for current setup/status. User instructions take precedence. Keep both documents accurate when implementation changes the project state. Mark proposals and unverified platform/canon claims explicitly.
 
+For source diagrams, use docs/DIAGRAM_REFERENCES.md and the owner-downloaded JPGs in docs/the-rithmatist-interior-art_files/. Open the JPGs directly; do not read the saved HTML archive or depend on remote gallery access.
+
 The obsolete prototype has been removed from the working tree and remains in Git history. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it unless requested. Preserve unrelated user changes.
 
 ## Settled scope
