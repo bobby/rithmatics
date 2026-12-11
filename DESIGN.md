@@ -81,6 +81,8 @@ Filtering removes sensor noise without turning an irregular circle into a perfec
 
 The laboratory presents its existing controls on a world-space sidebar when XR is enabled. Fingertip contact maps to the same Godot controls; menu capture cancels unfinished chalk before dispatching actions. Tracking interruption cancels presses and requires a lift before retouch. An isolated desktop preview exercises this path without a runtime. Panel dimensions, placement and thresholds are provisional until device reach, readability and comfort are tested. See [spatial controls](docs/SPATIAL_CONTROLS.md).
 
+Local laboratory interruption policy: application focus loss and unavailable XR input cancel contact and authoritatively pause an active duel. Return/reacquisition never resumes automatically; Start/Resume requires available input. Runtime session loss/recenter invalidates input but does not change authoritative surface geometry. This single-player policy does not grant multiplayer clients pause authority. See [tracking recovery](docs/TRACKING_RECOVERY.md).
+
 ### Coordinates and surfaces
 
 Use meters and seconds. Define a versioned right-handed core coordinate convention: +Y up, -Z forward, +X right. A combat surface has an origin, orthonormal tangent basis `(u, v)`, normal, stable ID, boundary, and revision. Its two-dimensional coordinates express chalk geometry independently of the rendered room.
@@ -337,6 +339,6 @@ Shared-core validation now includes a locked, offline native/Node-WASM replay pr
 
 Opt-in dialogue v10/review-v4 makes Sera-to-human speech ownership explicit in core-owned provider context. This is an unverified prompt experiment; authored paired diagnostics supplement the original regression corpus and do not establish held-out quality. Native defaults stay pinned. See [reviewed dialogue](docs/REVIEWED_DIALOGUE.md#explicit-speech-perspective-experiment).
 
-Android packaging now has separate ordinary-window and generic OpenXR experimental presets, a pinned-template exporter and ARM64/16KiB package checks. This does not establish Quest/Aura runtime support; Android XR still needs the specified vendor/Gradle/min-SDK integration, spatial UI and device evidence. The separate desktop model-worker transport is not implemented on Android. See [export scope and blockers](docs/ANDROID_EXPORT.md).
+Android packaging now has separate ordinary-window and generic OpenXR experimental presets, a pinned-template exporter and ARM64/16KiB package checks. This does not establish Quest/Aura runtime support; Android XR still needs the specified vendor/Gradle/min-SDK integration and physical spatial-UI/device evidence. The separate desktop model-worker transport is not implemented on Android. See [export scope and blockers](docs/ANDROID_EXPORT.md).
 
 The sera-v5 tactical observation exposes counts and a weak arc, not full visible positions. A paired held-scout diagnostic shows identical model inputs with different interception outcomes. Position-dependent planning needs a new versioned spatial observation, rather than scoring this ambiguity as a model error. A five-request tactical benchmark is prepared offline; additional paid evaluation remains unapproved. See [tactical evaluation scope](docs/JEV_TACTICAL_EVALUATION.md).

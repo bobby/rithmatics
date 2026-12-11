@@ -28,6 +28,9 @@ var loadout_picker: OptionButton
 var tool_picker: OptionButton
 var xr_origin: XROrigin3D
 var xr_active := false
+var xr_interface: OpenXRInterface
+var xr_input_available := false
+var application_focused := true
 var frame_id := 1
 var persistence_ok := true
 var board_height := 0.0
@@ -368,7 +371,7 @@ func _update_help() -> void:
 	if spatial_preview_requested:
 		controls = "SPATIAL PREVIEW · mouse picks sidebar; draw on slate.\nIsolated training; no player save or model worker."
 	if xr_active:
-		controls = "XR: right index touches slate to draw; touch the sidebar for controls.\nLift and retouch the menu after tracking loss.\nManual table at 0.75 m; automatic planes/anchors pending."
+		controls = "XR: right index touches slate to draw; touch the sidebar for controls.\nTracking/focus loss pauses training; recover, then Resume.\nManual table at 0.75 m; automatic planes/anchors pending."
 	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
@@ -500,14 +503,48 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 	_clear(preview)
 	return accepted
 
+func _interrupt_play(reason: String) -> void:
+	preview_mouse_down = false
+	frame_id += 1
+	tick_accumulator = 0
+	if spatial_menu != null:
+		spatial_menu.cancel()
+	if not _finish_stroke(true, true):
+		return
+	# Pause the live authority, even while the display shows a historical breach.
+	var live: Dictionary = JSON.parse_string(game.snapshot_json())
+	if persistence_ok and live.phase == "Dueling" and not live.paused:
+		var error := game.action("pause")
+		_refresh()
+		if not error.is_empty():
+			persistence_ok = false
+			message.text = "Cannot persist interruption pause; reopen before playing: " + error
+			return
+	message.text = reason + " Recover input, then choose Resume."
+
+func _observe_xr_input(available: bool) -> void:
+	var was_available := xr_input_available
+	xr_input_available = available
+	if not available and (was_available or (state.get("phase") == "Dueling" and not state.get("paused", false))):
+		_interrupt_play("XR input unavailable; training paused.")
+
+func _xr_session_interrupted() -> void:
+	_observe_xr_input(false)
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
-		preview_mouse_down = false
-		if spatial_menu != null:
-			spatial_menu.cancel()
-		_finish_stroke(true)
+	if not is_instance_valid(message) or pose_replay_requested:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and application_focused:
+		application_focused = false
+		xr_input_available = false
+		_interrupt_play("Application lost focus; training paused.")
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		application_focused = true
 
 func _action(action: String) -> void:
+	if action in ["begin", "resume"] and (not application_focused or (xr_active and not xr_input_available)):
+		message.text = "Restore application focus and tracked XR input before starting or resuming."
+		return
 	_finish_stroke(action in ["pause", "concede"])
 	if action in ["review_before", "review_after"]:
 		breach_review = JSON.parse_string(game.breach_review_json())
@@ -534,7 +571,8 @@ func _process(delta: float) -> void:
 		if pose_replay != null:
 			pose_replay.advance(self, delta, pose_replay_fast)
 		return
-	if state.is_empty() or not persistence_ok:
+	if state.is_empty() or not persistence_ok or not application_focused:
+		tick_accumulator = 0
 		return
 	if xr_active:
 		_update_hand()
@@ -575,15 +613,22 @@ func _prepare_xr_transition() -> bool:
 		spatial_menu.cancel()
 	return true
 
+func _connect_xr_lifecycle(interface: OpenXRInterface) -> void:
+	for signal_name in ["session_visible", "session_synchronized", "session_stopping", "session_loss_pending", "instance_exiting", "pose_recentered"]:
+		if not interface.is_connected(signal_name, _xr_session_interrupted):
+			interface.connect(signal_name, _xr_session_interrupted)
+
 func _enable_xr() -> void:
 	if pose_replay_requested or xr_active:
 		return
 	if not _prepare_xr_transition():
 		return
-	var interface := XRServer.find_interface("OpenXR")
+	var interface := XRServer.find_interface("OpenXR") as OpenXRInterface
 	if interface == null or (not interface.is_initialized() and not interface.initialize()):
 		message.text = "No OpenXR runtime available. Desktop drawing remains available."
 		return
+	xr_interface = interface
+	_connect_xr_lifecycle(interface)
 	xr_origin = XROrigin3D.new()
 	add_child(xr_origin)
 	var xr_camera := XRCamera3D.new()
@@ -653,7 +698,11 @@ func _update_hand() -> void:
 		if tracked:
 			var joint := hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
 			position = xr_origin.global_transform * joint.origin
-	_consume_tracked_hand(position, Time.get_ticks_usec(), frame_id, tracked)
+	var session_ready := xr_interface != null and xr_interface.get_session_state() == OpenXRInterface.SESSION_STATE_FOCUSED
+	var tracking_ready := xr_interface != null and xr_interface.get_tracking_status() in [XRInterface.XR_NORMAL_TRACKING, XRInterface.XR_UNKNOWN_TRACKING]
+	var available := application_focused and session_ready and tracking_ready and tracked and position.is_finite()
+	_observe_xr_input(available)
+	_consume_tracked_hand(position, Time.get_ticks_usec(), frame_id, available)
 
 func _consume_hand_update(update: Dictionary) -> bool:
 	if update.get("lifted", false):
@@ -793,12 +842,81 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_tracking_pause()
 	await _smoke_spatial_menu()
 	_smoke_simple_boundary()
 	_smoke_loadout()
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_tracking_pause() -> void:
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	_refresh()
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	_action("begin")
+	assert(state.phase == "Dueling" and not state.paused)
+	# A paid partial contact is cancelled without activation/refund before pause.
+	tool = 4
+	_begin_contact()
+	for point in _wave_fixture(true):
+		_append_point(point)
+	assert(_flush_stroke(false))
+	var chalk: int = state.player.chalk
+	var projectile: int = state.next_projectile_id
+	var tick: int = state.tick
+	var original_frame := frame_id
+	xr_active = true
+	xr_input_available = true
+	_observe_xr_input(false)
+	assert(state.paused and state.pending_stroke == null and state.player.chalk == chalk)
+	assert(state.next_projectile_id == projectile and frame_id == original_frame + 1)
+	var paused_snapshot := game.snapshot_json()
+	_observe_xr_input(false)
+	assert(game.snapshot_json() == paused_snapshot) # No repeated pause receipts.
+	_action("resume")
+	assert(state.paused)
+	_observe_xr_input(true)
+	assert(state.paused) # Recovery never resumes automatically.
+	_action("resume")
+	assert(not state.paused)
+	# Exercise actual signal wiring without initializing a native session.
+	var synthetic_interface := OpenXRInterface.new()
+	_connect_xr_lifecycle(synthetic_interface)
+	_connect_xr_lifecycle(synthetic_interface)
+	for signal_name in ["session_visible", "session_synchronized", "session_stopping", "session_loss_pending", "instance_exiting", "pose_recentered"]:
+		assert(synthetic_interface.get_signal_connection_list(signal_name).size() == 1)
+		synthetic_interface.emit_signal(signal_name)
+		assert(state.paused and not xr_input_available)
+		_observe_xr_input(true)
+		_action("resume")
+		assert(not state.paused)
+	synthetic_interface.emit_signal("session_visible")
+	assert(state.paused and not xr_input_available)
+	xr_active = false
+	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_process(1.0)
+	assert(state.tick == tick and state.paused)
+	_action("resume")
+	assert(state.paused)
+	_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_process(1.0)
+	assert(state.tick == tick and state.paused)
+	_action("resume")
+	assert(not state.paused)
+	_action("concede")
+	assert(state.phase == "Lost") # Recovery remains possible without chalk/input.
+	game.queue_free()
+	game = laboratory
+	tool = 0
+	_refresh()
+	print("RITHMATICS_TRACKING_PAUSE_OK")
 
 func _find_menu_button(text: String, node: Node = ui_panel) -> Button:
 	if node is Button and node.text == text:
@@ -894,6 +1012,7 @@ func _smoke_spatial_menu() -> void:
 	assert(state.paused)
 	_spatial_test_sample(pixel, 0.01, clock + 70000, true, 2)
 	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	assert(state.paused)
 	# Stale, out-of-order, nonfinite and jumping tracked contacts never release-click.
 	clock += 80000
@@ -956,6 +1075,7 @@ func _smoke_spatial_menu() -> void:
 	assert(_route_menu_mouse(pointer))
 	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	assert(not preview_mouse_down and not spatial_menu.pressed)
+	_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	var motion := InputEventMouseMotion.new()
 	motion.position = camera.unproject_position(spatial_menu.pixel_to_world(Vector2(-100, -100)))
 	_route_menu_mouse(motion)
