@@ -1,0 +1,37 @@
+{
+  "source_commit": "0d6a645d1a71c68d083ea663cfc088ba38c11885",
+  "source_dirty": false,
+  "input_fixture": "fixtures/ai/pre-scheduling-v3-history.json",
+  "input_sha256": "3488cd17a678bc699350b5eeb187a8ed3a138bb4248b8e41f0f37ebb4a5cd569",
+  "read_only_stream_identity_stable": true,
+  "archive_preserves_original_bytes": true,
+  "manifest_bytes": 17183,
+  "referenced_archive_bytes": 51696,
+  "model_calls": 0,
+  "audit": {
+    "batches": 20,
+    "before_recovery": {
+      "replayed_batches": 20,
+      "restored_checkpoint": null,
+      "source_format": 2
+    },
+    "checkpoint": {
+      "batch_count": 20,
+      "event_sequence": 43,
+      "logical_tick": 180
+    },
+    "event_sequence": 43,
+    "full_replay_matches": true,
+    "logical_tick": 180,
+    "recovery": {
+      "replayed_batches": 0,
+      "restored_checkpoint": {
+        "batch_count": 20,
+        "event_sequence": 43,
+        "logical_tick": 180
+      },
+      "source_format": 3
+    },
+    "stream_id": "269025d8baefaf2db94f6232acf12b82ee73a9178eef263cd2ab06da3a4fb3c2"
+  }
+}
