@@ -36,7 +36,9 @@ Close the game before rebuilding its extension. If `godot` is not on your shell'
 | Control | Action |
 | --- | --- |
 | **1–8** or tool dropdown | Circle, Brace, Repair, Round wave, Saw wave, Chalkling, Erase, Binding tether |
+| **2 · Brace** | Once unlocked in the training profile, draw a straight diameter through the center between opposite circle edges. |
 | **6 · Chalkling** | Draw a small closed diamond near your circle. In the training profile, a brace endpoint binds it as a guard. |
+| **7 · Erase** | During preparation, draw a short stroke to erase the whole defense; spent chalk is not refunded. |
 | **8 · Binding tether** | In a binding profile, connect a circle point to a scout's outline. First valid tether fixes rotation; blue guides add no chalk/support. |
 | **A / H** or sidebar buttons | Release scouts to attack / hold position; Hold also releases bindings. |
 | **Esc** | Cancel unfinished drawing; already deposited chalk stays spent. |
