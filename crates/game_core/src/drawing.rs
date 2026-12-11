@@ -68,6 +68,7 @@ pub enum DrawingUpdate {
 pub struct FingerDrawing {
     last_sample: Option<(u64, u64)>,
     last_point: Option<Vec2>,
+    last_surface: Option<(u64, u64)>,
 }
 
 impl FingerDrawing {
@@ -86,10 +87,18 @@ impl FingerDrawing {
             }
             if frame != sample.frame_id || sample.time_us - time > 150_000 {
                 self.last_sample = Some((sample.time_us, sample.frame_id));
+                self.last_surface = Some((surface.id, surface.revision));
                 return self.lift();
             }
         }
         self.last_sample = Some((sample.time_us, sample.frame_id));
+        if self
+            .last_surface
+            .replace((surface.id, surface.revision))
+            .is_some_and(|previous| previous != (surface.id, surface.revision))
+        {
+            return self.lift();
+        }
         let Some((point, distance)) = surface.project(sample.position) else {
             return self.lift();
         };

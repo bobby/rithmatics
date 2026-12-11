@@ -485,7 +485,6 @@ impl State {
             Event::ScoutOrdered { id, mode } => {
                 if let Some(scout) = self.chalklings.iter_mut().find(|c| c.id == *id) {
                     scout.mode = mode.clone();
-                    scout.next_attack_tick = self.tick;
                 }
             }
             Event::ScoutWounded { id, damage } => {
@@ -737,14 +736,7 @@ impl Transaction {
                     self.message("No circle to repair.");
                     return Ok(());
                 };
-                let mut arcs = std::collections::BTreeMap::<usize, f32>::new();
-                for pair in accepted.windows(2) {
-                    let midpoint = (pair[0] + pair[1]) * 0.5;
-                    if (midpoint.distance(defense.center) - defense.radius).abs() < 0.045 {
-                        *arcs.entry(defense.arc_at(midpoint)).or_default() +=
-                            pair[0].distance(pair[1]);
-                    }
-                }
+                let arcs = defense.repair_lengths(&accepted);
                 let circumference_per_arc =
                     std::f32::consts::TAU * defense.radius / ARC_COUNT as f32;
                 for (arc, length) in arcs {

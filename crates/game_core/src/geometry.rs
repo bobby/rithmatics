@@ -197,6 +197,71 @@ impl Defense {
         }
     }
 
+    /// Split each deposited segment at the repair annulus and arc boundaries.
+    /// Only in-band length contributes, independently of input sample density.
+    pub fn repair_lengths(&self, points: &[Vec2]) -> Vec<(usize, f32)> {
+        if !valid_points(points) {
+            return Vec::new();
+        }
+        let band = 0.045_f64;
+        let radius = self.radius as f64;
+        let boundaries: Vec<_> = (0..ARC_COUNT)
+            .map(|i| {
+                let angle = i as f64 * std::f64::consts::TAU / ARC_COUNT as f64;
+                glam::DVec2::new(angle.cos(), angle.sin())
+            })
+            .collect();
+        let mut lengths = std::collections::BTreeMap::<usize, f64>::new();
+        for pair in points.windows(2) {
+            let from = (pair[0] - self.center).as_dvec2();
+            let delta = (pair[1] - pair[0]).as_dvec2();
+            let squared = delta.length_squared();
+            if squared <= 1e-16 {
+                continue;
+            }
+            let mut cuts = vec![0.0_f64, 1.0];
+            let linear = 2.0 * from.dot(delta);
+            for edge_radius in [(radius - band).max(0.0), radius + band] {
+                let constant = from.length_squared() - edge_radius * edge_radius;
+                let discriminant = linear * linear - 4.0 * squared * constant;
+                if discriminant >= 0.0 {
+                    for cut in [
+                        (-linear - discriminant.sqrt()) / (2.0 * squared),
+                        (-linear + discriminant.sqrt()) / (2.0 * squared),
+                    ] {
+                        if cut > 0.0 && cut < 1.0 {
+                            cuts.push(cut);
+                        }
+                    }
+                }
+            }
+            for boundary in &boundaries {
+                let denominator = delta.perp_dot(*boundary);
+                if denominator.abs() <= 1e-12 {
+                    continue;
+                }
+                let cut = -from.perp_dot(*boundary) / denominator;
+                if cut > 0.0 && cut < 1.0 && (from + delta * cut).dot(*boundary) >= 0.0 {
+                    cuts.push(cut);
+                }
+            }
+            cuts.sort_by(f64::total_cmp);
+            cuts.dedup_by(|a, b| (*a - *b).abs() < 1e-10);
+            for interval in cuts.windows(2) {
+                let relative = from + delta * ((interval[0] + interval[1]) * 0.5);
+                if (relative.length() - radius).abs() <= band {
+                    let arc = angle_index(relative.as_vec2());
+                    *lengths.entry(arc).or_default() +=
+                        squared.sqrt() * (interval[1] - interval[0]);
+                }
+            }
+        }
+        lengths
+            .into_iter()
+            .map(|(arc, length)| (arc, length as f32))
+            .collect()
+    }
+
     /// Demo adaptation: a straight diameter braces its two endpoints. Not a canon binding rule.
     pub fn brace(&mut self, points: &[Vec2]) -> bool {
         if points.len() < 2 || !valid_points(points) {
