@@ -34,17 +34,20 @@ class Tests(unittest.TestCase):
     def test_preflight_builds_all_three_examples_locked_offline_before_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            binaries = root / 'target/debug/examples'
+            binaries = root / 'target/test-host/debug/examples'
             binaries.mkdir(parents=True)
             for name in ['tactic_choice_eval', 'request_fixture', 'validate_choice']:
                 (binaries / name).write_bytes(name.encode())
-            with patch.object(subject, 'ROOT', root), patch.object(subject, 'run') as build:
+            with patch.object(subject, 'ROOT', root), patch.object(subject, 'run', side_effect=lambda *args: 'host: test-host\n' if args[0] == 'rustc' else '') as build:
                 evidence = subject.prepare_tools()
                 command = build.call_args.args
                 self.assertEqual(command[:4], ('cargo', 'build', '--offline', '--locked'))
                 for name in evidence:
                     self.assertIn(name, command)
-                    self.assertEqual(len(evidence[name]), 64)
+                    self.assertEqual(len(evidence[name]['sha256']), 64)
+                    self.assertEqual(Path(evidence[name]['path']).parent, binaries)
+                self.assertIn(str(root / 'target'), command)
+                self.assertIn('test-host', command)
             with patch.object(subject, 'ROOT', root), patch.object(subject, 'run', side_effect=RuntimeError('build failed')):
                 with self.assertRaises(RuntimeError):
                     subject.prepare_tools()

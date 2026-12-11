@@ -28,8 +28,11 @@ def local_opener():
 
 
 def prepare_tools():
-    run('cargo', 'build', '--offline', '--locked', '-p', 'state_local', '--example', 'tactic_choice_eval', '-p', 'ai_worker', '--example', 'request_fixture', '--example', 'validate_choice')
-    return {name: hashlib.sha256((ROOT / 'target/debug/examples' / name).read_bytes()).hexdigest()
+    host = next(line.split(': ', 1)[1] for line in run('rustc', '-vV').splitlines() if line.startswith('host: '))
+    run('cargo', 'build', '--offline', '--locked', '--target-dir', str(ROOT / 'target'), '--target', host,
+        '-p', 'state_local', '--example', 'tactic_choice_eval', '-p', 'ai_worker', '--example', 'request_fixture', '--example', 'validate_choice')
+    directory = ROOT / 'target' / host / 'debug/examples'
+    return {name: {'path': str(directory / name), 'sha256': hashlib.sha256((directory / name).read_bytes()).hexdigest()}
             for name in ['tactic_choice_eval', 'request_fixture', 'validate_choice']}
 
 
@@ -72,7 +75,7 @@ def main():
     report = {
         'source_commit': run('git', 'rev-parse', 'HEAD').strip(),
         'source_dirty': bool(run('git', 'status', '--porcelain').strip()),
-        'model_sha256': digest.hexdigest(), 'server_model': MODEL, 'executables_sha256': tools,
+        'model_sha256': digest.hexdigest(), 'server_model': MODEL, 'executables': tools,
         'context_tokens_reported': properties['default_generation_settings']['n_ctx'],
         'requests_reserved': 0, 'max_generation_requests': 8, 'rows': [],
         'scope': 'proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;alternating v5/v11 per case;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof',
@@ -80,9 +83,9 @@ def main():
     def save():
         (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     save()
-    driver = str(ROOT / 'target/debug/examples/tactic_choice_eval')
-    builder = str(ROOT / 'target/debug/examples/request_fixture')
-    validator = str(ROOT / 'target/debug/examples/validate_choice')
+    driver = tools['tactic_choice_eval']['path']
+    builder = tools['request_fixture']['path']
+    validator = tools['validate_choice']['path']
     for version, command in [('v5', 'prepare'), ('v11', 'prepare-spatial')]:
         run(driver, command, str(output / version))
     for case in CASES:

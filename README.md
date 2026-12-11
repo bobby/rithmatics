@@ -161,3 +161,5 @@ An opt-in explicit speaker/addressee dialogue experiment and authored paired dia
 A separate [Jev tactical-choice benchmark](docs/JEV_TACTICAL_EVALUATION.md) prepares four accepted synthetic states and a parallel request without credentials or calls. It exposes a scout-position observation gap; no new hosted tactical quality or latency is claimed.
 
 Opt-in [spatial tactical context](docs/SPATIAL_TACTICS.md) adds visible slate geometry, scout positions and legal action paths through sera-v11. Offline `prepare-spatial` fixtures distinguish the previously aliased scout placements. Native scheduling stays v5; no new hosted inference or tactical-quality improvement is claimed.
+
+The [local spatial-tactics experiment](docs/LOCAL_SPATIAL_TACTICS.md) retained two bounded Bonsai attempts: three v5 choices accepted/replayed, no validated v11 response, and timeout/queue-monitor failures. This does not justify promotion to realtime tactics or a positional-quality claim.
