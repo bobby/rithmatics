@@ -5,6 +5,7 @@ const SpatialMenu = preload("res://scripts/spatial_menu.gd")
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
 var offhand_pinch := false
+var offhand_available := false
 var engagement_picker: OptionButton
 var engagement_hint: Label
 var spatial_menu: SpatialMenu
@@ -656,6 +657,7 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 	return accepted
 
 func _interrupt_play(reason: String) -> void:
+	offhand_available = false
 	pinch_gate.reset()
 	preview_mouse_down = false
 	frame_id += 1
@@ -965,6 +967,7 @@ func _set_engagement(index: int) -> void:
 	_interrupt_play("XR chalk engagement changed.")
 	if persistence_ok:
 		offhand_pinch = index == 1
+		offhand_available = not offhand_pinch
 	_refresh()
 
 func _offhand_state(time_us: int) -> Dictionary:
@@ -985,6 +988,7 @@ func _consume_xr_hand(position: Vector3, time_us: int, right_available: bool) ->
 	if not right_available:
 		pinch_gate.reset()
 	var gate := _offhand_state(time_us) if right_available else {"available": not offhand_pinch, "engaged": not offhand_pinch}
+	offhand_available = gate.available
 	var available: bool = right_available and gate.available
 	_observe_xr_input(available)
 	if not persistence_ok:
@@ -993,13 +997,13 @@ func _consume_xr_hand(position: Vector3, time_us: int, right_available: bool) ->
 		_place_slate_from(xr_camera.global_transform)
 	# Right-hand menu contact remains usable if the experimental offhand gate is unavailable.
 	var accepted := _consume_tracked_hand(position, time_us, frame_id, right_available, true, gate.available, gate.engaged)
-	_update_engagement_hint(gate.available)
+	_update_engagement_hint()
 	return accepted
 
-func _update_engagement_hint(available: bool = true) -> void:
+func _update_engagement_hint() -> void:
 	engagement_hint.visible = offhand_pinch
-	if not available:
-		engagement_hint.text = "Left hand unavailable. Restore tracking or choose near-surface mode."
+	if not offhand_available:
+		engagement_hint.text = "Hand input unavailable. Restore tracking or choose near-surface mode."
 	elif not pinch_gate.armed:
 		engagement_hint.text = "Open left thumb and index to arm chalk; then pinch to draw."
 	elif pinch_gate.held:
@@ -1227,6 +1231,9 @@ func _smoke_engagement() -> void:
 			left.has_tracking_data = false
 			assert(_consume_xr_hand(first, clock + 10000, true))
 			assert(state.paused and state.pending_stroke == null and state.player.chalk == spent)
+			assert(engagement_hint.text.contains("unavailable"))
+			_refresh()
+			assert(engagement_hint.text.contains("unavailable"))
 			left.has_tracking_data = true
 			assert(_consume_xr_hand(first, clock + 20000, true))
 			assert(not drawing) # Reacquisition while still pinched needs open then close.
