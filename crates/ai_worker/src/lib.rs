@@ -41,6 +41,7 @@ impl HttpProvider {
                 .timeout(Duration::from_secs(8))
                 .connect_timeout(Duration::from_secs(3))
                 .redirect(Policy::none())
+                // Spool reservations count physical attempts; protocol retries need a new reservation.
                 .retry(reqwest::retry::never())
                 .build()
                 .map_err(|_| WorkerError::Transport)?,

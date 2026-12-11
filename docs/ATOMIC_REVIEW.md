@@ -79,6 +79,28 @@ python3 tools/prepare_atomic_perspective.py --output /tmp/jev-perspective-prepar
 
 This offline-only helper has no live mode, credential loading or provider invocation. It builds the existing Rust fixture tools with explicit host target/target directory and locked offline dependencies, records executable/source hashes and writes isolated per-case job files plus exact HTTP request bodies. It refuses an existing output directory. Job IDs can repeat across cases; never combine these separate spools. The committed manifest retains parsed jobs/bodies and hashes of exact compact Rust-produced bytes.
 
-The proposed live budget is **at most25 additional physical requests /100 Noul judgments**, one attempt per case with **no retries**, separately authorized from the exhausted18-request allowance and the pending tactical probe. The manifest records zero reservations/calls; its proposed limit is a plan, not an implemented live runner or permission to execute. Before live work, enforce that total cap durably and validate the prepared hashes. Preserve unavailable results, returned model versions, full-precision probabilities, token usage, request hashes and timing scope. Do not modify native defaults or interpret the shadow policy as core-approved results.
+The proposed live budget is **at most25 additional physical requests /100 Noul judgments**, one attempt per case with **no retries**, separately authorized from the exhausted18-request allowance and the pending tactical probe. The manifest records zero reservations/calls and is not permission to execute. The bounded execution helper below now enforces this proposed cap, but approval remains pending. Do not modify native defaults or interpret the shadow policy as core-approved results.
 
 Preparation follows the current [state guidance](https://docs.typesafe.ai/concepts/state), [Noul guidance](https://docs.typesafe.ai/primitives/noul) and [source-verification example](https://docs.typesafe.ai/cookbooks/verify_llm_outputs): keep source context separate from judgments, use explicit identities and evaluate domain thresholds. Their published results/threshold examples are not evidence for this game's quality.
+
+## Bounded execution preflight
+
+`tools/evaluate_atomic_perspective.py` defaults to **offline preflight**, even when credentials are present. It pins the committed manifest hash, verifies every original input and all25 prepared job/request byte hashes, rebuilds the installed-host fixture tools and checks that current Rust request generation still matches every frozen body. Labels stay outside provider requests. No provider is constructed by preflight.
+
+```sh
+python3 tools/prepare_atomic_perspective.py --output /tmp/jev-perspective-inputs
+python3 tools/evaluate_atomic_perspective.py --prepared /tmp/jev-perspective-inputs --output /tmp/jev-perspective-preflight.json
+# Only after separate approval for the additional25-request allowance:
+# export worker credentials in the terminal using the existing setup; never paste keys into issues/logs.
+python3 tools/evaluate_atomic_perspective.py --prepared /tmp/jev-perspective-inputs --output /tmp/jev-perspective-live.json --live
+```
+
+Reports must be fresh files with existing parent directories. Live execution requires `TYPESAFE_API_KEY`; optional `TYPESAFE_ENDPOINT` follows existing worker configuration. No env file is loaded automatically. Other provider configuration is removed from the worker environment. The model is fixed to `jev-1.14.0`; a different returned model stops the run rather than silently changing the experiment.
+
+The live allowance is claimed once at the fixed ignored `build/evaluations/jev-perspective-v4-v1/` directory. Atomic directory creation excludes concurrent/repeated invocations, including invocations with different output paths. Each case's job, worker hash and reservation are synced before launching the dedicated one-call/one-attempt worker. HTTP redirects and automatic protocol retries are disabled; another application attempt must obtain a new reservation. Existing game-worker application retry limits remain unchanged. Historical18-request evidence retains its original reservation semantics; this change supplies explicit transport no-retry enforcement for future work.
+
+**Do not delete/reset the allowance directory to retry this experiment.** A crash, uncertain write or unavailable response does not permit another attempt. The runner stops at the first unavailable/invalid/mismatched result and never automatically resumes; unused slots remain unused. Preserve the directory for manual inspection and obtain a reviewed experiment/allowance before another execution. This conservative research runner does not provide the production client's recovery behavior.
+
+The ledger retains per-case worker files/logs and incrementally saved reports. Reports preserve actual returned model, full-precision probabilities, token usage, result/request/job hashes, worker reservations and whole-worker latency (including process/spool overhead). They retain typed worker results rather than claiming original HTTP-response bytes. Primary Rust verdicts and the frozen report-only shadow acceptance policy are scored separately. Unavailable and unattempted cases cannot pass the25-case gate; a withheld proposal is not automatically an explicit semantic rejection. No game command is submitted.
+
+`python3 tools/test_atomic_perspective.py` uses a fake key and loopback mock only. It covers offline credential isolation, exact frozen wire bodies, all25 one-attempt requests, concurrent/repeated invocation refusal, oversized/tampered inputs, interruption after reservation, provider outage and returned-model mismatch. Successful mock labels are authored responses, **not Jev quality evidence**. No additional hosted inference is claimed.

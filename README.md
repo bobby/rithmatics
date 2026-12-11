@@ -180,3 +180,5 @@ A reproducible [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) reco
 A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays recorded model decisions, compares legal action branches and tests local transition proxies without changing live combat. Run `python3 tools/evaluate_world_model.py --output /tmp/rithmatics-world-model` for the offline path.
 
 The [construction source audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's open internal polygon and distinguishes instructional guides from combat lines. Exact bind-point placement remains unresolved; current diameter support/binding is an adaptation.
+
+The [Jev execution preflight](docs/ATOMIC_REVIEW.md#bounded-execution-preflight) verifies all25 frozen requests offline and provides a single-use durable allowance for a separately approved live run. Local mock tests exercise its call cap and failures; additional paid evaluation remains unapproved.

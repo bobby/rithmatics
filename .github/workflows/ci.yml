@@ -25,6 +25,7 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: python3 tools/test_atomic_review.py
+      - run: python3 tools/test_atomic_perspective.py
       - run: python3 tools/test_android_package.py
       - run: python3 tools/test_android_xr_export.py
       - run: python3 tools/test_quest_export.py
