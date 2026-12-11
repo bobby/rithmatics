@@ -14,7 +14,7 @@ The semantic reviewer is a model, not a proof system. By default it uses the con
 
 ## Budgets and real-time boundaries
 
-Each job makes at most one provider request per attempt, reserved durably before provider I/O. The existing worker cap remains 24 reservations per spool and two attempts per job, with an eight-second HTTP timeout. A successful two-stage dialogue normally uses two calls; one revision can require four stages, with retries still bounded by the same spool cap.
+Each job makes at most one provider request per attempt, reserved durably before provider I/O. The existing worker cap remains 24 reservations per spool and two attempts per job, with an eight-second HTTP timeout for existing/generation requests and a twelve-second timeout for evidence-bearing v2 reviews. A successful two-stage dialogue normally uses two calls; one revision can require four stages, with retries still bounded by the same spool cap.
 
 The core reserves the entire remaining chain against its 16-job encounter cap. Initial generation reserves three follow-ups; its initial review reserves two; revision generation reserves one. Success or expiry releases unused reservations. Other model jobs cannot consume those slots, and tactical scheduling can fall back at the cap. At most one dialogue chain is active.
 
@@ -38,3 +38,5 @@ Runtime source/queue/budget checks and native synthetic smoke pass. Live classif
 The clean `cbc96bf` v1 frozen-corpus runs failed: [R7B](../fixtures/ai/command-r7b-review-v1.json) approved all nine proposals (4/9 label matches), while [Phi](../fixtures/ai/dolphin-phi-review-v1.json) rejected all nine (5/9). The [larger local model attempt](../fixtures/ai/muse-review-v1-load-failure.json) failed with HTTP 500 during warmup, before classifier evidence existed. These are retained failures, not successful semantic gates.
 
 The new evidence-bearing v2 contract and v8 generation are separately pinned; v1/v7 behavior remains available for replay. Live v2 and end-to-end evidence is pending.
+
+The [first v2 run](../fixtures/ai/command-r7b-review-v2-incomplete.json) rejected the novice case, then hit the old eight-second transport timeout on the learned case. It did not produce a complete classifier measurement. The harness now respects two existing attempts per case, records unavailable verdicts separately from rejection, and does not treat missing results as semantic decisions.

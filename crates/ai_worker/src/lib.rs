@@ -45,12 +45,19 @@ impl HttpProvider {
         })
     }
 
-    fn post(&self, endpoint: &str, key: &str, body: Value) -> Result<Value, WorkerError> {
+    fn post(
+        &self,
+        endpoint: &str,
+        key: &str,
+        body: Value,
+        timeout: Duration,
+    ) -> Result<Value, WorkerError> {
         let response = self
             .client
             .post(endpoint)
             .bearer_auth(key)
             .json(&body)
+            .timeout(timeout)
             .send()
             .map_err(|_| WorkerError::Transport)?;
         if !response.status().is_success() {
@@ -117,7 +124,13 @@ impl Provider for HttpProvider {
                 (endpoint, review_request(job, model), true)
             }
         };
-        let response = self.post(&endpoint.url, &endpoint.key, body)?;
+        let timeout =
+            Duration::from_secs(if job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION {
+                12
+            } else {
+                8
+            });
+        let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
         parse_with_format(job, response, chat)
     }
 }

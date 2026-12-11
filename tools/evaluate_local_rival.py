@@ -126,16 +126,22 @@ try:
             job = json.loads(subprocess.check_output([str(review_fixture), str(source)], text=True))
             (directory / f'{job["id"]}.request.json').write_text(json.dumps(job))
             started = time.monotonic()
-            subprocess.run([str(worker), '--once', str(directory)], env=env, check=True, timeout=15)
+            result_path = directory / f'{job["id"]}.result.json'
+            for _attempt in range(2):
+                subprocess.run([str(worker), '--once', str(directory)], env=env, check=True, timeout=20)
+                if result_path.exists() or (directory / f'{job["id"]}.failure.json').exists():
+                    break
             elapsed = round(time.monotonic() - started, 4)
-            result = json.loads((directory / f'{job["id"]}.result.json').read_text())
+            result = json.loads(result_path.read_text()) if result_path.exists() else None
             job_path = directory / 'job.json'
             job_path.write_text(json.dumps(job))
-            verdict = next(iter(result['output'].values()))['verdict']
+            verdict = next(iter(result['output'].values()))['verdict'] if result else None
             report['cases'].append({'case':case['case'], 'job':job, 'result':result, 'worker_seconds':elapsed,
-                                    'expected_supported':expected[case['case']], 'supported':verdict == 'Supported',
+                                    'expected_supported':expected[case['case']], 'supported':(verdict == 'Supported') if verdict else None,
+                                    'worker_budget':json.loads((directory / 'budget.json').read_text()),
                                     'request':json.loads(subprocess.check_output([str(request_fixture), str(job_path), review_model], text=True))})
-        report['corpus_matches'] = sum(case['expected_supported'] == case['supported'] for case in report['cases'])
+        report['unavailable_cases'] = sum(case['supported'] is None for case in report['cases'])
+        report['corpus_matches'] = sum(case['supported'] is not None and case['expected_supported'] == case['supported'] for case in report['cases'])
         report['corpus_gate'] = 'passed' if report['corpus_matches'] == len(report['cases']) else 'failed'
     elif args.dialogue_only:
         report['logical_clock'] = 'frozen while discussing; accepted gameplay creates each context'
@@ -147,7 +153,7 @@ try:
             directory = args.output / case
             started = time.monotonic()
             for _stage in range(8 if args.reviewed_dialogue else 1):
-                subprocess.run([str(worker), '--once', str(directory / 'history.ai')], env=env, check=True, timeout=15)
+                subprocess.run([str(worker), '--once', str(directory / 'history.ai')], env=env, check=True, timeout=20)
                 subprocess.run([str(driver), 'apply', str(args.output), case, *extra], check=True)
                 evidence = json.loads((directory / 'report.json').read_text())
                 if evidence['terminal']:
