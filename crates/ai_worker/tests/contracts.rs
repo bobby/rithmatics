@@ -133,11 +133,12 @@ fn prompts_exclude_private_inventory_and_keys() {
 }
 
 #[test]
-fn recorded_v3_v4_request_bodies_are_preserved_exactly_after_profile_extension() {
+fn recorded_v3_v4_v5_request_bodies_are_preserved_exactly_after_profile_extension() {
     let mut checked = 0;
     for source in [
         include_str!("../../../fixtures/ai/command-r7b-realtime-v3.json"),
         include_str!("../../../fixtures/ai/command-r7b-counterplay-v4.json"),
+        include_str!("../../../fixtures/ai/command-r7b-counterplay-v5.json"),
     ] {
         let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
         for case in artifact["cases"].as_array().unwrap() {
@@ -153,7 +154,7 @@ fn recorded_v3_v4_request_bodies_are_preserved_exactly_after_profile_extension()
             }
         }
     }
-    assert_eq!(checked, 8);
+    assert_eq!(checked, 12);
 }
 
 #[test]
