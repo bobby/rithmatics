@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: implementation in progress.** The engine-independent Rust combat core is available. A local event-sourced authority now persists command/event batches and reconstructs post-match breach reviews. Model workers and the Godot scene follow in subsequent stack layers. The obsolete prototype remains available in Git history.
+**Status: implementation in progress.** The engine-independent Rust combat core is available. A local event-sourced authority now persists command/event batches and reconstructs post-match breach reviews. A separate model worker provides typed Jev decisions and chat-compatible dialogue; the Godot scene follows in the next stack layer. The obsolete prototype remains available in Git history.
 
 ## Start here
 
@@ -59,3 +59,17 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 ## Project and source material
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
+
+## Separate model worker
+
+The `ai_worker` process reads durable `*.request.json` jobs mirrored by `LocalAuthority::sync_ai`, writes bounded versioned results, and keeps provider credentials outside the core/client. Set these variables only in the worker terminal:
+
+- `RITHMATICS_LLM_URL`, `RITHMATICS_LLM_MODEL`, `RITHMATICS_LLM_API_KEY` for a chat-completions-compatible dialogue endpoint.
+- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY` for typed decisions.
+- Optional `TYPESAFE_ENDPOINT`, default `https://api.typesafe.ai/v1/systemone`.
+
+```sh
+cargo run --locked -p ai_worker -- --watch '/absolute/path/to/history.ai'
+```
+
+The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and a one-hour watch limit. Tests use synthetic recorded contracts and make no live calls. Real inference requires explicitly configured credentials and may incur charges. Token usage is recorded, but a dollar-based spending cap and live provider/quality verification are pending. See the [TypeSafe System One API](https://docs.typesafe.ai/api/system-one).

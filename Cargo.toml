@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/game_core", "crates/state_local"]
+members = ["crates/game_core", "crates/state_local", "crates/ai_worker"]
 default-members = ["crates/game_core", "crates/state_local"]
 resolver = "3"
 
