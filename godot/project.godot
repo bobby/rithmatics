@@ -14,6 +14,7 @@ window/stretch/mode="canvas_items"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.rithmatics_androidxr="mobile"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.025,0.045,0.055,1)
 
@@ -21,3 +22,9 @@ environment/defaults/default_clear_color=Color(0.025,0.045,0.055,1)
 openxr/enabled=false
 openxr/enabled.rithmatics_openxr=true
 openxr/extensions/hand_tracking=true
+openxr/extensions/eye_gaze_interaction=false
+openxr/foveation_eye_tracked=false
+openxr/extensions/hand_interaction_profile.rithmatics_androidxr=true
+openxr/extensions/meta/hand_tracking_mesh.rithmatics_androidxr=true
+openxr/extensions/meta/hand_tracking_aim.rithmatics_androidxr=true
+openxr/extensions/automatically_request_runtime_permissions.rithmatics_androidxr=true

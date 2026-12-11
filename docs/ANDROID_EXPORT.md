@@ -2,12 +2,14 @@
 
 This addresses the packaging portion of issues #2, #3 and #15. It does not establish a playable Quest/Aura build. There is no device attached to this development session; install, launch, XR tracking, permissions, suspend/resume, frame pacing and comfort are untested.
 
-Two checked-in presets use the same scene and pure Rust rules:
+Three checked-in presets use the same scene and pure Rust rules:
 
 - **Android ARM64 laboratory:** ordinary Android window/pointer experiment, package `org.rithmatics.laboratory`.
 - **Generic OpenXR ARM64 experimental:** OpenXR export/startup mode, package `org.rithmatics.openxrlab`. This is a generic engine-package experiment, not a vendor-specific Quest or Android XR preset. The project reuses Godot's existing XR session if initialized; it never opens a competing raw session.
 
-The OpenXR feature override enables startup initialization only in the experimental export. Desktop exports retain their normal default. The current client includes [spatial menu interaction](SPATIAL_CONTROLS.md); platform permissions and vendor integration are not implemented by these presets. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
+- **Android XR ARM64 experimental:** vendor-specific Gradle export, min SDK34/target36 and the pinned AndroidXR plugin. See [Android XR build](ANDROID_XR_EXPORT.md) for required existing inputs and unverified runtime scope.
+
+The OpenXR feature override enables startup initialization in both XR exports. Desktop exports retain their normal default. The current client includes [spatial menu interaction](SPATIAL_CONTROLS.md); the Android XR Gradle path adds vendor manifest/hand-permission integration while the generic presets do not. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
 
 ## Existing tool setup
 
@@ -50,7 +52,7 @@ These are static package checks, not runtime or hardware evidence. Device instal
 
 Godot 4.6+ can export generic OpenXR APKs without the vendors plugin on many devices; vendor features still need their integration ([Godot Android XR deployment guide](https://docs.godotengine.org/en/4.6/tutorials/xr/deploying_to_android.html)). A built generic package does not prove Meta Quest hand tracking, passthrough or stable anchors.
 
-For Android XR, Google's current instructions require Godot 4.6.2+, OpenXR Vendors 5.1+, a Gradle export with the AndroidXR plugin enabled, and min SDK 34 ([Android XR Godot integration](https://developer.android.com/develop/xr/godot/add-support)). Those settings/dependencies are not present in the generic preset, so Aura/Android XR remains unverified and requires a separate platform integration. Google's [OpenXR guide](https://developer.android.com/develop/xr/openxr) also states that the Android XR emulator does not support OpenXR apps. It cannot substitute for the missing headset tests.
+For Android XR, Google's current instructions require Godot 4.6.2+, OpenXR Vendors 5.1+, a Gradle export with the AndroidXR plugin enabled, and min SDK 34 ([Android XR Godot integration](https://developer.android.com/develop/xr/godot/add-support)). Those settings/dependencies remain absent from the generic preset. A separate [Android XR Gradle preset](ANDROID_XR_EXPORT.md) now stages the pinned plugin; Aura/Android XR device support remains unverified. Google's [OpenXR guide](https://developer.android.com/develop/xr/openxr) also states that the Android XR emulator does not support OpenXR apps. It cannot substitute for the missing headset tests.
 
 No platform issue or release criterion is closed merely because these APKs package successfully. Full model-driven rivalry, physical spatial-UI/input validation and device evidence remain required.
 

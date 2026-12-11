@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local debug APK using existing SDK/templates; never downloads or deploys."""
+"""Build a local debug APK using existing SDK/templates; does not acquire templates/plugins or deploy. Android XR Gradle may fetch pinned build dependencies."""
 import argparse
 import hashlib
 import json
@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 DEBUG_TEMPLATE_SHA256 = '59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d'
-PRESETS = ['Android ARM64 laboratory', 'Generic OpenXR ARM64 experimental']
+PRESETS = ['Android ARM64 laboratory', 'Generic OpenXR ARM64 experimental', 'Android XR ARM64 experimental']
 
 
 def elf_load_alignment(header):
@@ -82,7 +82,16 @@ def main():
     parser.add_argument('--template', type=Path, required=True, help='existing matching android_debug.apk')
     parser.add_argument('--output', type=Path, required=True, help='fresh directory; partial output retained on error')
     parser.add_argument('--xr', action='store_true', help='generic OpenXR experiment, not verified Quest/Android XR support')
+    parser.add_argument('--androidxr', action='store_true', help='vendor-specific Android XR Gradle package; not hardware verified')
+    parser.add_argument('--vendors-addon', type=Path, help='existing pinned OpenXR Vendors5.2.1 addon zip')
+    parser.add_argument('--android-source', type=Path, help='existing matching pinned Godot Android source zip')
+    parser.add_argument('--gradle-cache', type=Path, help='optional existing dedicated Gradle cache; default is isolated in output')
     args = parser.parse_args()
+    if args.xr and args.androidxr:
+        parser.error('Choose generic --xr or vendor-specific --androidxr')
+    if args.androidxr and (not args.vendors_addon or not args.android_source):
+        parser.error('--androidxr needs --vendors-addon and --android-source')
+    preset_index = 2 if args.androidxr else int(args.xr)
     template = args.template.resolve(strict=True)
     if hashlib.sha256(template.read_bytes()).hexdigest() != DEBUG_TEMPLATE_SHA256:
         parser.error('Expected the pinned official Godot4.7.2 android_debug.apk')
@@ -96,6 +105,8 @@ def main():
     for path in [build_tools/'aapt2', build_tools/'apksigner', build_tools/'zipalign', java/'bin/keytool', ndk/'source.properties']:
         if not path.is_file():
             parser.error(f'Missing pinned tool: {path}')
+    if args.androidxr and not (sdk/'build-tools/36.1.0/aapt2').is_file():
+        parser.error('Android XR Gradle requires installed build-tools36.1.0')
     version = subprocess.check_output([args.godot, '--version'], text=True).strip()
     if not version.startswith('4.7.2.stable.'):
         parser.error('This export path pins Godot4.7.2 stable')
@@ -116,12 +127,17 @@ def main():
     target = project/'bin/android/arm64-v8a'
     target.mkdir(parents=True)
     shutil.copy2(extension, target/extension.name)
+    vendor = None
+    if args.androidxr:
+        import android_xr_export
+        vendor = android_xr_export.stage(project, args.vendors_addon.resolve(strict=True), args.android_source.resolve(strict=True), ROOT/'docs/third_party/godot-openxr-vendors-LICENSE', java)
+        environment['GRADLE_USER_HOME'] = str(args.gradle_cache.resolve() if args.gradle_cache else output/'gradle-home')
     # Register before first import, as in tools/build.py; avoid gdext discovery-order crash.
     (project/'.godot').mkdir()
-    (project/'.godot/extension_list.cfg').write_text('res://rithmatics.gdextension\n')
+    (project/'.godot/extension_list.cfg').write_text('res://rithmatics.gdextension\n' + ('res://addons/godotopenxrvendors/plugin.gdextension\n' if args.androidxr else ''))
     presets = project/'export_presets.cfg'
     text = presets.read_text()
-    if text.count('custom_template/debug=""') != 2:
+    if text.count('custom_template/debug=""') != 3:
         raise RuntimeError('Unexpected export template configuration')
     presets.write_text(text.replace('custom_template/debug=""', 'custom_template/debug='+json.dumps(str(template))))
     key = output/'local-debug.keystore'
@@ -133,12 +149,12 @@ def main():
                        GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD='android')
     execute([args.godot, '--headless', '--path', str(project), '--editor', '--import', '--quit'], output/'import.log', environment)
     apk = output/'rithmatics.apk'
-    execute([args.godot, '--headless', '--path', str(project), '--export-debug', PRESETS[int(args.xr)], str(apk)], output/'export.log', environment)
+    execute([args.godot, '--headless', '--path', str(project), '--export-debug', PRESETS[preset_index], str(apk)], output/'export.log', environment, timeout=900 if args.androidxr else 300)
     native = inspect_apk(apk, extension)
     execute([str(build_tools/'apksigner'), 'verify', '--verbose', str(apk)], output/'signature.log', environment)
     execute([str(build_tools/'zipalign'), '-c', '-P', '16', '-v', '4', str(apk)], output/'alignment.log', environment)
     badging = execute([str(build_tools/'aapt2'), 'dump', 'badging', str(apk)], output/'manifest.log', environment)
-    expected_package = 'org.rithmatics.openxrlab' if args.xr else 'org.rithmatics.laboratory'
+    expected_package = ['org.rithmatics.laboratory','org.rithmatics.openxrlab','org.rithmatics.androidxrlab'][preset_index]
     if f"package: name='{expected_package}'" not in badging:
         raise RuntimeError('Unexpected APK package identity')
     sdk_versions = {}
@@ -147,15 +163,24 @@ def main():
         if not match:
             raise RuntimeError('Missing APK SDK version')
         sdk_versions[field] = int(match.group(1))
+    if args.androidxr and sdk_versions != {'minSdkVersion':34,'targetSdkVersion':36}:
+        raise RuntimeError('Android XR requires minSDK34/targetSDK36')
     permissions = re.findall(r"uses-permission[^:]*: name='([^']+)'", badging)
+    if args.androidxr and set(permissions) != {'android.permission.HAND_TRACKING','org.khronos.openxr.permission.OPENXR','org.khronos.openxr.permission.OPENXR_SYSTEM'}:
+        raise RuntimeError('Unexpected Android XR permissions; only hands and OpenXR broker access are allowed')
     forbidden = ['android.permission.'+name for name in ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']]
     if any(name in badging for name in forbidden):
         raise RuntimeError('Unexpected sensitive permission; inspect manifest.log')
+    vendor_checks = None
+    if args.androidxr:
+        manifest = execute([str(build_tools/'aapt2'),'dump','xmltree',str(apk),'--file','AndroidManifest.xml'], output/'manifest-tree.log', environment)
+        vendor_checks = android_xr_export.verify_package(apk, vendor['android_native_sha256'], manifest)
     report = {'godot':version, 'source_commit':subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
               'source_dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),
-              'preset':PRESETS[int(args.xr)], 'apk_bytes':apk.stat().st_size, 'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
+              'preset':PRESETS[preset_index], 'vendor_plugin':vendor, 'androidxr_checks':vendor_checks, 'apk_bytes':apk.stat().st_size, 'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
               'template_sha256':hashlib.sha256(template.read_bytes()).hexdigest(), 'native_profile':'release in debug APK',
               'package':expected_package, 'sdk_versions':sdk_versions, 'permissions':permissions,
+              'java_version':subprocess.run([str(java/'bin/java'),'-version'],text=True,capture_output=True,check=True).stderr.strip(),
               'ndk':(ndk/'source.properties').read_text().strip(),
               'cargo_ndk':subprocess.check_output(['cargo','ndk','--version'],text=True).strip(),
               'verification_build_tools':'35.0.0',
