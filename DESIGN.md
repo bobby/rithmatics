@@ -48,6 +48,8 @@ Example: repeated investment in elaborate defenses prompts a rival to test early
 
 Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.
 
+Implemented first slice: new native saves enroll in an apprenticeship with diameter bracing locked. Studying an accepted circle-breach outcome, win or loss, grants that existing technique once; concession and model text cannot grant it. The source encounter/arc and learned state survive rematch, checkpoint and restart. Locked whole/streamed attempts spend no chalk; unlocked bracing retains its original freehand validity and cost. Existing histories remain unrestricted unless explicitly enrolled during empty preparation. This is one bounded adaptation unlock, not the full growth tree. See [progression contract](docs/PROGRESSION.md).
+
 Campaign equipment may carry advantages. Competitive rules should declare allowed constructions, chalk formulations, assistance settings, and progression normalization. Exact matchmaking and economy remain open.
 
 ## 3. Source rules and extensions

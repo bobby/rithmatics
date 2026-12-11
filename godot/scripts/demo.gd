@@ -32,6 +32,8 @@ var breach_review: Dictionary = {}
 var pose_replay: RefCounted
 var pose_replay_fast := false
 var pose_replay_requested := false
+var study_button: Button
+var enroll_button: Button
 
 func _ready() -> void:
 	game = RithmaticsGame.new()
@@ -146,6 +148,13 @@ func _build_ui() -> void:
 		button.text = entry[0]
 		button.pressed.connect(_action.bind(entry[1]))
 		review_row.add_child(button)
+	study_button = Button.new()
+	study_button.pressed.connect(_action.bind("study_breach"))
+	column.add_child(study_button)
+	enroll_button = Button.new()
+	enroll_button.text = "Start apprenticeship · learn bracing after a breach"
+	enroll_button.pressed.connect(_action.bind("enroll"))
+	column.add_child(enroll_button)
 	var xr_button := Button.new()
 	xr_button.text = "Enable XR (runtime required)"
 	xr_button.pressed.connect(_enable_xr)
@@ -266,6 +275,7 @@ func _refresh() -> void:
 			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
 	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
 	_update_help()
+	_refresh_progression()
 	message.text = state.message if persistence_ok else "SAVE UNAVAILABLE. Close other sessions / inspect the journal error before playing."
 	dialogue.text = "Sera: " + state.dialogue
 	if review_active:
@@ -280,6 +290,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
+			if not game.tool_available(event.keycode - KEY_1):
+				message.text = "Diameter bracing is locked. Complete a breach duel, then study its outcome."
+				return
 			_finish_stroke()
 			tool = event.keycode - KEY_1
 			tool_picker.select(tool)
@@ -315,6 +328,27 @@ func _update_help() -> void:
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
 		moves = "Legacy probe/pressure: round 3 damage / 0.5 s"
 	help.text = controls + "\n" + profile + "\n" + moves + "; guards intercept both\nScripted baseline unless model sidecar enabled; see README"
+
+func _refresh_progression() -> void:
+	var progress = state.get("apprenticeship")
+	var unlocked := game.tool_available(1)
+	tool_picker.set_item_disabled(1, not unlocked)
+	if tool == 1 and not unlocked:
+		tool = 0
+		tool_picker.select(0)
+	enroll_button.visible = progress == null
+	enroll_button.disabled = pose_replay_requested or state.phase != "Preparing" or state.player.defense != null or not state.chalklings.is_empty()
+	study_button.visible = progress != null
+	study_button.disabled = true
+	if progress == null:
+		return
+	if progress.diameter_bracing != null:
+		study_button.text = "Learned: diameter bracing · from duel %d, arc %d" % [progress.diameter_bracing.encounter, progress.diameter_bracing.breached_arc]
+	elif progress.available_breach != null:
+		study_button.text = "Study duel %d's breach · unlock diameter bracing" % progress.available_breach.encounter
+		study_button.disabled = pose_replay_requested or state.phase == "Dueling"
+	else:
+		study_button.text = "Apprentice: finish a breach duel to learn bracing\nConceding does not qualify"
 
 func _pointer(screen: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(screen)
@@ -637,8 +671,64 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_progression() -> void:
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	var save := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--smoke-save="):
+			save = argument.trim_prefix("--smoke-save=")
+	if save.is_empty():
+		assert(game.action("enroll").is_empty())
+	else:
+		assert(game.open_journal(save).is_empty()) # Fresh native saves enroll authoritatively.
+	_refresh()
+	assert(state.apprenticeship != null and not game.tool_available(1))
+	assert(tool_picker.is_item_disabled(1) and study_button.disabled)
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	var brace := PackedVector2Array([Vector2(0, -1.07), Vector2(0, -0.43)])
+	assert(game.draw_stroke(0, circle).is_empty())
+	var before: Dictionary = JSON.parse_string(game.snapshot_json())
+	assert(not game.draw_stroke(1, brace).is_empty())
+	assert(JSON.parse_string(game.snapshot_json()).player.chalk == before.player.chalk)
+	assert(game.action("begin").is_empty())
+	for _i in range(8):
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(42).is_empty())
+		_refresh()
+		if state.phase != "Dueling":
+			break
+	assert(state.phase == "Won" and not study_button.disabled)
+	var source: Dictionary = state.apprenticeship.available_breach
+	_action("study_breach")
+	assert(game.tool_available(1) and not tool_picker.is_item_disabled(1))
+	assert(state.apprenticeship.diameter_bracing == source and study_button.disabled)
+	_action("rematch")
+	assert(game.draw_stroke(0, circle).is_empty())
+	assert(game.append_stroke(1, brace, true).is_empty())
+	_refresh()
+	assert(state.braces == 1)
+	game.free()
+	if not save.is_empty():
+		game = RithmaticsGame.new()
+		add_child(game)
+		assert(game.open_journal(save).is_empty())
+		_refresh()
+		assert(state.apprenticeship.diameter_bracing == source and game.tool_available(1))
+		assert(state.braces == 1)
+		game.free()
+	game = laboratory
+	tool = 0
+	_refresh()
+	print("RITHMATICS_PROGRESSION_OK")
 
 func _capture_requested() -> bool:
 	for arg in OS.get_cmdline_user_args():

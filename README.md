@@ -68,6 +68,8 @@ Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Br
 
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
 
+New saves start as [apprentices](docs/PROGRESSION.md): diameter bracing is locked until you finish a breach duel and press **Study duel N's breach**. A loss can teach the technique; conceding does not qualify. The unlock persists across rematches/restarts and bracing still costs chalk. Existing saves retain their tools; **Start apprenticeship** explicitly opts into this progression during empty preparation. Other drawing tools remain available from the start.
+
 New native-client duels pin [CounterplayV1](docs/RIVAL_COUNTERPLAY.md): a quick round probe does 3 local damage after 30 ticks, while brace pressure uses a heavier saw wave doing 4 after 42 ticks. Both cost Sera 600 chalk and can be intercepted by scouts. The help panel discloses the profile before combat. Resuming a legacy duel retains its original behavior; its model jobs remain versioned separately.
 
 Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. These timings have not been measured on a headset.

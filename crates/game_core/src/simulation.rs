@@ -43,6 +43,25 @@ pub enum Tactic {
     SendChalkling,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum Technique {
+    DiameterBracing,
+}
+
+/// Evidence from an accepted EncounterEnded, never a model's reward proposal.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BreachLesson {
+    pub encounter: u32,
+    pub player_won: bool,
+    pub breached_arc: usize,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Apprenticeship {
+    pub diameter_bracing: Option<BreachLesson>,
+    pub available_breach: Option<BreachLesson>,
+}
+
 /// Encounter-pinned gameplay adaptations, independent of provider prompt versions.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub enum RivalProfile {
@@ -82,6 +101,10 @@ pub enum Command {
     },
     StartDuel,
     StartTrainingDuel,
+    BeginApprenticeship,
+    StudyBreach {
+        encounter: u32,
+    },
     Advance {
         ticks: u32,
     },
@@ -196,6 +219,8 @@ pub struct State {
     pub rival_profile: RivalProfile,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_model_tactic: Option<Tactic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub apprenticeship: Option<Apprenticeship>,
 }
 
 impl Default for State {
@@ -239,6 +264,7 @@ impl Default for State {
             dialogue: "Model dialogue appears here when a separate worker is enabled.".into(),
             rival_profile: RivalProfile::LegacyV2,
             last_model_tactic: None,
+            apprenticeship: None,
         }
     }
 }
@@ -274,6 +300,11 @@ pub enum Event {
         text: String,
     },
     DuelStarted,
+    ApprenticeshipStarted,
+    TechniqueLearned {
+        technique: Technique,
+        source: BreachLesson,
+    },
     RivalProfilePinned {
         profile: RivalProfile,
     },
@@ -349,6 +380,8 @@ pub enum CommandError {
     Invalid(String),
     #[error("Out of chalk. Return to training preparation to refill.")]
     NoChalk,
+    #[error("Study a completed breach to unlock diameter bracing.")]
+    TechniqueLocked,
 }
 
 struct Transaction {
@@ -393,6 +426,8 @@ impl State {
                     | Command::CancelStroke { .. }
                     | Command::StartDuel
                     | Command::StartTrainingDuel
+                    | Command::BeginApprenticeship
+                    | Command::StudyBreach { .. }
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -411,12 +446,19 @@ impl State {
         if !authorized {
             return Err(CommandError::Unauthorized);
         }
+        if let Command::Draw { tool, .. } | Command::StrokeChunk { tool, .. } = &request.command
+            && !self.can_use_tool(*tool)
+        {
+            return Err(CommandError::TechniqueLocked);
+        }
         if self.pending_stroke.is_some()
             && matches!(
                 request.command,
                 Command::Draw { .. }
                     | Command::StartDuel
                     | Command::StartTrainingDuel
+                    | Command::BeginApprenticeship
+                    | Command::StudyBreach { .. }
                     | Command::Refill
                     | Command::Rematch
             )
@@ -430,6 +472,49 @@ impl State {
             events: Vec::new(),
         };
         match &request.command {
+            Command::BeginApprenticeship => {
+                if self.phase != Phase::Preparing {
+                    return Err(CommandError::WrongPhase);
+                }
+                if self.apprenticeship.is_none() {
+                    if self.player.defense.is_some() || !self.chalklings.is_empty() {
+                        return Err(CommandError::Invalid(
+                            "rematch into empty preparation before enrolling".into(),
+                        ));
+                    }
+                    tx.emit(Event::ApprenticeshipStarted);
+                    tx.message("Apprenticeship: draw a circle and finish a breach duel. Study its outcome to learn diameter bracing. Winning is not required; conceding does not earn this lesson.");
+                }
+            }
+            Command::StudyBreach { encounter } => {
+                if self.phase == Phase::Dueling {
+                    return Err(CommandError::WrongPhase);
+                }
+                let apprenticeship = self
+                    .apprenticeship
+                    .as_ref()
+                    .ok_or_else(|| CommandError::Invalid("begin an apprenticeship first".into()))?;
+                if let Some(learned) = &apprenticeship.diameter_bracing {
+                    if learned.encounter != *encounter {
+                        return Err(CommandError::Invalid(
+                            "diameter bracing is already learned".into(),
+                        ));
+                    }
+                } else {
+                    let source = apprenticeship
+                        .available_breach
+                        .as_ref()
+                        .filter(|source| source.encounter == *encounter)
+                        .ok_or_else(|| {
+                            CommandError::Invalid("no accepted breach for that lesson".into())
+                        })?;
+                    tx.emit(Event::TechniqueLearned {
+                        technique: Technique::DiameterBracing,
+                        source: source.clone(),
+                    });
+                    tx.message(format!("Diameter bracing learned from duel {}'s breach at arc {}. In your next defense, draw a straight diameter through the center to support its endpoint arcs. Drawing still costs chalk.", source.encounter, source.breached_arc));
+                }
+            }
             Command::Concede => {
                 if self.phase != Phase::Dueling {
                     return Err(CommandError::WrongPhase);
@@ -625,6 +710,16 @@ impl State {
 
     pub fn apply(&mut self, event: &Event) {
         match event {
+            Event::ApprenticeshipStarted => self.apprenticeship = Some(Apprenticeship::default()),
+            Event::TechniqueLearned {
+                technique: Technique::DiameterBracing,
+                source,
+            } => {
+                if let Some(apprenticeship) = &mut self.apprenticeship {
+                    apprenticeship.diameter_bracing = Some(source.clone());
+                    apprenticeship.available_breach = None;
+                }
+            }
             Event::StrokeChunkAccepted {
                 stroke_id,
                 tool,
@@ -752,6 +847,15 @@ impl State {
                 self.memory.braced_encounters += u32::from(self.braces > 0);
                 self.memory.last_breached_arc = Some(*breached_arc);
                 self.projectiles.clear();
+                if let Some(apprenticeship) = &mut self.apprenticeship
+                    && apprenticeship.diameter_bracing.is_none()
+                {
+                    apprenticeship.available_breach = Some(BreachLesson {
+                        encounter: self.encounter,
+                        player_won: *player_won,
+                        breached_arc: *breached_arc,
+                    });
+                }
             }
             Event::ChalkRefilled => self.player.chalk = INITIAL_CHALK,
             Event::Rematched => {
@@ -760,12 +864,14 @@ impl State {
                 let memory = self.memory.clone();
                 let last_streamed_stroke_id = self.last_streamed_stroke_id;
                 let last_model_tactic = self.last_model_tactic;
+                let apprenticeship = self.apprenticeship.clone();
                 *self = Self {
                     revision,
                     encounter,
                     memory,
                     last_streamed_stroke_id,
                     last_model_tactic,
+                    apprenticeship,
                     ..Self::default()
                 };
             }
@@ -817,6 +923,14 @@ impl State {
             rival_profile: self.rival_profile,
             last_model_tactic: self.last_model_tactic,
         }
+    }
+
+    pub fn can_use_tool(&self, tool: Tool) -> bool {
+        tool != Tool::Brace
+            || self
+                .apprenticeship
+                .as_ref()
+                .is_none_or(|progress| progress.diameter_bracing.is_some())
     }
 }
 
