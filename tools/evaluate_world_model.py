@@ -11,6 +11,7 @@ import urllib.request
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--llm-proxy-model', help='opt-in already installed local Ollama transition proxy; at most 24 calls')
+parser.add_argument('--proxy-timeout-seconds', type=int, choices=[12,30], default=12, help='explicit research timeout; 30s diagnoses accuracy outside the realtime budget')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
@@ -83,7 +84,7 @@ if args.llm_proxy_model:
     if details.get('remote_host') or details.get('remote_model'):
         parser.error('Remote model proxies are not allowed')
     proxy = {'version':'combat-transition-llm-proxy-v2', 'model':model, 'digest':tag['digest'],
-             'status':'measured', 'new_calls':0, 'cases':[],
+             'status':'measured', 'new_calls':0, 'cases':[], 'request_timeout_seconds':args.proxy_timeout_seconds,
              'scope':'Rules-prompted pretrained LLM proxy, not a game-dynamics-trained world model. No game commands are generated/applied.'}
     schema = {'type':'object', 'properties':{
         'arc_losses':{'type':'array','items':{'type':'number','minimum':0,'maximum':100},'minItems':48,'maxItems':48},
@@ -121,7 +122,7 @@ if args.llm_proxy_model:
                 start = time.monotonic()
                 entry = {}
                 try:
-                    response = api('/v1/chat/completions', body)
+                    response = api('/v1/chat/completions', body, timeout=args.proxy_timeout_seconds)
                     entry['response'] = response
                     candidate = json.loads(response['choices'][0]['message']['content'])
                     losses = candidate['arc_losses']
