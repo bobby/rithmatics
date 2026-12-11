@@ -4,7 +4,7 @@
 
 Read DESIGN.md for authoritative game and technical decisions, then README.md for current setup/status. User instructions take precedence. Keep both documents accurate when implementation changes the project state. Mark proposals and unverified platform/canon claims explicitly.
 
-`old/` is a very old, broken prototype. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it or repair it unless requested. Preserve pre-existing user changes, including its relocation and root-file deletions.
+The obsolete prototype has been removed from the working tree and remains in Git history. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it unless requested. Preserve unrelated user changes.
 
 ## Settled scope
 
@@ -36,9 +36,15 @@ Read DESIGN.md for authoritative game and technical decisions, then README.md fo
 - Do not silently add new combat rules or permanent penalties during an ordinary encounter. Preserve readable counterplay and accurate drawing feedback.
 - Keep source rules, gameplay adaptations, logical extensions, and experiments labeled separately. Do not invent canonical formulas or copy substantial source material.
 
+## Pull request workflow
+
+Work using GitHub pull requests. Each pull request should address one or more issues. Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
+
+Open each PR as a draft before running an independent agent simplification and code review. Once review findings are addressed, mark the PR as ready for the user's review and merge.
+
 ## Working and validation
 
-No new workspace or supported root build exists yet. Do not claim commands work until scaffolding is implemented and checked. Update README.md with exact working prerequisites/commands when that changes. Do not bootstrap from old/.
+No new workspace or supported root build exists yet. Do not claim commands work until scaffolding is implemented and checked. Update README.md with exact working prerequisites/commands when that changes. Do not bootstrap from the historical prototype.
 
 Implement the smallest milestone that validates the current uncertainty. Use headless stroke/geometry fixtures and pose replay before requiring hardware. Pin compatible versions rather than assuming the latest versions interoperate.
 
@@ -48,4 +54,4 @@ Once a workspace exists, run formatting, targeted tests, and relevant lint/build
 
 Do not introduce unsolicited architectural infrastructure, empty crates, commercial SDK dependencies, cloud deployments, paid model jobs, or purchases. Routine reversible implementation work within the requested scope does not need additional confirmation. Preserve secrets and private camera/room/location/player data.
 
-Finish with a concise account of changes, validation performed, and material remaining limitations. Do not commit or publish unless requested.
+Finish with a concise account of changes, validation performed, and material remaining limitations. Follow the pull request workflow above for commits and publication. Leave merging to the user unless explicitly authorized otherwise.

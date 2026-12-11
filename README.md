@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: design phase.** The new Rust workspace and Godot client have not been implemented. `old/` contains an obsolete, broken prototype; it is not the foundation or a supported build path.
+**Status: design phase.** The new Rust workspace and Godot client have not been implemented. The obsolete prototype has been removed; it remains available in Git history and is not a supported build path.
 
 ## Start here
 

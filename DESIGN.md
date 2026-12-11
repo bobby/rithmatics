@@ -21,7 +21,7 @@ Decided:
 - First experience: persistent AI rival duel; subsequently co-located PvP and cooperative combat.
 - Models should discover combinations and logical extensions of the source rules. Wild chalklings do not require their own defensive circles.
 - Target order: (1) Android XR/XREAL Aura and Quest/Quest 3; (2) Steam Frame and tethered display glasses; (3) Apple Vision Pro.
-- `old/` is an obsolete, broken prototype. It establishes no architectural or dependency precedent.
+- The obsolete prototype has been removed from the working tree and remains in Git history. It establishes no architectural or dependency precedent.
 
 Proposed: evaluate SpacetimeDB as the first network backend, preserve event-sourced domain history, and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
 
