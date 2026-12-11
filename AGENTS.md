@@ -40,7 +40,9 @@ The obsolete prototype has been removed from the working tree and remains in Git
 
 ## Pull request workflow
 
-Work using GitHub pull requests. Each pull request should address one or more issues. Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
+Work using GitHub pull requests. Each pull request should full resolve (with an issue link for auto-close) one or more issues. It is costly in terms of CI and human review to open large numbers of pull requests against a single issue.
+
+Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
 
 Open each PR as a draft before running an independent agent simplification and code review. Once review findings are addressed, mark the PR as ready for the user's review and merge.
 
