@@ -1,5 +1,6 @@
 use crate::ai::*;
 use crate::chalkling::*;
+use crate::dialogue::{DialogueContext, DialogueSource};
 use crate::stroke::{MAX_STROKE_POINTS, PendingStroke, StrokeEnd};
 use crate::wave::{WaveKind, WaveStroke};
 use crate::{RULESET, SCHEMA_VERSION, Vec2, geometry::*};
@@ -43,6 +44,46 @@ pub enum Tactic {
     SendChalkling,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum Technique {
+    DiameterBracing,
+}
+
+/// Evidence from an accepted EncounterEnded, never a model's reward proposal.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BreachLesson {
+    pub encounter: u32,
+    pub player_won: bool,
+    pub breached_arc: usize,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Apprenticeship {
+    pub diameter_bracing: Option<BreachLesson>,
+    pub available_breach: Option<BreachLesson>,
+}
+
+/// Encounter-pinned gameplay adaptations, independent of provider prompt versions.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub enum RivalProfile {
+    #[default]
+    LegacyV2,
+    CounterplayV1,
+}
+
+impl RivalProfile {
+    pub fn is_legacy(&self) -> bool {
+        *self == Self::LegacyV2
+    }
+
+    pub fn prompt_version(self) -> &'static str {
+        match self {
+            Self::LegacyV2 => CURRENT_PROMPT_VERSION,
+            Self::CounterplayV1 => CURRENT_COUNTERPLAY_PROMPT_VERSION,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Command {
     Draw {
@@ -60,6 +101,11 @@ pub enum Command {
         stroke_id: u64,
     },
     StartDuel,
+    StartTrainingDuel,
+    BeginApprenticeship,
+    StudyBreach {
+        encounter: u32,
+    },
     Advance {
         ticks: u32,
     },
@@ -170,6 +216,14 @@ pub struct State {
     pub ai_failed_turn: Option<u64>,
     pub ai_jobs_requested: u32,
     pub dialogue: String,
+    #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
+    pub rival_profile: RivalProfile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_model_tactic: Option<Tactic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub apprenticeship: Option<Apprenticeship>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dialogue_source: Option<DialogueSource>,
 }
 
 impl Default for State {
@@ -211,6 +265,10 @@ impl Default for State {
             ai_failed_turn: None,
             ai_jobs_requested: 0,
             dialogue: "Model dialogue appears here when a separate worker is enabled.".into(),
+            rival_profile: RivalProfile::LegacyV2,
+            last_model_tactic: None,
+            apprenticeship: None,
+            dialogue_source: None,
         }
     }
 }
@@ -246,6 +304,14 @@ pub enum Event {
         text: String,
     },
     DuelStarted,
+    ApprenticeshipStarted,
+    TechniqueLearned {
+        technique: Technique,
+        source: BreachLesson,
+    },
+    RivalProfilePinned {
+        profile: RivalProfile,
+    },
     TickAdvanced {
         tick: u64,
     },
@@ -318,6 +384,8 @@ pub enum CommandError {
     Invalid(String),
     #[error("Out of chalk. Return to training preparation to refill.")]
     NoChalk,
+    #[error("Study a completed breach to unlock diameter bracing.")]
+    TechniqueLocked,
 }
 
 struct Transaction {
@@ -361,6 +429,9 @@ impl State {
                     | Command::StrokeChunk { .. }
                     | Command::CancelStroke { .. }
                     | Command::StartDuel
+                    | Command::StartTrainingDuel
+                    | Command::BeginApprenticeship
+                    | Command::StudyBreach { .. }
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -379,10 +450,21 @@ impl State {
         if !authorized {
             return Err(CommandError::Unauthorized);
         }
+        if let Command::Draw { tool, .. } | Command::StrokeChunk { tool, .. } = &request.command
+            && !self.can_use_tool(*tool)
+        {
+            return Err(CommandError::TechniqueLocked);
+        }
         if self.pending_stroke.is_some()
             && matches!(
                 request.command,
-                Command::Draw { .. } | Command::StartDuel | Command::Refill | Command::Rematch
+                Command::Draw { .. }
+                    | Command::StartDuel
+                    | Command::StartTrainingDuel
+                    | Command::BeginApprenticeship
+                    | Command::StudyBreach { .. }
+                    | Command::Refill
+                    | Command::Rematch
             )
         {
             return Err(CommandError::Invalid(
@@ -394,6 +476,49 @@ impl State {
             events: Vec::new(),
         };
         match &request.command {
+            Command::BeginApprenticeship => {
+                if self.phase != Phase::Preparing {
+                    return Err(CommandError::WrongPhase);
+                }
+                if self.apprenticeship.is_none() {
+                    if self.player.defense.is_some() || !self.chalklings.is_empty() {
+                        return Err(CommandError::Invalid(
+                            "rematch into empty preparation before enrolling".into(),
+                        ));
+                    }
+                    tx.emit(Event::ApprenticeshipStarted);
+                    tx.message("Apprenticeship: draw a circle and finish a breach duel. Study its outcome to learn diameter bracing. Winning is not required; conceding does not earn this lesson.");
+                }
+            }
+            Command::StudyBreach { encounter } => {
+                if self.phase == Phase::Dueling {
+                    return Err(CommandError::WrongPhase);
+                }
+                let apprenticeship = self
+                    .apprenticeship
+                    .as_ref()
+                    .ok_or_else(|| CommandError::Invalid("begin an apprenticeship first".into()))?;
+                if let Some(learned) = &apprenticeship.diameter_bracing {
+                    if learned.encounter != *encounter {
+                        return Err(CommandError::Invalid(
+                            "diameter bracing is already learned".into(),
+                        ));
+                    }
+                } else {
+                    let source = apprenticeship
+                        .available_breach
+                        .as_ref()
+                        .filter(|source| source.encounter == *encounter)
+                        .ok_or_else(|| {
+                            CommandError::Invalid("no accepted breach for that lesson".into())
+                        })?;
+                    tx.emit(Event::TechniqueLearned {
+                        technique: Technique::DiameterBracing,
+                        source: source.clone(),
+                    });
+                    tx.message(format!("Diameter bracing learned from duel {}'s breach at arc {}. In your next defense, draw a straight diameter through the center to support its endpoint arcs. Drawing still costs chalk.", source.encounter, source.breached_arc));
+                }
+            }
             Command::Concede => {
                 if self.phase != Phase::Dueling {
                     return Err(CommandError::WrongPhase);
@@ -461,10 +586,18 @@ impl State {
                     .iter()
                     .find(|j| j.id == result.job_id)
                     .ok_or_else(|| CommandError::Invalid("unknown/completed AI job".into()))?;
-                if !result.valid_for(job) || job.observation.encounter != self.encounter {
+                if !result.valid_for(job)
+                    || job.observation.encounter != self.encounter
+                    || job.observation.rival_profile != self.rival_profile
+                {
                     return Err(CommandError::Invalid("invalid AI result or context".into()));
                 }
                 if job.kind == JobKind::Dialogue && job.observation.memory != self.memory {
+                    return Err(CommandError::Stale);
+                }
+                if job.prompt_version == GUIDED_DIALOGUE_VERSION
+                    && job.observation.dialogue_context.as_ref() != Some(&self.dialogue_context())
+                {
                     return Err(CommandError::Stale);
                 }
                 if job.kind == JobKind::Tactic {
@@ -531,12 +664,21 @@ impl State {
                 );
             }
             Command::Draw { tool, points } => tx.draw(*tool, points)?,
-            Command::StartDuel => {
+            Command::StartDuel | Command::StartTrainingDuel => {
                 if self.phase != Phase::Preparing || self.player.defense.is_none() {
                     return Err(CommandError::WrongPhase);
                 }
+                if matches!(request.command, Command::StartTrainingDuel) {
+                    tx.emit(Event::RivalProfilePinned {
+                        profile: RivalProfile::CounterplayV1,
+                    });
+                }
                 tx.emit(Event::DuelStarted);
-                tx.message("Sera: Let us see where your circle holds. Watch the marked arc.");
+                if tx.state.rival_profile == RivalProfile::CounterplayV1 {
+                    tx.message("Sera: Probe is a quick round wave; brace pressure is a slower, heavier saw wave. Guards can intercept both. Watch the marked arc.");
+                } else {
+                    tx.message("Sera: Let us see where your circle holds. Watch the marked arc.");
+                }
             }
             Command::Advance { ticks } => {
                 if *ticks == 0 || *ticks > 120 {
@@ -577,6 +719,16 @@ impl State {
 
     pub fn apply(&mut self, event: &Event) {
         match event {
+            Event::ApprenticeshipStarted => self.apprenticeship = Some(Apprenticeship::default()),
+            Event::TechniqueLearned {
+                technique: Technique::DiameterBracing,
+                source,
+            } => {
+                if let Some(apprenticeship) = &mut self.apprenticeship {
+                    apprenticeship.diameter_bracing = Some(source.clone());
+                    apprenticeship.available_breach = None;
+                }
+            }
             Event::StrokeChunkAccepted {
                 stroke_id,
                 tool,
@@ -632,8 +784,23 @@ impl State {
             }
             Event::AiCompleted { result } => {
                 self.pending_ai.retain(|j| j.id != result.job_id);
+                if result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                    && let ModelOutput::Tactic { tactic } = result.output
+                {
+                    self.last_model_tactic = Some(tactic);
+                }
                 if let ModelOutput::Dialogue { text } = &result.output {
                     self.dialogue = text.clone();
+                    self.dialogue_source = None;
+                } else if let ModelOutput::GuidedDialogue {
+                    observation,
+                    lesson,
+                    text,
+                } = &result.output
+                {
+                    // Decide checked this exact teaching context before accepting the result.
+                    self.dialogue = format!("{observation} {text}");
+                    self.dialogue_source = self.dialogue_context().source(observation, *lesson);
                 }
             }
             Event::AiExpired { job_id } => {
@@ -650,6 +817,7 @@ impl State {
                     .any(|j| j.id == *job_id && j.kind == JobKind::Dialogue)
                 {
                     self.dialogue = "Model dialogue unavailable; training remains playable.".into();
+                    self.dialogue_source = None;
                 }
                 self.pending_ai.retain(|j| j.id != *job_id);
             }
@@ -667,6 +835,7 @@ impl State {
                 self.phase = Phase::Dueling;
                 self.next_rival_tick = self.tick + 180;
             }
+            Event::RivalProfilePinned { profile } => self.rival_profile = *profile,
             Event::TickAdvanced { tick } => self.tick = *tick,
             Event::Paused { paused } => self.paused = *paused,
             Event::ProjectileLaunched { projectile } => {
@@ -698,6 +867,15 @@ impl State {
                 self.memory.braced_encounters += u32::from(self.braces > 0);
                 self.memory.last_breached_arc = Some(*breached_arc);
                 self.projectiles.clear();
+                if let Some(apprenticeship) = &mut self.apprenticeship
+                    && apprenticeship.diameter_bracing.is_none()
+                {
+                    apprenticeship.available_breach = Some(BreachLesson {
+                        encounter: self.encounter,
+                        player_won: *player_won,
+                        breached_arc: *breached_arc,
+                    });
+                }
             }
             Event::ChalkRefilled => self.player.chalk = INITIAL_CHALK,
             Event::Rematched => {
@@ -705,11 +883,15 @@ impl State {
                 let encounter = self.encounter + 1;
                 let memory = self.memory.clone();
                 let last_streamed_stroke_id = self.last_streamed_stroke_id;
+                let last_model_tactic = self.last_model_tactic;
+                let apprenticeship = self.apprenticeship.clone();
                 *self = Self {
                     revision,
                     encounter,
                     memory,
                     last_streamed_stroke_id,
+                    last_model_tactic,
+                    apprenticeship,
                     ..Self::default()
                 };
             }
@@ -758,7 +940,18 @@ impl State {
                         < MAX_CHALKLINGS_PER_ACTOR
             })
             .collect(),
+            rival_profile: self.rival_profile,
+            last_model_tactic: self.last_model_tactic,
+            dialogue_context: None,
         }
+    }
+
+    pub fn can_use_tool(&self, tool: Tool) -> bool {
+        tool != Tool::Brace
+            || self
+                .apprenticeship
+                .as_ref()
+                .is_none_or(|progress| progress.diameter_bracing.is_some())
     }
 }
 
@@ -773,6 +966,12 @@ pub struct RivalObservation {
     pub visible_player_scouts: usize,
     pub memory: RivalMemory,
     pub legal_tactics: Vec<Tactic>,
+    #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
+    pub rival_profile: RivalProfile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_model_tactic: Option<Tactic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dialogue_context: Option<DialogueContext>,
 }
 
 impl Transaction {
@@ -782,7 +981,7 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if ![PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&prompt_version) {
+        if !prompt_matches_job(prompt_version, self.state.rival_profile, kind) {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));
@@ -817,13 +1016,17 @@ impl Transaction {
                 return Err(CommandError::NoChalk);
             }
         }
+        let mut observation = self.state.rival_observation();
+        if prompt_version == GUIDED_DIALOGUE_VERSION {
+            observation.dialogue_context = Some(self.state.dialogue_context());
+        }
         self.emit(Event::AiRequested {
             job: AiJob {
                 id: self.state.revision + 1,
                 kind,
                 prompt_version: prompt_version.into(),
                 scheduled_tick,
-                observation: self.state.rival_observation(),
+                observation,
             },
         });
         Ok(())
@@ -1345,14 +1548,32 @@ impl Transaction {
             let mode = Chalkling::attack_mode(from, to, arc, self.state.tick);
             self.spawn_scout(Actor::Rival, sketch, mode);
         } else {
-            self.launch(Actor::Rival, Tool::RoundWave, RIVAL_CENTER, to, arc);
+            let tool = if self.state.rival_profile == RivalProfile::CounterplayV1
+                && tactic == Tactic::PressureBrace
+            {
+                Tool::SawWave
+            } else {
+                Tool::RoundWave
+            };
+            self.launch(Actor::Rival, tool, RIVAL_CENTER, to, arc);
         }
         self.emit(Event::RivalScheduled {
             tick: self.state.tick + 240,
         });
-        self.message(format!(
-            "Sera targets arc {arc}: {tactic:?}. Repair it or breach her circle first."
-        ));
+        if self.state.rival_profile == RivalProfile::CounterplayV1 {
+            let response = match tactic {
+                Tactic::ProbeWeakArc => "round wave: 3 damage, 30 ticks",
+                Tactic::PressureBrace => "saw wave: 4 damage, 42 ticks, prefers unsupported arcs",
+                Tactic::SendChalkling => "moving scout: 3 HP, repeated local bites",
+            };
+            self.message(format!(
+                "Sera targets arc {arc}: {tactic:?} ({response}). Repair or intercept the attack."
+            ));
+        } else {
+            self.message(format!(
+                "Sera targets arc {arc}: {tactic:?}. Repair it or breach her circle first."
+            ));
+        }
         Ok(())
     }
 }

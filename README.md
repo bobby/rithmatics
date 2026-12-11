@@ -68,9 +68,15 @@ Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Br
 
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
 
+New saves start as [apprentices](docs/PROGRESSION.md): diameter bracing is locked until you finish a breach duel and press **Study duel N's breach**. A loss can teach the technique; conceding does not qualify. The unlock persists across rematches/restarts and bracing still costs chalk. Existing saves retain their tools; **Start apprenticeship** explicitly opts into this progression during empty preparation. Other drawing tools remain available from the start.
+
+New native-client duels pin [CounterplayV1](docs/RIVAL_COUNTERPLAY.md): a quick round probe does 3 local damage after 30 ticks, while brace pressure uses a heavier saw wave doing 4 after 42 ticks. Both cost Sera 600 chalk and can be intercepted by scouts. The help panel discloses the profile before combat. Resuming a legacy duel retains its original behavior; its model jobs remain versioned separately.
+
 Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. These timings have not been measured on a headset.
 
 ## Saves and model worker
+
+**Ask Sera** now uses [guided dialogue](docs/GUIDED_DIALOGUE.md): the model writes fresh prose grounded in an accepted observation and an applicable training-rule ID. The referenced rule appears under the response. New teaching contexts exclude locked bracing and unavailable study actions; generated prose still needs semantic evaluation. Historical jobs and tactical prompts retain their versions. Use `python3 tools/evaluate_local_rival.py --dialogue-only --output /tmp/rithmatics-guided-dialogue` for the separate nine-context local-model evaluation.
 
 History lives at `user://demo-history-v2.json` in Godot's application user-data directory. The scene refuses gameplay if the save cannot open, preserving existing data. Only one writer can hold its lock. The OS releases journal and worker locks automatically when their processes exit or crash. Lock files may remain; do not delete a live lock file to force access. Keep the history and sibling `demo-history-v2.ai/` together; never copy results into an unrelated save. The v2 ruleset introduces real scouts and waveform validation. Streamed commands are an additive v2 protocol extension: older v2 journals still replay, while older executables cannot read histories containing the new command variants. Restart cancels any recovered unfinished contact without refunding accepted chalk. Prior v1 journals remain at their original filename; they are not silently reinterpreted, overwritten or migrated. The local store now checkpoints every 128 accepted command batches and keeps the recent tail in a checksum-protected storage-format-3 manifest. Full immutable history and a verbatim v2 upgrade backup live in the sibling `demo-history-v2.json.history/` directory. Keep that directory with the save. Existing v2 history is validated on open and upgraded only on an accepted write or explicit checkpoint; older executables cannot read the new container. Prior v1 magic rules are still not migrated. The combined referenced history plus manifest is limited to 64 MiB; nothing is automatically deleted. See [local storage](docs/LOCAL_STORAGE.md) for recovery, audit, platform and retention details.
 
@@ -114,7 +120,11 @@ No TypeSafe credentials are needed for this mode. The optional evaluation comman
 
 Add `--realtime` to the local evaluation command to advance combat with wall time while the worker infers, then stop that worker and verify one bounded fallback. This mode currently requires a POSIX host and isolates/kills its worker process group on timeout. It uses the same core/authority scheduler as Godot; it remains a headless benchmark rather than a headset playtest.
 
+Add `--counterplay` to evaluate the new profile with sera-v5. Its report records actual projectile/scout effects and fails if the plain/braced cases do not produce different effects. Omit it to retain the legacy evaluation path.
+
 ## XR development
+
+For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
 
 The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and Android export presets are pending. Display-only glasses are not assumed to supply positional or hand tracking.
 

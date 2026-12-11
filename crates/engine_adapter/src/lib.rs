@@ -1,4 +1,4 @@
-use game_core::ai::{CURRENT_PROMPT_VERSION, JobKind};
+use game_core::ai::{GUIDED_DIALOGUE_VERSION, JobKind};
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -41,6 +41,13 @@ impl RithmaticsGame {
     fn open_journal(&mut self, path: GString) -> GString {
         match LocalAuthority::open(path.to_string()) {
             Ok(mut authority) => {
+                // New saves enroll through an accepted command; old histories stay unrestricted.
+                if authority.batches().is_empty()
+                    && let Err(error) =
+                        authority.command(Actor::Player, Command::BeginApprenticeship)
+                {
+                    return error.to_string().as_str().into();
+                }
                 // A restarted client cannot claim continuity with the old tracked contact.
                 if let Some(stroke) = &authority.state().pending_stroke {
                     let id = stroke.id;
@@ -206,7 +213,21 @@ impl RithmaticsGame {
     #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
-            "begin" => self.dispatch(Actor::Player, Command::StartDuel),
+            "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
+            "study_breach" => {
+                let Some(source) = self
+                    .authority
+                    .state()
+                    .apprenticeship
+                    .as_ref()
+                    .and_then(|progress| progress.available_breach.as_ref())
+                else {
+                    return "Finish a breach duel before studying this technique.".into();
+                };
+                let encounter = source.encounter;
+                self.dispatch(Actor::Player, Command::StudyBreach { encounter })
+            }
+            "begin" => self.dispatch(Actor::Player, Command::StartTrainingDuel),
             "rematch" => self.dispatch(Actor::Player, Command::Rematch),
             "refill" => self.dispatch(Actor::Player, Command::Refill),
             "pause" => self.dispatch(Actor::System, Command::SetPaused { paused: true }),
@@ -229,7 +250,7 @@ impl RithmaticsGame {
                     Actor::System,
                     Command::QueueAiVersioned {
                         kind: JobKind::Dialogue,
-                        prompt_version: CURRENT_PROMPT_VERSION.into(),
+                        prompt_version: GUIDED_DIALOGUE_VERSION.into(),
                     },
                 );
                 let _ = self.poll_ai();
@@ -237,6 +258,11 @@ impl RithmaticsGame {
             }
             _ => "Unknown action".into(),
         }
+    }
+
+    #[func]
+    fn tool_available(&self, tool: i32) -> bool {
+        tool_from_id(tool).is_some_and(|tool| self.authority.state().can_use_tool(tool))
     }
 
     #[func]

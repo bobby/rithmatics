@@ -48,6 +48,8 @@ Example: repeated investment in elaborate defenses prompts a rival to test early
 
 Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.
 
+Implemented first slice: new native saves enroll in an apprenticeship with diameter bracing locked. Studying an accepted circle-breach outcome, win or loss, grants that existing technique once; concession and model text cannot grant it. The source encounter/arc and learned state survive rematch, checkpoint and restart. Locked whole/streamed attempts spend no chalk; unlocked bracing retains its original freehand validity and cost. Existing histories remain unrestricted unless explicitly enrolled during empty preparation. This is one bounded adaptation unlock, not the full growth tree. See [progression contract](docs/PROGRESSION.md).
+
 Campaign equipment may carry advantages. Competitive rules should declare allowed constructions, chalk formulations, assistance settings, and progression normalization. Exact matchmaking and economy remain open.
 
 ## 3. Source rules and extensions
@@ -90,6 +92,8 @@ Physical planes seed arena placement. Once accepted, logical arena geometry is a
 Negotiate head position/orientation tracking, hand joints, confidence, planes, scene mesh, anchors, passthrough, and shared alignment independently. A plane is not an anchor; an anchor is not a mesh. Core OpenXR availability does not imply every extension exists.
 
 Display-only or 3DoF glasses need a desktop pointer/controller input path and a declared limited presentation mode. They cannot be advertised as tracked-finger spatial combat devices without the missing tracking hardware and runtime. Developer pointer input and recorded pose replay are required for development without new hardware.
+
+The laboratory now accepts bounded version-1 normalized fingertip traces through the tracked-hand drawing/deposition path, with separate playback and sample timestamps for stale/dropout fixtures. Synthetic fast/30/144 FPS replays compare accepted snapshots; an unfinished contact is canceled at EOF rather than activated. Replay starts after native pose/anchor-to-arena conversion and does not establish device tracking support. See [hardware-free validation](docs/HARDWARE_FREE_VALIDATION.md) for the schema and simulator limitations.
 
 ## 5. Combat: geometry is the defense
 
@@ -158,6 +162,10 @@ Rival memory combines immutable encounter evidence, structured relationship fact
 External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. New clients request an explicit supported prompt version. Legacy `QueueAi` remains pinned to `sera-v2`; `QueueAiVersioned` pins new jobs to `sera-v3` without changing historical command decisions. Provider templates are selected by the recorded version, and accepted outputs replay without inference. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
 
 ### Discovery and learned world models
+
+Native dialogue now uses a separately versioned `sera-v6` teaching context: exact accepted facts plus applicable `demo-lessons-v1` rules. The model chooses sources and generates fresh prose; the core validates source membership and rejects a changed teaching context. The UI displays the referenced training rule beside the response. Typed sources distinguish accepted facts/rules from generated narration, but do not establish prose correctness; evaluate semantic contradictions explicitly. Historical v2–v5 templates and tactical decisions remain pinned. See [guided dialogue](docs/GUIDED_DIALOGUE.md).
+
+New native-client training duels explicitly pin `CounterplayV1`, an adaptation profile that maps brace pressure to the existing slower/heavier saw wave while retaining the quick round probe and moving scout. The profile is disclosed before combat and included in accepted history, snapshots and model observations. Its jobs use `sera-v5`; historical starts and v2/v3 prompts keep their old behavior. Evaluation records actual tactical effects and requires variation across two player patterns, rather than treating different labels as sufficient. See [rival profiles and verification](docs/RIVAL_COUNTERPLAY.md). This does not complete progression or prove broad model quality.
 
 Generation loop: observe → propose a combination/extension → validate its rule relationships → simulate counterplay → evaluate → introduce a versioned artifact through an encounter → review player outcomes.
 

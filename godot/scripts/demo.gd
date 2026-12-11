@@ -25,16 +25,30 @@ var frame_id := 1
 var persistence_ok := true
 var board_height := 0.0
 var dialogue: Label
+var dialogue_rule: Label
 var ai_poll_accumulator := 0.0
 var review_active := false
 var review_after := false
 var breach_review: Dictionary = {}
+var pose_replay: RefCounted
+var pose_replay_fast := false
+var pose_replay_requested := false
+var study_button: Button
+var enroll_button: Button
 
 func _ready() -> void:
 	game = RithmaticsGame.new()
 	add_child(game)
+	var replay_path := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--pose-replay="):
+			pose_replay_requested = true
+			replay_path = argument.trim_prefix("--pose-replay=")
+	pose_replay_fast = "--pose-replay-fast" in OS.get_cmdline_user_args()
+	# Incomplete replay arguments must also stay isolated from the player's journal.
+	pose_replay_requested = pose_replay_requested or pose_replay_fast or "--pose-replay-exit" in OS.get_cmdline_user_args()
 	# Smoke tests deliberately use an isolated in-memory authority.
-	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested():
+	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
 		if not error.is_empty():
@@ -46,7 +60,16 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
-	if "--smoke" in OS.get_cmdline_user_args():
+	if pose_replay_requested:
+		pose_replay = preload("res://scripts/pose_replay.gd").new()
+		var error: String = pose_replay.load_trace(replay_path)
+		if not error.is_empty():
+			push_error(error)
+			pose_replay = null
+			get_tree().quit(1)
+			return
+		pose_replay.start(self)
+	elif "--smoke" in OS.get_cmdline_user_args():
 		_smoke()
 	elif _capture_requested():
 		_capture()
@@ -126,6 +149,13 @@ func _build_ui() -> void:
 		button.text = entry[0]
 		button.pressed.connect(_action.bind(entry[1]))
 		review_row.add_child(button)
+	study_button = Button.new()
+	study_button.pressed.connect(_action.bind("study_breach"))
+	column.add_child(study_button)
+	enroll_button = Button.new()
+	enroll_button.text = "Start apprenticeship · learn bracing after a breach"
+	enroll_button.pressed.connect(_action.bind("enroll"))
+	column.add_child(enroll_button)
 	var xr_button := Button.new()
 	xr_button.text = "Enable XR (runtime required)"
 	xr_button.pressed.connect(_enable_xr)
@@ -148,8 +178,12 @@ func _build_ui() -> void:
 	dialogue.custom_minimum_size.x = 560
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue)
+	dialogue_rule = Label.new()
+	dialogue_rule.custom_minimum_size.x = 560
+	dialogue_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_rule.add_theme_font_size_override("font_size", 16)
+	column.add_child(dialogue_rule)
 	help = Label.new()
-	help.text = "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position\nScripted baseline unless model sidecar enabled; see README"
 	column.add_child(help)
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -246,8 +280,14 @@ func _refresh() -> void:
 		if scout.has("anchor"):
 			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
 	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
+	_update_help()
+	_refresh_progression()
 	message.text = state.message if persistence_ok else "SAVE UNAVAILABLE. Close other sessions / inspect the journal error before playing."
 	dialogue.text = "Sera: " + state.dialogue
+	var source = state.get("dialogue_source")
+	dialogue_rule.visible = source != null
+	if source != null:
+		dialogue_rule.text = "Referenced training rule: " + source.lesson.guidance
 	if review_active:
 		var impact := Vector2(breach_review.impact_point[0], breach_review.impact_point[1])
 		_add_line(marks, [impact + Vector2(-0.035, 0), impact + Vector2(0.035, 0)], Color("f6c274"))
@@ -256,8 +296,13 @@ func _refresh() -> void:
 		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
 
 func _unhandled_input(event: InputEvent) -> void:
+	if pose_replay_requested:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
+			if not game.tool_available(event.keycode - KEY_1):
+				message.text = "Diameter bracing is locked. Complete a breach duel, then study its outcome."
+				return
 			_finish_stroke()
 			tool = event.keycode - KEY_1
 			tool_picker.select(tool)
@@ -282,6 +327,39 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and drawing:
 		_pointer(event.position)
 
+func _update_help() -> void:
+	if pose_replay_requested:
+		return
+	var controls := "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position"
+	if xr_active:
+		controls = "XR: right index fingertip touches the virtual slate to draw.\nManual table at 0.75 m; automatic planes/anchors pending."
+	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
+	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
+	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
+		moves = "Legacy probe/pressure: round 3 damage / 0.5 s"
+	help.text = controls + "\n" + profile + "\n" + moves + "; guards intercept both\nScripted baseline unless model sidecar enabled; see README"
+
+func _refresh_progression() -> void:
+	var progress = state.get("apprenticeship")
+	var unlocked := game.tool_available(1)
+	tool_picker.set_item_disabled(1, not unlocked)
+	if tool == 1 and not unlocked:
+		tool = 0
+		tool_picker.select(0)
+	enroll_button.visible = progress == null
+	enroll_button.disabled = pose_replay_requested or state.phase != "Preparing" or state.player.defense != null or not state.chalklings.is_empty()
+	study_button.visible = progress != null
+	study_button.disabled = true
+	if progress == null:
+		return
+	if progress.diameter_bracing != null:
+		study_button.text = "Learned: diameter bracing · from duel %d, arc %d" % [progress.diameter_bracing.encounter, progress.diameter_bracing.breached_arc]
+	elif progress.available_breach != null:
+		study_button.text = "Study duel %d's breach · unlock diameter bracing" % progress.available_breach.encounter
+		study_button.disabled = pose_replay_requested or state.phase == "Dueling"
+	else:
+		study_button.text = "Apprentice: finish a breach duel to learn bracing\nConceding does not qualify"
+
 func _pointer(screen: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(screen)
 	var direction := camera.project_ray_normal(screen)
@@ -295,19 +373,21 @@ func _pointer(screen: Vector2) -> void:
 		return
 	_append_point(point)
 
-func _begin_contact() -> void:
+func _begin_contact() -> bool:
 	if last_input_valid or state.get("pending_stroke") != null:
-		_finish_stroke(true, true)
+		if not _finish_stroke(true, true):
+			return false
 	stroke_blocked = false
 	last_input_valid = false
 	stroke.clear()
 	drawing = true
+	return true
 
-func _append_point(point: Vector2) -> void:
+func _append_point(point: Vector2) -> bool:
 	if stroke_blocked or not persistence_ok:
-		return
+		return persistence_ok
 	if last_input_valid and last_input_point.distance_to(point) <= 0.0015:
-		return
+		return true
 	drawing = true
 	last_input_valid = true
 	last_input_point = point
@@ -318,7 +398,8 @@ func _append_point(point: Vector2) -> void:
 		stroke.append(point)
 	_preview()
 	if tool != 6 and stroke.size() == 64:
-		_flush_stroke(false)
+		return _flush_stroke(false)
+	return true
 
 func _preview() -> void:
 	_clear(preview)
@@ -352,7 +433,8 @@ func _flush_stroke(finish: bool) -> bool:
 		drawing = false
 	return true
 
-func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
+func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
+	var accepted := true
 	var must_lift := stroke_blocked or last_input_valid
 	cancelled = cancelled or stroke_blocked
 	drawing = false
@@ -362,25 +444,28 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
 			_refresh()
 			if not error.is_empty():
 				message.text = error
+				accepted = false
 	elif cancelled:
 		# Valid points received before interruption remain deposited and paid.
-		_flush_stroke(false)
+		accepted = _flush_stroke(false)
 	else:
-		_flush_stroke(true)
+		accepted = _flush_stroke(true)
 	# A failed completion must never be joined to a later contact.
 	if state.get("pending_stroke") != null and persistence_ok:
 		var error := game.cancel_stroke()
 		_refresh()
 		if not error.is_empty():
+			accepted = false
 			persistence_ok = false
 			message.text = "Cannot persist stroke cancellation; restart after resolving storage: " + error
 	stroke.clear()
 	stroke_blocked = false if released else must_lift
 	last_input_valid = false
 	_clear(preview)
+	return accepted
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
 		_finish_stroke(true)
 
 func _action(action: String) -> void:
@@ -406,6 +491,10 @@ func _action(action: String) -> void:
 		message.text = error
 
 func _process(delta: float) -> void:
+	if pose_replay_requested:
+		if pose_replay != null:
+			pose_replay.advance(self, delta, pose_replay_fast)
+		return
 	if state.is_empty() or not persistence_ok or review_active:
 		return
 	if xr_active:
@@ -438,6 +527,8 @@ func _process(delta: float) -> void:
 				message.text = rival_error
 
 func _enable_xr() -> void:
+	if pose_replay_requested:
+		return
 	var interface := XRServer.find_interface("OpenXR")
 	if interface == null or not interface.initialize():
 		message.text = "No OpenXR runtime available. Desktop drawing remains available."
@@ -452,7 +543,7 @@ func _enable_xr() -> void:
 	# Manual table placement is explicit until plane/anchor providers are integrated.
 	board_height = 0.75
 	arena.position = Vector3(0, board_height, -1.0)
-	help.text = "XR: touch the virtual slate with your right index fingertip to draw.\nManual table at 0.75 m; automatic plane/anchor placement is pending."
+	_update_help()
 
 func _update_hand() -> void:
 	var hand := XRServer.get_tracker("/user/hand_tracker/right") as XRHandTracker
@@ -466,13 +557,16 @@ func _update_hand() -> void:
 			position = arena.to_local(xr_origin.global_transform * joint.origin)
 	_consume_hand_update(game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true))
 
-func _consume_hand_update(update: Dictionary) -> void:
+func _consume_hand_update(update: Dictionary) -> bool:
 	if update.get("lifted", false):
-		_finish_stroke(update.get("cancelled", false), true)
+		if not _finish_stroke(update.get("cancelled", false), true):
+			return false
 	if update.has("point"):
 		if update.get("begins", false):
-			_begin_contact()
-		_append_point(update.point)
+			if not _begin_contact():
+				return false
+		return _append_point(update.point)
+	return true
 
 func _smoke() -> void:
 	assert(state.phase == "Preparing")
@@ -587,8 +681,81 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_progression() -> void:
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	var save := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--smoke-save="):
+			save = argument.trim_prefix("--smoke-save=")
+	if save.is_empty():
+		assert(game.action("enroll").is_empty())
+	else:
+		assert(game.open_journal(save).is_empty()) # Fresh native saves enroll authoritatively.
+	_refresh()
+	assert(state.apprenticeship != null and not game.tool_available(1))
+	assert(tool_picker.is_item_disabled(1) and study_button.disabled)
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	var brace := PackedVector2Array([Vector2(0, -1.07), Vector2(0, -0.43)])
+	assert(game.draw_stroke(0, circle).is_empty())
+	var before: Dictionary = JSON.parse_string(game.snapshot_json())
+	assert(not game.draw_stroke(1, brace).is_empty())
+	assert(JSON.parse_string(game.snapshot_json()).player.chalk == before.player.chalk)
+	assert(game.action("begin").is_empty())
+	for _i in range(8):
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(42).is_empty())
+		_refresh()
+		if state.phase != "Dueling":
+			break
+	assert(state.phase == "Won" and not study_button.disabled)
+	var source: Dictionary = state.apprenticeship.available_breach
+	_action("study_breach")
+	assert(game.tool_available(1) and not tool_picker.is_item_disabled(1))
+	assert(state.apprenticeship.diameter_bracing == source and study_button.disabled)
+	_action("rematch")
+	assert(game.draw_stroke(0, circle).is_empty())
+	assert(game.append_stroke(1, brace, true).is_empty())
+	_refresh()
+	assert(state.braces == 1)
+	game.free()
+	if not save.is_empty():
+		game = RithmaticsGame.new()
+		add_child(game)
+		assert(game.open_journal(save).is_empty())
+		_refresh()
+		assert(state.apprenticeship.diameter_bracing == source and game.tool_available(1))
+		assert(state.braces == 1)
+		assert(game.action("ask_sera").is_empty())
+		_refresh()
+		var job: Dictionary = state.pending_ai[0]
+		assert(job.prompt_version == "sera-v6")
+		var context: Dictionary = job.observation.dialogue_context
+		var result := {"job_id": int(job.id), "context_revision": int(job.observation.revision), "prompt_version": job.prompt_version,
+			"model": "recorded-contract-fixture", "response_hash": "a".repeat(64), "input_tokens": 0, "output_tokens": 0,
+			"output": {"GuidedDialogue": {"observation": context.facts[0], "lesson": context.lessons[0].id, "text": context.lessons[0].guidance}}}
+		var output := FileAccess.open(save.get_basename() + ".ai/" + str(int(job.id)) + ".result.json", FileAccess.WRITE)
+		assert(output != null)
+		output.store_string(JSON.stringify(result))
+		output.close()
+		assert(game.poll_ai().is_empty())
+		_refresh()
+		assert(state.get("dialogue_source") != null and dialogue_rule.visible)
+		assert(dialogue_rule.text.contains(context.lessons[0].guidance))
+		print("RITHMATICS_GUIDED_DIALOGUE_OK")
+		game.free()
+	game = laboratory
+	tool = 0
+	_refresh()
+	print("RITHMATICS_PROGRESSION_OK")
 
 func _capture_requested() -> bool:
 	for arg in OS.get_cmdline_user_args():
@@ -606,12 +773,13 @@ func _wave_fixture(saw: bool) -> PackedVector2Array:
 	return points
 
 func _capture() -> void:
-	var points := PackedVector2Array()
-	for i in range(193):
-		var angle := TAU * i / 192.0
-		var radius := 0.32 * (1.0 - 0.16 * pow(maxf(0, cos(angle)), 16))
-		points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
-	game.draw_stroke(0, points)
+	if not pose_replay_requested:
+		var points := PackedVector2Array()
+		for i in range(193):
+			var angle := TAU * i / 192.0
+			var radius := 0.32 * (1.0 - 0.16 * pow(maxf(0, cos(angle)), 16))
+			points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
+		game.draw_stroke(0, points)
 	_refresh()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw

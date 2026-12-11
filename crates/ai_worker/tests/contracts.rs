@@ -131,3 +131,121 @@ fn prompts_exclude_private_inventory_and_keys() {
     assert!(!serialized.contains("API_KEY"));
     assert!(dialogue_request(&job, "llm-pinned")["messages"].is_array());
 }
+
+#[test]
+fn recorded_v3_v4_v5_request_bodies_are_preserved_exactly_after_profile_extension() {
+    let mut checked = 0;
+    for source in [
+        include_str!("../../../fixtures/ai/command-r7b-realtime-v3.json"),
+        include_str!("../../../fixtures/ai/command-r7b-counterplay-v4.json"),
+        include_str!("../../../fixtures/ai/command-r7b-counterplay-v5.json"),
+    ] {
+        let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
+        for case in artifact["cases"].as_array().unwrap() {
+            for trace in case["accepted"].as_array().unwrap() {
+                let job: AiJob = serde_json::from_value(trace["job"].clone()).unwrap();
+                let model = artifact["model"].as_str().unwrap();
+                let request = match job.kind {
+                    JobKind::Tactic => ai_worker::chat_tactic_request(&job, model),
+                    JobKind::Dialogue => dialogue_request(&job, model),
+                };
+                assert_eq!(request, trace["request"]);
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 12);
+}
+
+#[test]
+fn v4_typed_providers_describe_actual_counterplay_and_retain_grounded_dialogue() {
+    let mut job = job(JobKind::Tactic);
+    job.prompt_version = COUNTERPLAY_PROMPT_VERSION.into();
+    job.observation.rival_profile = RivalProfile::CounterplayV1;
+    let choice = choice_request(&job, "jev-fixture");
+    assert!(
+        choice["questions"]["tactic"]["criteria"]["PressureBrace"]
+            .as_str()
+            .unwrap()
+            .contains("4 damage, 42 ticks")
+    );
+    let chat = ai_worker::chat_tactic_request(&job, "local-fixture");
+    assert!(
+        chat["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("slower heavy saw")
+    );
+    job.kind = JobKind::Dialogue;
+    assert!(ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"We have completed 0 duels together.","lesson":"Trace your exposed arc in repair mode."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).is_ok());
+}
+
+#[test]
+fn v5_strategy_uses_recorded_model_choice_as_a_fact_and_keeps_options_typed() {
+    let mut job = job(JobKind::Tactic);
+    job.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
+    job.observation.rival_profile = RivalProfile::CounterplayV1;
+    job.observation.last_model_tactic = Some(Tactic::ProbeWeakArc);
+    let request = ai_worker::chat_tactic_request(&job, "local-fixture");
+    assert!(
+        request["messages"][1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("Last accepted model tactic: ProbeWeakArc")
+    );
+    assert!(
+        request["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("introduces bracing after a probe")
+    );
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["tactic"]["enum"],
+        json!(job.observation.legal_tactics)
+    );
+}
+
+#[test]
+fn v6_dialogue_retains_generated_prose_and_validates_fact_and_lesson_sources() {
+    use game_core::dialogue::LessonId;
+    let mut job = job(JobKind::Dialogue);
+    job.prompt_version = GUIDED_DIALOGUE_VERSION.into();
+    job.observation.dialogue_context = Some(State::default().dialogue_context());
+    let request = dialogue_request(&job, "fixture");
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["lesson"]["enum"],
+        json!([LessonId::DrawCircle])
+    );
+    let response = |text| json!({"model":"fixture", "choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":100,"completion_tokens":30}});
+    let accepted = ai_worker::parse_chat_response(&job, response(r#"{"observation":"You have no active circle.","lesson":"DrawCircle","text":"Give your chalk a steady hand; a circle rewards patience."}"#)).unwrap();
+    assert!(matches!(
+        accepted.output,
+        ModelOutput::GuidedDialogue { .. }
+    ));
+    for text in [
+        r#"{"observation":"You won 99 duels.","lesson":"DrawCircle","text":"Practice."}"#,
+        r#"{"observation":"You have no active circle.","lesson":"BindGuard","text":"Practice."}"#,
+        r#"{"observation":"You have no active circle.","lesson":"DrawCircle","text":"Practice.","reward":99}"#,
+    ] {
+        assert!(ai_worker::parse_chat_response(&job, response(text)).is_err());
+    }
+}
+
+#[test]
+fn recorded_v6_teaching_requests_remain_pinned() {
+    let artifact: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/command-r7b-guided-v6.json"
+    ))
+    .unwrap();
+    let cases = artifact["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 9);
+    for case in cases {
+        let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+        assert_eq!(
+            dialogue_request(&job, artifact["model"].as_str().unwrap()),
+            case["request"]
+        );
+    }
+}

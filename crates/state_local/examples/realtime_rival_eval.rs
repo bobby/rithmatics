@@ -27,8 +27,10 @@ impl Drop for Worker {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 2 {
-        return Err("Usage: realtime_rival_eval FRESH_DIRECTORY WORKER_BINARY".into());
+    if !(args.len() == 2 || (args.len() == 3 && args[2] == "counterplay")) {
+        return Err(
+            "Usage: realtime_rival_eval FRESH_DIRECTORY WORKER_BINARY [counterplay]".into(),
+        );
     }
     let directory = PathBuf::from(&args[0]);
     let path = directory.join("history.json");
@@ -72,13 +74,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 },
             )?;
         }
-        authority.command(Actor::Player, Command::StartDuel)?;
+        authority.command(
+            Actor::Player,
+            if args.len() == 3 {
+                Command::StartTrainingDuel
+            } else {
+                Command::StartDuel
+            },
+        )?;
         let first_batch = authority.batches().len();
         let due = authority.state().next_rival_tick;
         let started = Instant::now();
         let mut queued = None;
         let mut ready_seen_tick = None;
         let mut accepted = Vec::new();
+        let mut attacks = Vec::new();
         let mut fallback = false;
         let mut cursor = first_batch;
         loop {
@@ -99,6 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     match event {
                         Event::AiRequested { job } if job.kind == JobKind::Tactic => queued = Some(job.clone()),
                         Event::AiCompleted { result } => accepted.push(json!({"job": queued.as_ref().ok_or("missing tactic request")?, "result":result})),
+                        Event::ProjectileLaunched { .. } | Event::ScoutCreated { .. } => attacks.push(event.clone()),
                         _ => {}
                     }
                 }
@@ -128,7 +139,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Actor::System,
                 Command::QueueAiVersioned {
                     kind: JobKind::Dialogue,
-                    prompt_version: CURRENT_PROMPT_VERSION.into(),
+                    prompt_version: authority.state().rival_profile.prompt_version().into(),
                 },
             )?;
             let job = authority
@@ -166,6 +177,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "attack_tick":attack_tick, "ready_seen_tick":ready_seen_tick, "elapsed_seconds":attack_seconds, "fallback":fallback,
             "ai_requests":authority.state().ai_jobs_requested, "dialogue":authority.state().dialogue,
             "memory":authority.state().memory, "accepted":accepted, "replay_matches":true});
+        let mut case = case;
+        case["profile"] = json!(authority.state().rival_profile);
+        case["attacks"] = json!(attacks);
         cases.push(case);
         fs::write(
             directory.join("realtime.json"),

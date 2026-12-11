@@ -1,10 +1,32 @@
 //! Typed AI contracts. Provider credentials, HTTP and execution live outside the core.
-use crate::simulation::{Actor, Command, Phase, RivalObservation, State, Tactic};
+use crate::dialogue::LessonId;
+use crate::simulation::{Actor, Command, Phase, RivalObservation, RivalProfile, State, Tactic};
 use serde::{Deserialize, Serialize};
 
 // Legacy QueueAi remains pinned so historical commands still re-decide identically.
 pub const PROMPT_VERSION: &str = "sera-v2";
 pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
+pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
+pub const CURRENT_COUNTERPLAY_PROMPT_VERSION: &str = "sera-v5";
+pub const GUIDED_DIALOGUE_VERSION: &str = "sera-v6";
+
+pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
+    if version == GUIDED_DIALOGUE_VERSION {
+        return kind == JobKind::Dialogue;
+    }
+    prompt_matches_profile(version, profile)
+}
+
+pub fn prompt_matches_profile(version: &str, profile: RivalProfile) -> bool {
+    match profile {
+        RivalProfile::LegacyV2 => [PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&version),
+        RivalProfile::CounterplayV1 => [
+            COUNTERPLAY_PROMPT_VERSION,
+            CURRENT_COUNTERPLAY_PROMPT_VERSION,
+        ]
+        .contains(&version),
+    }
+}
 pub const TACTIC_LOOKAHEAD_TICKS: u64 = 180;
 pub const TACTIC_GRACE_TICKS: u64 = 120;
 pub const SCHEDULED_CONTEXT_MAX_AGE_TICKS: u64 = TACTIC_LOOKAHEAD_TICKS + TACTIC_GRACE_TICKS;
@@ -27,8 +49,17 @@ pub struct AiJob {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum ModelOutput {
-    Dialogue { text: String },
-    Tactic { tactic: Tactic },
+    Dialogue {
+        text: String,
+    },
+    GuidedDialogue {
+        observation: String,
+        lesson: LessonId,
+        text: String,
+    },
+    Tactic {
+        tactic: Tactic,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -54,9 +85,29 @@ impl ModelResult {
             && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
             && match (&job.kind, &self.output) {
                 (JobKind::Dialogue, ModelOutput::Dialogue { text }) => {
-                    !text.trim().is_empty()
+                    job.prompt_version != GUIDED_DIALOGUE_VERSION
+                        && !text.trim().is_empty()
                         && text.chars().count() <= 600
                         && !text.chars().any(|c| c.is_control() && c != '\n')
+                }
+                (
+                    JobKind::Dialogue,
+                    ModelOutput::GuidedDialogue {
+                        observation,
+                        lesson,
+                        text,
+                    },
+                ) => {
+                    job.prompt_version == GUIDED_DIALOGUE_VERSION
+                        && !text.trim().is_empty()
+                        && text.chars().count() <= 240
+                        && !text.chars().any(char::is_control)
+                        && job
+                            .observation
+                            .dialogue_context
+                            .as_ref()
+                            .and_then(|context| context.source(observation, *lesson))
+                            .is_some()
                 }
                 (JobKind::Tactic, ModelOutput::Tactic { tactic }) => {
                     job.observation.legal_tactics.contains(tactic)
@@ -97,7 +148,7 @@ pub fn next_rival_command(state: &State, models: bool) -> Option<(Actor, Command
             Actor::System,
             Command::QueueTactic {
                 due_tick: state.next_rival_tick,
-                prompt_version: CURRENT_PROMPT_VERSION.into(),
+                prompt_version: state.rival_profile.prompt_version().into(),
             },
         ));
     }
