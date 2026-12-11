@@ -229,3 +229,39 @@ impl DialogueContext {
         context
     }
 }
+
+/// A retrieved view of the pinned catalogue, not a second rules catalogue.
+/// Keeps all invariants so an off-topic claim cannot escape review by lesson selection.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct FocusedReviewSources {
+    pub catalog_version: String,
+    pub accepted_facts: Vec<String>,
+    pub selected_lesson: LessonOption,
+    pub invariants: Vec<String>,
+    pub human_defensive_weak_arc: Option<usize>,
+    pub previous_breach_arc: Option<usize>,
+    pub current_rival_weak_arc: Option<usize>,
+}
+
+impl DialogueContext {
+    pub fn focused_review_sources(
+        &self,
+        proposal: &crate::ai::DialogueProposal,
+        observation: &RivalObservation,
+    ) -> Option<FocusedReviewSources> {
+        if self.catalog_version != REVIEWED_LESSON_CATALOG_VERSION {
+            return None;
+        }
+        let source = self.source(&proposal.observation, proposal.lesson)?;
+        Some(FocusedReviewSources {
+            catalog_version: self.catalog_version.clone(),
+            accepted_facts: self.facts.clone(),
+            selected_lesson: source.lesson,
+            invariants: self.review_invariants.clone(),
+            human_defensive_weak_arc: observation.player_weak_arc,
+            previous_breach_arc: observation.memory.last_breached_arc,
+            // The rival's current weak arc is deliberately absent from this observation.
+            current_rival_weak_arc: None,
+        })
+    }
+}

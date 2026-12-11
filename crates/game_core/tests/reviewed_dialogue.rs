@@ -26,13 +26,11 @@ fn queue(state: &mut State) {
 fn result(job: &AiJob, verdict: Option<ReviewVerdict>) -> ModelResult {
     let context = job.observation.dialogue_context.as_ref().unwrap();
     let output = match verdict {
-        Some(verdict) if job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION => {
-            ModelOutput::DialogueAssessment {
-                verdict,
-                claim: job.proposal.as_ref().unwrap().text.clone(),
-                assessment: "Fixture assessment against the selected rule.".into(),
-            }
-        }
+        Some(verdict) if evidenced_review(&job.prompt_version) => ModelOutput::DialogueAssessment {
+            verdict,
+            claim: job.proposal.as_ref().unwrap().text.clone(),
+            assessment: "Fixture assessment against the selected rule.".into(),
+        },
         Some(verdict) => ModelOutput::DialogueReview { verdict },
         None => ModelOutput::DialogueDraft {
             observation: context.facts[0].clone(),
@@ -205,42 +203,50 @@ fn a_stale_review_or_unreviewed_legacy_output_cannot_bypass_acceptance() {
 
 #[test]
 fn evidenced_reviews_bind_the_full_supported_claim_and_feed_one_revision() {
-    let mut state = State::default();
-    run(
-        &mut state,
-        Actor::System,
-        Command::QueueAiVersioned {
-            kind: JobKind::Dialogue,
-            prompt_version: CURRENT_REVIEWED_DIALOGUE_VERSION.into(),
-        },
-    );
-    complete(&mut state, None);
-    let job = &state.pending_ai[0];
-    assert_eq!(job.prompt_version, CURRENT_DIALOGUE_REVIEW_VERSION);
-    let mut partial = result(job, Some(ReviewVerdict::Supported));
-    if let ModelOutput::DialogueAssessment { claim, .. } = &mut partial.output {
-        *claim = "Draw".into();
+    for (generation, review) in [
+        (
+            CURRENT_REVIEWED_DIALOGUE_VERSION,
+            CURRENT_DIALOGUE_REVIEW_VERSION,
+        ),
+        (
+            FOCUSED_REVIEWED_DIALOGUE_VERSION,
+            FOCUSED_DIALOGUE_REVIEW_VERSION,
+        ),
+    ] {
+        let mut state = State::default();
+        run(
+            &mut state,
+            Actor::System,
+            Command::QueueAiVersioned {
+                kind: JobKind::Dialogue,
+                prompt_version: generation.into(),
+            },
+        );
+        complete(&mut state, None);
+        let job = &state.pending_ai[0];
+        assert_eq!(job.prompt_version, review);
+        let mut partial = result(job, Some(ReviewVerdict::Supported));
+        if let ModelOutput::DialogueAssessment { claim, .. } = &mut partial.output {
+            *claim = "Draw".into();
+        }
+        assert!(
+            !partial.valid_for(job),
+            "Supported must quote the entire proposal, not just a true fragment"
+        );
+        complete(&mut state, Some(ReviewVerdict::UnsupportedRule));
+        let revision = state.pending_ai[0].revision.as_ref().unwrap();
+        assert!(
+            revision
+                .assessment
+                .as_ref()
+                .unwrap()
+                .contains("Fixture assessment")
+        );
+        assert_eq!(state.pending_ai[0].prompt_version, generation);
+        complete(&mut state, None);
+        complete(&mut state, Some(ReviewVerdict::Supported));
+        assert!(state.dialogue_source.is_some());
+        assert!(state.pending_ai.is_empty());
+        assert_eq!(state.ai_jobs_requested, 4);
     }
-    assert!(
-        !partial.valid_for(job),
-        "Supported must quote the entire proposal, not just a true fragment"
-    );
-    complete(&mut state, Some(ReviewVerdict::UnsupportedRule));
-    let revision = state.pending_ai[0].revision.as_ref().unwrap();
-    assert!(
-        revision
-            .assessment
-            .as_ref()
-            .unwrap()
-            .contains("Fixture assessment")
-    );
-    assert_eq!(
-        state.pending_ai[0].prompt_version,
-        CURRENT_REVIEWED_DIALOGUE_VERSION
-    );
-    complete(&mut state, None);
-    complete(&mut state, Some(ReviewVerdict::Supported));
-    assert!(state.dialogue_source.is_some());
-    assert!(state.pending_ai.is_empty());
-    assert_eq!(state.ai_jobs_requested, 4);
 }

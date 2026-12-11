@@ -335,3 +335,53 @@ fn evidenced_review_parsing_checks_quotes_and_preserves_the_first_review_contrac
         }
     }
 }
+
+#[test]
+fn focused_review_retrieves_one_lesson_without_losing_global_rules_or_role_boundaries() {
+    let mut job = job(JobKind::DialogueReview);
+    job.prompt_version = FOCUSED_DIALOGUE_REVIEW_VERSION.into();
+    let mut state = State::default();
+    for command in [
+        Command::Draw {
+            tool: Tool::Circle,
+            points: game_core::geometry::circle_fixture(PLAYER_CENTER, 0.4, 0.0),
+        },
+        Command::StartTrainingDuel,
+    ] {
+        let request = Request {
+            id: state.revision + 1,
+            expected_revision: state.revision,
+            actor: Actor::Player,
+            command,
+        };
+        for event in state.decide(&request).unwrap() {
+            state.apply(&event);
+        }
+    }
+    job.observation = state.rival_observation();
+    job.observation.dialogue_context = Some(state.reviewed_dialogue_context());
+    job.proposal = Some(Box::new(DialogueProposal {
+        generation_job_id: 1,
+        observation: state.reviewed_dialogue_context().facts[0].clone(),
+        lesson: game_core::dialogue::LessonId::AimWave,
+        text: "Aim a round wave toward my circle.".into(),
+        revision: 0,
+    }));
+    let request = ai_worker::review_request(&job, "fixture");
+    let data: serde_json::Value =
+        serde_json::from_str(request["messages"][1]["content"].as_str().unwrap()).unwrap();
+    let sources = &data["trusted_sources"];
+    assert_eq!(sources["selected_lesson"]["id"], "AimWave");
+    assert!(sources.get("lessons").is_none());
+    assert_eq!(
+        sources["human_defensive_weak_arc"],
+        serde_json::json!(job.observation.player_weak_arc)
+    );
+    assert!(sources["current_rival_weak_arc"].is_null());
+    assert_eq!(
+        sources["invariants"],
+        serde_json::json!(state.reviewed_dialogue_context().review_invariants)
+    );
+    let response = json!({"model":"fixture","choices":[{"message":{"content":r#"{"claim":"Aim a round wave toward my circle.","assessment":"Targets the rival as required.","verdict":"Supported"}"#}}],"usage":{"prompt_tokens":100,"completion_tokens":30}});
+    assert!(ai_worker::parse_chat_response(&job, response).is_ok());
+}

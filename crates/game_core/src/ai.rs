@@ -14,11 +14,28 @@ pub const DIALOGUE_REVIEW_VERSION: &str = "sera-review-v1";
 pub const CURRENT_REVIEWED_DIALOGUE_VERSION: &str = "sera-v8";
 pub const CURRENT_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v2";
 
+// Opt-in focused-evidence experiment; native default remains v8/review-v2.
+pub const FOCUSED_REVIEWED_DIALOGUE_VERSION: &str = "sera-v9";
+pub const FOCUSED_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v3";
+
+pub fn evidenced_review(version: &str) -> bool {
+    [
+        CURRENT_DIALOGUE_REVIEW_VERSION,
+        FOCUSED_DIALOGUE_REVIEW_VERSION,
+    ]
+    .contains(&version)
+}
+
 pub fn reviewed_generation(version: &str) -> bool {
-    [REVIEWED_DIALOGUE_VERSION, CURRENT_REVIEWED_DIALOGUE_VERSION].contains(&version)
+    [
+        REVIEWED_DIALOGUE_VERSION,
+        CURRENT_REVIEWED_DIALOGUE_VERSION,
+        FOCUSED_REVIEWED_DIALOGUE_VERSION,
+    ]
+    .contains(&version)
 }
 pub fn semantic_review(version: &str) -> bool {
-    [DIALOGUE_REVIEW_VERSION, CURRENT_DIALOGUE_REVIEW_VERSION].contains(&version)
+    version == DIALOGUE_REVIEW_VERSION || evidenced_review(version)
 }
 
 pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
@@ -254,7 +271,7 @@ impl ModelResult {
                         assessment,
                     },
                 ) => {
-                    job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION
+                    evidenced_review(&job.prompt_version)
                         && job.revision.is_none()
                         && !assessment.trim().is_empty()
                         && assessment.chars().count() <= 160

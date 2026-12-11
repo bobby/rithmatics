@@ -17,9 +17,12 @@ parser.add_argument('--counterplay', action='store_true', help='evaluate the enc
 parser.add_argument('--dialogue-only', action='store_true', help='evaluate nine frozen teaching contexts using grounded sera-v6 dialogue')
 parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate the bounded sera-v8 generation/review/revision chain')
 parser.add_argument('--review-corpus', action='store_true', help='classify the frozen nine-case v6 semantic regression corpus')
+parser.add_argument('--focused-review', action='store_true', help='opt-in sera-review-v3 focused-evidence corpus experiment')
 parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
+if args.focused_review and not args.review_corpus:
+    parser.error('--focused-review currently requires --review-corpus')
 if args.reviewed_dialogue:
     args.dialogue_only = True
 if args.review_corpus and (args.dialogue_only or args.realtime or args.counterplay):
@@ -113,7 +116,7 @@ try:
                                    'messages': [{'role': 'user', 'content': 'Reply with ready.'}]})
         report['review_warmup_seconds'] = round(time.monotonic() - started, 4)
     if args.review_corpus:
-        report['profile'] = 'sera-review-v2 offline classifier benchmark, not a game replay'
+        report['profile'] = ('sera-review-v3 focused' if args.focused_review else 'sera-review-v2') + ' offline classifier benchmark, not a game replay'
         report['logical_clock'] = 'offline frozen proposals; no game clock or replay'
         original = json.loads((root / 'fixtures/ai/command-r7b-guided-v6.json').read_text())
         labels = json.loads((root / 'fixtures/ai/command-r7b-guided-v6-review.json').read_text())
@@ -123,7 +126,7 @@ try:
             directory.mkdir()
             source = directory / 'original.json'
             source.write_text(json.dumps(case))
-            job = json.loads(subprocess.check_output([str(review_fixture), str(source)], text=True))
+            job = json.loads(subprocess.check_output([str(review_fixture), str(source), *(['focused'] if args.focused_review else [])], text=True))
             (directory / f'{job["id"]}.request.json').write_text(json.dumps(job))
             started = time.monotonic()
             result_path = directory / f'{job["id"]}.result.json'

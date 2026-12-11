@@ -26,7 +26,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let job = AiJob {
         id: original.id + 1_000_000,
         kind: JobKind::DialogueReview,
-        prompt_version: CURRENT_DIALOGUE_REVIEW_VERSION.into(),
+        prompt_version: if std::env::args().nth(2).as_deref() == Some("focused") {
+            FOCUSED_DIALOGUE_REVIEW_VERSION
+        } else {
+            CURRENT_DIALOGUE_REVIEW_VERSION
+        }
+        .into(),
         scheduled_tick: None,
         observation: observed,
         proposal: Some(Box::new(DialogueProposal {

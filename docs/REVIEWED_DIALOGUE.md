@@ -46,3 +46,9 @@ The [first v2 run](../fixtures/ai/command-r7b-review-v2-incomplete.json) rejecte
 The clean `8191d49` [R7B run](../fixtures/ai/command-r7b-review-v2.json) produced nine contract-valid verdicts and matched 6/9 of the conservative supported/rejected labels. It rejected the novice and lesson-mismatch cases, but still approved the false scout/wave claim and both role/target ambiguities. It accepted all four cases with no specific error found. This is not a semantic pass. Some assessments also give weak or inaccurate rationales; the quote contract does not make the judgment correct.
 
 The same-source [Phi run](../fixtures/ai/dolphin-phi-review-v2.json) produced one valid rejected verdict and eight unavailable results after bounded attempts; unavailable output is not counted as semantic rejection. No end-to-end live v8 conversation has yet been claimed successful. PR #32 remains draft while classifier input/quality is improved. The software workflow is verified independently of this failed model-quality criterion.
+
+## Focused-evidence experiment
+
+Opt-in `sera-v9` / `sera-review-v3` preserves the same four-stage budget and quoted assessment output, but retrieves only the selected lesson from the pinned catalogue. It retains all accepted facts and global invariants so off-topic claims are still checked. Typed role fields distinguish the human defensive weak arc, historical breach, and unavailable current rival weak arc. The worker emphasizes negative claims and requires the entire proposal to pass. Earlier request bodies and chains remain frozen; native Ask Sera still uses v8/v2.
+
+Run `python3 tools/evaluate_local_rival.py --review-corpus --focused-review --output /tmp/rithmatics-focused-review` to measure this candidate. It is an offline classifier experiment, not yet evidence of improved quality or an accepted game conversation.
