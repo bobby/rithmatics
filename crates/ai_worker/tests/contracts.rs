@@ -386,3 +386,32 @@ fn focused_review_retrieves_one_lesson_without_losing_global_rules_or_role_bound
     let response = json!({"model":"fixture","choices":[{"message":{"content":r#"{"claim":"Aim a round wave toward my circle.","assessment":"Targets the rival as required.","verdict":"Supported"}"#}}],"usage":{"prompt_tokens":100,"completion_tokens":30}});
     assert!(ai_worker::parse_chat_response(&job, response).is_ok());
 }
+
+#[test]
+fn explicit_prompt_transport_keeps_output_validation_and_default_bodies_unchanged() {
+    let mut job = job(JobKind::DialogueReview);
+    job.prompt_version = CURRENT_DIALOGUE_REVIEW_VERSION.into();
+    job.observation.dialogue_context = Some(State::default().reviewed_dialogue_context());
+    job.proposal = Some(Box::new(DialogueProposal {
+        generation_job_id: 1,
+        observation: "You have no active circle.".into(),
+        lesson: game_core::dialogue::LessonId::DrawCircle,
+        text: "Draw a circle.".into(),
+        revision: 0,
+    }));
+    let original = ai_worker::review_request(&job, "fixture");
+    let transported = ai_worker::prompt_json_schema(original.clone());
+    assert!(original.get("response_format").is_some());
+    assert!(transported.get("response_format").is_none());
+    assert_eq!(transported["messages"][0], original["messages"][0]);
+    assert_eq!(transported["messages"][2], original["messages"][1]);
+    assert!(
+        transported["messages"][1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("No Markdown")
+    );
+    let response = |text| json!({"model":"fixture","choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":1,"completion_tokens":1}});
+    assert!(ai_worker::parse_chat_response(&job, response("**Verdict:** Supported")).is_err());
+    assert!(ai_worker::parse_chat_response(&job,response(r#"{"claim":"Draw a circle.","assessment":"Matches the selected lesson.","verdict":"Supported"}"#)).is_ok());
+}

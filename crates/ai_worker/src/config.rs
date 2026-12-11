@@ -18,6 +18,7 @@ pub(crate) struct Config {
     pub choice: Option<Endpoint>,
     pub tactics: TacticSource,
     pub review_model: Option<String>,
+    pub json_prompt: bool,
 }
 
 impl Config {
@@ -83,7 +84,16 @@ impl Config {
         if chat.is_none() && choice.is_none() {
             return Err(WorkerError::Missing("RITHMATICS_LLM_URL or TYPESAFE_MODEL"));
         }
+        let json_prompt = match get("RITHMATICS_LLM_JSON_MODE")
+            .as_deref()
+            .unwrap_or("schema")
+        {
+            "schema" => false,
+            "prompt" => true,
+            _ => return Err(WorkerError::Invalid),
+        };
         Ok(Self {
+            json_prompt,
             chat,
             choice,
             tactics,
@@ -130,6 +140,27 @@ mod tests {
             config.choice.unwrap().url,
             "https://api.typesafe.ai/v1/systemone"
         );
+    }
+
+    #[test]
+    fn json_transport_mode_is_explicit_and_defaults_to_schema() {
+        let pairs = [
+            ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_API_KEY", "fixture"),
+        ];
+        assert!(!read(&pairs).unwrap().json_prompt);
+        for (mode, expected) in [
+            ("schema", Some(false)),
+            ("prompt", Some(true)),
+            ("typo", None),
+        ] {
+            let mut configured = pairs.to_vec();
+            configured.push(("RITHMATICS_LLM_JSON_MODE", mode));
+            assert_eq!(
+                read(&configured).ok().map(|config| config.json_prompt),
+                expected
+            );
+        }
     }
 
     #[test]

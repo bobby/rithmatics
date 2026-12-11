@@ -22,9 +22,12 @@ parser.add_argument('--review-corpus', action='store_true', help='classify the f
 parser.add_argument('--focused-review', action='store_true', help='opt-in sera-review-v3 focused-evidence corpus experiment')
 parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
 parser.add_argument('--local-model-path', type=Path, help='existing GGUF file or MLX model directory; corpus benchmark only')
+parser.add_argument('--json-prompt', action='store_true', help='explicit schema-in-prompt transport for local servers lacking constrained JSON decoding')
 parser.add_argument('--server-url', default='http://127.0.0.1:8087', help='loopback-only OpenAI-compatible server for --local-model-path')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
+if args.json_prompt and not args.local_model_path:
+    parser.error('--json-prompt requires --local-model-path')
 if args.focused_review and not args.review_corpus:
     parser.error('--focused-review currently requires --review-corpus')
 if args.reviewed_dialogue:
@@ -137,7 +140,10 @@ env = {key: value for key, value in os.environ.items()
 env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
            RITHMATICS_LLM_MODEL=args.model, RITHMATICS_LLM_API_KEY='ignored-local',
            RITHMATICS_TACTIC_PROVIDER='chat', RITHMATICS_REVIEW_MODEL=review_model)
-report = {'model': args.model, 'model_digest': tag['digest'],
+if args.json_prompt:
+    env['RITHMATICS_LLM_JSON_MODE'] = 'prompt'
+request_options = ['--json-prompt'] if args.json_prompt else []
+report = {'json_transport': 'schema-in-prompt, strict output validation' if args.json_prompt else 'response_format JSON schema', 'model': args.model, 'model_digest': tag['digest'],
           'review_model': review_model, 'review_model_digest': review_tag['digest'],
           'profile': 'sera-v8 reviewed dialogue' if args.reviewed_dialogue else 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
           'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
@@ -184,7 +190,7 @@ try:
             report['cases'].append({'case':case['case'], 'job':job, 'result':result, 'worker_seconds':elapsed,
                                     'expected_supported':expected[case['case']], 'supported':(verdict == 'Supported') if verdict else None,
                                     'worker_budget':json.loads((directory / 'budget.json').read_text()),
-                                    'request':json.loads(subprocess.check_output([str(request_fixture), str(job_path), review_model], text=True))})
+                                    'request':json.loads(subprocess.check_output([str(request_fixture), str(job_path), review_model, *request_options], text=True))})
         report['unavailable_cases'] = sum(case['supported'] is None for case in report['cases'])
         report['corpus_matches'] = sum(case['supported'] is not None and case['expected_supported'] == case['supported'] for case in report['cases'])
         report['corpus_gate'] = 'passed' if report['corpus_matches'] == len(report['cases']) else 'failed'

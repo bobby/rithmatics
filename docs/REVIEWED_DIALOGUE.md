@@ -31,13 +31,13 @@ python3 tools/evaluate_local_rival.py --reviewed-dialogue --output /tmp/rithmati
 
 Both modes require already downloaded local Ollama models and refuse cloud tags/proxies/downloads. `--review-model` selects a separately validated local model. The classifier benchmark is not a game replay. The end-to-end evaluation freezes discussion clocks, limits each case to eight worker passes (four stages with two attempts), and records every accepted draft/review request/result, final source, physical-call reservations and checkpoint/full-audit/restart evidence. It reports unavailable results explicitly; it does not turn rejection into a successful generated answer.
 
-Runtime source/queue/budget checks and native synthetic smoke pass. Live classifier and end-to-end quality evidence is pending. The semantic milestone gate remains open until measured results support it; false accepts, false rejects, role ambiguity and latency must be reported separately.
+Runtime source/queue/budget checks and native synthetic smoke pass. The classifier and end-to-end measurements below fail semantic quality. False accepts, false rejects, role ambiguity and latency are reported separately.
 
 ## First reviewer experiments
 
 The clean `cbc96bf` v1 frozen-corpus runs failed: [R7B](../fixtures/ai/command-r7b-review-v1.json) approved all nine proposals (4/9 label matches), while [Phi](../fixtures/ai/dolphin-phi-review-v1.json) rejected all nine (5/9). The [larger local model attempt](../fixtures/ai/muse-review-v1-load-failure.json) failed with HTTP 500 during warmup, before classifier evidence existed. These are retained failures, not successful semantic gates.
 
-The new evidence-bearing v2 contract and v8 generation are separately pinned; v1/v7 behavior remains available for replay. Live v2 and end-to-end evidence is pending.
+The evidence-bearing v2 contract and v8 generation are separately pinned; v1/v7 behavior remains available for replay. V2 and end-to-end results are retained below.
 
 The [first v2 run](../fixtures/ai/command-r7b-review-v2-incomplete.json) rejected the novice case, then hit the old eight-second transport timeout on the learned case. It did not produce a complete classifier measurement. The harness now respects two existing attempts per case, records unavailable verdicts separately from rejection, and does not treat missing results as semantic decisions.
 
@@ -66,3 +66,7 @@ The [nine-context run](../fixtures/ai/command-r7b-reviewed-v8.json) completed ch
 ## Other installed local runtimes
 
 The corpus harness accepts `--local-model-path` (an existing MLX directory or GGUF file), `--server-url http://127.0.0.1:8087`, and `--model` matching the local server's advertised ID. This mode currently requires `--review-corpus`. It hashes model/config/tokenizer/template files, checks the advertised ID, and records identity evidence; it does not attest server internals. It never downloads weights or starts a server. Use a locally controlled server with downloads/remote-code loading disabled. The existing Ollama path retains its tag/digest/remote-proxy checks.
+
+The clean `ebead8d` [installed Bonsai 8B / MLX run](../fixtures/ai/bonsai8-mlx-schema-review-v2.json) produced nine unavailable cases. The installed MLX server does not implement the requested `response_format` constrained decoding; an [extra novice diagnostic](../fixtures/ai/bonsai8-mlx-schema-diagnostic.json) correctly identified the false snapping claim but returned Markdown instead of the required JSON. This is not a nine-case semantic score or evidence of general reviewer quality.
+
+For such servers, explicitly select `RITHMATICS_LLM_JSON_MODE=prompt` in the worker, or `--json-prompt` in a local-file corpus benchmark. This replaces the unsupported transport schema with a system instruction containing the identical JSON schema; output parsing, quoted-claim checks and core acceptance remain strict. There is no Markdown extraction, output repair or automatic fallback. Schema mode remains the default, and recorded base requests are unchanged. Reports record the transport and exact submitted body. Prompt mode offers best-effort generation, not constrained decoding.

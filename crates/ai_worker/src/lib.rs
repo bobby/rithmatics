@@ -129,9 +129,33 @@ impl Provider for HttpProvider {
         } else {
             8
         });
+        let body = if self.config.json_prompt {
+            prompt_json_schema(body)
+        } else {
+            body
+        };
         let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
         parse_with_format(job, response, chat)
     }
+}
+
+/// Explicit best-effort transport for local servers without constrained JSON decoding.
+/// Output still passes the identical strict parser and core validation.
+pub fn prompt_json_schema(mut body: Value) -> Value {
+    if let Some(schema) = body
+        .get("response_format")
+        .and_then(|format| format.get("json_schema"))
+        .and_then(|schema| schema.get("schema"))
+        .cloned()
+    {
+        body.as_object_mut()
+            .expect("request object")
+            .remove("response_format");
+        body["messages"].as_array_mut().expect("chat messages").insert(1, json!({
+            "role":"system", "content":format!("Respond with exactly one JSON object matching this schema. No Markdown, code fences or text outside the JSON object: {schema}")
+        }));
+    }
+    body
 }
 
 pub fn choice_request(job: &AiJob, model: &str) -> Value {
