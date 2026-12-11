@@ -112,8 +112,25 @@ impl LocalAuthority {
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self, StoreError> {
-        let path = path.as_ref().to_path_buf();
-        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        Self::open_mode(path.as_ref(), false)
+    }
+
+    /// Audit/import callers must never turn a missing history into an empty successful load.
+    pub fn open_existing(path: impl AsRef<Path>) -> Result<Self, StoreError> {
+        Self::open_mode(path.as_ref(), true)
+    }
+
+    fn open_mode(path: &Path, require_existing: bool) -> Result<Self, StoreError> {
+        let path = path.to_path_buf();
+        if require_existing {
+            if !fs::metadata(&path)?.is_file() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "History path is not a regular file.",
+                )
+                .into());
+            }
+        } else if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
             fs::create_dir_all(parent)?;
         }
         let lock = OpenOptions::new()
@@ -129,7 +146,7 @@ impl LocalAuthority {
         let mut authority = Self::memory();
         authority._lock = Some(lock);
         authority.path = Some(path.clone());
-        if path.exists() {
+        if require_existing || path.exists() {
             let opened = storage::open(&path)?;
             authority.state = opened.state;
             authority.journal = opened.manifest;

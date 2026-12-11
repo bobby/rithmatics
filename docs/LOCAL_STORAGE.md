@@ -20,7 +20,7 @@ Restart verifies the raw manifest checksum, protocol/rules versions, every refer
 
 ## Upgrade and compatibility
 
-Format-2 journals are fully re-decided on open and remain unchanged during a read-only open/audit. On the first accepted write or explicit checkpoint, the original bytes become a verbatim immutable `legacy-v2-<digest>.json` archive before the format-3 manifest replaces the save. The upgrade preserves inventory, rival memory, canonical strokes, accepted model outputs and command IDs. The archived original is also the pre-upgrade backup. Old executables reject the format-3 container; they must not be used to edit an upgraded save.
+Format-2 journals derive a stable stream identity from a domain-prefixed hash of their original bytes; read-only reopen and the first upgrade preserve it. They are fully re-decided on open and remain unchanged during a read-only open/audit. On the first accepted write or explicit checkpoint, the original bytes become a verbatim immutable `legacy-v2-<digest>.json` archive before the format-3 manifest replaces the save. The upgrade preserves inventory, rival memory, canonical strokes, accepted model outputs and command IDs. The archived original is also the pre-upgrade backup. Old executables reject the format-3 container; they must not be used to edit an upgraded save.
 
 V1 magic-rule histories remain unsupported and untouched. Incompatible rules, schema, checkpoint format or native platform are rejected rather than reset. Same pinned native build/platform is the supported persistence determinism domain. Rapier uses `enhanced-determinism`; no Android/x86/WASM bit-identity claim follows from compilation or a fixed timestep. Cross-platform save migration and schema changes beyond the documented format-2 upgrade need a separate validated migration.
 
@@ -33,7 +33,7 @@ cargo run --locked -p state_local --example journal_audit -- '/absolute/path/to/
 cargo run --locked -p state_local --example journal_audit -- '/absolute/path/to/save.json' --checkpoint
 ```
 
-Close the game first. The default audit does not rewrite domain history. `--checkpoint` verifies full history, commits a checkpoint, reopens and checks the restored state. The output reports recovery cursors/counts and a stable stream ID, not credentials or camera data. Keep source-format-2 saves unmodified if you need old-format copies; after upgrade the verbatim legacy segment preserves that original history.
+Close the game first. The default audit requires an existing regular history file and does not rewrite domain history; a missing/typo path fails rather than creating an empty successful audit. `--checkpoint` verifies full history, commits a checkpoint, reopens and checks the restored state. The output reports recovery cursors/counts and a stable stream ID, not credentials or camera data. Keep source-format-2 saves unmodified if you need old-format copies; after upgrade the verbatim legacy segment preserves that original history.
 
 ## Retention
 

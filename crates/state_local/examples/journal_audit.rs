@@ -8,14 +8,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Usage: journal_audit HISTORY_PATH [--checkpoint] (close the game first)".into(),
         );
     }
-    let mut authority = LocalAuthority::open(&args[0])?;
+    let mut authority = LocalAuthority::open_existing(&args[0])?;
     authority.verify_history()?;
     let before = authority.recovery_info().clone();
     if args.len() == 2 {
         authority.checkpoint()?;
         let state = authority.state().clone();
         drop(authority);
-        authority = LocalAuthority::open(&args[0])?;
+        authority = LocalAuthority::open_existing(&args[0])?;
         if authority.state() != &state {
             return Err("Checkpoint restart changed state.".into());
         }

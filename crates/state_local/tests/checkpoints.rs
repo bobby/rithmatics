@@ -441,3 +441,44 @@ fn killed_writer_recovers_checkpoint_tail_and_deduplication() {
     assert_eq!(*restored.state(), before);
     restored.verify_history().unwrap();
 }
+
+#[test]
+fn legacy_read_only_reopens_and_upgrade_keep_the_same_stream_identity() {
+    let directory = Directory::new("legacy-identity");
+    let path = directory.path();
+    let original = include_bytes!("../../../fixtures/legacy-v2-journal.json");
+    fs::write(&path, original).unwrap();
+    let first = LocalAuthority::open_existing(&path).unwrap();
+    let id = first.stream_id().to_string();
+    let events = serde_json::to_value(first.event_envelopes().collect::<Vec<_>>()).unwrap();
+    drop(first);
+    let mut second = LocalAuthority::open_existing(&path).unwrap();
+    assert_eq!(second.stream_id(), id);
+    assert_eq!(
+        serde_json::to_value(second.event_envelopes().collect::<Vec<_>>()).unwrap(),
+        events
+    );
+    assert_eq!(fs::read(&path).unwrap(), original);
+    second.checkpoint().unwrap();
+    drop(second);
+    let upgraded = LocalAuthority::open_existing(&path).unwrap();
+    assert_eq!(upgraded.stream_id(), id);
+    assert_eq!(
+        serde_json::to_value(upgraded.event_envelopes().collect::<Vec<_>>()).unwrap(),
+        events
+    );
+    upgraded.verify_history().unwrap();
+}
+
+#[test]
+fn existing_only_open_rejects_missing_paths_and_directories_without_creating_a_save() {
+    let directory = Directory::new("existing-only");
+    let missing_parent = directory.0.join("missing");
+    let path = missing_parent.join("history.json");
+    assert!(LocalAuthority::open_existing(&path).is_err());
+    assert!(!missing_parent.exists());
+    assert!(LocalAuthority::open_existing(&directory.0).is_err());
+    assert_eq!(fs::read_dir(&directory.0).unwrap().count(), 0);
+    let fresh = LocalAuthority::open(&path).unwrap();
+    assert_eq!(*fresh.state(), State::default());
+}

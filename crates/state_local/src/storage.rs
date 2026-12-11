@@ -256,6 +256,10 @@ pub(crate) fn open(path: &Path) -> Result<Opened, StoreError> {
             decide_batch(&mut state, batch)?;
         }
         let mut manifest = Manifest::new();
+        let mut identity = Sha256::new();
+        identity.update(b"rithmatics-legacy-v2-stream:");
+        identity.update(&bytes);
+        manifest.stream_id = format!("{:x}", identity.finalize());
         manifest.batches = legacy.batches.clone();
         let replayed_batches = legacy.batches.len();
         return Ok(Opened {
