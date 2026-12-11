@@ -548,7 +548,7 @@ func _process(delta: float) -> void:
 				message.text = rival_error
 
 func _enable_xr() -> void:
-	if pose_replay_requested:
+	if pose_replay_requested or xr_active:
 		return
 	var interface := XRServer.find_interface("OpenXR")
 	if interface == null or (not interface.is_initialized() and not interface.initialize()):
@@ -591,6 +591,12 @@ func _consume_hand_update(update: Dictionary) -> bool:
 
 func _smoke() -> void:
 	assert(state.phase == "Preparing")
+	# Repeated UI activation after export auto-start must not create another XR rig.
+	var children_before := get_child_count()
+	xr_active = true
+	_enable_xr()
+	assert(get_child_count() == children_before)
+	xr_active = false
 	var contact := game.finger_sample(Vector3(0, 0, 0.75), 1, 1, true, true)
 	assert(contact.get("begins", false))
 	_append_point(contact.point)
