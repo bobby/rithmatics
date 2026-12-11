@@ -194,6 +194,54 @@ impl ModelOutput {
     }
 }
 
+pub const ATOMIC_REVIEW_POLICY: &str = "atomic-review-v1";
+
+/// Independent probabilities of supported facts/rules, clear roles and lesson alignment.
+/// This experimental policy requires every positive judgment >= .9; <= .1 rejects.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct ReviewJudgments {
+    pub policy: String,
+    pub facts: f64,
+    pub rules: f64,
+    pub roles: f64,
+    pub lesson: f64,
+}
+impl ReviewJudgments {
+    pub fn verdict(&self) -> Option<ReviewVerdict> {
+        let values = [
+            (self.facts, ReviewVerdict::UnsupportedFact),
+            (self.rules, ReviewVerdict::UnsupportedRule),
+            (self.roles, ReviewVerdict::RoleConfusion),
+            (self.lesson, ReviewVerdict::LessonMismatch),
+        ];
+        if self.policy != ATOMIC_REVIEW_POLICY
+            || values
+                .iter()
+                .any(|(p, _)| !p.is_finite() || !(0.0..=1.0).contains(p))
+        {
+            return None;
+        }
+        if values.iter().all(|(p, _)| *p >= 0.9) {
+            return Some(ReviewVerdict::Supported);
+        }
+        let (lowest, verdict) = values
+            .into_iter()
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .expect("four judgments");
+        Some(if lowest <= 0.1 {
+            verdict
+        } else {
+            ReviewVerdict::Unclear
+        })
+    }
+    pub fn assessment(&self) -> String {
+        format!(
+            "atomic-review-v1: facts={:.3}, rules={:.3}, roles={:.3}, lesson={:.3}; all>=0.9 approve, any<=0.1 reject.",
+            self.facts, self.rules, self.roles, self.lesson
+        )
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct ModelResult {
     pub job_id: u64,
@@ -204,6 +252,8 @@ pub struct ModelResult {
     pub input_tokens: u32,
     pub output_tokens: u32,
     pub output: ModelOutput,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review_judgments: Option<Box<ReviewJudgments>>,
 }
 
 impl ModelResult {
@@ -215,6 +265,13 @@ impl ModelResult {
             && self.model.len() <= 160
             && self.response_hash.len() == 64
             && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
+            && self.review_judgments.as_ref().is_none_or(|scores| {
+                job.kind == JobKind::DialogueReview && evidenced_review(&job.prompt_version)
+                    && scores.verdict().is_some()
+                    && self.output.review_verdict() == scores.verdict()
+                    && matches!(&self.output, ModelOutput::DialogueAssessment {claim,assessment,..}
+                        if job.proposal.as_ref().is_some_and(|proposal|*claim==proposal.text) && *assessment==scores.assessment())
+            })
             && match (&job.kind, &self.output) {
                 (JobKind::Dialogue, ModelOutput::Dialogue { text }) => {
                     job.prompt_version != GUIDED_DIALOGUE_VERSION

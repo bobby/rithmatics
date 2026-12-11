@@ -91,6 +91,7 @@ fn cross_job_result_filename_cannot_apply_a_different_pending_result() {
         context_revision: dialogue.observation.revision,
         prompt_version: dialogue.prompt_version,
         model: "fixture".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 1,
         output_tokens: 1,

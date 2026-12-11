@@ -9,6 +9,7 @@ fn reply(authority: &mut LocalAuthority, verdict: Option<ReviewVerdict>) -> (Req
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
         model: "recorded-contract-fixture".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 1,
         output_tokens: 1,
@@ -87,5 +88,64 @@ fn review_and_revision_followups_survive_checkpoint_and_duplicate_results() {
     assert_eq!(restored.state(), &expected);
     restored.verify_history().unwrap();
     drop(restored);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn atomic_probabilities_survive_checkpoint_replay_and_duplicate_completion() {
+    let directory = std::env::temp_dir().join(format!("rithmatics-atomic-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let path = directory.join("history.json");
+    let mut authority = LocalAuthority::open(&path).unwrap();
+    authority
+        .command(
+            Actor::System,
+            Command::QueueAiVersioned {
+                kind: JobKind::Dialogue,
+                prompt_version: CURRENT_REVIEWED_DIALOGUE_VERSION.into(),
+            },
+        )
+        .unwrap();
+    reply(&mut authority, None);
+    let job = &authority.state().pending_ai[0];
+    let scores = ReviewJudgments {
+        policy: ATOMIC_REVIEW_POLICY.into(),
+        facts: 0.99,
+        rules: 0.99,
+        roles: 0.99,
+        lesson: 0.99,
+    };
+    let result = ModelResult {
+        job_id: job.id,
+        context_revision: job.observation.revision,
+        prompt_version: job.prompt_version.clone(),
+        model: "typed-fixture".into(),
+        response_hash: "a".repeat(64),
+        input_tokens: 1,
+        output_tokens: 1,
+        output: ModelOutput::DialogueAssessment {
+            verdict: scores.verdict().unwrap(),
+            claim: job.proposal.as_ref().unwrap().text.clone(),
+            assessment: scores.assessment(),
+        },
+        review_judgments: Some(Box::new(scores)),
+    };
+    let request = Request {
+        id: authority.next_command_id(),
+        expected_revision: authority.state().revision,
+        actor: Actor::System,
+        command: Command::CompleteAi { result },
+    };
+    let effects = authority.execute(request.clone()).unwrap();
+    let expected = authority.state().clone();
+    assert!(expected.dialogue_source.is_some());
+    authority.checkpoint().unwrap();
+    drop(authority);
+    let mut authority = LocalAuthority::open_existing(&path).unwrap();
+    assert_eq!(authority.execute(request).unwrap(), effects);
+    assert_eq!(authority.state(), &expected);
+    authority.verify_history().unwrap();
+    assert!(authority.batches().iter().flat_map(|batch|&batch.events).any(|event|matches!(event,Event::AiCompleted {result} if result.review_judgments.is_some())));
+    drop(authority);
     std::fs::remove_dir_all(directory).unwrap();
 }

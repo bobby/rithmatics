@@ -13,12 +13,19 @@ pub(crate) enum TacticSource {
     Chat,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum ReviewSource {
+    Chat,
+    Typesafe,
+}
+
 pub(crate) struct Config {
     pub chat: Option<Endpoint>,
     pub choice: Option<Endpoint>,
     pub tactics: TacticSource,
     pub review_model: Option<String>,
     pub json_prompt: bool,
+    pub review: ReviewSource,
 }
 
 impl Config {
@@ -92,7 +99,17 @@ impl Config {
             "prompt" => true,
             _ => return Err(WorkerError::Invalid),
         };
+        let review = match get("RITHMATICS_REVIEW_PROVIDER")
+            .as_deref()
+            .unwrap_or("chat")
+        {
+            "chat" => ReviewSource::Chat,
+            "typesafe" if choice.is_some() => ReviewSource::Typesafe,
+            "typesafe" => return Err(WorkerError::Missing("TYPESAFE_MODEL")),
+            _ => return Err(WorkerError::Invalid),
+        };
         Ok(Self {
+            review,
             json_prompt,
             chat,
             choice,
@@ -161,6 +178,25 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn atomic_review_provider_is_explicit_and_needs_its_own_endpoint_configuration() {
+        let pairs = [
+            ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_API_KEY", "fixture"),
+        ];
+        assert!(matches!(read(&pairs).unwrap().review, ReviewSource::Chat));
+        let mut configured = pairs.to_vec();
+        configured.push(("RITHMATICS_REVIEW_PROVIDER", "typesafe"));
+        assert!(matches!(
+            read(&configured).unwrap().review,
+            ReviewSource::Typesafe
+        ));
+        assert!(read(&[("RITHMATICS_REVIEW_PROVIDER", "typesafe")]).is_err());
+        configured.pop();
+        configured.push(("RITHMATICS_REVIEW_PROVIDER", "typo"));
+        assert!(read(&configured).is_err());
     }
 
     #[test]

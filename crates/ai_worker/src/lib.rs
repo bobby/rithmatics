@@ -1,7 +1,9 @@
 //! Separate process provider integration: no credentials or HTTP are linked into the Godot client.
+mod atomic_review;
 mod config;
+pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
-use config::{Config, TacticSource};
+use config::{Config, ReviewSource, TacticSource};
 use game_core::dialogue::LessonId;
 use game_core::{ai::*, simulation::Tactic};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -86,6 +88,8 @@ impl Provider for HttpProvider {
         {
             return Err(WorkerError::Invalid);
         }
+        let atomic = job.kind == JobKind::DialogueReview
+            && matches!(self.config.review, ReviewSource::Typesafe);
         let (endpoint, body, chat) = match job.kind {
             JobKind::Tactic if matches!(self.config.tactics, TacticSource::Typesafe) => {
                 let endpoint = self
@@ -110,6 +114,18 @@ impl Provider for HttpProvider {
                     .as_ref()
                     .ok_or(WorkerError::Missing("RITHMATICS_LLM_URL"))?;
                 (endpoint, dialogue_request(job, &endpoint.model), true)
+            }
+            JobKind::DialogueReview if atomic => {
+                let endpoint = self
+                    .config
+                    .choice
+                    .as_ref()
+                    .ok_or(WorkerError::Missing("TYPESAFE_MODEL"))?;
+                (
+                    endpoint,
+                    atomic_review_request(job, &endpoint.model)?,
+                    false,
+                )
             }
             JobKind::DialogueReview => {
                 let endpoint = self
@@ -136,7 +152,11 @@ impl Provider for HttpProvider {
             body
         };
         let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
-        parse_with_format(job, response, chat)
+        if atomic {
+            parse_atomic_review_response(job, response)
+        } else {
+            parse_with_format(job, response, chat)
+        }
     }
 }
 
@@ -572,6 +592,7 @@ fn parse_with_format(job: &AiJob, response: Value, chat: bool) -> Result<ModelRe
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
         model,
+        review_judgments: None,
         response_hash: format!(
             "{:x}",
             Sha256::digest(serde_json::to_vec(&response).map_err(|_| WorkerError::Invalid)?)
