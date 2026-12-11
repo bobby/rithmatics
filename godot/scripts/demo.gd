@@ -763,11 +763,21 @@ func _enable_xr() -> void:
 	xr_camera.current = true
 	get_viewport().use_xr = true
 	xr_active = true
-	# Manual table placement is explicit until plane/anchor providers are integrated.
-	board_height = 0.75
-	arena.position = Vector3(0, board_height, -1.0)
+	_reset_xr_placement()
 	_enable_spatial_menu()
 	_update_help()
+
+func _reset_xr_placement() -> void:
+	# A desktop preview reference is not an XR tracking-space reference.
+	placement_initialized = false
+	placement_origin = Vector3.ZERO
+	placement_forward = Vector3.FORWARD
+	placement_distance = 1.1
+	placement_drop = 0.75
+	placement_yaw = 0
+	board_height = 0.75
+	arena.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, board_height, -1.0))
+	_update_placement_ui()
 
 func _update_placement_ui() -> void:
 	placement_panel.visible = spatial_menu != null and not pose_replay_requested
@@ -1085,6 +1095,15 @@ func _smoke_slate_placement() -> void:
 	_nudge_slate("far")
 	assert(is_equal_approx(arena.to_global(Vector3(0, 0, 0.75)).x, 2.4))
 	assert(game.snapshot_json() == before)
+	# Preview calibration cannot leak into a later native XR session.
+	_reset_xr_placement()
+	assert(not placement_initialized and placement_yaw == 0 and placement_origin == Vector3.ZERO)
+	assert(arena.global_transform == Transform3D(Basis.IDENTITY, Vector3(0, 0.75, -1)))
+	var xr_reference := Transform3D(Basis.IDENTITY, Vector3(-2, 1.2, 4))
+	assert(_place_slate_from(xr_reference))
+	assert(placement_initialized and placement_origin == xr_reference.origin)
+	assert(arena.to_global(Vector3(0, 0, 0.75)).is_equal_approx(Vector3(-2, 0.45, 3.65)))
+	assert(game.snapshot_json() == before)
 	_action("begin")
 	tool = 4
 	_begin_contact()
@@ -1096,6 +1115,19 @@ func _smoke_slate_placement() -> void:
 	assert(state.paused and state.pending_stroke == null and state.player.chalk == chalk)
 	assert(state.next_projectile_id == projectiles)
 	var paused := game.snapshot_json()
+	for _i in range(100):
+		_nudge_slate("left")
+		_nudge_slate("raise")
+		_nudge_slate("near")
+	assert(is_equal_approx(placement_yaw, PI/4) and is_equal_approx(placement_drop, 0.2) and is_equal_approx(placement_distance, 0.85))
+	for _i in range(100):
+		_nudge_slate("right")
+		_nudge_slate("lower")
+		_nudge_slate("far")
+	assert(is_equal_approx(placement_yaw, -PI/4) and is_equal_approx(placement_drop, 1.25) and is_equal_approx(placement_distance, 1.6))
+	var boundary_frame := frame_id
+	_nudge_slate("far")
+	assert(frame_id == boundary_frame and game.snapshot_json() == paused)
 	var stable := arena.global_transform
 	assert(not _place_slate_from(Transform3D(Basis(Vector3.RIGHT, PI/2), Vector3.ZERO)))
 	assert(not _place_slate_from(Transform3D(Basis.IDENTITY, Vector3(NAN, 0, 0))))
@@ -1496,6 +1528,32 @@ func _smoke_spatial_menu() -> void:
 	pointer.pressed = false
 	assert(_route_menu_mouse(pointer))
 	assert(not state.paused)
+	# Real world-space placement controls remain usable as their own plane moves.
+	var saved_transform := arena.global_transform
+	var saved_height := board_height
+	var saved_placement := [placement_initialized, placement_origin, placement_forward, placement_distance, placement_drop, placement_yaw]
+	var before_placement := game.snapshot_json()
+	var placement_clock := Time.get_ticks_usec() + 10000
+	for text in ["Place virtual slate in front of me", "Raise"]:
+		pixel = _find_menu_button(text).get_global_rect().get_center()
+		var placement_frame := frame_id
+		_spatial_test_sample(pixel, 0.06, placement_clock, true, placement_frame)
+		_spatial_test_sample(pixel, 0.06, placement_clock + 10000, true, placement_frame)
+		_spatial_test_sample(pixel, 0.01, placement_clock + 20000, true, placement_frame)
+		_spatial_test_sample(pixel, 0.06, placement_clock + 30000, true, placement_frame)
+		placement_clock += 40000
+		await get_tree().process_frame
+		assert(placement_initialized and frame_id == placement_frame + 1)
+		assert(game.snapshot_json() == before_placement)
+	assert(is_equal_approx(board_height, camera.global_position.y - 0.725))
+	arena.global_transform = saved_transform
+	board_height = saved_height
+	placement_initialized = saved_placement[0]
+	placement_origin = saved_placement[1]
+	placement_forward = saved_placement[2]
+	placement_distance = saved_placement[3]
+	placement_drop = saved_placement[4]
+	placement_yaw = saved_placement[5]
 	ui_panel.reparent(parent)
 	ui_panel.position = old_position
 	ui_panel.size_flags_horizontal = old_flags
