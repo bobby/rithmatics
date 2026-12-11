@@ -9,11 +9,11 @@ Use the pinned Rust/Godot setup in [README](../README.md). Close any running lab
 ```sh
 python3 tools/build.py
 python3 tools/test_walkthrough.py /opt/homebrew/bin/godot
-godot --path godot --fixed-fps 30 -- --walkthrough
+godot --path godot --xr-mode off --fixed-fps 30 -- --walkthrough
 python3 tools/record_walkthrough.py --output /tmp/rithmatics-walkthrough-new
 ```
 
-Replace the Godot executable path for your installation. The recording helper pins Godot 4.7.2, rebuilds the extension and requires a fresh output directory. Output inside the repository must be under ignored `build/`. No encoder or model downloads occur. Player journal loading, automatic XR initialization, model polling and ordinary input are disabled in this mode, including malformed `--walkthrough` prefixes. Other developer modes cannot be combined with it.
+Replace the Godot executable path for your installation. The recording helper pins Godot 4.7.2, rebuilds the extension and requires a fresh output directory. Output inside the repository must be under ignored `build/`. No encoder or model downloads occur. Player journal loading, adapter XR setup, model polling and ordinary input are disabled in this mode, including malformed `--walkthrough` prefixes. The recording helper also forces engine startup XR off; use `--xr-mode off` when invoking it manually because exported XR presets can initialize OpenXR before the script runs. Other developer modes cannot be combined with it.
 
 Recording creates `walkthrough.avi`, sixteen checkpoint PNGs in `frames/`, `capture.log`, `build.log` and `report.json`. Godot MovieMaker supplies the AVI; the report checks its dimensions, frame rate and frame count against the completed driver. If the installed system `avconvert` can read it, an MP4 is also produced. On the measured macOS host it could not read Godot's AVI, so **no MP4 is claimed**. Use a player that supports MJPEG AVI or inspect the PNG checkpoints; keep the large movie outside Git. Encoder failure is recorded separately from walkthrough failure.
 
@@ -29,6 +29,6 @@ No outcome or unlock is injected. Existing core rules accept or reject commands 
 
 ## Evidence and limits
 
-The retained [capture report](../fixtures/presentation/desktop-walkthrough-v1.json) pins source commit/dirty status, Godot version, movie and checkpoint hashes, arc projections and accepted progress. It is not a saved authoritative journal. `tools/test_walkthrough.py` checks the actual headless sequence, six deliberately corrupted reports and ten malformed/conflicting developer invocations. CI runs this after the native extension build.
+The retained [capture report](../fixtures/presentation/desktop-walkthrough-v1.json) pins source commit/dirty status, Godot version, movie and checkpoint hashes, arc projections and accepted progress. It is not a saved authoritative journal. `tools/test_walkthrough.py` checks the actual headless sequence, six deliberately corrupted reports, ten malformed/conflicting developer invocations and two optional-encoder failures. CI runs this after the native extension build.
 
 The recording helper rejects failed process exits, script errors, missing/duplicate completion markers, incomplete checkpoints, unexpected AI jobs, missing local damage/repair evidence and missing progression. Existing [pose replay](HARDWARE_FREE_VALIDATION.md), [state history](LOCAL_STORAGE.md) and [model evaluations](REVIEWED_DIALOGUE.md) establish their own narrower properties. This walkthrough supplies no new model-quality or restart evidence. Actual Quest/Aura playthroughs and live AI quality remain required.

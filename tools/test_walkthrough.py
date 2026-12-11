@@ -5,8 +5,9 @@ import copy
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
 
-from record_walkthrough import MARKER, ROOT, parse_output, validate_report
+from record_walkthrough import MARKER, ROOT, convert_movie, parse_output, validate_report
 
 
 def run(godot, arguments):
@@ -58,7 +59,13 @@ def main():
                 raise RuntimeError('Invalid walkthrough accepted: ' + repr(arguments))
         if sorted(path.name for path in root.iterdir()) != ['keep.txt'] or sentinel.read_text() != 'preserve existing files':
             raise RuntimeError('Rejected capture changed existing files')
-    print('Walkthrough: 16 stages; 6 invalid evidence reports and 10 invalid modes rejected')
+        for failure in [subprocess.TimeoutExpired('avconvert', 180), OSError('encoder unavailable')]:
+            provenance = {'artifacts': {'walkthrough.avi': {'sha256': 'retained'}}}
+            with patch('record_walkthrough.shutil.which', return_value='/fake/avconvert'), patch('record_walkthrough.subprocess.run', side_effect=failure):
+                convert_movie(root / 'walkthrough.avi', root, provenance)
+            if provenance['mp4_conversion_succeeded'] or 'walkthrough.avi' not in provenance['artifacts'] or not (root / 'conversion.log').is_file():
+                raise RuntimeError('Optional encoder failure lost successful capture provenance')
+    print('Walkthrough: 16 stages; 6 invalid reports, 10 invalid modes and 2 encoder failures checked')
 
 
 if __name__ == '__main__':

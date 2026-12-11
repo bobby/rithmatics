@@ -70,6 +70,24 @@ def avi_header(path):
     return {'frames': values[4], 'width': values[8], 'height': values[9], 'microseconds_per_frame': values[0]}
 
 
+def convert_movie(movie, output, provenance):
+    encoder = shutil.which('avconvert')
+    if not encoder:
+        return
+    mp4 = output / 'walkthrough.mp4'
+    try:
+        converted = subprocess.run([encoder, '--source', str(movie), '--preset', 'PresetHighestQuality', '--output', str(mp4)],
+                                   text=True, capture_output=True, timeout=180)
+        (output / 'conversion.log').write_text(converted.stdout + converted.stderr)
+        provenance['mp4_conversion_succeeded'] = converted.returncode == 0 and mp4.is_file() and mp4.stat().st_size > 0
+    except (subprocess.TimeoutExpired, OSError) as error:
+        provenance['mp4_conversion_succeeded'] = False
+        provenance['mp4_conversion_error'] = str(error)
+        (output / 'conversion.log').write_text(str(error) + '\n')
+    if provenance['mp4_conversion_succeeded']:
+        provenance['artifacts'][mp4.name] = {'bytes': mp4.stat().st_size, 'sha256': digest(mp4)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--godot', default='godot')
@@ -108,15 +126,7 @@ def main():
         'frame_sha256': {path.name: digest(path) for path in images},
         'new_provider_calls': 0, 'hardware_tests': 'unrun',
     }
-    encoder = shutil.which('avconvert')
-    if encoder:
-        mp4 = output / 'walkthrough.mp4'
-        converted = subprocess.run([encoder, '--source', str(movie), '--preset', 'PresetHighestQuality', '--output', str(mp4)],
-                                   text=True, capture_output=True, timeout=180)
-        (output / 'conversion.log').write_text(converted.stdout + converted.stderr)
-        provenance['mp4_conversion_succeeded'] = converted.returncode == 0 and mp4.is_file() and mp4.stat().st_size > 0
-        if provenance['mp4_conversion_succeeded']:
-            provenance['artifacts'][mp4.name] = {'bytes': mp4.stat().st_size, 'sha256': digest(mp4)}
+    convert_movie(movie, output, provenance)
     (output / 'report.json').write_text(json.dumps(provenance, indent=2) + '\n')
     print(output / 'report.json')
 
