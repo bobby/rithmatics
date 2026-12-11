@@ -1,4 +1,5 @@
 use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
+use game_core::chalk::TrainingLoadout;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -211,6 +212,18 @@ impl RithmaticsGame {
     }
 
     #[func]
+    fn select_training_loadout(&mut self, index: i32) -> GString {
+        let Some(loadout) = usize::try_from(index)
+            .ok()
+            .and_then(|index| TrainingLoadout::PRESETS.get(index))
+            .copied()
+        else {
+            return "Unknown training chalk loadout.".into();
+        };
+        self.dispatch(Actor::Player, Command::SelectTrainingLoadout { loadout })
+    }
+
+    #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
             "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
@@ -367,6 +380,16 @@ fn tool_from_id(id: i32) -> Option<Tool> {
 
 fn render_view(state: &State) -> serde_json::Value {
     let mut view = serde_json::to_value(state).expect("finite validated state");
+    let selected = TrainingLoadout::PRESETS
+        .iter()
+        .position(|loadout| Some(*loadout) == state.training_loadout)
+        .unwrap_or(0);
+    view["loadout_menu"] = serde_json::json!({
+        "labels": TrainingLoadout::PRESETS.map(TrainingLoadout::label),
+        "selected": selected,
+        "can_select": state.can_select_loadout(),
+        "capacity": state.training_chalk_capacity(),
+    });
     for (actor, fighter) in [("player", &state.player), ("rival", &state.rival)] {
         if let Some(defense) = &fighter.defense {
             for (index, arc) in defense.arcs.iter().enumerate() {

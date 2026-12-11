@@ -18,6 +18,7 @@ var tick_accumulator := 0.0
 var status: Label
 var message: Label
 var help: Label
+var loadout_picker: OptionButton
 var tool_picker: OptionButton
 var xr_origin: XROrigin3D
 var xr_active := false
@@ -123,6 +124,13 @@ func _build_ui() -> void:
 	message.custom_minimum_size.x = 560
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(message)
+	loadout_picker = OptionButton.new()
+	var supplies: Dictionary = JSON.parse_string(game.snapshot_json()).loadout_menu
+	for label in supplies.labels:
+		loadout_picker.add_item(label)
+	loadout_picker.tooltip_text = "Choose before drawing. All supplies use ordinary chalk with the same geometry and cost. Rematch clears preparation; refills restore your selected amount."
+	loadout_picker.item_selected.connect(_select_loadout)
+	column.add_child(loadout_picker)
 	tool_picker = OptionButton.new()
 	for text in ["1 · Circle", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)"]:
 		tool_picker.add_item(text)
@@ -279,6 +287,8 @@ func _refresh() -> void:
 		_add_line(marks, outline, color)
 		if scout.has("anchor"):
 			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
+	loadout_picker.select(state.loadout_menu.selected)
+	loadout_picker.disabled = not persistence_ok or pose_replay_requested or review_active or drawing or not state.loadout_menu.can_select
 	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
 	_update_help()
 	_refresh_progression()
@@ -294,6 +304,15 @@ func _refresh() -> void:
 		_add_line(marks, [impact + Vector2(0, -0.035), impact + Vector2(0, 0.035)], Color("f6c274"))
 		status.text = "REPLAY · " + status.text
 		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
+
+func _select_loadout(index: int) -> void:
+	if not persistence_ok or pose_replay_requested or review_active or drawing:
+		_refresh()
+		return
+	var error := game.select_training_loadout(index)
+	_refresh()
+	if not error.is_empty():
+		message.text = error
 
 func _unhandled_input(event: InputEvent) -> void:
 	if pose_replay_requested:
@@ -681,9 +700,36 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_loadout()
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_loadout() -> void:
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	_refresh()
+	assert(not loadout_picker.disabled and loadout_picker.selected == 0)
+	_select_loadout(2)
+	assert(state.player.chalk == 5000 and loadout_picker.selected == 2)
+	assert(not game.select_training_loadout(-1).is_empty())
+	assert(not game.select_training_loadout(3).is_empty())
+	assert(game.append_stroke(0, PackedVector2Array([Vector2.ZERO, Vector2(3, 0)]), false).is_empty())
+	assert(game.append_stroke(0, PackedVector2Array([Vector2(-3, 0)]), true).is_empty())
+	_refresh()
+	assert(state.player.chalk == 0 and state.player.defense == null and state.pending_stroke == null)
+	assert(loadout_picker.disabled and not game.select_training_loadout(0).is_empty())
+	_action("refill")
+	assert(state.player.chalk == 5000 and state.last_stroke.size() == 3)
+	_action("rematch")
+	assert(state.player.chalk == 5000 and not loadout_picker.disabled and loadout_picker.selected == 2)
+	_select_loadout(0)
+	assert(state.player.chalk == 20000 and loadout_picker.selected == 0)
+	game.queue_free()
+	game = laboratory
+	_refresh()
+	print("RITHMATICS_LOADOUT_OK")
 
 func _smoke_progression() -> void:
 	var laboratory := game

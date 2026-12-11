@@ -62,11 +62,13 @@ godot --path godot -- --capture=/tmp/rithmatics-demo.png
 
 For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/bin/godot` (adjust the executable path on other systems).
 
-The smoke test must print `RITHMATICS_SMOKE_OK`. Godot can return zero despite script errors, so inspect output as well as exit status.
+The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
 
 Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
 
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
+
+Before drawing, choose ordinary chalk with a 20 m, 10 m or 5 m training supply. Refills and rematches restore your choice; geometry and per-meter cost stay the same. Selection locks after drawing, including cancelled or unrecognized marks; Rematch clears preparation. Existing saves keep 20 m unless you choose a loadout. See [training supplies](docs/TRAINING_LOADOUT.md).
 
 New saves start as [apprentices](docs/PROGRESSION.md): diameter bracing is locked until you finish a breach duel and press **Study duel N's breach**. A loss can teach the technique; conceding does not qualify. The unlock persists across rematches/restarts and bracing still costs chalk. Existing saves retain their tools; **Start apprenticeship** explicitly opts into this progression during empty preparation. Other drawing tools remain available from the start.
 

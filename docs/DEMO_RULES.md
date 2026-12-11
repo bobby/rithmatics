@@ -17,7 +17,7 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | scout-binding | Draw near a diameter endpoint to bind a guard; Attack releases it, Hold stops it | Gameplay adaptation, not a verified canonical bind-point construction |
 | scout-contact | Guards intercept enemy waves; opposing scouts exchange 1-damage contact attacks every 30 ticks | Gameplay adaptation; fixed 60 Hz checks and swept sphere queries define collisions |
 | duel-breach | One fully depleted arc ends a training duel | Gameplay adaptation. Physical gap width is radius × TAU / 48; multi-arc gap thresholds are future rules versions |
-| chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training starts/refills with 20,000 | Gameplay adaptation. No separate mana/manna pool |
+| chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training defaults to 20,000, with optional pre-drawing ordinary-chalk presets of 10,000 or 5,000 retained across refill/rematch | Gameplay adaptation. No separate mana/manna pool |
 
 The evidence above verifies the broad concepts only. Internal polygon constructions, precise canonical bind points, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
 

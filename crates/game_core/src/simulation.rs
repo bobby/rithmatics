@@ -1,4 +1,5 @@
 use crate::ai::*;
+use crate::chalk::TrainingLoadout;
 use crate::chalkling::*;
 use crate::dialogue::{DialogueContext, DialogueSource};
 use crate::stroke::{MAX_STROKE_POINTS, PendingStroke, StrokeEnd};
@@ -112,6 +113,9 @@ pub enum Command {
     SetPaused {
         paused: bool,
     },
+    SelectTrainingLoadout {
+        loadout: TrainingLoadout,
+    },
     Refill,
     Rematch,
     RivalPlan {
@@ -224,6 +228,8 @@ pub struct State {
     pub apprenticeship: Option<Apprenticeship>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dialogue_source: Option<DialogueSource>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training_loadout: Option<TrainingLoadout>,
 }
 
 impl Default for State {
@@ -269,6 +275,7 @@ impl Default for State {
             last_model_tactic: None,
             apprenticeship: None,
             dialogue_source: None,
+            training_loadout: None,
         }
     }
 }
@@ -339,6 +346,9 @@ pub enum Event {
     EncounterEnded {
         player_won: bool,
         breached_arc: usize,
+    },
+    TrainingLoadoutSelected {
+        loadout: TrainingLoadout,
     },
     ChalkRefilled,
     Rematched,
@@ -432,6 +442,7 @@ impl State {
                     | Command::StartTrainingDuel
                     | Command::BeginApprenticeship
                     | Command::StudyBreach { .. }
+                    | Command::SelectTrainingLoadout { .. }
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -463,6 +474,7 @@ impl State {
                     | Command::StartTrainingDuel
                     | Command::BeginApprenticeship
                     | Command::StudyBreach { .. }
+                    | Command::SelectTrainingLoadout { .. }
                     | Command::Refill
                     | Command::Rematch
             )
@@ -755,6 +767,20 @@ impl State {
                 tx.advance(*ticks);
             }
             Command::SetPaused { paused } => tx.emit(Event::Paused { paused: *paused }),
+            Command::SelectTrainingLoadout { loadout } => {
+                if self.phase != Phase::Preparing {
+                    return Err(CommandError::WrongPhase);
+                }
+                if !self.can_select_loadout() {
+                    return Err(CommandError::Invalid(
+                        "Choose supplies before drawing, or rematch into empty preparation.".into(),
+                    ));
+                }
+                if self.training_loadout != Some(*loadout) {
+                    tx.emit(Event::TrainingLoadoutSelected { loadout: *loadout });
+                    tx.message(format!("{}. Refills and rematches restore this supply. Geometry and drawing cost are unchanged.", loadout.label()));
+                }
+            }
             Command::Refill => {
                 if self.phase == Phase::Dueling {
                     return Err(CommandError::WrongPhase);
@@ -966,7 +992,11 @@ impl State {
                     });
                 }
             }
-            Event::ChalkRefilled => self.player.chalk = INITIAL_CHALK,
+            Event::TrainingLoadoutSelected { loadout } => {
+                self.training_loadout = Some(*loadout);
+                self.player.chalk = loadout.chalk_units();
+            }
+            Event::ChalkRefilled => self.player.chalk = self.training_chalk_capacity(),
             Event::Rematched => {
                 let revision = self.revision;
                 let encounter = self.encounter + 1;
@@ -974,6 +1004,7 @@ impl State {
                 let last_streamed_stroke_id = self.last_streamed_stroke_id;
                 let last_model_tactic = self.last_model_tactic;
                 let apprenticeship = self.apprenticeship.clone();
+                let training_loadout = self.training_loadout;
                 *self = Self {
                     revision,
                     encounter,
@@ -981,8 +1012,10 @@ impl State {
                     last_streamed_stroke_id,
                     last_model_tactic,
                     apprenticeship,
+                    training_loadout,
                     ..Self::default()
                 };
+                self.player.chalk = self.training_chalk_capacity();
             }
         }
         self.revision += 1;
