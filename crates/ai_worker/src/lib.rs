@@ -1,4 +1,5 @@
 //! Separate process provider integration: no credentials or HTTP are linked into the Godot client.
+pub mod spool;
 use game_core::{ai::*, simulation::Tactic};
 use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::{Value, json};
