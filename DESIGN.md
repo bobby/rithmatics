@@ -161,7 +161,7 @@ External jobs use stable job IDs, bounded retries/deadlines, context revisions, 
 
 ### Discovery and learned world models
 
-New native-client training duels explicitly pin `CounterplayV1`, an adaptation profile that maps brace pressure to the existing slower/heavier saw wave while retaining the quick round probe and moving scout. The profile is disclosed before combat and included in accepted history, snapshots and model observations. Its jobs use `sera-v4`; historical starts and v2/v3 prompts keep their old behavior. Evaluation records actual tactical effects and requires variation across two player patterns, rather than treating different labels as sufficient. See [rival profiles and verification](docs/RIVAL_COUNTERPLAY.md). This does not complete progression or prove broad model quality.
+New native-client training duels explicitly pin `CounterplayV1`, an adaptation profile that maps brace pressure to the existing slower/heavier saw wave while retaining the quick round probe and moving scout. The profile is disclosed before combat and included in accepted history, snapshots and model observations. Its jobs use `sera-v5`; historical starts and v2/v3 prompts keep their old behavior. Evaluation records actual tactical effects and requires variation across two player patterns, rather than treating different labels as sufficient. See [rival profiles and verification](docs/RIVAL_COUNTERPLAY.md). This does not complete progression or prove broad model quality.
 
 Generation loop: observe → propose a combination/extension → validate its rule relationships → simulate counterplay → evaluate → introduce a versioned artifact through an encounter → review player outcomes.
 

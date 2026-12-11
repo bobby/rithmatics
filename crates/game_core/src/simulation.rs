@@ -59,7 +59,7 @@ impl RivalProfile {
     pub fn prompt_version(self) -> &'static str {
         match self {
             Self::LegacyV2 => CURRENT_PROMPT_VERSION,
-            Self::CounterplayV1 => COUNTERPLAY_PROMPT_VERSION,
+            Self::CounterplayV1 => CURRENT_COUNTERPLAY_PROMPT_VERSION,
         }
     }
 }
@@ -194,6 +194,8 @@ pub struct State {
     pub dialogue: String,
     #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
     pub rival_profile: RivalProfile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_model_tactic: Option<Tactic>,
 }
 
 impl Default for State {
@@ -236,6 +238,7 @@ impl Default for State {
             ai_jobs_requested: 0,
             dialogue: "Model dialogue appears here when a separate worker is enabled.".into(),
             rival_profile: RivalProfile::LegacyV2,
+            last_model_tactic: None,
         }
     }
 }
@@ -677,6 +680,11 @@ impl State {
             }
             Event::AiCompleted { result } => {
                 self.pending_ai.retain(|j| j.id != result.job_id);
+                if result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                    && let ModelOutput::Tactic { tactic } = result.output
+                {
+                    self.last_model_tactic = Some(tactic);
+                }
                 if let ModelOutput::Dialogue { text } = &result.output {
                     self.dialogue = text.clone();
                 }
@@ -751,11 +759,13 @@ impl State {
                 let encounter = self.encounter + 1;
                 let memory = self.memory.clone();
                 let last_streamed_stroke_id = self.last_streamed_stroke_id;
+                let last_model_tactic = self.last_model_tactic;
                 *self = Self {
                     revision,
                     encounter,
                     memory,
                     last_streamed_stroke_id,
+                    last_model_tactic,
                     ..Self::default()
                 };
             }
@@ -805,6 +815,7 @@ impl State {
             })
             .collect(),
             rival_profile: self.rival_profile,
+            last_model_tactic: self.last_model_tactic,
         }
     }
 }
@@ -822,6 +833,8 @@ pub struct RivalObservation {
     pub legal_tactics: Vec<Tactic>,
     #[serde(default, skip_serializing_if = "RivalProfile::is_legacy")]
     pub rival_profile: RivalProfile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_model_tactic: Option<Tactic>,
 }
 
 impl Transaction {
@@ -831,15 +844,7 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if ![
-            PROMPT_VERSION,
-            CURRENT_PROMPT_VERSION,
-            COUNTERPLAY_PROMPT_VERSION,
-        ]
-        .contains(&prompt_version)
-            || (prompt_version == COUNTERPLAY_PROMPT_VERSION)
-                != (self.state.rival_profile == RivalProfile::CounterplayV1)
-        {
+        if !prompt_matches_profile(prompt_version, self.state.rival_profile) {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));

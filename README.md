@@ -116,7 +116,7 @@ No TypeSafe credentials are needed for this mode. The optional evaluation comman
 
 Add `--realtime` to the local evaluation command to advance combat with wall time while the worker infers, then stop that worker and verify one bounded fallback. This mode currently requires a POSIX host and isolates/kills its worker process group on timeout. It uses the same core/authority scheduler as Godot; it remains a headless benchmark rather than a headset playtest.
 
-Add `--counterplay` to evaluate the new profile with sera-v4. Its report records actual projectile/scout effects and fails if the plain/braced cases do not produce different effects. Omit it to retain the legacy evaluation path.
+Add `--counterplay` to evaluate the new profile with sera-v5. Its report records actual projectile/scout effects and fails if the plain/braced cases do not produce different effects. Omit it to retain the legacy evaluation path.
 
 ## XR development
 

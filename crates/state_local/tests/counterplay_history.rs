@@ -22,7 +22,7 @@ fn pinned_profile_and_accepted_model_effect_survive_checkpoint_full_audit_and_re
         .unwrap();
     authority.drive_rival(true).unwrap();
     let job = authority.state().pending_ai[0].clone();
-    assert_eq!(job.prompt_version, COUNTERPLAY_PROMPT_VERSION);
+    assert_eq!(job.prompt_version, CURRENT_COUNTERPLAY_PROMPT_VERSION);
     authority.checkpoint().unwrap();
     drop(authority);
     let mut authority = LocalAuthority::open_existing(&path).unwrap();
@@ -54,6 +54,7 @@ fn pinned_profile_and_accepted_model_effect_survive_checkpoint_full_audit_and_re
         .unwrap();
     let expected = authority.state().clone();
     assert_eq!(expected.projectiles[0].tool, Tool::SawWave);
+    assert_eq!(expected.last_model_tactic, Some(Tactic::PressureBrace));
     assert!(
         authority
             .command(Actor::System, Command::CompleteAi { result })

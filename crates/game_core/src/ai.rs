@@ -1,11 +1,23 @@
 //! Typed AI contracts. Provider credentials, HTTP and execution live outside the core.
-use crate::simulation::{Actor, Command, Phase, RivalObservation, State, Tactic};
+use crate::simulation::{Actor, Command, Phase, RivalObservation, RivalProfile, State, Tactic};
 use serde::{Deserialize, Serialize};
 
 // Legacy QueueAi remains pinned so historical commands still re-decide identically.
 pub const PROMPT_VERSION: &str = "sera-v2";
 pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
 pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
+pub const CURRENT_COUNTERPLAY_PROMPT_VERSION: &str = "sera-v5";
+
+pub fn prompt_matches_profile(version: &str, profile: RivalProfile) -> bool {
+    match profile {
+        RivalProfile::LegacyV2 => [PROMPT_VERSION, CURRENT_PROMPT_VERSION].contains(&version),
+        RivalProfile::CounterplayV1 => [
+            COUNTERPLAY_PROMPT_VERSION,
+            CURRENT_COUNTERPLAY_PROMPT_VERSION,
+        ]
+        .contains(&version),
+    }
+}
 pub const TACTIC_LOOKAHEAD_TICKS: u64 = 180;
 pub const TACTIC_GRACE_TICKS: u64 = 120;
 pub const SCHEDULED_CONTEXT_MAX_AGE_TICKS: u64 = TACTIC_LOOKAHEAD_TICKS + TACTIC_GRACE_TICKS;

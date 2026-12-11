@@ -13,7 +13,7 @@ import urllib.request
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--model', default='command-r7b:latest')
 parser.add_argument('--realtime', action='store_true', help='advance combat with wall time, then test a missing worker')
-parser.add_argument('--counterplay', action='store_true', help='evaluate the encounter-pinned CounterplayV1 / sera-v4 profile')
+parser.add_argument('--counterplay', action='store_true', help='evaluate the encounter-pinned CounterplayV1 / sera-v5 profile')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
 if args.realtime and os.name != 'posix':

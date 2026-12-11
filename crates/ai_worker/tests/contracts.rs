@@ -133,25 +133,27 @@ fn prompts_exclude_private_inventory_and_keys() {
 }
 
 #[test]
-fn recorded_v3_request_bodies_are_preserved_exactly_after_profile_extension() {
-    let artifact: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../fixtures/ai/command-r7b-realtime-v3.json"
-    ))
-    .unwrap();
+fn recorded_v3_v4_request_bodies_are_preserved_exactly_after_profile_extension() {
     let mut checked = 0;
-    for case in artifact["cases"].as_array().unwrap() {
-        for trace in case["accepted"].as_array().unwrap() {
-            let job: AiJob = serde_json::from_value(trace["job"].clone()).unwrap();
-            let model = artifact["model"].as_str().unwrap();
-            let request = match job.kind {
-                JobKind::Tactic => ai_worker::chat_tactic_request(&job, model),
-                JobKind::Dialogue => dialogue_request(&job, model),
-            };
-            assert_eq!(request, trace["request"]);
-            checked += 1;
+    for source in [
+        include_str!("../../../fixtures/ai/command-r7b-realtime-v3.json"),
+        include_str!("../../../fixtures/ai/command-r7b-counterplay-v4.json"),
+    ] {
+        let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
+        for case in artifact["cases"].as_array().unwrap() {
+            for trace in case["accepted"].as_array().unwrap() {
+                let job: AiJob = serde_json::from_value(trace["job"].clone()).unwrap();
+                let model = artifact["model"].as_str().unwrap();
+                let request = match job.kind {
+                    JobKind::Tactic => ai_worker::chat_tactic_request(&job, model),
+                    JobKind::Dialogue => dialogue_request(&job, model),
+                };
+                assert_eq!(request, trace["request"]);
+                checked += 1;
+            }
         }
     }
-    assert_eq!(checked, 4);
+    assert_eq!(checked, 8);
 }
 
 #[test]
@@ -177,4 +179,29 @@ fn v4_typed_providers_describe_actual_counterplay_and_retain_grounded_dialogue()
     assert!(ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
         "choices":[{"message":{"content":r#"{"observation":"We have completed 0 duels together.","lesson":"Trace your exposed arc in repair mode."}"#}}],
         "usage":{"prompt_tokens":100,"completion_tokens":20}})).is_ok());
+}
+
+#[test]
+fn v5_strategy_uses_recorded_model_choice_as_a_fact_and_keeps_options_typed() {
+    let mut job = job(JobKind::Tactic);
+    job.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
+    job.observation.rival_profile = RivalProfile::CounterplayV1;
+    job.observation.last_model_tactic = Some(Tactic::ProbeWeakArc);
+    let request = ai_worker::chat_tactic_request(&job, "local-fixture");
+    assert!(
+        request["messages"][1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("Last accepted model tactic: ProbeWeakArc")
+    );
+    assert!(
+        request["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("introduces bracing after a probe")
+    );
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["tactic"]["enum"],
+        json!(job.observation.legal_tactics)
+    );
 }

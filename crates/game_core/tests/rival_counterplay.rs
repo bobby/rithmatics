@@ -157,7 +157,7 @@ fn profile_selects_the_matching_prompt_and_rejects_cross_profile_jobs() {
         assert_eq!(
             job.prompt_version,
             if training {
-                COUNTERPLAY_PROMPT_VERSION
+                CURRENT_COUNTERPLAY_PROMPT_VERSION
             } else {
                 CURRENT_PROMPT_VERSION
             }
@@ -198,6 +198,28 @@ fn profile_selects_the_matching_prompt_and_rejects_cross_profile_jobs() {
                 Tool::SawWave
             } else {
                 Tool::RoundWave
+            }
+        );
+        assert_eq!(
+            state.last_model_tactic,
+            if training {
+                Some(Tactic::PressureBrace)
+            } else {
+                None
+            }
+        );
+        execute(&mut state, Actor::Player, Command::Concede);
+        execute(&mut state, Actor::Player, Command::Rematch);
+        assert_eq!(
+            state.rival_observation().last_model_tactic,
+            state.last_model_tactic
+        );
+        assert_eq!(
+            state.last_model_tactic,
+            if training {
+                Some(Tactic::PressureBrace)
+            } else {
+                None
             }
         );
     }

@@ -17,7 +17,7 @@ Previously, different selected tactic labels could produce the same round wave a
 - Historical `StartDuel` selects the original behavior. Its messages, decisions and events are preserved.
 - The new `StartTrainingDuel` command emits `RivalProfilePinned { profile: CounterplayV1 }` immediately before `DuelStarted`. It is player-only, preparation-only, and rejects an unfinished stroke. Repeating it during combat cannot change the profile.
 - The profile is part of state, checkpoints and model observations. Missing fields deserialize as `LegacyV2`; legacy values are omitted on serialization so recorded requests retain their original representation.
-- New tactical requests use **sera-v4** only for CounterplayV1. Legacy jobs retain sera-v2/v3 templates and validation. The native client chooses its dialogue prompt from the pinned profile; before starting a new duel it still uses the legacy preparation context.
+- New tactical requests use **sera-v5** only for CounterplayV1. Legacy jobs retain sera-v2/v3/v4 templates and validation. The native client chooses its dialogue prompt from the pinned profile; before starting a new duel it still uses the legacy preparation context.
 - A model result for another profile is rejected. Rematch preserves memory and returns to preparation; the next accepted start command pins that encounter's profile again. Loading a legacy in-progress duel keeps its original profile.
 - The native help panel discloses the next/pinned profile, damage and travel times. Saw/round projectiles already render different wave glyphs.
 
@@ -25,7 +25,7 @@ Cross-platform replay identity remains unproven. Profile/version extension is no
 
 ## Verification and evaluation
 
-Headless tests compare actual impact timing and per-arc damage, scout interception of both waves, chalk validation, profile/actor/phase guards, profile-bound model completion and checkpoint/full-audit/restart. Worker tests compare all four actual recorded v3 request bodies with their original artifact and verify v4 typed descriptions/grounded dialogue.
+Headless tests compare actual impact timing and per-arc damage, scout interception of both waves, chalk validation, profile/actor/phase guards, profile-bound model completion and checkpoint/full-audit/restart. Worker tests compare all eight actual recorded v3/v4 request bodies with their original artifacts and verify v4 typed descriptions/grounded dialogue.
 
 For a fresh real-model comparison using an already installed local Ollama model:
 
@@ -35,4 +35,4 @@ python3 tools/evaluate_local_rival.py --realtime --counterplay --output /tmp/rit
 
 The existing local-only/no-download/call/time limits still apply. The worker receives the changed construction and accepted rematch memory, selects the tactic, and the authority records its actual effect. The evaluation checks the effect against the pinned contract and requires variation between the two live-model cases. The unavailable-worker case still requires one bounded fallback. Failure evidence is retained; a model that picks the same effect for both patterns fails this comparison rather than being called adaptive.
 
-Live quality evidence for this profile has not yet been recorded. Typed Jev/provider contracts do not establish a live Jev run; local chat selection remains explicitly a chat-model alternative. This profile alone does not satisfy all of issue #12: progression, broader semantic evaluation and character continuity still need evidence.
+The clean `820fb65` [v4 evaluation](../fixtures/ai/command-r7b-counterplay-v4.json) failed its variation gate: both actual effects were round waves, despite accepted timely model results and a correct unavailable-worker fallback. V5 adds a recorded last-model-tactic fact derived only from accepted v5 `AiCompleted` events and retained across rematches, plus an explicit teaching/counterplay objective. Old prompts remain pinned. V5 live evidence is pending. Typed Jev/provider contracts do not establish a live Jev run; local chat selection remains explicitly a chat-model alternative. This profile alone does not satisfy all of issue #12: progression, broader semantic evaluation and character continuity still need evidence.
