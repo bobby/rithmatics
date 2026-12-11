@@ -1,0 +1,139 @@
+use ai_worker::{Provider, WorkerError, spool::*};
+use game_core::{ai::*, simulation::State};
+use std::{
+    cell::Cell,
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    time::{Duration, Instant},
+};
+
+struct Failure(Cell<u32>);
+impl Provider for Failure {
+    fn evaluate(&self, _: &AiJob) -> Result<ModelResult, WorkerError> {
+        self.0.set(self.0.get() + 1);
+        Err(WorkerError::Invalid)
+    }
+}
+struct Success(Cell<u32>);
+impl Provider for Success {
+    fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
+        self.0.set(self.0.get() + 1);
+        Ok(ModelResult {
+            job_id: job.id,
+            context_revision: job.observation.revision,
+            prompt_version: job.prompt_version.clone(),
+            model: "fixture".into(),
+            response_hash: "a".repeat(64),
+            input_tokens: 1,
+            output_tokens: 1,
+            output: ModelOutput::Dialogue {
+                text: "A fixture, with no live inference.".into(),
+            },
+        })
+    }
+}
+fn directory(name: &str) -> PathBuf {
+    let path =
+        std::env::temp_dir().join(format!("rithmatics-worker-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&path);
+    fs::create_dir_all(&path).unwrap();
+    path
+}
+fn queue(path: &Path, id: u64) {
+    let job = AiJob {
+        id,
+        kind: JobKind::Dialogue,
+        prompt_version: PROMPT_VERSION.into(),
+        scheduled_tick: None,
+        observation: State::default().rival_observation(),
+    };
+    fs::write(
+        path.join(format!("{id}.request.json")),
+        serde_json::to_vec(&job).unwrap(),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_failure_on_the_last_total_call_always_writes_a_terminal_marker() {
+    let dir = directory("last-call");
+    queue(&dir, 1);
+    queue(&dir, 2);
+    fs::write(dir.join("budget.json"), br#"{"calls":23,"attempts":{}}"#).unwrap();
+    let provider = Failure(Cell::new(0));
+    let mut spool = Spool::open(&dir, Limits::default()).unwrap();
+    assert!(spool.run_pass(&provider).unwrap());
+    assert_eq!(provider.0.get(), 1);
+    assert!(dir.join("1.failure.json").exists());
+    assert!(dir.join("2.failure.json").exists());
+    assert!(spool.run_pass(&provider).unwrap());
+    assert_eq!(
+        provider.0.get(),
+        1,
+        "durable call cap prevents further provider use"
+    );
+    drop(spool);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn retries_are_bounded_and_cancelled_or_completed_jobs_are_not_sent_again() {
+    let dir = directory("retries");
+    queue(&dir, 1);
+    let provider = Failure(Cell::new(0));
+    let mut spool = Spool::open(&dir, Limits::default()).unwrap();
+    for _ in 0..3 {
+        spool.run_pass(&provider).unwrap();
+    }
+    assert_eq!(provider.0.get(), 2);
+    assert!(dir.join("1.failure.json").exists());
+    queue(&dir, 2);
+    fs::write(dir.join("2.cancelled.json"), b"{}").unwrap();
+    let success = Success(Cell::new(0));
+    queue(&dir, 3);
+    spool.run_pass(&success).unwrap();
+    spool.run_pass(&success).unwrap();
+    assert_eq!(success.0.get(), 1);
+    assert!(!dir.join("2.result.json").exists());
+    assert!(dir.join("3.result.json").exists());
+    drop(spool);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn child_holds_worker_lock_until_killed() {
+    let Some(dir) = std::env::var_os("RITHMATICS_WORKER_CRASH_DIR") else {
+        return;
+    };
+    let spool = Spool::open(&dir, Limits::default()).unwrap();
+    fs::write(Path::new(&dir).join("ready"), b"ready").unwrap();
+    std::thread::sleep(Duration::from_secs(30));
+    drop(spool);
+}
+
+#[test]
+fn a_killed_worker_can_restart_without_deleting_lock_files() {
+    let dir = directory("crash");
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "child_holds_worker_lock_until_killed"])
+        .env("RITHMATICS_WORKER_CRASH_DIR", &dir)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !dir.join("ready").exists() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let ready = dir.join("ready").exists();
+    let locked = matches!(
+        Spool::open(&dir, Limits::default()),
+        Err(SpoolError::Locked)
+    );
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert!(ready && locked);
+    drop(Spool::open(&dir, Limits::default()).unwrap());
+    fs::remove_dir_all(dir).unwrap();
+}

@@ -1,8 +1,8 @@
 # Rithmatics: game and technical design
 
-Authoritative design, established 2026-12-10. Status: pre-implementation.
+Authoritative design, established 2026-12-10. Status: implementation in progress; first playable milestone remains incomplete. See [implementation evidence](docs/IMPLEMENTATION_STATUS.md) and the provisional [demo ruleset](docs/DEMO_RULES.md).
 
-This document describes the intended product, not implemented functionality. **Decided** items reflect the owner's direction. **Proposed** items are defaults to test. **Open** items require evidence or a product decision. Update this document when decisions change; README.md and AGENTS.md summarize it.
+This document describes the intended product; the implementation ledger distinguishes verified functionality from planned work. **Decided** items reflect the owner's direction. **Proposed** items are defaults to test. **Open** items require evidence or a product decision. Update this document when decisions change; README.md and AGENTS.md summarize it.
 
 ## 1. Vision and decisions
 
@@ -21,7 +21,7 @@ Decided:
 - First experience: persistent AI rival duel; subsequently co-located PvP and cooperative combat.
 - Models should discover combinations and logical extensions of the source rules. Wild chalklings do not require their own defensive circles.
 - Target order: (1) Android XR/XREAL Aura and Quest/Quest 3; (2) Steam Frame and tethered display glasses; (3) Apple Vision Pro.
-- `old/` is an obsolete, broken prototype. It establishes no architectural or dependency precedent.
+- The obsolete prototype has been removed from the working tree and remains in Git history. It establishes no architectural or dependency precedent.
 
 Proposed: evaluate SpacetimeDB as the first network backend, preserve event-sourced domain history, and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
 
@@ -68,6 +68,8 @@ Unverified formulas and invented recipes must remain labeled proposals. Record s
 ### Input pipeline
 
 Platform tracking → normalized pose samples → surface selection → fingertip projection → conservative noise filtering → stroke chunks → geometric analysis → accepted construction events.
+
+Implemented demo protocol: a stroke has a stable ID, fixed tool and ordered chunks of at most 64 new points, with at most 4,096 points per contact. The authority connects each chunk to its accepted predecessor, commits deposited points and inventory spending together, and activates geometry only on explicit completion. Cost uses cumulative path length, carrying fractional millimeters between chunks so transport partitioning cannot change the price. The numeric accumulator rounds each segment to integer nanometers; this is an accounting representation, not a tracking-precision claim. Exhaustion clips the current segment and closes the incomplete stroke. Technical rejection charges none of the rejected chunk; cancellation/interruption retains all earlier accepted spending without activating new magic. Tracking discontinuity, focus loss, pause and encounter completion cancel unfinished contact. A restarted client explicitly cancels recovered contact rather than connecting it to a new finger position. Erasure remains a separate preparation action.
 
 Use platform hand tracking first; a custom camera vision model is optional research. Each sample carries monotonic time, joint identity, pose, tracking validity/confidence where available, and coordinate-frame identity. No raw camera frames are required in the core.
 
@@ -145,7 +147,7 @@ Generated creatures must pass validity, solvability, resource-budget, and counte
 | Art model | Chalkling appearances, motifs, visual studies | Cached asset with provenance and fixed gameplay footprint |
 | Deterministic simulation | Evaluate legal actions, geometry, damage, resources, outcomes | Authoritative events |
 
-Models are genuine gameplay participants. A behavior-tree fallback keeps encounters available during failures, but is not the long-term replacement for model-driven opponents. Cloud inference runs outside the render loop and authoritative transaction. Decision cadence is independently budgeted; no provider latency is assumed to meet a combat tick.
+Models are genuine gameplay participants. A behavior-tree fallback keeps encounters available during failures, but is not the long-term replacement for model-driven opponents. The demo schedules tactical jobs up to 180 logical ticks before their pinned attack turn. Ready results wait until due time; they cannot execute early. The authority rejects a changed turn, changed visible construction, or a result past the 120-tick grace window. A durable per-turn failure marker prevents repeated requests from extending the same turn indefinitely. Core policy and local-authority orchestration are shared by Godot and wall-clock evaluation, with the clock advancing independently of inference. Legacy unscheduled commands retain their original validation/replay behavior. Cloud inference runs outside the render loop and authoritative transaction. Decision cadence is independently budgeted; no provider latency is assumed to meet a combat tick.
 
 ### Runtime and memory
 
@@ -153,7 +155,7 @@ Provide typed observations containing visible geometry, recent actions, personal
 
 Rival memory combines immutable encounter evidence, structured relationship facts, and replaceable summaries. Record whether an assertion is observed fact, rival belief, or generated hypothesis. Quest promises and relationship transitions require accepted events. Private player information must not enter another player's model context.
 
-External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
+External jobs use stable job IDs, bounded retries/deadlines, context revisions, and deduplication. New clients request an explicit supported prompt version. Legacy `QueueAi` remains pinned to `sera-v2`; `QueueAiVersioned` pins new jobs to `sera-v3` without changing historical command decisions. Provider templates are selected by the recorded version, and accepted outputs replay without inference. An AI request is durably recorded with the state transition that requests it; a worker performs inference and submits a result command. Reject or replan stale results. Record provider/model identifiers, prompt/schema versions, artifact hashes, and accepted outputs. Keep credentials outside clients and durable player-visible records.
 
 ### Discovery and learned world models
 
@@ -163,7 +165,7 @@ Train/evaluate combat models using accepted input/event trajectories, ruleset ve
 
 Pin encounter rules and artifacts at start. Newly generated mechanics enter later encounters or explicitly announced phase transitions, not silent mid-match rule changes. Competitive rulesets admit reviewed versions; campaign experimental encounters can accept broader generation after validation.
 
-Track narrative contradiction rate, memory accuracy, repeated encounters, tactical diversity, solvability, latency, and cost per player session. No fixed provider or model version is settled. AI costs require per-session caps, caching, cancellation, and graceful fallback behavior. Offline training and cached conversations may work; fresh hosted generation requires connectivity.
+Track narrative contradiction rate, memory accuracy, repeated encounters, tactical diversity, solvability, latency, and cost per player session. No fixed provider or model version is settled. The local worker now offers either Jev choice classification or a chat model constrained to the same legal tactic enum. A chat model is not advertised as a System One classifier. Opt-in local evaluation compares plain and braced defenses across an actual rematch and replays accepted model outputs. V3 dialogue lets the model select an exact sentence from observed facts and generate a bounded practical lesson; this constrains the factual reference but does not prove semantic correctness of the lesson. See [evaluation evidence](docs/LOCAL_RIVAL_EVALUATION.md). AI costs require per-session caps, caching, cancellation, and graceful fallback behavior. Offline training and cached conversations may work; fresh hosted generation requires connectivity.
 
 ## 8. Three-layer Rust architecture
 
@@ -181,7 +183,7 @@ Layer 3: state_local | state_spacetimedb | AI/plugin workers
 
 Arrows express data flow; compile-time dependencies point from adapters/backends toward the core. A composition root connects them through core-defined interfaces. No circular dependencies.
 
-Proposed workspace (directories do not exist yet):
+Workspace plan (game_core, engine_adapter, state_local and ai_worker are implemented; other crates remain proposed):
 
 ```text
 Cargo.toml

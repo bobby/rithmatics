@@ -1,0 +1,114 @@
+//! Typed AI contracts. Provider credentials, HTTP and execution live outside the core.
+use crate::simulation::{Actor, Command, Phase, RivalObservation, State, Tactic};
+use serde::{Deserialize, Serialize};
+
+// Legacy QueueAi remains pinned so historical commands still re-decide identically.
+pub const PROMPT_VERSION: &str = "sera-v2";
+pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
+pub const TACTIC_LOOKAHEAD_TICKS: u64 = 180;
+pub const TACTIC_GRACE_TICKS: u64 = 120;
+pub const SCHEDULED_CONTEXT_MAX_AGE_TICKS: u64 = TACTIC_LOOKAHEAD_TICKS + TACTIC_GRACE_TICKS;
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum JobKind {
+    Dialogue,
+    Tactic,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct AiJob {
+    pub id: u64,
+    pub kind: JobKind,
+    pub prompt_version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scheduled_tick: Option<u64>,
+    pub observation: RivalObservation,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub enum ModelOutput {
+    Dialogue { text: String },
+    Tactic { tactic: Tactic },
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct ModelResult {
+    pub job_id: u64,
+    pub context_revision: u64,
+    pub prompt_version: String,
+    pub model: String,
+    pub response_hash: String,
+    pub input_tokens: u32,
+    pub output_tokens: u32,
+    pub output: ModelOutput,
+}
+
+impl ModelResult {
+    pub fn valid_for(&self, job: &AiJob) -> bool {
+        self.job_id == job.id
+            && self.context_revision == job.observation.revision
+            && self.prompt_version == job.prompt_version
+            && !self.model.is_empty()
+            && self.model.len() <= 160
+            && self.response_hash.len() == 64
+            && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
+            && match (&job.kind, &self.output) {
+                (JobKind::Dialogue, ModelOutput::Dialogue { text }) => {
+                    !text.trim().is_empty()
+                        && text.chars().count() <= 600
+                        && !text.chars().any(|c| c.is_control() && c != '\n')
+                }
+                (JobKind::Tactic, ModelOutput::Tactic { tactic }) => {
+                    job.observation.legal_tactics.contains(tactic)
+                }
+                _ => false,
+            }
+    }
+}
+
+/// Pure scheduling policy. Callers poll recorded results before requesting the next command.
+/// No provider/clock I/O: the authority's logical tick determines all deadlines.
+pub fn next_rival_command(state: &State, models: bool) -> Option<(Actor, Command)> {
+    if state.phase != Phase::Dueling || state.paused || state.rival.chalk < 600 {
+        return None;
+    }
+    if let Some(job) = state.pending_ai.iter().find(|j| j.kind == JobKind::Tactic) {
+        let deadline = job
+            .scheduled_tick
+            .unwrap_or(job.observation.tick)
+            .saturating_add(TACTIC_GRACE_TICKS);
+        if !models
+            || job
+                .scheduled_tick
+                .is_some_and(|tick| tick != state.next_rival_tick)
+            || state.tick >= deadline
+        {
+            return Some((Actor::System, Command::ExpireAi { job_id: job.id }));
+        }
+        return None;
+    }
+    if models
+        && state.ai_failed_turn != Some(state.next_rival_tick)
+        && state.ai_jobs_requested < 16
+        && state.tick.saturating_add(TACTIC_LOOKAHEAD_TICKS) >= state.next_rival_tick
+        && state.tick < state.next_rival_tick.saturating_add(TACTIC_GRACE_TICKS)
+    {
+        return Some((
+            Actor::System,
+            Command::QueueTactic {
+                due_tick: state.next_rival_tick,
+                prompt_version: CURRENT_PROMPT_VERSION.into(),
+            },
+        ));
+    }
+    if state.tick < state.next_rival_tick {
+        return None;
+    }
+    let observed = state.rival_observation();
+    let tactic = if observed.visible_braces > 0 || observed.memory.braced_encounters > 0 {
+        Tactic::PressureBrace
+    } else {
+        Tactic::ProbeWeakArc
+    };
+    Some((Actor::Rival, Command::RivalPlan { tactic }))
+}

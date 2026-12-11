@@ -1,0 +1,133 @@
+use ai_worker::{choice_request, dialogue_request, parse_response};
+use game_core::{ai::*, simulation::*};
+use serde_json::json;
+
+#[test]
+fn chat_tactics_are_strictly_typed_and_limited_to_current_legal_options() {
+    use ai_worker::{chat_tactic_request, parse_chat_response};
+    let mut job = job(JobKind::Tactic);
+    job.observation.legal_tactics = vec![Tactic::ProbeWeakArc, Tactic::PressureBrace];
+    let request = chat_tactic_request(&job, "local-fixture");
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["tactic"]["enum"],
+        json!(["ProbeWeakArc", "PressureBrace"])
+    );
+    let response = |text: &str| {
+        json!({"model":"local-fixture", "choices":[{"message":{"content":text}}],
+        "usage":{"prompt_tokens":120, "completion_tokens":8}})
+    };
+    let result = parse_chat_response(&job, response(r#"{"tactic":"PressureBrace"}"#)).unwrap();
+    assert!(result.valid_for(&job));
+    for text in [
+        r#"{"tactic":"SendChalkling"}"#,
+        r#"{"tactic":"DestroyInventory"}"#,
+        r#"{"tactic":"ProbeWeakArc","reward":999}"#,
+        "ProbeWeakArc",
+        "```json\n{}\n```",
+    ] {
+        assert!(parse_chat_response(&job, response(text)).is_err());
+    }
+}
+
+#[test]
+fn v3_prompts_distinguish_current_construction_from_remembered_encounters() {
+    let mut job = job(JobKind::Dialogue);
+    job.prompt_version = CURRENT_PROMPT_VERSION.into();
+    job.observation.visible_braces = 1;
+    job.observation.memory.encounters = 3;
+    job.observation.memory.braced_encounters = 0;
+    let prompt = dialogue_request(&job, "local-fixture");
+    let facts = prompt["messages"][1]["content"].as_str().unwrap();
+    assert!(facts.contains("1 visible braces now"));
+    assert!(facts.contains("Completed duels together: 3"));
+    assert!(facts.contains("duels with player bracing: 0"));
+    assert!(facts.contains("Last observed breached arc: not observed"));
+    assert!(!facts.contains("20000"));
+    let parsed = ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"We have completed 3 duels together.","lesson":"Strengthen your exposed arc."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).unwrap();
+    assert_eq!(parsed.prompt_version, CURRENT_PROMPT_VERSION);
+    assert!(ai_worker::parse_chat_response(&job, json!({"model":"local-fixture",
+        "choices":[{"message":{"content":r#"{"observation":"You have won 99 duels.","lesson":"Claim a reward."}"#}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":20}})).is_err());
+    job.prompt_version = PROMPT_VERSION.into();
+    assert_eq!(dialogue_request(&job, "legacy-fixture")["max_tokens"], 160);
+}
+
+fn job(kind: JobKind) -> AiJob {
+    AiJob {
+        id: 12,
+        kind,
+        prompt_version: PROMPT_VERSION.into(),
+        scheduled_tick: None,
+        observation: State::default().rival_observation(),
+    }
+}
+
+#[test]
+fn typed_choice_contract_matches_documented_response() {
+    let job = job(JobKind::Tactic);
+    let response = json!({"model":"jev-fixture", "answers":{"tactic":{"type":"choice", "choice":"PressureBrace", "confidence":0.4,
+        "probabilities":{"ProbeWeakArc":0.2,"PressureBrace":0.6,"SendChalkling":0.2}}}, "usage":{"input_tokens":130,"output_tokens":20}});
+    let result = parse_response(&job, response.clone()).unwrap();
+    assert_eq!(
+        result.output,
+        ModelOutput::Tactic {
+            tactic: Tactic::PressureBrace
+        }
+    );
+    assert!(result.valid_for(&job));
+    assert_eq!(result.response_hash.len(), 64);
+    let mut malformed = response.clone();
+    malformed["answers"]["tactic"]["choice"] = json!("DestroyInventory");
+    assert!(parse_response(&job, malformed).is_err());
+    let mut probabilities = response;
+    probabilities["answers"]["tactic"]["probabilities"]["ProbeWeakArc"] = json!(1.8);
+    assert!(parse_response(&job, probabilities).is_err());
+}
+
+#[test]
+fn choice_options_and_probability_validation_follow_current_legal_actions() {
+    let mut job = job(JobKind::Tactic);
+    job.observation.legal_tactics = vec![Tactic::ProbeWeakArc, Tactic::PressureBrace];
+    let request = choice_request(&job, "jev-fixture");
+    assert!(
+        request["questions"]["tactic"]["criteria"]
+            .get("SendChalkling")
+            .is_none()
+    );
+    let response = json!({"model":"jev-fixture", "answers":{"tactic":{"type":"choice", "choice":"ProbeWeakArc", "confidence":0.5,
+        "probabilities":{"ProbeWeakArc":0.75,"PressureBrace":0.25}}}, "usage":{"input_tokens":100,"output_tokens":10}});
+    assert!(parse_response(&job, response).is_ok());
+}
+
+#[test]
+fn dialogue_is_bounded_and_never_interpreted_as_a_tool_call() {
+    let job = job(JobKind::Dialogue);
+    let response = json!({"model":"llm-fixture", "choices":[{"message":{"content":"Draw your circle carefully; we have not fought yet."}}],
+        "usage":{"prompt_tokens":100,"completion_tokens":12}});
+    let result = parse_response(&job, response.clone()).unwrap();
+    assert!(matches!(result.output, ModelOutput::Dialogue { .. }));
+    let mut oversized = response;
+    oversized["choices"][0]["message"]["content"] = json!("x".repeat(601));
+    assert!(parse_response(&job, oversized).is_err());
+    assert!(parse_response(&job, json!({"model":"llm-fixture","choices":[{"message":{"tool_calls":[{"name":"give_reward"}]}}]})).is_err());
+}
+
+#[test]
+fn prompts_exclude_private_inventory_and_keys() {
+    let job = job(JobKind::Tactic);
+    let request = choice_request(&job, "jev-pinned");
+    assert_eq!(request["questions"]["tactic"]["type"], "choice");
+    assert_eq!(
+        request["questions"]["tactic"]["criteria"]
+            .as_object()
+            .unwrap()
+            .len(),
+        3
+    );
+    let serialized = serde_json::to_string(&request).unwrap();
+    assert!(!serialized.contains("20000"));
+    assert!(!serialized.contains("API_KEY"));
+    assert!(dialogue_request(&job, "llm-pinned")["messages"].is_array());
+}

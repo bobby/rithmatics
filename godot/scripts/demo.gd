@@ -1,0 +1,623 @@
+extends Node3D
+## Input/presentation only. Geometry, resources and combat resolve in the Rust authority.
+
+var game: RithmaticsGame
+var camera: Camera3D
+var arena := Node3D.new()
+var marks := Node3D.new()
+var preview := Node3D.new()
+var stroke := PackedVector2Array()
+var drawing := false
+var stroke_blocked := false
+var last_input_valid := false
+var last_input_point := Vector2.ZERO
+var chunk_elapsed := 0.0
+var tool := 0
+var state: Dictionary = {}
+var tick_accumulator := 0.0
+var status: Label
+var message: Label
+var help: Label
+var tool_picker: OptionButton
+var xr_origin: XROrigin3D
+var xr_active := false
+var frame_id := 1
+var persistence_ok := true
+var board_height := 0.0
+var dialogue: Label
+var ai_poll_accumulator := 0.0
+var review_active := false
+var review_after := false
+var breach_review: Dictionary = {}
+
+func _ready() -> void:
+	game = RithmaticsGame.new()
+	add_child(game)
+	# Smoke tests deliberately use an isolated in-memory authority.
+	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested():
+		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
+		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
+		if not error.is_empty():
+			persistence_ok = false
+			push_error("Journal could not open; refusing to overwrite it: " + error)
+	add_child(arena)
+	arena.add_child(marks)
+	arena.add_child(preview)
+	_build_room()
+	_build_ui()
+	_refresh()
+	if "--smoke" in OS.get_cmdline_user_args():
+		_smoke()
+	elif _capture_requested():
+		_capture()
+
+func _build_room() -> void:
+	arena.position.x = 0.9
+	var environment := WorldEnvironment.new()
+	environment.environment = Environment.new()
+	environment.environment.background_mode = Environment.BG_COLOR
+	environment.environment.background_color = Color("101d25")
+	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.environment.ambient_light_color = Color("c7d5d3")
+	environment.environment.ambient_light_energy = 0.8
+	add_child(environment)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-70, -20, 0)
+	add_child(light)
+	var board := MeshInstance3D.new()
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(2.8, 0.06, 3.0)
+	board.mesh = board_mesh
+	board.position.y = -0.04
+	board.material_override = _material(Color("263b40"))
+	arena.add_child(board)
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 2.3, 2.25)
+	add_child(camera)
+	camera.look_at(Vector3(0, 0, 0))
+	camera.current = true
+	for y in [-0.75, 0.75]:
+		_add_line(arena, [Vector2(-0.06, y), Vector2(0.06, y)], Color("617d7f"))
+		_add_line(arena, [Vector2(0, y - 0.06), Vector2(0, y + 0.06)], Color("617d7f"))
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(24, 20)
+	panel.custom_minimum_size = Vector2(580, 0)
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "RITHMATICS  /  CHALK LABORATORY"
+	title.add_theme_font_size_override("font_size", 24)
+	column.add_child(title)
+	status = Label.new()
+	column.add_child(status)
+	message = Label.new()
+	message.custom_minimum_size.x = 560
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(message)
+	tool_picker = OptionButton.new()
+	for text in ["1 · Circle", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)"]:
+		tool_picker.add_item(text)
+	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = index)
+	column.add_child(tool_picker)
+	var row := HBoxContainer.new()
+	column.add_child(row)
+	for entry in [["Begin duel", "begin"], ["Rematch", "rematch"], ["Refill chalk", "refill"], ["Pause", "pause"], ["Resume", "resume"]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.pressed.connect(_action.bind(entry[1]))
+		row.add_child(button)
+	var scouts := HBoxContainer.new()
+	column.add_child(scouts)
+	for entry in [["Scouts: attack / release [A]", "scouts_attack"], ["Scouts: hold [H]", "scouts_hold"]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.pressed.connect(_action.bind(entry[1]))
+		scouts.add_child(button)
+	var review_row := HBoxContainer.new()
+	column.add_child(review_row)
+	for entry in [["Review: before hit", "review_before"], ["After breach", "review_after"], ["Return", "return_live"], ["Concede", "concede"]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.pressed.connect(_action.bind(entry[1]))
+		review_row.add_child(button)
+	var xr_button := Button.new()
+	xr_button.text = "Enable XR (runtime required)"
+	xr_button.pressed.connect(_enable_xr)
+	column.add_child(xr_button)
+	var models := CheckButton.new()
+	models.text = "Use model rival (worker required)"
+	models.toggled.connect(func(enabled: bool):
+		var error := game.set_ai_enabled(enabled)
+		_refresh()
+		if not error.is_empty():
+			models.set_pressed_no_signal(not enabled)
+			message.text = error
+	)
+	column.add_child(models)
+	var talk := Button.new()
+	talk.text = "Ask Sera · separate model worker required"
+	talk.pressed.connect(_action.bind("ask_sera"))
+	column.add_child(talk)
+	dialogue = Label.new()
+	dialogue.custom_minimum_size.x = 560
+	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(dialogue)
+	help = Label.new()
+	help.text = "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position\nScripted baseline unless model sidecar enabled; see README"
+	column.add_child(help)
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+func _add_line(parent: Node3D, points: Array, color: Color, height: float = 0.006) -> void:
+	if points.size() < 2:
+		return
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material(color))
+	for index in range(points.size() - 1):
+		var a: Vector2 = points[index]
+		var b: Vector2 = points[index + 1]
+		if a.distance_to(b) < 0.00001:
+			continue
+		var normal := (b - a).normalized().orthogonal() * 0.006
+		for point in [a + normal, b + normal, a - normal, a - normal, b + normal, b - normal]:
+			mesh.surface_add_vertex(Vector3(point.x, height, -point.y))
+	mesh.surface_end()
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	parent.add_child(instance)
+
+func _clear(parent: Node3D) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+func _refresh() -> void:
+	if review_active:
+		state = breach_review.after if review_after else breach_review.before
+	else:
+		state = JSON.parse_string(game.snapshot_json())
+	_clear(marks)
+	for actor in ["player", "rival"]:
+		var defense = state[actor]["defense"]
+		if defense == null:
+			continue
+		var center := Vector2(defense.center[0], defense.center[1])
+		for brace in defense.braces:
+			_add_line(marks, [Vector2(brace[0][0], brace[0][1]), Vector2(brace[1][0], brace[1][1])], Color("87c4b3"))
+		for index in range(defense.stroke.size() - 1):
+			var a := Vector2(defense.stroke[index][0], defense.stroke[index][1])
+			var b := Vector2(defense.stroke[index + 1][0], defense.stroke[index + 1][1])
+			var angle := fposmod((((a + b) * 0.5) - center).angle(), TAU)
+			var arc = defense.arcs[mini(int(angle / TAU * 48), 47)]
+			var capacity: float = arc.capacity
+			var remaining: float = arc.remaining
+			var color := Color("e9e6d6") if actor == "player" else Color("b0cfe2")
+			if arc.damage > 0:
+				color = Color("e8a35b").lerp(Color("dc4c59"), 1.0 - remaining / capacity)
+			elif arc.quality < 0.8:
+				color = Color("d5af71")
+			if remaining > 0:
+				_add_line(marks, [a, b], color)
+	if not state.last_stroke.is_empty():
+		var points: Array = []
+		for point in state.last_stroke:
+			points.append(Vector2(point[0], point[1]))
+		var deposited_color := Color("87c4b3") if state.last_tool in ["Brace", "Repair"] else Color("7b9695")
+		# The last deposited mark remains visible even when recognition failed or
+		# chalk ran out. Active geometry renders above it without z-fighting.
+		_add_line(marks, points, deposited_color, 0.004)
+	for projectile in state.projectiles:
+		var t := clampf(float(state.tick - projectile.launched_tick) / maxf(1, projectile.impact_tick - projectile.launched_tick), 0, 1)
+		var from := Vector2(projectile.from[0], projectile.from[1])
+		var to := Vector2(projectile.to[0], projectile.to[1])
+		var point := from.lerp(to, t)
+		var size := 0.025 if projectile.tool != "Chalkling" else 0.045
+		var direction := (to - from).normalized()
+		var normal := direction.orthogonal()
+		var glyph: Array = []
+		for i in range(25):
+			var t_wave := i / 24.0
+			var value := sin(t_wave * TAU * 2.0)
+			if projectile.tool == "SawWave":
+				value = 1.0 - 4.0 * absf(fposmod(t_wave * 2.0, 1.0) - 0.5)
+			glyph.append(point + direction * ((t_wave - 0.5) * 0.12) + normal * (value * size))
+		_add_line(marks, glyph, Color("f2cb7b"))
+		if projectile.owner == "Rival":
+			_add_line(marks, [to + Vector2(-0.025, -0.025), to + Vector2(0.025, 0.025)], Color("ff8176"))
+			_add_line(marks, [to + Vector2(-0.025, 0.025), to + Vector2(0.025, -0.025)], Color("ff8176"))
+	for scout in state.chalklings:
+		var position := Vector2(scout.position[0], scout.position[1])
+		var outline: Array = []
+		for point in scout.outline:
+			outline.append(position + Vector2(point[0], point[1]))
+		var color := Color("8de0b9") if scout.owner == "Player" else Color("f1848d")
+		_add_line(marks, outline, color)
+		if scout.has("anchor"):
+			_add_line(marks, [Vector2(scout.anchor[0], scout.anchor[1]), position], Color("719f94"))
+	status.text = "%s  ·  Chalk %.2f m  ·  HP %d  ·  Duel %d  ·  Sera remembers %d" % [state.phase, state.player.chalk / 1000.0, state.player.vitality, state.encounter, state.memory.encounters]
+	message.text = state.message if persistence_ok else "SAVE UNAVAILABLE. Close other sessions / inspect the journal error before playing."
+	dialogue.text = "Sera: " + state.dialogue
+	if review_active:
+		var impact := Vector2(breach_review.impact_point[0], breach_review.impact_point[1])
+		_add_line(marks, [impact + Vector2(-0.035, 0), impact + Vector2(0.035, 0)], Color("f6c274"))
+		_add_line(marks, [impact + Vector2(0, -0.035), impact + Vector2(0, 0.035)], Color("f6c274"))
+		status.text = "REPLAY · " + status.text
+		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
+			_finish_stroke()
+			tool = event.keycode - KEY_1
+			tool_picker.select(tool)
+		elif event.keycode == KEY_SPACE:
+			_action("begin")
+		elif event.keycode == KEY_A:
+			_action("scouts_attack")
+		elif event.keycode == KEY_H:
+			_action("scouts_hold")
+		elif event.keycode == KEY_ESCAPE:
+			_finish_stroke(true)
+	if xr_active:
+		return
+	if review_active:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_begin_contact()
+			_pointer(event.position)
+		else:
+			_finish_stroke(false, true)
+	elif event is InputEventMouseMotion and drawing:
+		_pointer(event.position)
+
+func _pointer(screen: Vector2) -> void:
+	var ray_origin := camera.project_ray_origin(screen)
+	var direction := camera.project_ray_normal(screen)
+	var hit = Plane(Vector3.UP, board_height).intersects_ray(ray_origin, direction)
+	if hit == null:
+		return
+	var local: Vector3 = arena.to_local(hit)
+	var point := Vector2(local.x, -local.z)
+	if absf(point.x) > 1.4 or absf(point.y) > 1.5:
+		_finish_stroke(true)
+		return
+	_append_point(point)
+
+func _begin_contact() -> void:
+	if last_input_valid or state.get("pending_stroke") != null:
+		_finish_stroke(true, true)
+	stroke_blocked = false
+	last_input_valid = false
+	stroke.clear()
+	drawing = true
+
+func _append_point(point: Vector2) -> void:
+	if stroke_blocked or not persistence_ok:
+		return
+	if last_input_valid and last_input_point.distance_to(point) <= 0.0015:
+		return
+	drawing = true
+	last_input_valid = true
+	last_input_point = point
+	# Erasure is intentional and free; it does not deposit chalk.
+	if tool == 6 and stroke.size() == 64:
+		stroke[-1] = point
+	else:
+		stroke.append(point)
+	_preview()
+	if tool != 6 and stroke.size() == 64:
+		_flush_stroke(false)
+
+func _preview() -> void:
+	_clear(preview)
+	var points: Array = []
+	if state.get("pending_stroke") != null:
+		var deposited: Array = state.pending_stroke.points
+		if not deposited.is_empty():
+			points.append(Vector2(deposited[-1][0], deposited[-1][1]))
+	for point in stroke:
+		points.append(point)
+	_add_line(preview, points, Color("ffffff"))
+
+func _flush_stroke(finish: bool) -> bool:
+	if tool == 6 or not persistence_ok:
+		return false
+	if stroke.is_empty() and (not finish or state.get("pending_stroke") == null):
+		return true
+	var error := game.append_stroke(tool, stroke, finish)
+	stroke.clear()
+	chunk_elapsed = 0.0
+	_clear(preview)
+	_refresh()
+	if not error.is_empty():
+		stroke_blocked = true
+		drawing = false
+		message.text = error
+		return false
+	if state.pending_stroke == null and not finish:
+		# Exhaustion/point limit ends this contact; a lift is required before another mark.
+		stroke_blocked = true
+		drawing = false
+	return true
+
+func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
+	var must_lift := stroke_blocked or last_input_valid
+	cancelled = cancelled or stroke_blocked
+	drawing = false
+	if tool == 6:
+		if not cancelled and stroke.size() >= 2 and persistence_ok:
+			var error := game.draw_stroke(tool, stroke)
+			_refresh()
+			if not error.is_empty():
+				message.text = error
+	elif cancelled:
+		# Valid points received before interruption remain deposited and paid.
+		_flush_stroke(false)
+	else:
+		_flush_stroke(true)
+	# A failed completion must never be joined to a later contact.
+	if state.get("pending_stroke") != null and persistence_ok:
+		var error := game.cancel_stroke()
+		_refresh()
+		if not error.is_empty():
+			persistence_ok = false
+			message.text = "Cannot persist stroke cancellation; restart after resolving storage: " + error
+	stroke.clear()
+	stroke_blocked = false if released else must_lift
+	last_input_valid = false
+	_clear(preview)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message):
+		_finish_stroke(true)
+
+func _action(action: String) -> void:
+	_finish_stroke(action in ["pause", "concede"])
+	if action in ["review_before", "review_after"]:
+		breach_review = JSON.parse_string(game.breach_review_json())
+		if breach_review.is_empty():
+			message.text = "Finish a duel by breaching a circle before reviewing the decisive hit."
+			return
+		review_active = true
+		review_after = action == "review_after"
+		_refresh()
+		return
+	review_active = false
+	if action == "return_live":
+		_refresh()
+		return
+	if not persistence_ok:
+		return
+	var error := game.action(action)
+	_refresh()
+	if not error.is_empty():
+		message.text = error
+
+func _process(delta: float) -> void:
+	if state.is_empty() or not persistence_ok or review_active:
+		return
+	if xr_active:
+		_update_hand()
+	if drawing and tool != 6:
+		chunk_elapsed += delta
+		if chunk_elapsed >= 0.05 and not stroke.is_empty():
+			_flush_stroke(false)
+	ai_poll_accumulator += delta
+	if ai_poll_accumulator >= 0.25:
+		ai_poll_accumulator = 0
+		if not state.pending_ai.is_empty():
+			game.poll_ai()
+			_refresh()
+	if state.phase != "Dueling" or state.paused:
+		tick_accumulator = 0
+		return
+	tick_accumulator += minf(delta, 0.25)
+	if tick_accumulator >= 0.1:
+		var ticks := mini(int(tick_accumulator * 60), 15)
+		tick_accumulator -= ticks / 60.0
+		var error := game.advance(ticks)
+		_refresh()
+		if not error.is_empty():
+			message.text = error
+		if state.phase == "Dueling":
+			var rival_error := game.rival_turn()
+			_refresh()
+			if not rival_error.is_empty():
+				message.text = rival_error
+
+func _enable_xr() -> void:
+	var interface := XRServer.find_interface("OpenXR")
+	if interface == null or not interface.initialize():
+		message.text = "No OpenXR runtime available. Desktop drawing remains available."
+		return
+	xr_origin = XROrigin3D.new()
+	add_child(xr_origin)
+	var xr_camera := XRCamera3D.new()
+	xr_origin.add_child(xr_camera)
+	xr_camera.current = true
+	get_viewport().use_xr = true
+	xr_active = true
+	# Manual table placement is explicit until plane/anchor providers are integrated.
+	board_height = 0.75
+	arena.position = Vector3(0, board_height, -1.0)
+	help.text = "XR: touch the virtual slate with your right index fingertip to draw.\nManual table at 0.75 m; automatic plane/anchor placement is pending."
+
+func _update_hand() -> void:
+	var hand := XRServer.get_tracker("/user/hand_tracker/right") as XRHandTracker
+	var tracked := false
+	var position := Vector3.ZERO
+	if hand != null and hand.has_tracking_data:
+		var flags := hand.get_hand_joint_flags(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
+		tracked = (flags & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED) != 0
+		if tracked:
+			var joint := hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
+			position = arena.to_local(xr_origin.global_transform * joint.origin)
+	_consume_hand_update(game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true))
+
+func _consume_hand_update(update: Dictionary) -> void:
+	if update.get("lifted", false):
+		_finish_stroke(update.get("cancelled", false), true)
+	if update.has("point"):
+		if update.get("begins", false):
+			_begin_contact()
+		_append_point(update.point)
+
+func _smoke() -> void:
+	assert(state.phase == "Preparing")
+	var contact := game.finger_sample(Vector3(0, 0, 0.75), 1, 1, true, true)
+	assert(contact.get("begins", false))
+	_append_point(contact.point)
+	contact = game.finger_sample(Vector3(0.01, 0, 0.75), 10001, 1, true, true)
+	_append_point(contact.point)
+	assert(_flush_stroke(false))
+	var paid_chalk: int = state.player.chalk
+	assert(paid_chalk < 20000 and state.pending_stroke != null)
+	var dropout := game.finger_sample(Vector3.ZERO, 20001, 1, false, true)
+	assert(dropout.get("cancelled", false) and dropout.get("lifted", false))
+	_finish_stroke(dropout.cancelled, true)
+	assert(state.pending_stroke == null and state.player.defense == null)
+	assert(state.player.chalk == paid_chalk and state.last_stroke.size() == 2)
+	assert(game.action("refill").is_empty())
+	_refresh()
+	# Reach the real point limit while the hand tracker still reports continuous contact.
+	assert(game.finger_sample(Vector3(0, 0, 0.75), 30001, 1, true, true).get("begins", false))
+	var bounded := PackedVector2Array()
+	for i in range(64):
+		bounded.append(Vector2(0.002 * (i % 2), -0.75))
+	for _i in range(63):
+		assert(game.append_stroke(0, bounded, false).is_empty())
+	for point in bounded:
+		_append_point(point)
+	assert(stroke_blocked and state.pending_stroke == null and state.last_stroke.size() == 4096)
+	_finish_stroke() # The same finishing path used by a tool shortcut must keep the contact blocked.
+	assert(stroke_blocked)
+	_consume_hand_update(game.finger_sample(Vector3(0.01, 0, 0.75), 40001, 1, true, true))
+	assert(stroke.is_empty() and state.pending_stroke == null)
+	_consume_hand_update(game.finger_sample(Vector3(0.01, 0, 0.75), 50001, 1, true, false))
+	assert(not stroke_blocked)
+	_consume_hand_update(game.finger_sample(Vector3(0.02, 0, 0.75), 60001, 1, true, true))
+	assert(_flush_stroke(false) and state.pending_stroke != null)
+	_finish_stroke(true, true)
+	assert(game.action("refill").is_empty())
+	_refresh()
+	var points := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		points.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	# Pause cancels even a fully drawn recognizable circle that has not been explicitly completed.
+	_begin_contact()
+	for point in points:
+		_append_point(point)
+	_action("pause")
+	assert(state.paused and state.pending_stroke == null and state.player.defense == null)
+	assert(state.player.chalk < 20000)
+	_finish_stroke(true, true) # Actual contact release.
+	_action("resume")
+	_action("refill")
+	# Exercise the real presentation path: chalk is spent before a circle activates.
+	_begin_contact()
+	for i in range(points.size()):
+		_append_point(points[i])
+		if i == 63:
+			assert(state.player.chalk < 20000 and state.player.defense == null)
+	_finish_stroke(false, true)
+	assert(state.player.defense != null and state.pending_stroke == null)
+	assert(game.draw_stroke(1, PackedVector2Array([Vector2(0, -1.07), Vector2(0, -0.43)])).is_empty())
+	var scout := PackedVector2Array([Vector2(0, -0.39), Vector2(0.04, -0.43), Vector2(0, -0.47), Vector2(-0.04, -0.43), Vector2(0, -0.39)])
+	assert(game.draw_stroke(5, scout).is_empty())
+	_refresh()
+	assert(state.chalklings.size() == 1 and state.chalklings[0].mode.has("Bound"))
+	assert(game.action("scouts_hold").is_empty())
+	assert(game.action("scouts_attack").is_empty())
+	assert(game.action("begin").is_empty())
+	assert(game.advance(60).is_empty())
+	_refresh()
+	assert(state.phase == "Dueling")
+	assert(state.player.defense != null)
+	for _index in range(6):
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(60).is_empty())
+		_refresh()
+		if state.phase == "Won":
+			break
+	assert(state.phase == "Won")
+	_action("review_before")
+	assert(review_active and state.phase == "Dueling")
+	assert(breach_review.before_resistance > 0)
+	_action("review_after")
+	assert(state.phase == "Won")
+	_action("rematch")
+	_refresh()
+	assert(state.phase == "Preparing" and state.memory.encounters == 1)
+	assert(state.chalklings.is_empty())
+	assert(game.draw_stroke(0, points).is_empty())
+	assert(game.action("begin").is_empty())
+	_refresh()
+	var next_attack: int = state.next_projectile_id
+	tool = 4
+	_begin_contact()
+	for point in _wave_fixture(true):
+		_append_point(point)
+	_action("concede")
+	assert(state.next_projectile_id == next_attack) # No wave activates before conceding.
+	_finish_stroke(true, true)
+	tool = 0
+	_refresh()
+	assert(state.phase == "Lost" and state.memory.encounters == 2)
+	assert(state.memory.last_breached_arc == null)
+	assert(game.action("refill").is_empty())
+	assert(game.action("rematch").is_empty())
+	_refresh()
+	assert(state.phase == "Preparing")
+	var marks_before := marks.get_child_count()
+	var chalk_before: int = state.player.chalk
+	assert(game.draw_stroke(0, PackedVector2Array([Vector2(0, -0.75), Vector2(0.1, -0.75)])).is_empty())
+	_refresh()
+	assert(state.player.defense == null and state.player.chalk < chalk_before)
+	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
+	get_tree().quit()
+
+func _capture_requested() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture="):
+			return true
+	return false
+
+func _wave_fixture(saw: bool) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(65):
+		var t := i / 64.0
+		var phase := t * 2.0
+		var lateral := 1.0 - 4.0 * absf(fposmod(phase, 1.0) - 0.5) if saw else sin(phase * TAU)
+		points.append(Vector2(-lateral * 0.03, -0.75 + t * 0.4))
+	return points
+
+func _capture() -> void:
+	var points := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		var radius := 0.32 * (1.0 - 0.16 * pow(maxf(0, cos(angle)), 16))
+		points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
+	game.draw_stroke(0, points)
+	_refresh()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture="):
+			var error := get_viewport().get_texture().get_image().save_png(arg.trim_prefix("--capture="))
+			assert(error == OK)
+	print("RITHMATICS_CAPTURE_OK")
+	get_tree().quit()

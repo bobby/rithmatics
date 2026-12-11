@@ -1,9 +1,0 @@
-[gd_scene format=2]
-
-[node name="2D Line of Vigor" type="Node2D"]
-
-[node name="KinematicBody2D" type="KinematicBody2D" parent="."]
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="KinematicBody2D"]
-build_mode = 1
-polygon = PoolVector2Array( 0, 0, 20, 0, 20, 20, 0, 20 )

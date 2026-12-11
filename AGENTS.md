@@ -4,7 +4,7 @@
 
 Read DESIGN.md for authoritative game and technical decisions, then README.md for current setup/status. User instructions take precedence. Keep both documents accurate when implementation changes the project state. Mark proposals and unverified platform/canon claims explicitly.
 
-`old/` is a very old, broken prototype. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it or repair it unless requested. Preserve pre-existing user changes, including its relocation and root-file deletions.
+The obsolete prototype has been removed from the working tree and remains in Git history. Do not derive architecture, dependency versions, build commands, tests, or migration requirements from it. Do not restore it unless requested. Preserve unrelated user changes.
 
 ## Settled scope
 
@@ -29,6 +29,7 @@ Read DESIGN.md for authoritative game and technical decisions, then README.md fo
 ## State, generation, and multiplayer
 
 - Validate commands authoritatively. Append accepted events and update projections atomically. Deduplicate command IDs, inventory charges, AI results, and rewards.
+- Live strokes use ordered chunks of at most 64 new points and 4,096 total points. Carry cumulative fractional cost across chunks; rejected chunks are free, previously deposited chalk is not refunded on cancellation. Never bridge a tracking interruption or restarted contact; activate geometry only on completion.
 - Preserve per-encounter order, schema/rules/artifact versions, replay inputs, and snapshot/cursor consistency. Inject clocks, seeds, and external outcomes.
 - Use CRDTs where concurrent editing benefits from convergence. Do not replace combat ordering, inventory validation, or authoritative damage with last-writer-wins merging.
 - Model dialogue/memory must be grounded in accepted events. Keep observed facts, beliefs, and hypotheses distinguishable.
@@ -36,16 +37,22 @@ Read DESIGN.md for authoritative game and technical decisions, then README.md fo
 - Do not silently add new combat rules or permanent penalties during an ordinary encounter. Preserve readable counterplay and accurate drawing feedback.
 - Keep source rules, gameplay adaptations, logical extensions, and experiments labeled separately. Do not invent canonical formulas or copy substantial source material.
 
+## Pull request workflow
+
+Work using GitHub pull requests. Each pull request should address one or more issues. Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
+
+Open each PR as a draft before running an independent agent simplification and code review. Once review findings are addressed, mark the PR as ready for the user's review and merge.
+
 ## Working and validation
 
-No new workspace or supported root build exists yet. Do not claim commands work until scaffolding is implemented and checked. Update README.md with exact working prerequisites/commands when that changes. Do not bootstrap from old/.
+A new workspace and native Godot laboratory exist. Use README.md for pinned versions, commands, saves and the separate model worker. Read docs/IMPLEMENTATION_STATUS.md and docs/DEMO_RULES.md to distinguish verified foundations, unverified adaptations and remaining milestone criteria. Do not bootstrap from the historical prototype or close issues based on development proxies.
 
 Implement the smallest milestone that validates the current uncertainty. Use headless stroke/geometry fixtures and pose replay before requiring hardware. Pin compatible versions rather than assuming the latest versions interoperate.
 
 For gameplay changes, prioritize meaningful checks of geometry, local breaches/repair, chalk conservation/exhaustion, input ordering, and replay. Backend changes need relevant duplicate/reconnect/authorization/atomicity checks. Plugins need budget/trap/invalid-output checks. Documentation-only edits need consistency, links, and diff review rather than invented runtime test results.
 
-Once a workspace exists, run formatting, targeted tests, and relevant lint/build checks using documented commands. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
+Run formatting, targeted tests and relevant lint/build checks using documented commands. The full suite is `cargo test --workspace --locked`; default members omit worker tests. Rebuild the extension before Godot smoke tests; require RITHMATICS_SMOKE_OK without script errors. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
 
 Do not introduce unsolicited architectural infrastructure, empty crates, commercial SDK dependencies, cloud deployments, paid model jobs, or purchases. Routine reversible implementation work within the requested scope does not need additional confirmation. Preserve secrets and private camera/room/location/player data.
 
-Finish with a concise account of changes, validation performed, and material remaining limitations. Do not commit or publish unless requested.
+Finish with a concise account of changes, validation performed, and material remaining limitations. Follow the pull request workflow above for commits and publication. Leave merging to the user unless explicitly authorized otherwise.
