@@ -174,3 +174,5 @@ Pending Ask Sera requests can be cancelled with the same button. Native dialogue
 A [Quest3/3S debug export experiment](docs/QUEST_EXPORT.md) adds required-hand declarations and an immersive launcher using Godot's existing OpenXR path, without staging the Meta SDK/addon. Packaging and hardware evidence are reported separately; no Quest runtime support is assumed.
 
 The XR chalk selector offers provisional surface contact and an opt-in surface-plus-left-pinch experiment. Both use the same freehand geometry and spending rules. See [engagement comparison](docs/HARDWARE_FREE_VALIDATION.md#chalk-engagement-comparison); device comfort/latency comparison remains unrun.
+
+A reproducible [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) records drawing, local damage/repair, breach study and a learned rematch with the scripted rival. It is isolated from player saves and model workers; headset/live-AI/restart validation remains separate.

@@ -64,6 +64,8 @@ var ai_poll_accumulator := 0.0
 var review_active := false
 var review_after := false
 var breach_review: Dictionary = {}
+var walkthrough: RefCounted
+var walkthrough_requested := false
 var pose_replay: RefCounted
 var pose_replay_fast := false
 var pose_replay_requested := false
@@ -71,6 +73,8 @@ var study_button: Button
 var enroll_button: Button
 
 func _ready() -> void:
+	for argument in OS.get_cmdline_user_args():
+		walkthrough_requested = walkthrough_requested or argument.begins_with("--walkthrough")
 	spatial_preview_requested = "--spatial-menu-preview" in OS.get_cmdline_user_args()
 	game = RithmaticsGame.new()
 	add_child(game)
@@ -83,7 +87,7 @@ func _ready() -> void:
 	# Incomplete replay arguments must also stay isolated from the player's journal.
 	pose_replay_requested = pose_replay_requested or pose_replay_fast or "--pose-replay-exit" in OS.get_cmdline_user_args()
 	# Smoke tests deliberately use an isolated in-memory authority.
-	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested:
+	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested and not walkthrough_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
 		if not error.is_empty():
@@ -96,6 +100,31 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
+	if walkthrough_requested:
+		var arguments := OS.get_cmdline_user_args()
+		if arguments.count("--walkthrough") != 1 or pose_replay_requested or spatial_preview_requested or _capture_requested() or "--smoke" in arguments:
+			push_error("Walkthrough requires --walkthrough alone, optionally --walkthrough-output=EXISTING_EMPTY_DIRECTORY.")
+			get_tree().quit(1)
+			return
+		var output := ""
+		for argument in arguments:
+			if argument.begins_with("--walkthrough-output="):
+				if not output.is_empty():
+					push_error("Duplicate walkthrough output")
+					get_tree().quit(1)
+					return
+				output = argument.trim_prefix("--walkthrough-output=")
+				if output.is_empty():
+					push_error("Empty walkthrough output")
+					get_tree().quit(1)
+					return
+			elif argument != "--walkthrough":
+				push_error("Unknown walkthrough argument: " + argument)
+				get_tree().quit(1)
+				return
+		walkthrough = preload("res://scripts/walkthrough.gd").new()
+		walkthrough.start(self, output)
+		return
 	if OS.has_feature("rithmatics_openxr") and not pose_replay_requested:
 		_enable_xr()
 	if spatial_preview_requested:
@@ -412,7 +441,7 @@ func _select_loadout(index: int) -> void:
 		message.text = error
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pose_replay_requested:
+	if pose_replay_requested or walkthrough_requested:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
@@ -691,7 +720,7 @@ func _xr_session_interrupted() -> void:
 	_observe_xr_input(false)
 
 func _notification(what: int) -> void:
-	if not is_instance_valid(message) or pose_replay_requested:
+	if not is_instance_valid(message) or pose_replay_requested or walkthrough_requested:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and application_focused:
 		application_focused = false
@@ -726,6 +755,10 @@ func _action(action: String) -> void:
 		message.text = error
 
 func _process(delta: float) -> void:
+	if walkthrough_requested:
+		if walkthrough != null:
+			walkthrough.advance(self)
+		return
 	if pose_replay_requested:
 		if pose_replay != null:
 			pose_replay.advance(self, delta, pose_replay_fast)

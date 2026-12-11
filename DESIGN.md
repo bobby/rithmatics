@@ -362,3 +362,5 @@ An ADB-only development transport now scopes Android AI spool deliveries by save
 The native dialogue client uses a provisional 120-second monotonic session deadline across generation/review/revision and an explicit cancel control, issuing existing authoritative expiry commands. Reopen grants recovered jobs a fresh session wait; deterministic core history contains expiry outcomes, not wall-clock reads. See [client outage recovery](docs/REVIEWED_DIALOGUE.md#client-outage-recovery). Model semantic quality remains unproven.
 
 Quest3/3S has a separate manifest-only debug packaging experiment using existing Godot OpenXR support. It adds no Meta SDK dependency and is not a substitute for measured headset/hand/permission/lifecycle tests. See [Quest export scope](docs/QUEST_EXPORT.md).
+
+An isolated [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) presents the current draw/repair/breach/study/rematch loop through the existing fingertip command path. Its scripted rival and offline frame timing do not satisfy headset, live-model or restart gates.
