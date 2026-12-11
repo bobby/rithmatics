@@ -131,4 +131,7 @@ fn pre_streaming_v2_journal_replays_without_rewriting_or_migration() {
     drop(restored);
     std::fs::remove_file(&path).unwrap();
     std::fs::remove_file(path.with_extension("lock")).unwrap();
+    let mut archives = path.as_os_str().to_os_string();
+    archives.push(".history");
+    std::fs::remove_dir_all(std::path::PathBuf::from(archives)).unwrap();
 }

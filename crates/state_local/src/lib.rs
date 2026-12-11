@@ -1,15 +1,17 @@
 //! Single-writer local authority. A transaction becomes visible only after its journal is durable.
+mod storage;
 use game_core::ai::ModelResult;
 use game_core::{RULESET, SCHEMA_VERSION, simulation::*};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeMap,
     fs::{self, File, OpenOptions, TryLockError},
     io::{Read, Write},
     path::{Path, PathBuf},
 };
+use storage::{CHECKPOINT_BATCHES, Manifest};
+pub use storage::{RecoveryInfo, SnapshotCursor};
 use thiserror::Error;
-
-const MAX_JOURNAL_BYTES: usize = 64 * 1024 * 1024;
 
 #[derive(Debug, Error)]
 pub enum StoreError {
@@ -27,6 +29,12 @@ pub enum StoreError {
     Locked,
     #[error("Journal exceeds the local size limit; archive/compact it before continuing.")]
     JournalLimit,
+    #[error("Stored history or checkpoint checksum is invalid.")]
+    Corrupt,
+    #[error("Save commit outcome is uncertain; close and reopen before issuing more commands: {0}")]
+    CommitUncertain(std::io::Error),
+    #[error("Close and reopen this authority after the uncertain save commit.")]
+    RecoveryRequired,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -51,17 +59,29 @@ pub struct BreachReview {
     pub after: State,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-struct Journal {
-    schema_version: u32,
-    ruleset: String,
-    batches: Vec<Batch>,
+/// Metadata derived from accepted history; event sequence is independent of command count.
+#[derive(Serialize)]
+pub struct EventEnvelope<'a> {
+    pub stream_id: &'a str,
+    pub sequence: u64,
+    pub logical_tick: u64,
+    pub encounter: u32,
+    pub schema_version: u32,
+    pub ruleset: &'a str,
+    pub causation_id: u64,
+    pub causation_actor: Actor,
+    pub event: &'a Event,
 }
 
 /// Keep the lock for the entire authority lifetime; never overwrite a competing writer's file.
 pub struct LocalAuthority {
     state: State,
-    journal: Journal,
+    journal: Manifest,
+    history: Vec<Batch>,
+    receipts: BTreeMap<u64, usize>,
+    legacy_backup: Option<Vec<u8>>,
+    recovery: RecoveryInfo,
+    recovery_required: bool,
     path: Option<PathBuf>,
     _lock: Option<File>,
 }
@@ -76,11 +96,16 @@ impl LocalAuthority {
     pub fn memory() -> Self {
         Self {
             state: State::default(),
-            journal: Journal {
-                schema_version: SCHEMA_VERSION,
-                ruleset: RULESET.into(),
-                batches: Vec::new(),
+            journal: Manifest::new(),
+            history: Vec::new(),
+            receipts: BTreeMap::new(),
+            legacy_backup: None,
+            recovery: RecoveryInfo {
+                source_format: storage::FORMAT_VERSION,
+                restored_checkpoint: None,
+                replayed_batches: 0,
             },
+            recovery_required: false,
             path: None,
             _lock: None,
         }
@@ -105,44 +130,18 @@ impl LocalAuthority {
         authority._lock = Some(lock);
         authority.path = Some(path.clone());
         if path.exists() {
-            let mut bytes = Vec::new();
-            let file = File::open(&path)?;
-            if file.metadata()?.len() > MAX_JOURNAL_BYTES as u64 {
-                return Err(StoreError::JournalLimit);
-            }
-            file.take(MAX_JOURNAL_BYTES as u64 + 1)
-                .read_to_end(&mut bytes)?;
-            if bytes.len() > MAX_JOURNAL_BYTES {
-                return Err(StoreError::JournalLimit);
-            }
-            let journal: Journal = serde_json::from_slice(&bytes)?;
-            if journal.schema_version != SCHEMA_VERSION || journal.ruleset != RULESET {
-                return Err(StoreError::Incompatible);
-            }
-            for batch in &journal.batches {
-                if batch.first_sequence != authority.state.revision + 1
-                    || batch.request.expected_revision != authority.state.revision
-                {
-                    return Err(StoreError::Incompatible);
-                }
-                if authority
-                    .journal
-                    .batches
-                    .iter()
-                    .any(|b| b.request.id == batch.request.id)
-                {
-                    return Err(StoreError::Incompatible);
-                }
-                // Re-decide deterministic commands: corruption cannot underflow chalk or index invalid arcs.
-                let expected = authority.state.decide(&batch.request)?;
-                if expected != batch.events {
-                    return Err(StoreError::Incompatible);
-                }
-                for event in &batch.events {
-                    authority.state.apply(event);
-                }
-                authority.journal.batches.push(batch.clone());
-            }
+            let opened = storage::open(&path)?;
+            authority.state = opened.state;
+            authority.journal = opened.manifest;
+            authority.history = opened.history;
+            authority.receipts = authority
+                .history
+                .iter()
+                .enumerate()
+                .map(|(index, batch)| (batch.request.id, index))
+                .collect();
+            authority.legacy_backup = opened.legacy_backup;
+            authority.recovery = opened.recovery;
         }
         Ok(authority)
     }
@@ -154,6 +153,9 @@ impl LocalAuthority {
     /// Mirror the durable outbox to a local sidecar. Files are transport, not domain truth.
     /// Never called inside core logic; accepted worker results become recorded commands/events.
     pub fn sync_ai(&mut self, spool: &Path) -> Result<(), StoreError> {
+        if self.recovery_required {
+            return Err(StoreError::RecoveryRequired);
+        }
         fs::create_dir_all(spool)?;
         for entry in fs::read_dir(spool)? {
             let entry = entry?;
@@ -227,7 +229,7 @@ impl LocalAuthority {
         Ok(())
     }
     pub fn batches(&self) -> &[Batch] {
-        &self.journal.batches
+        &self.history
     }
 
     /// Pure event replay for the learning view. Never invokes models or changes live state.
@@ -235,7 +237,7 @@ impl LocalAuthority {
         let mut replay = State::default();
         let mut last_damage = None;
         let mut review = None;
-        for event in self.journal.batches.iter().flat_map(|batch| &batch.events) {
+        for event in self.history.iter().flat_map(|batch| &batch.events) {
             if let Event::ArcDamaged { actor, arc, damage } = event {
                 last_damage = Some((replay.clone(), *actor, *arc, *damage));
             }
@@ -271,22 +273,110 @@ impl LocalAuthority {
         review
     }
     pub fn next_command_id(&self) -> u64 {
-        self.journal
-            .batches
+        self.receipts.last_key_value().map_or(0, |(id, _)| *id) + 1
+    }
+
+    pub fn stream_id(&self) -> &str {
+        &self.journal.stream_id
+    }
+    pub fn checkpoint_cursor(&self) -> Option<SnapshotCursor> {
+        self.journal.cursor()
+    }
+    pub fn recovery_info(&self) -> &RecoveryInfo {
+        &self.recovery
+    }
+
+    pub fn event_envelopes(&self) -> impl Iterator<Item = EventEnvelope<'_>> {
+        self.history
             .iter()
-            .map(|b| b.request.id)
-            .max()
-            .unwrap_or(0)
-            + 1
+            .flat_map(|batch| {
+                batch
+                    .events
+                    .iter()
+                    .enumerate()
+                    .map(move |(index, event)| (batch, index, event))
+            })
+            .scan(State::default(), move |state, (batch, index, event)| {
+                state.apply(event);
+                Some(EventEnvelope {
+                    stream_id: &self.journal.stream_id,
+                    sequence: batch.first_sequence + index as u64,
+                    logical_tick: state.tick,
+                    encounter: state.encounter,
+                    schema_version: SCHEMA_VERSION,
+                    ruleset: RULESET,
+                    causation_id: batch.request.id,
+                    causation_actor: batch.request.actor,
+                    event,
+                })
+            })
+    }
+
+    /// Expensive explicit audit: re-decide all history and compare the cached checkpoint and live projection.
+    /// Accepted external results are commands; this never calls a model.
+    pub fn verify_history(&self) -> Result<(), StoreError> {
+        if self.recovery_required {
+            return Err(StoreError::RecoveryRequired);
+        }
+        let mut replay = State::default();
+        if let Some(snapshot) = &self.journal.snapshot
+            && snapshot.cursor.batch_count == 0
+            && snapshot.state != replay
+        {
+            return Err(StoreError::Corrupt);
+        }
+        for (index, batch) in self.history.iter().enumerate() {
+            storage::decide_batch(&mut replay, batch)?;
+            if let Some(snapshot) = &self.journal.snapshot
+                && snapshot.cursor.batch_count == index as u64 + 1
+                && snapshot.state != replay
+            {
+                return Err(StoreError::Corrupt);
+            }
+        }
+        if replay != self.state {
+            return Err(StoreError::Corrupt);
+        }
+        Ok(())
+    }
+
+    fn persist_manifest(
+        &mut self,
+        manifest: &Manifest,
+        archives: &[storage::PendingArchive],
+    ) -> Result<(), StoreError> {
+        if let Some(path) = &self.path {
+            match storage::commit(path, manifest, archives) {
+                Err(error @ StoreError::CommitUncertain(_)) => {
+                    self.recovery_required = true;
+                    return Err(error);
+                }
+                result => result?,
+            }
+        }
+        Ok(())
+    }
+
+    pub fn checkpoint(&mut self) -> Result<Option<SnapshotCursor>, StoreError> {
+        if self.recovery_required {
+            return Err(StoreError::RecoveryRequired);
+        }
+        let mut manifest = self.journal.clone();
+        let Some(archive) = manifest.checkpoint(&self.state, self.legacy_backup.as_deref())? else {
+            return Ok(manifest.cursor());
+        };
+        self.persist_manifest(&manifest, &[archive])?;
+        self.journal = manifest;
+        self.legacy_backup = None;
+        Ok(self.journal.cursor())
     }
 
     pub fn execute(&mut self, request: Request) -> Result<Vec<Event>, StoreError> {
-        if let Some(existing) = self
-            .journal
-            .batches
-            .iter()
-            .find(|b| b.request.id == request.id)
-        {
+        if self.recovery_required {
+            return Err(StoreError::RecoveryRequired);
+        }
+        if let Some(index) = self.receipts.get(&request.id) {
+            let existing = &self.history[*index];
             return if existing.request == request {
                 Ok(existing.events.clone())
             } else {
@@ -294,19 +384,34 @@ impl LocalAuthority {
             };
         }
         let events = self.state.decide(&request)?;
-        let mut journal = self.journal.clone();
-        journal.batches.push(Batch {
+        let mut projected = self.state.clone();
+        for event in &events {
+            projected.apply(event);
+        }
+        let mut manifest = self.journal.clone();
+        let mut archives = Vec::new();
+        if let Some(legacy) = &self.legacy_backup
+            && let Some(archive) = manifest.checkpoint(&self.state, Some(legacy))?
+        {
+            archives.push(archive);
+        }
+        let batch = Batch {
             first_sequence: self.state.revision + 1,
             request,
             events: events.clone(),
-        });
-        if let Some(path) = &self.path {
-            persist(path, &journal)?;
+        };
+        manifest.batches.push(batch.clone());
+        if manifest.batches.len() >= CHECKPOINT_BATCHES
+            && let Some(archive) = manifest.checkpoint(&projected, None)?
+        {
+            archives.push(archive);
         }
-        for event in &events {
-            self.state.apply(event);
-        }
-        self.journal = journal;
+        self.persist_manifest(&manifest, &archives)?;
+        self.receipts.insert(batch.request.id, self.history.len());
+        self.history.push(batch);
+        self.state = projected;
+        self.journal = manifest;
+        self.legacy_backup = None;
         Ok(events)
     }
 
@@ -338,40 +443,63 @@ impl LocalAuthority {
     }
 }
 
-fn persist(path: &Path, journal: &Journal) -> Result<(), StoreError> {
-    persist_bounded(path, journal, MAX_JOURNAL_BYTES)
-}
-
-fn persist_bounded(path: &Path, journal: &Journal, limit: usize) -> Result<(), StoreError> {
-    let bytes = serde_json::to_vec(journal)?;
-    if bytes.len() > limit {
-        return Err(StoreError::JournalLimit);
-    }
-    let temporary = path.with_extension("pending");
-    let mut file = OpenOptions::new()
-        .create(true)
-        .truncate(true)
-        .write(true)
-        .open(&temporary)?;
-    file.write_all(&bytes)?;
-    file.sync_all()?;
-    fs::rename(&temporary, path)?;
-    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
-        File::open(parent)?.sync_all()?;
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod journal_limits {
     use super::*;
+
+    #[test]
+    fn indeterminate_commit_blocks_further_writes_until_reopen() {
+        let directory =
+            std::env::temp_dir().join(format!("rithmatics-uncertain-{}", std::process::id()));
+        fs::create_dir(&directory).unwrap();
+        let path = directory.join("history.json");
+        let mut authority = LocalAuthority::open(&path).unwrap();
+        authority.command(Actor::Player, Command::Refill).unwrap();
+        let before = authority.state().clone();
+        storage::FAIL_COMMIT_SYNC.set(true);
+        assert!(matches!(
+            authority.command(
+                Actor::Player,
+                Command::Draw {
+                    tool: Tool::Circle,
+                    points: vec![game_core::Vec2::ZERO, game_core::Vec2::X * 0.1],
+                }
+            ),
+            Err(StoreError::CommitUncertain(_))
+        ));
+        assert_eq!(*authority.state(), before);
+        assert!(matches!(
+            authority.command(Actor::Player, Command::Refill),
+            Err(StoreError::RecoveryRequired)
+        ));
+        assert!(matches!(
+            authority.checkpoint(),
+            Err(StoreError::RecoveryRequired)
+        ));
+        let spool = directory.join("spool");
+        assert!(matches!(
+            authority.sync_ai(&spool),
+            Err(StoreError::RecoveryRequired)
+        ));
+        assert!(!spool.exists());
+        assert!(matches!(
+            authority.verify_history(),
+            Err(StoreError::RecoveryRequired)
+        ));
+        drop(authority);
+        let reopened = LocalAuthority::open(&path).unwrap();
+        assert!(reopened.state().player.chalk < before.player.chalk);
+        reopened.verify_history().unwrap();
+        drop(reopened);
+        fs::remove_dir_all(directory).unwrap();
+    }
 
     #[test]
     fn oversize_transaction_preserves_the_last_readable_journal() {
         let path =
             std::env::temp_dir().join(format!("rithmatics-size-limit-{}.json", std::process::id()));
         let mut journal = LocalAuthority::memory().journal;
-        persist(&path, &journal).unwrap();
+        storage::commit(&path, &journal, &[]).unwrap();
         let saved = fs::read(&path).unwrap();
         journal.batches.push(Batch {
             request: Request {
@@ -384,7 +512,7 @@ mod journal_limits {
             events: Vec::new(),
         });
         assert!(matches!(
-            persist_bounded(&path, &journal, saved.len()),
+            storage::commit_bounded(&path, &journal, &[], saved.len()),
             Err(StoreError::JournalLimit)
         ));
         assert_eq!(fs::read(&path).unwrap(), saved);
