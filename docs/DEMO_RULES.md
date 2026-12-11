@@ -4,6 +4,8 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 
 ## Provenance
 
+Authoritative diagram reference, designated by the owner: [The Rithmatist interior art — Coppermind](https://coppermind.net/wiki/The_Rithmatist/Interior_art). Verify construction/binding claims against the original illustrations, distinguishing them from gameplay tolerances and formulas. The index was inaccessible here; the inspected-diagram audit below records the narrower evidence actually obtained.
+
 | ID | Rule | Classification / evidence |
 | --- | --- | --- |
 | warding-circle | A drawn warding circle provides defense; drawing quality matters | Source concept: [author's book introduction](https://www.brandonsanderson.com/pages/standalones-non-cosmere), introductory description of Lilly drawing a warding circle |

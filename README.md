@@ -157,6 +157,8 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 
 ## Project and source material
 
+Use [The Rithmatist interior art on the Coppermind](https://coppermind.net/wiki/The_Rithmatist/Interior_art) as the authoritative diagram reference. The [source ledger](docs/DEMO_RULES.md) records which constructions have actually been verified.
+
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
 
 Local reviewer evaluation also accepts an already installed MLX model directory or GGUF file through a loopback OpenAI-compatible server; see [commands and measured quality failures](docs/REVIEWED_DIALOGUE.md). The current rival dialogue remains experimental.
@@ -185,6 +187,6 @@ A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays 
 
 The [construction source audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's open internal polygon and distinguishes instructional guides from combat lines. Exact bind-point placement remains unresolved; current diameter support/binding is an adaptation.
 
-The [Jev execution preflight](docs/ATOMIC_REVIEW.md#bounded-execution-preflight) verifies all25 frozen requests offline and provides a single-use durable allowance for a separately approved live run. Local mock tests exercise its call cap and failures; additional paid evaluation remains unapproved.
+The [authorized Jev perspective diagnostic](docs/ATOMIC_REVIEW.md#authorized-explicit-perspective-jev-measurement) completed25 requests /100 judgments without retries or unavailable results. The strict policy accepted0/12 supported examples; the predeclared report-only shadow policy accepted3/12. Both withheld all13 unsupported examples but failed coverage, so neither is promoted. The completed single-use allowance remains preserved; the tactical probe is a separate unapproved experiment.
 
 The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH; database feasibility testing remains incomplete.
