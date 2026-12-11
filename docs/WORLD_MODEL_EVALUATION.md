@@ -2,6 +2,21 @@
 
 Issue [#14](https://github.com/bobby/rithmatics/issues/14) is a research gate. This benchmark measures the current small action space; it is not a production learned world model. Numerical combat rules remain labeled adaptations in [DEMO_RULES.md](DEMO_RULES.md).
 
+## Issue #14 acceptance audit
+
+The bounded research evaluation is complete, with a **defer** decision. Its criteria permit documenting a missing learned artifact and a concrete next experiment; they do not require production model training or a successful language-model proxy.
+
+| Criterion | Evidence in this evaluation |
+| --- | --- |
+| Small visible-state/action/transition representation with pinned rules | `combat-prediction-v1`, schema 2, `demo-adaptation-v2`, CounterplayV1; four replayable contexts, twelve legal branches and forty-eight horizon samples. The representation/visibility section defines omitted private data and hidden-order ambiguity. |
+| Prediction/planning integration behind the core AI interface | Integration below specifies a versioned predictor outside the deterministic core, bounded existing Tactic proposals through AI jobs/ModelResult/CompleteAi, core-owned damage and explicit rejection/fallback. This is a proposed integration contract, not a deployed learned predictor. |
+| Scripted, typed-model and feasible learned comparison, or explain the missing artifact | Existing scripted choices and two exact historical accepted model choices are compared with simulator branches and persistence. The measured local rules-prompted LLM proxy produced no valid predictions in 24 bounded attempts. A game-trained/calibrated artifact and held-out data are absent; the bounded training experiment below specifies the next step. |
+| Transition/outcome error, legality, action quality/counterplay, latency and expected cost | The retained report includes persistence error/breach misses, legal actions, actual chalk spending, declared idle-rollout score/regret, measured timings, historical token use and a labeled session-token estimate. Proxy accuracy is unavailable, rather than treated as zero error. Human counterplay and headset/energy cost are explicitly unmeasured. |
+| Reproducible inputs/results; measured values separate from estimates | The offline driver audits the frozen source history/results, repeats the dataset and records hashes, source state, host and executable. Clean integration retained the original dataset hash and failed proxy evidence. |
+| Actionable go/defer and bounded follow-up | Defer production learned transition prediction; keep authoritative simulation/typed selection. A separately labeled slower proxy diagnostic and proposed 2,000-trajectory, 30-minute local CPU experiment have explicit evaluation criteria. Neither has been run or implicitly authorized by this audit. |
+
+This completes the research issue, not the live-rival quality or hardware acceptance criteria of the first-playable milestone.
+
 ## Reproduce
 
 ```sh

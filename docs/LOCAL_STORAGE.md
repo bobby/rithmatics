@@ -2,6 +2,22 @@
 
 The first-playable local backend stores domain commands/events and projections independently of Godot. It is a single-writer, bounded local store, not the remote multiplayer authority.
 
+## Issue #9 acceptance audit
+
+The local scope of [#9](https://github.com/bobby/rithmatics/issues/9) is implemented. The following evidence maps each acceptance criterion to code, checks and the limitations documented below.
+
+| Criterion | Implementation and evidence |
+| --- | --- |
+| Validate actor, revision, legality, resources and idempotency; commit events/projection atomically | `State::decide` validates commands; `LocalAuthority::execute` checks receipts, persists the projected transaction, then advances live state. [Authority tests](../crates/state_local/tests/authority.rs) cover authorization, stale revision, phase, exhaustion, duplicates and failed writes. |
+| Event sequence, tick, versions, causation and artifact references | `event_envelopes()` derives stream/sequence/tick/encounter/schema/rules and issuing actor/command ID from accepted batches. Event payloads retain versioned AI jobs and accepted result/hash references. [Checkpoint tests](../crates/state_local/tests/checkpoints.rs) check envelope identity across checkpoints/rematches; [AI history tests](../crates/state_local/tests/ai_jobs.rs) retain external outcomes. |
+| Persist encounter, relationship facts and inventory; consistent snapshot plus tail | Storage format 3 restores a checkpoint and re-decides its ordered tail. Checkpoint tests compare the full state, archived/no-op receipts, pending strokes/jobs and recovery cursor. The recorded upgrade audit below covers an actual local-model history. |
+| Replay canonical inputs, versions and external outcomes without inference | Batches retain the original typed requests, stroke samples and accepted `CompleteAi` results. `verify_history()` re-decides every command and compares events, checkpoint and final projection; it has no provider client. The current simulation uses no random sampling, so there is no implicit random seed to recover. |
+| Duplicate, interruption, restart and event/projection consistency tests | Authority/checkpoint tests cover killed writers, pre-commit failure, orphan retry, post-rename uncertainty, corruption, full-audit mismatch and receipt recovery. Storage unit tests also check retention and uncertain-commit handling. |
+| Supported determinism domain and Rapier settings | Same pinned native build/platform; Rapier `enhanced-determinism`. See compatibility below. The separate finite [native/WASM replay probe](WASM_REPLAY.md) does not establish arbitrary cross-platform save compatibility. |
+| Migration, version mismatch and retention | Format-2 verbatim backup/upgrade, explicit incompatible-history rejection and the 64 MiB referenced-data budget are specified below and exercised by checkpoint/storage tests. |
+
+Remote authentication, hostile snapshot import, power-loss guarantees across arbitrary filesystems, cross-target save migration and unbounded archival are outside this completed local-backend issue. Hardware and model semantic quality remain milestone gates.
+
 ## Format and files
 
 The existing `demo-history-v2.json` name continues to identify the v2 magic rules. Its current **storage container version is 3**; domain protocol/schema remains 2. The manifest contains an exact-JSON payload and SHA-256 checksum. The payload pins the rules/protocol, a persistent stream identity, an optional checkpoint, immutable segment references and recent batches.
