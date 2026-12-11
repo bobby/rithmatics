@@ -328,6 +328,8 @@ fn evidenced_review_parsing_checks_quotes_and_preserves_the_first_review_contrac
         include_str!("../../../fixtures/ai/bonsai8-mlx-schema-review-v2.json"),
         include_str!("../../../fixtures/ai/bonsai25-review-v2.json"),
         include_str!("../../../fixtures/ai/bonsai25-review-v3.json"),
+        include_str!("../../../fixtures/ai/bonsai25-review-v4.json"),
+        include_str!("../../../fixtures/ai/bonsai25-perspective-paired-v1.json"),
     ] {
         let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
         for case in artifact["cases"].as_array().unwrap() {
@@ -510,4 +512,15 @@ fn perspective_prompts_resolve_speaker_and_preserve_paired_case_contracts() {
         );
     }
     assert_eq!(names.len(), 16);
+    for source in [
+        include_str!("../../../fixtures/ai/bonsai25-review-v4.json"),
+        include_str!("../../../fixtures/ai/bonsai25-perspective-paired-v1.json"),
+    ] {
+        let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
+        for case in artifact["cases"].as_array().unwrap() {
+            let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+            let result: ModelResult = serde_json::from_value(case["result"].clone()).unwrap();
+            assert!(result.valid_for(&job));
+        }
+    }
 }
