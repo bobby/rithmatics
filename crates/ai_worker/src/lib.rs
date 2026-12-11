@@ -1,5 +1,6 @@
 //! Separate process provider integration: no credentials or HTTP are linked into the Godot client.
 mod atomic_review;
+mod compact_tactic;
 mod config;
 pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
@@ -82,7 +83,7 @@ impl HttpProvider {
 impl Provider for HttpProvider {
     fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
         if !prompt_matches_job(&job.prompt_version, job.observation.rival_profile, job.kind)
-            || (job.prompt_version == SPATIAL_TACTIC_VERSION && job.observation.spatial.is_none())
+            || (spatial_tactic_version(&job.prompt_version) && job.observation.spatial.is_none())
             || ((job.prompt_version == GUIDED_DIALOGUE_VERSION
                 || reviewed_generation(&job.prompt_version)
                 || semantic_review(&job.prompt_version))
@@ -183,6 +184,8 @@ pub fn prompt_json_schema(mut body: Value) -> Value {
 
 const SPATIAL_TACTIC_INSTRUCTIONS: &str = "You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\"tactic\": one legal tactic}.";
 
+const COMPACT_SPATIAL_INSTRUCTIONS: &str = "You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\"tactic\":one legal tactic}.";
+
 pub fn choice_request(job: &AiJob, model: &str) -> Value {
     let mut criteria = serde_json::Map::new();
     for tactic in &job.observation.legal_tactics {
@@ -204,6 +207,7 @@ pub fn choice_request(job: &AiJob, model: &str) -> Value {
             COUNTERPLAY_PROMPT_VERSION,
             CURRENT_COUNTERPLAY_PROMPT_VERSION,
             SPATIAL_TACTIC_VERSION,
+            COMPACT_SPATIAL_TACTIC_VERSION,
         ]
         .contains(&job.prompt_version.as_str())
         {
@@ -221,11 +225,19 @@ pub fn choice_request(job: &AiJob, model: &str) -> Value {
         };
         criteria.insert(name.into(), json!(description));
     }
+    let observed = if job.prompt_version == COMPACT_SPATIAL_TACTIC_VERSION {
+        serde_json::from_str::<Value>(&compact_tactic::encode(&job.observation))
+            .expect("compact observation JSON")
+    } else {
+        serde_json::to_value(&job.observation).expect("serializable observation")
+    };
     json!({
         "model": model,
-        "state": {"rival": {"name": "Sera", "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."}, "observed": job.observation},
+        "state": {"rival": {"name": "Sera", "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."}, "observed": observed},
         "questions": {"tactic": {"type": "choice",
-            "instructions": if job.prompt_version == SPATIAL_TACTIC_VERSION {
+            "instructions": if job.prompt_version == COMPACT_SPATIAL_TACTIC_VERSION {
+                COMPACT_SPATIAL_INSTRUCTIONS
+            } else if job.prompt_version == SPATIAL_TACTIC_VERSION {
                 SPATIAL_TACTIC_INSTRUCTIONS
             } else if job.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION {
                 "Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics."
@@ -244,7 +256,9 @@ pub fn chat_tactic_request(job: &AiJob, model: &str) -> Value {
         "schema":{"type":"object", "properties":{"tactic":{"type":"string", "enum":job.observation.legal_tactics}},
             "required":["tactic"], "additionalProperties":false}}},
     "messages":[
-        {"role":"system", "content": if job.prompt_version == SPATIAL_TACTIC_VERSION {
+        {"role":"system", "content": if job.prompt_version == COMPACT_SPATIAL_TACTIC_VERSION {
+            COMPACT_SPATIAL_INSTRUCTIONS
+        } else if job.prompt_version == SPATIAL_TACTIC_VERSION {
             SPATIAL_TACTIC_INSTRUCTIONS
         } else if job.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION {
             "You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\"tactic\": one legal tactic}."
@@ -253,7 +267,7 @@ pub fn chat_tactic_request(job: &AiJob, model: &str) -> Value {
         } else {
             "You are Sera. Counter the visible defense using one legal tactic. ProbeWeakArc tests exposed weak geometry with a wave. PressureBrace avoids supported arcs in a braced defense; without braces it has no targeting advantage over a probe. SendChalkling sends a moving biting scout that enemy guards can intercept. Use only observed facts. Return JSON: {\"tactic\": one legal tactic}."
         }},
-        {"role":"user", "content":if [CURRENT_PROMPT_VERSION, COUNTERPLAY_PROMPT_VERSION, CURRENT_COUNTERPLAY_PROMPT_VERSION].contains(&job.prompt_version.as_str()) { visible_facts(job) } else { serde_json::to_string(&job.observation).expect("serializable observation") }}
+        {"role":"user", "content":if job.prompt_version == COMPACT_SPATIAL_TACTIC_VERSION { compact_tactic::encode(&job.observation) } else if [CURRENT_PROMPT_VERSION, COUNTERPLAY_PROMPT_VERSION, CURRENT_COUNTERPLAY_PROMPT_VERSION].contains(&job.prompt_version.as_str()) { visible_facts(job) } else { serde_json::to_string(&job.observation).expect("serializable observation") }}
     ]})
 }
 

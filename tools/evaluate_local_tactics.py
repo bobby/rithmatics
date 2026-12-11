@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Eight local-only v5/v11 tactical calls, with real parsing and accepted replay."""
+"""Local-only tactical calls, with real parsing and accepted replay."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import time
 import urllib.request
 
@@ -49,10 +50,27 @@ def wait_idle(opener):
     raise TimeoutError('Previous local inference did not drain; stop instead of queueing another')
 
 
+def pin_tools(tools, output):
+    directory = output / 'bin'
+    directory.mkdir()
+    pinned = {}
+    for name, info in tools.items():
+        source = Path(info['path'])
+        expected = info['sha256']
+        destination = directory / name
+        shutil.copyfile(source, destination)
+        destination.chmod(0o500)
+        if hashlib.sha256(destination.read_bytes()).hexdigest() != expected or hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+            raise ValueError('Compiled executable changed during pinning')
+        pinned[name] = {'path':str(destination), 'sha256':expected}
+    return pinned
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='fresh directory')
     parser.add_argument('--model-path', type=Path, required=True, help='existing pinned Bonsai GGUF')
+    parser.add_argument('--compact', action='store_true', help='four opt-in v12 calls only; no repeat of failed v11 input')
     args = parser.parse_args()
     tools = prepare_tools()
     expected = json.loads((ROOT / 'fixtures/ai/bonsai25-runtime.json').read_text())
@@ -72,13 +90,17 @@ def main():
         properties = json.loads(response.read(65537))
     output = args.output.resolve()
     output.mkdir()
+    tools = pin_tools(tools, output)
+    versions = [('v12', 'prepare-compact')] if args.compact else [('v5', 'prepare'), ('v11', 'prepare-spatial')]
+    max_calls = len(CASES) * len(versions)
     report = {
         'source_commit': run('git', 'rev-parse', 'HEAD').strip(),
         'source_dirty': bool(run('git', 'status', '--porcelain').strip()),
         'model_sha256': digest.hexdigest(), 'server_model': MODEL, 'executables': tools,
         'context_tokens_reported': properties['default_generation_settings']['n_ctx'],
-        'requests_reserved': 0, 'max_generation_requests': 8, 'rows': [],
-        'scope': 'proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;alternating v5/v11 per case;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof',
+        'requests_reserved': 0, 'max_generation_requests': max_calls, 'rows': [],
+        'versions': [version for version, _ in versions],
+        'scope': 'proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof',
     }
     def save():
         (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -86,17 +108,17 @@ def main():
     driver = tools['tactic_choice_eval']['path']
     builder = tools['request_fixture']['path']
     validator = tools['validate_choice']['path']
-    for version, command in [('v5', 'prepare'), ('v11', 'prepare-spatial')]:
+    for version, command in versions:
         run(driver, command, str(output / version))
     for case in CASES:
-        for version in ['v5', 'v11']:
+        for version, _ in versions:
             directory = output / version / case
             jobs = list((directory / 'history.ai').glob('*.request.json'))
             if len(jobs) != 1:
                 raise ValueError('Expected one accepted pending job')
             job = json.loads(jobs[0].read_text())
             body = run(builder, str(jobs[0]), MODEL).strip()
-            if len(body.encode()) > 32768 or report['requests_reserved'] >= 8:
+            if len(body.encode()) > 32768 or report['requests_reserved'] >= max_calls:
                 raise ValueError('Request budget exceeded')
             idle_wait = wait_idle(opener)
             row = {'case': case, 'version': version, 'job': job, 'request_body': body,

@@ -24,6 +24,12 @@ pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
 
 // Opt-in visible-surface tactical context; legacy/native scheduling stays pinned.
 pub const SPATIAL_TACTIC_VERSION: &str = "sera-v11";
+// Lossless table encoding of the same visible slate, opt-in only.
+pub const COMPACT_SPATIAL_TACTIC_VERSION: &str = "sera-v12";
+
+pub fn spatial_tactic_version(version: &str) -> bool {
+    [SPATIAL_TACTIC_VERSION, COMPACT_SPATIAL_TACTIC_VERSION].contains(&version)
+}
 
 pub fn evidenced_review(version: &str) -> bool {
     [
@@ -48,7 +54,7 @@ pub fn semantic_review(version: &str) -> bool {
 }
 
 pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
-    if version == SPATIAL_TACTIC_VERSION {
+    if spatial_tactic_version(version) {
         return kind == JobKind::Tactic && profile == RivalProfile::CounterplayV1;
     }
     if version == GUIDED_DIALOGUE_VERSION || reviewed_generation(version) {

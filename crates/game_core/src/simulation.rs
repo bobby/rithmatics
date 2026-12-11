@@ -885,8 +885,8 @@ impl State {
                     .find(|job| job.id == result.job_id)
                     .and_then(|job| job.proposal.clone());
                 self.pending_ai.retain(|j| j.id != result.job_id);
-                if [CURRENT_COUNTERPLAY_PROMPT_VERSION, SPATIAL_TACTIC_VERSION]
-                    .contains(&result.prompt_version.as_str())
+                if (result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                    || spatial_tactic_version(&result.prompt_version))
                     && let ModelOutput::Tactic { tactic } = result.output
                 {
                     self.last_model_tactic = Some(tactic);
@@ -1240,7 +1240,7 @@ impl Transaction {
             }
         }
         let mut observation = self.state.rival_observation();
-        if prompt_version == SPATIAL_TACTIC_VERSION {
+        if spatial_tactic_version(prompt_version) {
             observation.spatial = self
                 .state
                 .spatial_tactic_observation(&observation.legal_tactics)

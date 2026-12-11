@@ -641,3 +641,92 @@ fn prepared_spatial_requests_remain_exact_for_both_provider_paths() {
     }
     assert_ne!(cases[2]["choice_body"], cases[3]["choice_body"]);
 }
+
+#[test]
+fn compact_tables_round_trip_every_spatial_value_and_keep_provider_choices_legal() {
+    let prepared: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/spatial-tactic-prepared-v1.json"
+    ))
+    .unwrap();
+    for case in prepared["cases"].as_array().unwrap() {
+        let mut job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+        let old_chat = ai_worker::chat_tactic_request(&job, "fixture");
+        let old_choice = choice_request(&job, "fixture");
+        job.prompt_version = COMPACT_SPATIAL_TACTIC_VERSION.into();
+        let chat = ai_worker::chat_tactic_request(&job, "fixture");
+        let choice = choice_request(&job, "fixture");
+        let compact: serde_json::Value =
+            serde_json::from_str(chat["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(compact, choice["state"]["observed"]);
+        let table = &compact["spatial"];
+        assert_eq!(
+            table["arc_columns"],
+            json!(["index", "point_xy_m", "quality", "support", "remaining"])
+        );
+        assert_eq!(
+            table["scout_columns"],
+            json!(["id", "owner", "position_xy_m", "radius_m"])
+        );
+        assert_eq!(
+            table["candidate_columns"],
+            json!(["tactic", "from_xy_m", "to_xy_m", "target_arc"])
+        );
+        let arcs: Vec<(usize, game_core::Vec2, f32, f32, f32)> =
+            serde_json::from_value(table["arcs"].clone()).unwrap();
+        let scouts: Vec<(u64, Actor, game_core::Vec2, f32)> =
+            serde_json::from_value(table["scouts"].clone()).unwrap();
+        let candidates: Vec<(Tactic, game_core::Vec2, game_core::Vec2, usize)> =
+            serde_json::from_value(table["candidates"].clone()).unwrap();
+        let restored = SpatialTacticObservation {
+            player_circle: VisibleCircle {
+                center: serde_json::from_value(table["center"].clone()).unwrap(),
+                radius: serde_json::from_value(table["radius"].clone()).unwrap(),
+                arcs: arcs
+                    .into_iter()
+                    .map(|(index, point, quality, support, remaining)| VisibleArc {
+                        index,
+                        point,
+                        quality,
+                        support,
+                        remaining,
+                    })
+                    .collect(),
+            },
+            scouts: scouts
+                .into_iter()
+                .map(|(id, owner, position, radius)| VisibleScout {
+                    id,
+                    owner,
+                    position,
+                    radius,
+                })
+                .collect(),
+            candidates: candidates
+                .into_iter()
+                .map(|(tactic, from, to, target_arc)| VisibleTacticPath {
+                    tactic,
+                    from,
+                    to,
+                    target_arc,
+                })
+                .collect(),
+        };
+        assert_eq!(Some(&restored), job.observation.spatial.as_deref());
+        let mut rest = compact.clone();
+        rest["spatial"] = serde_json::to_value(restored).unwrap();
+        let observed: RivalObservation = serde_json::from_value(rest).unwrap();
+        assert_eq!(observed, job.observation);
+        for (old, new) in [(&old_chat, &chat), (&old_choice, &choice)] {
+            let old_bytes = serde_json::to_vec(old).unwrap().len();
+            let new_bytes = serde_json::to_vec(new).unwrap().len();
+            assert!(
+                new_bytes * 100 < old_bytes * 75,
+                "compact request must be substantially smaller: {new_bytes}/{old_bytes}"
+            );
+        }
+        let response = json!({"model":"fixture","choices":[{"message":{"content":"{\"tactic\":\"ProbeWeakArc\"}"}}],"usage":{"prompt_tokens":100,"completion_tokens":8}});
+        let result = ai_worker::parse_chat_response(&job, response).unwrap();
+        assert!(result.valid_for(&job));
+        assert_eq!(result.prompt_version, COMPACT_SPATIAL_TACTIC_VERSION);
+    }
+}

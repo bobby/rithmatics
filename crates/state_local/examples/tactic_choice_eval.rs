@@ -192,12 +192,12 @@ fn report(a: &LocalAuthority, name: &str) -> Value {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2
-        || !["prepare", "prepare-spatial", "apply"].contains(&args[0].as_str())
+        || !["prepare", "prepare-spatial", "prepare-compact", "apply"].contains(&args[0].as_str())
         || (args[0].starts_with("prepare") && args.len() != 2)
         || (args[0] == "apply" && (args.len() != 3 || !CASES.contains(&args[2].as_str())))
     {
         return Err(
-            "Usage: tactic_choice_eval prepare|prepare-spatial FRESH_DIRECTORY | apply DIRECTORY CASE".into(),
+            "Usage: tactic_choice_eval prepare|prepare-spatial|prepare-compact FRESH_DIRECTORY | apply DIRECTORY CASE".into(),
         );
     }
     let root = Path::new(&args[1]);
@@ -207,7 +207,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let directory = root.join(name);
             std::fs::create_dir(&directory)?;
             let mut a = LocalAuthority::open(directory.join("history.json"))?;
-            if args[0] == "prepare-spatial" {
+            if args[0] == "prepare-compact" {
+                setup_version(&mut a, name, COMPACT_SPATIAL_TACTIC_VERSION);
+            } else if args[0] == "prepare-spatial" {
                 setup_version(&mut a, name, SPATIAL_TACTIC_VERSION);
             } else {
                 setup(&mut a, name);
@@ -368,14 +370,20 @@ mod tests {
 
     #[test]
     fn spatial_result_and_observation_survive_checkpoint_full_audit_and_reopen() {
+        for version in [SPATIAL_TACTIC_VERSION, COMPACT_SPATIAL_TACTIC_VERSION] {
+            check_spatial_recovery(version);
+        }
+    }
+
+    fn check_spatial_recovery(version: &str) {
         let root = std::env::temp_dir().join(format!(
-            "rithmatics-spatial-tactic-test-{}",
+            "rithmatics-spatial-tactic-test-{version}-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&root).unwrap();
         let path = root.join("history.json");
         let mut a = LocalAuthority::open(&path).unwrap();
-        setup_version(&mut a, "scout-on-line", SPATIAL_TACTIC_VERSION);
+        setup_version(&mut a, "scout-on-line", version);
         let job = a.state().pending_ai[0].clone();
         a.checkpoint().unwrap();
         drop(a);
@@ -400,7 +408,7 @@ mod tests {
         assert_eq!(a.state().last_model_tactic, Some(Tactic::ProbeWeakArc));
         command(&mut a, Command::Concede);
         command(&mut a, Command::Rematch);
-        setup_version(&mut a, "plain", SPATIAL_TACTIC_VERSION);
+        setup_version(&mut a, "plain", version);
         assert_eq!(
             a.state().pending_ai[0].observation.last_model_tactic,
             Some(Tactic::ProbeWeakArc)
@@ -417,23 +425,43 @@ mod tests {
 
     #[test]
     fn spatial_version_is_tactic_only_and_legacy_profile_cannot_request_it() {
-        assert!(prompt_matches_job(
-            SPATIAL_TACTIC_VERSION,
-            RivalProfile::CounterplayV1,
-            JobKind::Tactic
-        ));
-        for kind in [JobKind::Dialogue, JobKind::DialogueReview] {
-            assert!(!prompt_matches_job(
-                SPATIAL_TACTIC_VERSION,
+        for version in [SPATIAL_TACTIC_VERSION, COMPACT_SPATIAL_TACTIC_VERSION] {
+            assert!(prompt_matches_job(
+                version,
                 RivalProfile::CounterplayV1,
-                kind
+                JobKind::Tactic
+            ));
+            for kind in [JobKind::Dialogue, JobKind::DialogueReview] {
+                assert!(!prompt_matches_job(
+                    version,
+                    RivalProfile::CounterplayV1,
+                    kind
+                ));
+            }
+            assert!(!prompt_matches_job(
+                version,
+                RivalProfile::LegacyV2,
+                JobKind::Tactic
             ));
         }
-        assert!(!prompt_matches_job(
-            SPATIAL_TACTIC_VERSION,
-            RivalProfile::LegacyV2,
-            JobKind::Tactic
-        ));
+    }
+
+    #[test]
+    fn compact_jobs_preserve_every_visible_value_and_the_held_guard_distinction() {
+        let mut compact = Vec::new();
+        for name in CASES {
+            let mut old = LocalAuthority::memory();
+            let mut new = LocalAuthority::memory();
+            setup_version(&mut old, name, SPATIAL_TACTIC_VERSION);
+            setup_version(&mut new, name, COMPACT_SPATIAL_TACTIC_VERSION);
+            assert_eq!(
+                old.state().pending_ai[0].observation,
+                new.state().pending_ai[0].observation
+            );
+            compact.push(new.state().pending_ai[0].observation.clone());
+            new.verify_history().unwrap();
+        }
+        assert_ne!(compact[2], compact[3]);
     }
 
     #[test]

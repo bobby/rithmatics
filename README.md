@@ -83,6 +83,8 @@ Drawing now deposits paid chunks during contact (up to 64 points, normally flush
 
 ## Saves and model worker
 
+An opt-in [compact spatial tactic format](docs/COMPACT_SPATIAL_TACTICS.md) retains every v11 visible geometry value while reducing the four measured request bodies by roughly 36–45%. Native tactics remain v5; smaller inputs alone do not establish faster or better model decisions.
+
 The [short-output local review diagnostic](docs/LOCAL_BOOLEAN_REVIEW.md) uses the existing Bonsai model and four boolean judgments. Its clean nine-request run still falsely approved three unsupported replies; it is research only and does not change native dialogue or review defaults.
 
 New **Ask Sera** requests use [reviewed dialogue](docs/REVIEWED_DIALOGUE.md): generation and semantic review are separate durable model jobs, and only an approved lesson is displayed. One rejected draft can be revised and reviewed again. `RITHMATICS_REVIEW_MODEL` optionally selects another chat model at the same endpoint; the default is the generation model. Model review is fallible; the current local reviewers fail the recorded semantic corpus, so this path remains experimental. Use `--review-corpus` or `--reviewed-dialogue` with the local evaluation helper for the new benchmark paths.

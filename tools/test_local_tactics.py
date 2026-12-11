@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local research harness provenance and proxy isolation regressions."""
 import http.server
+import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -11,6 +12,17 @@ import evaluate_local_tactics as subject
 
 
 class Tests(unittest.TestCase):
+    def test_private_tools_survive_shared_cargo_output_replacement(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'compiled'
+            source.write_bytes(b'first executable')
+            expected = hashlib.sha256(source.read_bytes()).hexdigest()
+            tools = subject.pin_tools({'driver':{'path':str(source), 'sha256':expected}}, root)
+            source.write_bytes(b'replaced executable')
+            self.assertEqual(Path(tools['driver']['path']).read_bytes(), b'first executable')
+            self.assertEqual(tools['driver']['sha256'],expected)
+
     def test_ambient_proxy_cannot_route_loopback_request(self):
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
