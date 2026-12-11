@@ -16,3 +16,4 @@ build/
 
 # Private worker credentials
 /.env.typesafe.local
+/.env
