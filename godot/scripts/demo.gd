@@ -1995,6 +1995,8 @@ func _smoke_progression() -> void:
 		assert(not dialogue_pending and not talk.disabled)
 		model_button.set_pressed_no_signal(false)
 		print("RITHMATICS_DIALOGUE_RECOVERY_OK")
+		# The Python smoke runner compares this with a separate Godot process.
+		print("RITHMATICS_RESTART_EXPECTED " + game.snapshot_json())
 		game.free()
 	game = laboratory
 	tool = 0

@@ -38,6 +38,8 @@ Two presentation modes share one character and history:
 
 The first slice uses a small authored hub and arena. A geographic world is a later milestone. Whether exploration uses fictional geography, real-world location, or both remains open. Phone map/companion support is a possible later client, not an initial combat requirement.
 
+The implemented local adaptation now has a [criterion-by-criterion combat and scripted-loop audit](docs/LOCAL_DEMO_ACCEPTANCE.md). Native smoke verifies an earned breach, study unlock and paid rematch surviving a fresh Godot process with the exact saved projection. This is software integration evidence; actual Quest/Aura presentation/input and live rival semantic quality remain required for the first-playable release.
+
 ### Persistent rival
 
 One recognizable rival has a name, motives, relationship state, a remembered history, and a bounded construction vocabulary. They observe player habits, adapt between encounters, converse about actual events, and offer lessons or rematches. Long-term knowledge and what the rival could observe during combat are separate. The rival must not inspect hidden inventory or privileged state to choose an attack.
