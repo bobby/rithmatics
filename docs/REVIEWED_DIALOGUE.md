@@ -40,3 +40,9 @@ The clean `cbc96bf` v1 frozen-corpus runs failed: [R7B](../fixtures/ai/command-r
 The new evidence-bearing v2 contract and v8 generation are separately pinned; v1/v7 behavior remains available for replay. Live v2 and end-to-end evidence is pending.
 
 The [first v2 run](../fixtures/ai/command-r7b-review-v2-incomplete.json) rejected the novice case, then hit the old eight-second transport timeout on the learned case. It did not produce a complete classifier measurement. The harness now respects two existing attempts per case, records unavailable verdicts separately from rejection, and does not treat missing results as semantic decisions.
+
+## Complete v2 measurement: semantic gate still failed
+
+The clean `8191d49` [R7B run](../fixtures/ai/command-r7b-review-v2.json) produced nine contract-valid verdicts and matched 6/9 of the conservative supported/rejected labels. It rejected the novice and lesson-mismatch cases, but still approved the false scout/wave claim and both role/target ambiguities. It accepted all four cases with no specific error found. This is not a semantic pass. Some assessments also give weak or inaccurate rationales; the quote contract does not make the judgment correct.
+
+The same-source [Phi run](../fixtures/ai/dolphin-phi-review-v2.json) produced one valid rejected verdict and eight unavailable results after bounded attempts; unavailable output is not counted as semantic rejection. No end-to-end live v8 conversation has yet been claimed successful. PR #32 remains draft while classifier input/quality is improved. The software workflow is verified independently of this failed model-quality criterion.
