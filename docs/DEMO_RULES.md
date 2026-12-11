@@ -29,7 +29,7 @@ Authoritative diagram reference: the owner-downloaded [local original JPGs](DIAG
 
 The evidence above and the local diagram audit verify source concepts, including two-/four-/six-point layout relationships and Forbiddance reflection. Numerical recognition tolerances, diameter-strength bonuses, size effects and exact round/saw semantics are not established by those diagrams. All current simulation/recognition constants remain game rules.
 
-Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
+Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. At that audit, the introductory circle plus diameter-brace adaptation was the implemented subset; the later source-binding implementation is recorded below. No book diagrams or substantial passages are reproduced, and the documentation audit itself changed no gameplay/history/model contracts.
 
 ### Construction illustration audit
 

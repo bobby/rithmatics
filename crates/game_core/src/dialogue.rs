@@ -305,6 +305,7 @@ impl DialogueContext {
         ].into_iter().map(str::to_owned).collect();
         if binding {
             context.review_invariants[1] = "This circle uses implicit 2/4/6-point bindings; no physical diameter brace is available. A valid tether binds a scout without adding circle support. Off-point tether junctions halve local capacity and retain damage; repair adds material without erasing the flaw.".into();
+            context.review_invariants[4] = "ReviewBreach means using before/after integrity review controls, including junction capacity loss without an incoming impact. StudyBreach means the separate Study action that unlocks a technique from a qualifying recorded breach. Sera's words cannot grant rewards.".into();
         }
         context
     }

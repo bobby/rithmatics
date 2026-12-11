@@ -100,17 +100,8 @@ impl BindingLayout {
             return Vec::new();
         };
         let nodes = self.nodes_with_axis(defense, axis);
-        let contacts = points
-            .first()
-            .into_iter()
-            .chain(points.last())
-            .copied()
-            .filter(|p| radial_error(*p) <= RADIAL_TOLERANCE)
-            .chain(points.windows(2).flat_map(|pair| {
-                circle_contacts(pair[0], pair[1], defense.center, defense.radius)
-            }));
         let mut arcs = Vec::new();
-        for contact in contacts {
+        for contact in tether_contacts(defense, points) {
             let Some(relative) = (contact - defense.center).try_normalize() else {
                 continue;
             };
@@ -161,6 +152,10 @@ impl BindingLayout {
         if radial_error(start) > RADIAL_TOLERANCE {
             return Err(BindingError::NoContact);
         }
+        // Unpinned layouts also validate the other endpoint against the proposed rotation.
+        if let Some(arc) = self.illegal_contact_arcs(defense, points).first() {
+            return Err(BindingError::OffPoint { arc: *arc });
+        }
         let direction = (start - defense.center)
             .try_normalize()
             .ok_or(BindingError::NoContact)?;
@@ -185,22 +180,19 @@ impl BindingLayout {
             });
         }
         // Test the deposited polyline, not a rendered/straightened approximation.
-        for pair in points.windows(2) {
-            for contact in circle_contacts(pair[0], pair[1], defense.center, defense.radius) {
-                let relative = (contact - defense.center) / defense.radius;
-                let legal = nodes.iter().any(|p| {
-                    let n = (*p - defense.center) / defense.radius;
-                    n.perp_dot(relative).atan2(n.dot(relative)).abs() <= ANGULAR_TOLERANCE
+        for contact in tether_contacts(defense, points) {
+            let relative = (contact - defense.center) / defense.radius;
+            let legal = nodes.iter().any(|p| {
+                let n = (*p - defense.center) / defense.radius;
+                n.perp_dot(relative).atan2(n.dot(relative)).abs() <= ANGULAR_TOLERANCE
+            });
+            if !legal {
+                return Err(BindingError::OffPoint {
+                    arc: defense.arc_at(contact),
                 });
-                if !legal {
-                    return Err(BindingError::OffPoint {
-                        arc: defense.arc_at(contact),
-                    });
-                }
-                if contact.distance(anchor) > defense.radius * ANGULAR_TOLERANCE + RADIAL_TOLERANCE
-                {
-                    return Err(BindingError::MultipleContacts);
-                }
+            }
+            if contact.distance(anchor) > defense.radius * ANGULAR_TOLERANCE + RADIAL_TOLERANCE {
+                return Err(BindingError::MultipleContacts);
             }
         }
         if self.links.iter().any(|link| link.node == node) {
@@ -216,6 +208,22 @@ impl BindingLayout {
                 || radial_error(start) >= RADIAL_TOLERANCE * 0.8,
         })
     }
+}
+
+/// Endpoint tolerance and exact segment intersections must use one contact definition.
+fn tether_contacts(defense: &Defense, points: &[Vec2]) -> Vec<Vec2> {
+    points
+        .first()
+        .into_iter()
+        .chain(points.last())
+        .copied()
+        .filter(|p| (p.distance(defense.center) - defense.radius).abs() <= RADIAL_TOLERANCE)
+        .chain(
+            points
+                .windows(2)
+                .flat_map(|pair| circle_contacts(pair[0], pair[1], defense.center, defense.radius)),
+        )
+        .collect()
 }
 
 fn circle_contacts(a: Vec2, b: Vec2, center: Vec2, radius: f32) -> Vec<Vec2> {

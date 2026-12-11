@@ -102,6 +102,55 @@ fn all_selected_layouts_accept_rotated_implicit_points_without_physical_diameter
 }
 
 #[test]
+fn tolerated_endpoints_are_contacts_for_both_pinned_and_first_tethers() {
+    let mut defense = Defense::analyze_simple_v1(&circle_fixture(Vec2::ZERO, 0.32, 0.0)).unwrap();
+    defense.binding = Some(BindingLayout::new(BindingPattern::Four));
+    let r = defense.radius;
+    let c = defense.center;
+    for pinned in [false, true] {
+        let mut layout = BindingLayout::new(BindingPattern::Four);
+        layout.axis = pinned.then_some(Vec2::X);
+        // Stay outside the fitted circle: no exact segment/circle roots mask the endpoint case.
+        let legal = vec![
+            c + Vec2::new(r, 0.0),
+            c + Vec2::new(0.6, 0.0),
+            c + Vec2::new(0.6, 0.6),
+            c + Vec2::new(0.0, 0.6),
+            c + Vec2::new(0.0, r + 0.01),
+        ];
+        let diagonal = (r + 0.01) / 2.0_f32.sqrt();
+        let off_point = vec![
+            c + Vec2::new(r, 0.0),
+            c + Vec2::new(0.6, 0.0),
+            c + Vec2::new(0.6, 0.6),
+            c + Vec2::new(diagonal, diagonal),
+        ];
+        for reverse in [false, true] {
+            let orient = |p: &Vec<Vec2>| {
+                let mut p = p.clone();
+                if reverse {
+                    p.reverse();
+                }
+                p
+            };
+            assert!(matches!(
+                layout.place(&defense, &orient(&legal)),
+                Err(BindingError::MultipleContacts)
+            ));
+            let points = orient(&off_point);
+            let arcs = layout.illegal_contact_arcs(&defense, &points);
+            assert_eq!(arcs.len(), 1);
+            assert_eq!(
+                layout.place(&defense, &points).unwrap_err(),
+                BindingError::OffPoint { arc: arcs[0] }
+            );
+        }
+        assert!(layout.links.is_empty());
+        assert_eq!(layout.axis, pinned.then_some(Vec2::X));
+    }
+}
+
+#[test]
 fn node_geometry_is_rigid_transform_invariant_and_preserves_raw_input() {
     for pattern in BindingPattern::ALL {
         for radius in [0.09, 0.32, 0.6, 1.2] {
