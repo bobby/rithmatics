@@ -182,3 +182,5 @@ A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays 
 The [construction source audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's open internal polygon and distinguishes instructional guides from combat lines. Exact bind-point placement remains unresolved; current diameter support/binding is an adaptation.
 
 The [Jev execution preflight](docs/ATOMIC_REVIEW.md#bounded-execution-preflight) verifies all25 frozen requests offline and provides a single-use durable allowance for a separately approved live run. Local mock tests exercise its call cap and failures; additional paid evaluation remains unapproved.
+
+The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH; database feasibility testing remains incomplete.
