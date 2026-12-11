@@ -1,4 +1,5 @@
 //! Single-writer local authority. A transaction becomes visible only after its journal is durable.
+mod ai_transport;
 mod storage;
 use game_core::ai::ModelResult;
 use game_core::{RULESET, SCHEMA_VERSION, simulation::*};
@@ -197,6 +198,7 @@ impl LocalAuthority {
             return Err(StoreError::RecoveryRequired);
         }
         fs::create_dir_all(spool)?;
+        ai_transport::publish_identity(spool, &self.journal.stream_id)?;
         for entry in fs::read_dir(spool)? {
             let entry = entry?;
             let name = entry.file_name();
@@ -212,6 +214,15 @@ impl LocalAuthority {
         }
         let jobs = self.state.pending_ai.clone();
         for job in jobs {
+            ai_transport::receive(self, spool, &job)?;
+            if !self
+                .state
+                .pending_ai
+                .iter()
+                .any(|pending| pending.id == job.id)
+            {
+                continue;
+            }
             if spool.join(format!("{}.failure.json", job.id)).exists() {
                 self.command(Actor::System, Command::ExpireAi { job_id: job.id })?;
                 continue;
@@ -228,12 +239,7 @@ impl LocalAuthority {
             if result_path.exists() {
                 // Ready scheduled proposals wait for their pinned turn (and a resumed clock).
                 // A changed/ended turn is not held: completion will reject and retire it.
-                if job
-                    .scheduled_tick
-                    .is_some_and(|due| due == self.state.next_rival_tick)
-                    && self.state.phase == Phase::Dueling
-                    && (self.state.paused || self.state.tick < self.state.next_rival_tick)
-                {
+                if ai_transport::hold(&self.state, &job) {
                     continue;
                 }
                 let mut bytes = Vec::new();

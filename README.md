@@ -95,6 +95,8 @@ cargo run --locked -p state_local --example journal_audit -- '/absolute/path/to/
 # Add --checkpoint to commit a checkpoint, reopen it and verify restoration.
 ```
 
+For Android debug builds, an [ADB development bridge](docs/ANDROID_AI_BRIDGE.md) transfers scoped jobs/results to the host while keeping provider credentials off the device. It requires authorized debugging and does not run a provider or supply untethered transport.
+
 The Rust `ai_worker` is a separate local process. It can use a chat-completions endpoint for dialogue and typed tactics, or TypeSafe's System One endpoint for tactics. Configure either provider independently. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
 
 - `RITHMATICS_LLM_URL`: full chat-completions URL.
