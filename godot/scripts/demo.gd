@@ -29,12 +29,23 @@ var ai_poll_accumulator := 0.0
 var review_active := false
 var review_after := false
 var breach_review: Dictionary = {}
+var pose_replay: RefCounted
+var pose_replay_fast := false
+var pose_replay_requested := false
 
 func _ready() -> void:
 	game = RithmaticsGame.new()
 	add_child(game)
+	var replay_path := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--pose-replay="):
+			pose_replay_requested = true
+			replay_path = argument.trim_prefix("--pose-replay=")
+	pose_replay_fast = "--pose-replay-fast" in OS.get_cmdline_user_args()
+	# Incomplete replay arguments must also stay isolated from the player's journal.
+	pose_replay_requested = pose_replay_requested or pose_replay_fast or "--pose-replay-exit" in OS.get_cmdline_user_args()
 	# Smoke tests deliberately use an isolated in-memory authority.
-	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested():
+	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
 		if not error.is_empty():
@@ -46,7 +57,16 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
-	if "--smoke" in OS.get_cmdline_user_args():
+	if pose_replay_requested:
+		pose_replay = preload("res://scripts/pose_replay.gd").new()
+		var error: String = pose_replay.load_trace(replay_path)
+		if not error.is_empty():
+			push_error(error)
+			pose_replay = null
+			get_tree().quit(1)
+			return
+		pose_replay.start(self)
+	elif "--smoke" in OS.get_cmdline_user_args():
 		_smoke()
 	elif _capture_requested():
 		_capture()
@@ -256,6 +276,8 @@ func _refresh() -> void:
 		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
 
 func _unhandled_input(event: InputEvent) -> void:
+	if pose_replay_requested:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_7:
 			_finish_stroke()
@@ -380,7 +402,7 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
 	_clear(preview)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
 		_finish_stroke(true)
 
 func _action(action: String) -> void:
@@ -406,6 +428,10 @@ func _action(action: String) -> void:
 		message.text = error
 
 func _process(delta: float) -> void:
+	if pose_replay_requested:
+		if pose_replay != null:
+			pose_replay.advance(self, delta, pose_replay_fast)
+		return
 	if state.is_empty() or not persistence_ok or review_active:
 		return
 	if xr_active:
@@ -438,6 +464,8 @@ func _process(delta: float) -> void:
 				message.text = rival_error
 
 func _enable_xr() -> void:
+	if pose_replay_requested:
+		return
 	var interface := XRServer.find_interface("OpenXR")
 	if interface == null or not interface.initialize():
 		message.text = "No OpenXR runtime available. Desktop drawing remains available."
@@ -606,12 +634,13 @@ func _wave_fixture(saw: bool) -> PackedVector2Array:
 	return points
 
 func _capture() -> void:
-	var points := PackedVector2Array()
-	for i in range(193):
-		var angle := TAU * i / 192.0
-		var radius := 0.32 * (1.0 - 0.16 * pow(maxf(0, cos(angle)), 16))
-		points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
-	game.draw_stroke(0, points)
+	if not pose_replay_requested:
+		var points := PackedVector2Array()
+		for i in range(193):
+			var angle := TAU * i / 192.0
+			var radius := 0.32 * (1.0 - 0.16 * pow(maxf(0, cos(angle)), 16))
+			points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
+		game.draw_stroke(0, points)
 	_refresh()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw

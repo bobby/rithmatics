@@ -1,0 +1,1194 @@
+{
+  "version": 1,
+  "space": "arena-local-meters",
+  "provenance": "Synthetic 0.32 m circle, 50 Hz; no device/player data",
+  "samples": [
+    {
+      "at_us": 0,
+      "time_us": 0,
+      "frame_id": 1,
+      "position": [
+        0.32,
+        0,
+        0.75
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 20000,
+      "time_us": 20000,
+      "frame_id": 1,
+      "position": [
+        0.31931486,
+        0,
+        0.729071
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 40000,
+      "time_us": 40000,
+      "frame_id": 1,
+      "position": [
+        0.31726236,
+        0,
+        0.70823162
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 60000,
+      "time_us": 60000,
+      "frame_id": 1,
+      "position": [
+        0.31385129,
+        0,
+        0.6875711
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 80000,
+      "time_us": 80000,
+      "frame_id": 1,
+      "position": [
+        0.30909626,
+        0,
+        0.66717791
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 100000,
+      "time_us": 100000,
+      "frame_id": 1,
+      "position": [
+        0.30301764,
+        0,
+        0.64713937
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 120000,
+      "time_us": 120000,
+      "frame_id": 1,
+      "position": [
+        0.29564145,
+        0,
+        0.6275413
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 140000,
+      "time_us": 140000,
+      "frame_id": 1,
+      "position": [
+        0.28699928,
+        0,
+        0.60846762
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 160000,
+      "time_us": 160000,
+      "frame_id": 1,
+      "position": [
+        0.27712813,
+        0,
+        0.59
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 180000,
+      "time_us": 180000,
+      "frame_id": 1,
+      "position": [
+        0.26607028,
+        0,
+        0.57221753
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 200000,
+      "time_us": 200000,
+      "frame_id": 1,
+      "position": [
+        0.25387307,
+        0,
+        0.55519634
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 220000,
+      "time_us": 220000,
+      "frame_id": 1,
+      "position": [
+        0.24058874,
+        0,
+        0.53900934
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 240000,
+      "time_us": 240000,
+      "frame_id": 1,
+      "position": [
+        0.22627417,
+        0,
+        0.52372583
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 260000,
+      "time_us": 260000,
+      "frame_id": 1,
+      "position": [
+        0.21099066,
+        0,
+        0.50941126
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 280000,
+      "time_us": 280000,
+      "frame_id": 1,
+      "position": [
+        0.19480366,
+        0,
+        0.49612693
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 300000,
+      "time_us": 300000,
+      "frame_id": 1,
+      "position": [
+        0.17778247,
+        0,
+        0.48392972
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 320000,
+      "time_us": 320000,
+      "frame_id": 1,
+      "position": [
+        0.16,
+        0,
+        0.47287187
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 340000,
+      "time_us": 340000,
+      "frame_id": 1,
+      "position": [
+        0.14153238,
+        0,
+        0.46300072
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 360000,
+      "time_us": 360000,
+      "frame_id": 1,
+      "position": [
+        0.1224587,
+        0,
+        0.45435855
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 380000,
+      "time_us": 380000,
+      "frame_id": 1,
+      "position": [
+        0.10286063,
+        0,
+        0.44698236
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 400000,
+      "time_us": 400000,
+      "frame_id": 1,
+      "position": [
+        0.08282209,
+        0,
+        0.44090374
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 420000,
+      "time_us": 420000,
+      "frame_id": 1,
+      "position": [
+        0.0624289,
+        0,
+        0.43614871
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 440000,
+      "time_us": 440000,
+      "frame_id": 1,
+      "position": [
+        0.04176838,
+        0,
+        0.43273764
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 460000,
+      "time_us": 460000,
+      "frame_id": 1,
+      "position": [
+        0.020929,
+        0,
+        0.43068514
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 480000,
+      "time_us": 480000,
+      "frame_id": 1,
+      "position": [
+        0.0,
+        0,
+        0.43
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 500000,
+      "time_us": 500000,
+      "frame_id": 1,
+      "position": [
+        -0.020929,
+        0,
+        0.43068514
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 520000,
+      "time_us": 520000,
+      "frame_id": 1,
+      "position": [
+        -0.04176838,
+        0,
+        0.43273764
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 540000,
+      "time_us": 540000,
+      "frame_id": 1,
+      "position": [
+        -0.0624289,
+        0,
+        0.43614871
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 560000,
+      "time_us": 560000,
+      "frame_id": 1,
+      "position": [
+        -0.08282209,
+        0,
+        0.44090374
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 580000,
+      "time_us": 580000,
+      "frame_id": 1,
+      "position": [
+        -0.10286063,
+        0,
+        0.44698236
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 600000,
+      "time_us": 600000,
+      "frame_id": 1,
+      "position": [
+        -0.1224587,
+        0,
+        0.45435855
+      ],
+      "tracked": true,
+      "engaged": true,
+      "expect": {
+        "defense": false,
+        "pending": true,
+        "chalk_max": 19999
+      }
+    },
+    {
+      "at_us": 620000,
+      "time_us": 620000,
+      "frame_id": 1,
+      "position": [
+        -0.14153238,
+        0,
+        0.46300072
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 640000,
+      "time_us": 640000,
+      "frame_id": 1,
+      "position": [
+        -0.16,
+        0,
+        0.47287187
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 660000,
+      "time_us": 660000,
+      "frame_id": 1,
+      "position": [
+        -0.17778247,
+        0,
+        0.48392972
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 680000,
+      "time_us": 680000,
+      "frame_id": 1,
+      "position": [
+        -0.19480366,
+        0,
+        0.49612693
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 700000,
+      "time_us": 700000,
+      "frame_id": 1,
+      "position": [
+        -0.21099066,
+        0,
+        0.50941126
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 720000,
+      "time_us": 720000,
+      "frame_id": 1,
+      "position": [
+        -0.22627417,
+        0,
+        0.52372583
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 740000,
+      "time_us": 740000,
+      "frame_id": 1,
+      "position": [
+        -0.24058874,
+        0,
+        0.53900934
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 760000,
+      "time_us": 760000,
+      "frame_id": 1,
+      "position": [
+        -0.25387307,
+        0,
+        0.55519634
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 780000,
+      "time_us": 780000,
+      "frame_id": 1,
+      "position": [
+        -0.26607028,
+        0,
+        0.57221753
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 800000,
+      "time_us": 800000,
+      "frame_id": 1,
+      "position": [
+        -0.27712813,
+        0,
+        0.59
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 820000,
+      "time_us": 820000,
+      "frame_id": 1,
+      "position": [
+        -0.28699928,
+        0,
+        0.60846762
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 840000,
+      "time_us": 840000,
+      "frame_id": 1,
+      "position": [
+        -0.29564145,
+        0,
+        0.6275413
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 860000,
+      "time_us": 860000,
+      "frame_id": 1,
+      "position": [
+        -0.30301764,
+        0,
+        0.64713937
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 880000,
+      "time_us": 880000,
+      "frame_id": 1,
+      "position": [
+        -0.30909626,
+        0,
+        0.66717791
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 900000,
+      "time_us": 900000,
+      "frame_id": 1,
+      "position": [
+        -0.31385129,
+        0,
+        0.6875711
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 920000,
+      "time_us": 920000,
+      "frame_id": 1,
+      "position": [
+        -0.31726236,
+        0,
+        0.70823162
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 940000,
+      "time_us": 940000,
+      "frame_id": 1,
+      "position": [
+        -0.31931486,
+        0,
+        0.729071
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 960000,
+      "time_us": 960000,
+      "frame_id": 1,
+      "position": [
+        -0.32,
+        0,
+        0.75
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 980000,
+      "time_us": 980000,
+      "frame_id": 1,
+      "position": [
+        -0.31931486,
+        0,
+        0.770929
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1000000,
+      "time_us": 1000000,
+      "frame_id": 1,
+      "position": [
+        -0.31726236,
+        0,
+        0.79176838
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1020000,
+      "time_us": 1020000,
+      "frame_id": 1,
+      "position": [
+        -0.31385129,
+        0,
+        0.8124289
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1040000,
+      "time_us": 1040000,
+      "frame_id": 1,
+      "position": [
+        -0.30909626,
+        0,
+        0.83282209
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1060000,
+      "time_us": 1060000,
+      "frame_id": 1,
+      "position": [
+        -0.30301764,
+        0,
+        0.85286063
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1080000,
+      "time_us": 1080000,
+      "frame_id": 1,
+      "position": [
+        -0.29564145,
+        0,
+        0.8724587
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1100000,
+      "time_us": 1100000,
+      "frame_id": 1,
+      "position": [
+        -0.28699928,
+        0,
+        0.89153238
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1120000,
+      "time_us": 1120000,
+      "frame_id": 1,
+      "position": [
+        -0.27712813,
+        0,
+        0.91
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1140000,
+      "time_us": 1140000,
+      "frame_id": 1,
+      "position": [
+        -0.26607028,
+        0,
+        0.92778247
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1160000,
+      "time_us": 1160000,
+      "frame_id": 1,
+      "position": [
+        -0.25387307,
+        0,
+        0.94480366
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1180000,
+      "time_us": 1180000,
+      "frame_id": 1,
+      "position": [
+        -0.24058874,
+        0,
+        0.96099066
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1200000,
+      "time_us": 1200000,
+      "frame_id": 1,
+      "position": [
+        -0.22627417,
+        0,
+        0.97627417
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1220000,
+      "time_us": 1220000,
+      "frame_id": 1,
+      "position": [
+        -0.21099066,
+        0,
+        0.99058874
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1240000,
+      "time_us": 1240000,
+      "frame_id": 1,
+      "position": [
+        -0.19480366,
+        0,
+        1.00387307
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1260000,
+      "time_us": 1260000,
+      "frame_id": 1,
+      "position": [
+        -0.17778247,
+        0,
+        1.01607028
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1280000,
+      "time_us": 1280000,
+      "frame_id": 1,
+      "position": [
+        -0.16,
+        0,
+        1.02712813
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1300000,
+      "time_us": 1300000,
+      "frame_id": 1,
+      "position": [
+        -0.14153238,
+        0,
+        1.03699928
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1320000,
+      "time_us": 1320000,
+      "frame_id": 1,
+      "position": [
+        -0.1224587,
+        0,
+        1.04564145
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1340000,
+      "time_us": 1340000,
+      "frame_id": 1,
+      "position": [
+        -0.10286063,
+        0,
+        1.05301764
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1360000,
+      "time_us": 1360000,
+      "frame_id": 1,
+      "position": [
+        -0.08282209,
+        0,
+        1.05909626
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1380000,
+      "time_us": 1380000,
+      "frame_id": 1,
+      "position": [
+        -0.0624289,
+        0,
+        1.06385129
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1400000,
+      "time_us": 1400000,
+      "frame_id": 1,
+      "position": [
+        -0.04176838,
+        0,
+        1.06726236
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1420000,
+      "time_us": 1420000,
+      "frame_id": 1,
+      "position": [
+        -0.020929,
+        0,
+        1.06931486
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1440000,
+      "time_us": 1440000,
+      "frame_id": 1,
+      "position": [
+        -0.0,
+        0,
+        1.07
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1460000,
+      "time_us": 1460000,
+      "frame_id": 1,
+      "position": [
+        0.020929,
+        0,
+        1.06931486
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1480000,
+      "time_us": 1480000,
+      "frame_id": 1,
+      "position": [
+        0.04176838,
+        0,
+        1.06726236
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1500000,
+      "time_us": 1500000,
+      "frame_id": 1,
+      "position": [
+        0.0624289,
+        0,
+        1.06385129
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1520000,
+      "time_us": 1520000,
+      "frame_id": 1,
+      "position": [
+        0.08282209,
+        0,
+        1.05909626
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1540000,
+      "time_us": 1540000,
+      "frame_id": 1,
+      "position": [
+        0.10286063,
+        0,
+        1.05301764
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1560000,
+      "time_us": 1560000,
+      "frame_id": 1,
+      "position": [
+        0.1224587,
+        0,
+        1.04564145
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1580000,
+      "time_us": 1580000,
+      "frame_id": 1,
+      "position": [
+        0.14153238,
+        0,
+        1.03699928
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1600000,
+      "time_us": 1600000,
+      "frame_id": 1,
+      "position": [
+        0.16,
+        0,
+        1.02712813
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1620000,
+      "time_us": 1620000,
+      "frame_id": 1,
+      "position": [
+        0.17778247,
+        0,
+        1.01607028
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1640000,
+      "time_us": 1640000,
+      "frame_id": 1,
+      "position": [
+        0.19480366,
+        0,
+        1.00387307
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1660000,
+      "time_us": 1660000,
+      "frame_id": 1,
+      "position": [
+        0.21099066,
+        0,
+        0.99058874
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1680000,
+      "time_us": 1680000,
+      "frame_id": 1,
+      "position": [
+        0.22627417,
+        0,
+        0.97627417
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1700000,
+      "time_us": 1700000,
+      "frame_id": 1,
+      "position": [
+        0.24058874,
+        0,
+        0.96099066
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1720000,
+      "time_us": 1720000,
+      "frame_id": 1,
+      "position": [
+        0.25387307,
+        0,
+        0.94480366
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1740000,
+      "time_us": 1740000,
+      "frame_id": 1,
+      "position": [
+        0.26607028,
+        0,
+        0.92778247
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1760000,
+      "time_us": 1760000,
+      "frame_id": 1,
+      "position": [
+        0.27712813,
+        0,
+        0.91
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1780000,
+      "time_us": 1780000,
+      "frame_id": 1,
+      "position": [
+        0.28699928,
+        0,
+        0.89153238
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1800000,
+      "time_us": 1800000,
+      "frame_id": 1,
+      "position": [
+        0.29564145,
+        0,
+        0.8724587
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1820000,
+      "time_us": 1820000,
+      "frame_id": 1,
+      "position": [
+        0.30301764,
+        0,
+        0.85286063
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1840000,
+      "time_us": 1840000,
+      "frame_id": 1,
+      "position": [
+        0.30909626,
+        0,
+        0.83282209
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1860000,
+      "time_us": 1860000,
+      "frame_id": 1,
+      "position": [
+        0.31385129,
+        0,
+        0.8124289
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1880000,
+      "time_us": 1880000,
+      "frame_id": 1,
+      "position": [
+        0.31726236,
+        0,
+        0.79176838
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1900000,
+      "time_us": 1900000,
+      "frame_id": 1,
+      "position": [
+        0.31931486,
+        0,
+        0.770929
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1920000,
+      "time_us": 1920000,
+      "frame_id": 1,
+      "position": [
+        0.32,
+        0,
+        0.75
+      ],
+      "tracked": true,
+      "engaged": true
+    },
+    {
+      "at_us": 1940000,
+      "time_us": 1940000,
+      "frame_id": 1,
+      "position": [
+        0.32,
+        0,
+        0.75
+      ],
+      "tracked": true,
+      "engaged": false,
+      "expect": {
+        "defense": true,
+        "pending": false,
+        "chalk_min": 17950,
+        "chalk_max": 18100
+      }
+    }
+  ]
+}

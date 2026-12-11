@@ -91,6 +91,8 @@ Negotiate head position/orientation tracking, hand joints, confidence, planes, s
 
 Display-only or 3DoF glasses need a desktop pointer/controller input path and a declared limited presentation mode. They cannot be advertised as tracked-finger spatial combat devices without the missing tracking hardware and runtime. Developer pointer input and recorded pose replay are required for development without new hardware.
 
+The laboratory now accepts bounded version-1 normalized fingertip traces through the tracked-hand drawing/deposition path, with separate playback and sample timestamps for stale/dropout fixtures. Synthetic fast/30/144 FPS replays compare accepted snapshots; an unfinished contact is canceled at EOF rather than activated. Replay starts after native pose/anchor-to-arena conversion and does not establish device tracking support. See [hardware-free validation](docs/HARDWARE_FREE_VALIDATION.md) for the schema and simulator limitations.
+
 ## 5. Combat: geometry is the defense
 
 ### Circle representation

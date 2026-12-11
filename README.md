@@ -116,6 +116,8 @@ Add `--realtime` to the local evaluation command to advance combat with wall tim
 
 ## XR development
 
+For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
+
 The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and Android export presets are pending. Display-only glasses are not assumed to supply positional or hand tracking.
 
 For the Android native library, install `cargo-ndk`, the Android NDK and Rust `aarch64-linux-android` target, set `ANDROID_NDK_HOME`, then run:

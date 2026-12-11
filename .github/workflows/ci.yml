@@ -37,3 +37,4 @@ jobs:
           (root / 'Godot_v4.7.2-stable_linux.x86_64').chmod(0o755)
           PY
       - run: python3 tools/smoke.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+      - run: python3 tools/test_pose_replay.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
