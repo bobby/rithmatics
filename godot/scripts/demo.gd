@@ -269,11 +269,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			drawing = true
-			stroke.clear()
+			_begin_contact()
 			_pointer(event.position)
 		else:
-			_finish_stroke()
+			_finish_stroke(false, true)
 	elif event is InputEventMouseMotion and drawing:
 		_pointer(event.position)
 
@@ -289,6 +288,14 @@ func _pointer(screen: Vector2) -> void:
 		_finish_stroke(true)
 		return
 	_append_point(point)
+
+func _begin_contact() -> void:
+	if last_input_valid or state.get("pending_stroke") != null:
+		_finish_stroke(true, true)
+	stroke_blocked = false
+	last_input_valid = false
+	stroke.clear()
+	drawing = true
 
 func _append_point(point: Vector2) -> void:
 	if stroke_blocked or not persistence_ok:
@@ -339,7 +346,8 @@ func _flush_stroke(finish: bool) -> bool:
 		drawing = false
 	return true
 
-func _finish_stroke(cancelled: bool = false) -> void:
+func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
+	var must_lift := stroke_blocked or last_input_valid
 	cancelled = cancelled or stroke_blocked
 	drawing = false
 	if tool == 6:
@@ -361,7 +369,7 @@ func _finish_stroke(cancelled: bool = false) -> void:
 			persistence_ok = false
 			message.text = "Cannot persist stroke cancellation; restart after resolving storage: " + error
 	stroke.clear()
-	stroke_blocked = false
+	stroke_blocked = false if released else must_lift
 	last_input_valid = false
 	_clear(preview)
 
@@ -370,7 +378,7 @@ func _notification(what: int) -> void:
 		_finish_stroke(true)
 
 func _action(action: String) -> void:
-	_finish_stroke()
+	_finish_stroke(action in ["pause", "concede"])
 	if action in ["review_before", "review_after"]:
 		breach_review = JSON.parse_string(game.breach_review_json())
 		if breach_review.is_empty():
@@ -448,13 +456,14 @@ func _update_hand() -> void:
 		if tracked:
 			var joint := hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
 			position = arena.to_local(xr_origin.global_transform * joint.origin)
-	var update := game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true)
+	_consume_hand_update(game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true))
+
+func _consume_hand_update(update: Dictionary) -> void:
 	if update.get("lifted", false):
-		_finish_stroke(update.get("cancelled", false))
+		_finish_stroke(update.get("cancelled", false), true)
 	if update.has("point"):
 		if update.get("begins", false):
-			stroke_blocked = false
-			last_input_valid = false
+			_begin_contact()
 		_append_point(update.point)
 
 func _smoke() -> void:
@@ -469,21 +478,53 @@ func _smoke() -> void:
 	assert(paid_chalk < 20000 and state.pending_stroke != null)
 	var dropout := game.finger_sample(Vector3.ZERO, 20001, 1, false, true)
 	assert(dropout.get("cancelled", false) and dropout.get("lifted", false))
-	_finish_stroke(dropout.cancelled)
+	_finish_stroke(dropout.cancelled, true)
 	assert(state.pending_stroke == null and state.player.defense == null)
 	assert(state.player.chalk == paid_chalk and state.last_stroke.size() == 2)
+	assert(game.action("refill").is_empty())
+	_refresh()
+	# Reach the real point limit while the hand tracker still reports continuous contact.
+	assert(game.finger_sample(Vector3(0, 0, 0.75), 30001, 1, true, true).get("begins", false))
+	var bounded := PackedVector2Array()
+	for i in range(64):
+		bounded.append(Vector2(0.002 * (i % 2), -0.75))
+	for _i in range(63):
+		assert(game.append_stroke(0, bounded, false).is_empty())
+	for point in bounded:
+		_append_point(point)
+	assert(stroke_blocked and state.pending_stroke == null and state.last_stroke.size() == 4096)
+	_finish_stroke() # The same finishing path used by a tool shortcut must keep the contact blocked.
+	assert(stroke_blocked)
+	_consume_hand_update(game.finger_sample(Vector3(0.01, 0, 0.75), 40001, 1, true, true))
+	assert(stroke.is_empty() and state.pending_stroke == null)
+	_consume_hand_update(game.finger_sample(Vector3(0.01, 0, 0.75), 50001, 1, true, false))
+	assert(not stroke_blocked)
+	_consume_hand_update(game.finger_sample(Vector3(0.02, 0, 0.75), 60001, 1, true, true))
+	assert(_flush_stroke(false) and state.pending_stroke != null)
+	_finish_stroke(true, true)
 	assert(game.action("refill").is_empty())
 	_refresh()
 	var points := PackedVector2Array()
 	for i in range(193):
 		var angle := TAU * i / 192.0
 		points.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	# Pause cancels even a fully drawn recognizable circle that has not been explicitly completed.
+	_begin_contact()
+	for point in points:
+		_append_point(point)
+	_action("pause")
+	assert(state.paused and state.pending_stroke == null and state.player.defense == null)
+	assert(state.player.chalk < 20000)
+	_finish_stroke(true, true) # Actual contact release.
+	_action("resume")
+	_action("refill")
 	# Exercise the real presentation path: chalk is spent before a circle activates.
+	_begin_contact()
 	for i in range(points.size()):
 		_append_point(points[i])
 		if i == 63:
 			assert(state.player.chalk < 20000 and state.player.defense == null)
-	_finish_stroke()
+	_finish_stroke(false, true)
 	assert(state.player.defense != null and state.pending_stroke == null)
 	assert(game.draw_stroke(1, PackedVector2Array([Vector2(0, -1.07), Vector2(0, -0.43)])).is_empty())
 	var scout := PackedVector2Array([Vector2(0, -0.39), Vector2(0.04, -0.43), Vector2(0, -0.47), Vector2(-0.04, -0.43), Vector2(0, -0.39)])
@@ -515,7 +556,16 @@ func _smoke() -> void:
 	assert(state.chalklings.is_empty())
 	assert(game.draw_stroke(0, points).is_empty())
 	assert(game.action("begin").is_empty())
-	assert(game.action("concede").is_empty())
+	_refresh()
+	var next_attack: int = state.next_projectile_id
+	tool = 4
+	_begin_contact()
+	for point in _wave_fixture(true):
+		_append_point(point)
+	_action("concede")
+	assert(state.next_projectile_id == next_attack) # No wave activates before conceding.
+	_finish_stroke(true, true)
+	tool = 0
 	_refresh()
 	assert(state.phase == "Lost" and state.memory.encounters == 2)
 	assert(state.memory.last_breached_arc == null)
