@@ -61,6 +61,8 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
+	if OS.has_feature("rithmatics_openxr") and not pose_replay_requested:
+		_enable_xr()
 	if pose_replay_requested:
 		pose_replay = preload("res://scripts/pose_replay.gd").new()
 		var error: String = pose_replay.load_trace(replay_path)
@@ -549,7 +551,7 @@ func _enable_xr() -> void:
 	if pose_replay_requested:
 		return
 	var interface := XRServer.find_interface("OpenXR")
-	if interface == null or not interface.initialize():
+	if interface == null or (not interface.is_initialized() and not interface.initialize()):
 		message.text = "No OpenXR runtime available. Desktop drawing remains available."
 		return
 	xr_origin = XROrigin3D.new()

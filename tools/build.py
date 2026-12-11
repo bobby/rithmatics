@@ -21,7 +21,11 @@ if args.android:
 command += ['build', '--locked', '-p', 'engine_adapter']
 if args.release:
     command += ['--release']
-subprocess.run(command, cwd=root, check=True)
+environment = os.environ.copy()
+if args.android:
+    # Keep ARM64 LOAD segments compatible with Android's 16 KiB page-size devices.
+    environment['RUSTFLAGS'] = environment.get('RUSTFLAGS', '') + ' -C link-arg=-Wl,-z,max-page-size=16384'
+subprocess.run(command, cwd=root, env=environment, check=True)
 if not args.android:
     name = {'darwin': 'libengine_adapter.dylib', 'linux': 'libengine_adapter.so', 'win32': 'engine_adapter.dll'}[sys.platform]
     destination = root / 'godot/bin' / name

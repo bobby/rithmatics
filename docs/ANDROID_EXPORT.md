@@ -1,0 +1,55 @@
+# Android package laboratory
+
+This addresses the packaging portion of issues #2, #3 and #15. It does not establish a playable Quest/Aura build. There is no device attached to this development session; install, launch, XR tracking, permissions, suspend/resume, frame pacing and comfort are untested.
+
+Two checked-in presets use the same scene and pure Rust rules:
+
+- **Android ARM64 laboratory:** ordinary Android window/pointer experiment, package `org.rithmatics.laboratory`.
+- **Generic OpenXR ARM64 experimental:** OpenXR export/startup mode, package `org.rithmatics.openxrlab`. This is a generic engine-package experiment, not a vendor-specific Quest or Android XR preset. The project reuses Godot's existing XR session if initialized; it never opens a competing raw session.
+
+The OpenXR feature override enables startup initialization only in the experimental export. Desktop exports retain their normal default. Spatial menu interaction, platform permissions and vendor integration are not implemented by these presets. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
+
+## Existing tool setup
+
+Pinned/tested local tuple: Godot 4.7.2, gdext 0.5.6/API 4.6, Rust 1.99.0, cargo-ndk 4.1.2, NDK 27.0.12077973, Android build-tools 35.0.0 (verification) and Java 21.0.2. Godot's existing editor settings selected build-tools 34.0.0 for export. The official prebuilt template supplies min SDK 24 and target SDK 36; this export method cannot override them. Godot recommends JDK 17 and also supports higher versions ([Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)).
+
+Set `ANDROID_HOME`, `ANDROID_NDK_HOME` and `JAVA_HOME` to installed tools; set the Java/Android SDK paths in Godot's editor settings too. The helper reads those existing settings and does not overwrite them or install tooling. It requires the Rust `aarch64-linux-android` target and `cargo-ndk`.
+
+Use the official 4.7.2 export archive and verify its published SHA512 before extracting `templates/android_debug.apk`. [Retained provenance](../fixtures/platforms/godot-4.7.2-android-templates.json) pins the archive and extracted Android files. The helper checks the exact debug-template SHA256, rather than accepting an arbitrary APK. In this session the verified templates are under `/tmp/rithmatics-godot-export-4.7.2`; they are not installed into the user's Godot template directory or committed.
+
+```sh
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+# Set JAVA_HOME to your existing JDK installation.
+python3 tools/export_android.py \
+  --template /tmp/rithmatics-godot-export-4.7.2/android_debug.apk \
+  --output build/android-lab
+# Generic OpenXR packaging experiment, separate app/save identity:
+python3 tools/export_android.py --xr \
+  --template /tmp/rithmatics-godot-export-4.7.2/android_debug.apk \
+  --output build/android-openxr
+```
+
+Each output directory must be new. The helper builds the host extension and optimized ARM64 extension, stages the project, imports and exports with matching templates, and records logs plus `report.json`. Partial files/logs remain on failure; only `RITHMATICS_ANDROID_EXPORT_OK` means every package check passed. It rejects logged Godot errors even when the process exits zero. The required original project icon and ETC2/ASTC import setting avoid reproduced export failures.
+
+The stage excludes editor caches, vendor build folders, source export credentials and common private env/key files. API credentials are not needed or passed to Godot. A new local debug signing key is generated outside staged assets with 0600 permissions; it is not a release/distribution identity. Build output and keys remain ignored. The process is repeatable; APK bytes/signatures are not claimed deterministic because keys/timestamps differ.
+
+## Package checks
+
+The export helper verifies:
+
+- The APK contains the just-built extension byte-for-byte, manifest and Android entry point; native libraries are ARM64 only.
+- Every packaged ELF library has 16 KiB-compatible load segments. Android native builds add the linker alignment flag; this changes packaging, not domain rules.
+- Android `apksigner verify` succeeds and `zipalign -c -P 16` verifies package alignment.
+- Package identity and SDK values are recorded; checked camera/location/network/storage permissions are absent.
+- Common env/key and foreign native artifacts are absent. Python regressions cover malformed ELF, wrong ABI/alignment, mismatched binaries, private files and zero-exit logged errors.
+
+These are static package checks, not runtime or hardware evidence. Device install is an explicit next step, e.g. `adb install -r build/android-lab/rithmatics.apk` on an authorized test device. The helper itself neither installs nor launches an app.
+
+## Target-specific remaining work
+
+Godot 4.6+ can export generic OpenXR APKs without the vendors plugin on many devices; vendor features still need their integration ([Godot Android XR deployment guide](https://docs.godotengine.org/en/4.6/tutorials/xr/deploying_to_android.html)). A built generic package does not prove Meta Quest hand tracking, passthrough or stable anchors.
+
+For Android XR, Google's current instructions require Godot 4.6.2+, OpenXR Vendors 5.1+, a Gradle export with the AndroidXR plugin enabled, and min SDK 34 ([Android XR Godot integration](https://developer.android.com/develop/xr/godot/add-support)). Those settings/dependencies are not present in the generic preset, so Aura/Android XR remains unverified and requires a separate platform integration. Google's [OpenXR guide](https://developer.android.com/develop/xr/openxr) also states that the Android XR emulator does not support OpenXR apps. It cannot substitute for the missing headset tests.
+
+No platform issue or release criterion is closed merely because these APKs package successfully. Full model-driven rivalry, spatial UI/input and physical-device evidence remain required.

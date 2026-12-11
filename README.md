@@ -132,7 +132,7 @@ Add `--counterplay` to evaluate the new profile with sera-v5. Its report records
 
 For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
 
-The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and Android export presets are pending. Display-only glasses are not assumed to supply positional or hand tracking.
+The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and device validation are pending. Checked-in Android presets and a strict local APK exporter now exist; see [Android packaging and target blockers](docs/ANDROID_EXPORT.md). Display-only glasses are not assumed to supply positional or hand tracking.
 
 For the Android native library, install `cargo-ndk`, the Android NDK and Rust `aarch64-linux-android` target, set `ANDROID_NDK_HOME`, then run:
 
@@ -140,7 +140,7 @@ For the Android native library, install `cargo-ndk`, the Android NDK and Rust `a
 python3 tools/build.py --android
 ```
 
-This helper builds/copies an ARM64 library; it does **not** produce a tested APK or prove Quest/Aura support.
+This helper builds/copies an ARM64 library with 16 KiB ELF segment alignment. To produce and inspect a debug APK, use [the export helper](docs/ANDROID_EXPORT.md). Package checks do **not** prove Quest/Aura runtime support.
 
 Develop headless geometry and state transitions independently of headset availability. Use recorded pose traces and canonical stroke fixtures. Keep Godot and backend concerns in their adapters. Validate localized breaches, chalk accounting, replay, and failure behavior before expanding content.
 

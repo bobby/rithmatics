@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Build a local debug APK using existing SDK/templates; never downloads or deploys."""
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+DEBUG_TEMPLATE_SHA256 = '59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d'
+PRESETS = ['Android ARM64 laboratory', 'Generic OpenXR ARM64 experimental']
+
+
+def elf_load_alignment(header):
+    """Require AArch64 ELF64 with 16 KiB-compatible PT_LOAD segments."""
+    if len(header) < 64 or header[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', header, 18)[0] != 183:
+        raise ValueError('Expected little-endian AArch64 ELF64')
+    offset = struct.unpack_from('<Q', header, 32)[0]
+    size, count = struct.unpack_from('<HH', header, 54)
+    if size < 56 or count == 0 or offset + size * count > len(header):
+        raise ValueError('Missing or oversized ELF program headers')
+    loads = []
+    for index in range(count):
+        entry = offset + size * index
+        if struct.unpack_from('<I', header, entry)[0] != 1:
+            continue
+        file_offset, address = struct.unpack_from('<QQ', header, entry + 8)
+        alignment = struct.unpack_from('<Q', header, entry + 48)[0]
+        if alignment < 16384 or alignment & (alignment - 1) or file_offset % 16384 != address % 16384:
+            raise ValueError('ELF LOAD segment is not 16 KiB-compatible')
+        loads.append(alignment)
+    if not loads:
+        raise ValueError('ELF has no loadable segments')
+    return loads
+
+
+def inspect_apk(path, extension):
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError('Duplicate APK entries')
+        libraries = [name for name in names if name.startswith('lib/') and name.endswith('.so')]
+        expected = 'lib/arm64-v8a/libengine_adapter.so'
+        if expected not in libraries or 'AndroidManifest.xml' not in names or 'classes.dex' not in names:
+            raise ValueError('Missing extension, manifest or Android entry point')
+        native = []
+        for name in libraries:
+            if not name.startswith('lib/arm64-v8a/'):
+                raise ValueError('Unexpected ABI in ARM64-only APK')
+            with archive.open(name) as stream:
+                alignment = elf_load_alignment(stream.read(1_048_576))
+            native.append({'file': name, 'load_alignment': alignment})
+        with archive.open(expected) as stream:
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1_048_576), b''):
+                digest.update(chunk)
+        if digest.hexdigest() != hashlib.sha256(extension.read_bytes()).hexdigest():
+            raise ValueError('Packaged extension differs from the just-built library')
+        if any(any(part.startswith('.env') for part in name.split('/')) or name.endswith(('.keystore', '.key', '.dylib', '.dll')) for name in names):
+            raise ValueError('Private or foreign native build artifact in APK')
+    return native
+
+
+def execute(command, log, env=None, timeout=300):
+    result = subprocess.run(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, timeout=timeout)
+    log.write_text(result.stdout)
+    if result.returncode or re.search(r'(?:SCRIPT ERROR|ERROR):', result.stdout):
+        raise RuntimeError(f'Command failed; inspect {log}')
+    return result.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--godot', default='godot')
+    parser.add_argument('--template', type=Path, required=True, help='existing matching android_debug.apk')
+    parser.add_argument('--output', type=Path, required=True, help='fresh directory; partial output retained on error')
+    parser.add_argument('--xr', action='store_true', help='generic OpenXR experiment, not verified Quest/Android XR support')
+    args = parser.parse_args()
+    template = args.template.resolve(strict=True)
+    if hashlib.sha256(template.read_bytes()).hexdigest() != DEBUG_TEMPLATE_SHA256:
+        parser.error('Expected the pinned official Godot4.7.2 android_debug.apk')
+    sdk_value = os.environ.get('ANDROID_HOME')
+    ndk_value = os.environ.get('ANDROID_NDK_HOME')
+    java_value = os.environ.get('JAVA_HOME')
+    if not all([sdk_value, ndk_value, java_value]):
+        parser.error('Set ANDROID_HOME, ANDROID_NDK_HOME and JAVA_HOME to existing tools; also configure Godot SDK/Java editor settings')
+    sdk, ndk, java = (Path(value).resolve(strict=True) for value in [sdk_value, ndk_value, java_value])
+    build_tools = sdk / 'build-tools' / '35.0.0'
+    for path in [build_tools/'aapt2', build_tools/'apksigner', build_tools/'zipalign', java/'bin/keytool', ndk/'source.properties']:
+        if not path.is_file():
+            parser.error(f'Missing pinned tool: {path}')
+    version = subprocess.check_output([args.godot, '--version'], text=True).strip()
+    if not version.startswith('4.7.2.stable.'):
+        parser.error('This export path pins Godot4.7.2 stable')
+    output = args.output.resolve()
+    if ROOT in output.parents and ROOT/'build' not in output.parents:
+        parser.error('Inside the repository, output must be a fresh directory under build/')
+    output.mkdir(parents=True, exist_ok=False)
+    environment = {key:value for key,value in os.environ.items()
+                   if not key.startswith(('TYPESAFE_', 'RITHMATICS_LLM_', 'RITHMATICS_REVIEW_')) and key != 'JEV_API_KEY'}
+    execute([sys.executable, str(ROOT/'tools/build.py')], output/'native-build.log', environment)
+    execute([sys.executable, str(ROOT/'tools/build.py'), '--android', '--release'], output/'android-build.log', environment)
+    project = output/'project'
+    shutil.copytree(ROOT/'godot', project, ignore=shutil.ignore_patterns('.godot', 'bin', 'android', 'export_credentials.cfg', '.env*', '*.keystore', '*.key'))
+    host_name = {'darwin':'libengine_adapter.dylib', 'linux':'libengine_adapter.so', 'win32':'engine_adapter.dll'}[sys.platform]
+    (project/'bin').mkdir()
+    shutil.copy2(ROOT/'godot/bin'/host_name, project/'bin'/host_name)
+    extension = ROOT/'godot/bin/android/arm64-v8a/libengine_adapter.so'
+    target = project/'bin/android/arm64-v8a'
+    target.mkdir(parents=True)
+    shutil.copy2(extension, target/extension.name)
+    # Register before first import, as in tools/build.py; avoid gdext discovery-order crash.
+    (project/'.godot').mkdir()
+    (project/'.godot/extension_list.cfg').write_text('res://rithmatics.gdextension\n')
+    presets = project/'export_presets.cfg'
+    text = presets.read_text()
+    if text.count('custom_template/debug=""') != 2:
+        raise RuntimeError('Unexpected export template configuration')
+    presets.write_text(text.replace('custom_template/debug=""', 'custom_template/debug='+json.dumps(str(template))))
+    key = output/'local-debug.keystore'
+    execute([str(java/'bin/keytool'), '-genkeypair', '-keystore', str(key), '-storepass', 'android',
+             '-alias', 'androiddebugkey', '-keypass', 'android', '-dname', 'CN=Rithmatics local debug,O=Development,C=US',
+             '-keyalg', 'RSA', '-validity', '3650'], output/'debug-key.log', environment)
+    key.chmod(0o600)
+    environment.update(GODOT_ANDROID_KEYSTORE_DEBUG_PATH=str(key), GODOT_ANDROID_KEYSTORE_DEBUG_USER='androiddebugkey',
+                       GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD='android')
+    execute([args.godot, '--headless', '--path', str(project), '--editor', '--import', '--quit'], output/'import.log', environment)
+    apk = output/'rithmatics.apk'
+    execute([args.godot, '--headless', '--path', str(project), '--export-debug', PRESETS[int(args.xr)], str(apk)], output/'export.log', environment)
+    native = inspect_apk(apk, extension)
+    execute([str(build_tools/'apksigner'), 'verify', '--verbose', str(apk)], output/'signature.log', environment)
+    execute([str(build_tools/'zipalign'), '-c', '-P', '16', '-v', '4', str(apk)], output/'alignment.log', environment)
+    badging = execute([str(build_tools/'aapt2'), 'dump', 'badging', str(apk)], output/'manifest.log', environment)
+    expected_package = 'org.rithmatics.openxrlab' if args.xr else 'org.rithmatics.laboratory'
+    if f"package: name='{expected_package}'" not in badging:
+        raise RuntimeError('Unexpected APK package identity')
+    sdk_versions = {}
+    for field in ['minSdkVersion', 'targetSdkVersion']:
+        match = re.search(field+r":'(\d+)'", badging)
+        if not match:
+            raise RuntimeError('Missing APK SDK version')
+        sdk_versions[field] = int(match.group(1))
+    permissions = re.findall(r"uses-permission[^:]*: name='([^']+)'", badging)
+    forbidden = ['android.permission.'+name for name in ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']]
+    if any(name in badging for name in forbidden):
+        raise RuntimeError('Unexpected sensitive permission; inspect manifest.log')
+    report = {'godot':version, 'source_commit':subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
+              'source_dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),
+              'preset':PRESETS[int(args.xr)], 'apk_bytes':apk.stat().st_size, 'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
+              'template_sha256':hashlib.sha256(template.read_bytes()).hexdigest(), 'native_profile':'release in debug APK',
+              'package':expected_package, 'sdk_versions':sdk_versions, 'permissions':permissions,
+              'ndk':(ndk/'source.properties').read_text().strip(),
+              'cargo_ndk':subprocess.check_output(['cargo','ndk','--version'],text=True).strip(),
+              'verification_build_tools':'35.0.0',
+              'native_libraries':native, 'signature_verified':True, 'zipalign_16k_verified':True,
+              'device_tests':'unrun; packaging checks do not prove Android or XR runtime support'}
+    (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print('RITHMATICS_ANDROID_EXPORT_OK '+str(apk))
+
+
+if __name__ == '__main__':
+    main()
