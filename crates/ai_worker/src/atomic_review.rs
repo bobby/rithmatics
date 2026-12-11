@@ -14,9 +14,16 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
         .dialogue_context
         .as_ref()
         .ok_or(WorkerError::Invalid)?;
-    let sources = context
-        .focused_review_sources(proposal, &job.observation)
-        .ok_or(WorkerError::Invalid)?;
+    let mut sources = serde_json::to_value(
+        context
+            .focused_review_sources(proposal, &job.observation)
+            .ok_or(WorkerError::Invalid)?,
+    )
+    .map_err(|_| WorkerError::Invalid)?;
+    if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
+        sources["speech_perspective"] =
+            json!(game_core::dialogue::DialoguePerspective::sera_to_player());
+    }
     let question = |instructions: &str, yes: &str, no: &str| json!({"type":"noul","instructions":instructions,"criteria":{"true":yes,"false":no}});
     Ok(
         json!({"model":model,"state":{"policy":ATOMIC_REVIEW_POLICY,"trusted_sources":sources,"proposal":proposal},"questions":{

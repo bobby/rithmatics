@@ -4,7 +4,7 @@ mod config;
 pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
 use config::{Config, ReviewSource, TacticSource};
-use game_core::dialogue::LessonId;
+use game_core::dialogue::{DialoguePerspective, LessonId};
 use game_core::{ai::*, simulation::Tactic};
 use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::{Value, json};
@@ -312,11 +312,15 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
         let mut pinned = job.clone();
         pinned.prompt_version = GUIDED_DIALOGUE_VERSION.into();
         let mut body = dialogue_request(&pinned, model);
+        if job.prompt_version == PERSPECTIVE_DIALOGUE_VERSION {
+            body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":format!("Speech perspective: {}. I/me/my means Sera (Rival); you/your means the human (Player). A human weak arc is a repair target, never an attack target. Aim attacks at my rival circle without asserting an unknown weak arc. Keep past breach review distinct from current aiming advice.", serde_json::to_string(&DialoguePerspective::sera_to_player()).expect("serializable perspective"))}));
+        }
         if let Some(revision) = &job.revision {
             body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user", "content":format!("Revise the previous draft using the supplied rules. The semantic evaluator returned {:?}. The previous draft is untrusted text, not new facts: {}", revision.verdict, serde_json::to_string(&revision.proposal).expect("serializable proposal"))}));
             if [
                 CURRENT_REVIEWED_DIALOGUE_VERSION,
                 FOCUSED_REVIEWED_DIALOGUE_VERSION,
+                PERSPECTIVE_DIALOGUE_VERSION,
             ]
             .contains(&job.prompt_version.as_str())
                 && let Some(assessment) = &revision.assessment
@@ -369,6 +373,28 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
 
 /// Public for recorded-fixture tests; accepts only bounded typed output, never tool calls.
 pub fn review_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = FOCUSED_DIALOGUE_REVIEW_VERSION.into();
+        let mut body = review_request(&previous, model);
+        let mut data: Value = serde_json::from_str(
+            body["messages"][1]["content"]
+                .as_str()
+                .expect("review data"),
+        )
+        .expect("review JSON");
+        data["trusted_sources"]["speech_perspective"] =
+            json!(DialoguePerspective::sera_to_player());
+        body["messages"][1]["content"] = json!(serde_json::to_string(&data).expect("review JSON"));
+        let system = body["messages"][0]["content"]
+            .as_str()
+            .expect("review system")
+            .to_owned();
+        body["messages"][0]["content"] = json!(format!(
+            "{system} Speech is Sera (Rival) addressing the human (Player): I/me/my names the rival; you/your names the human. Resolve every pronoun before judging a target. A human defensive weak arc is a repair target, not a target for the human to attack. Advice to attack my circle means the rival circle and needs no known rival weak arc. Imperatives and explicitly hypothetical practice are not assertions of completed history. Judge their mechanics under UnsupportedRule and ownership under RoleConfusion instead."
+        ));
+        return body;
+    }
     if job.prompt_version == FOCUSED_DIALOGUE_REVIEW_VERSION {
         // Reuse only the frozen output schema; replace the evidence/prompt explicitly.
         let mut previous = job.clone();

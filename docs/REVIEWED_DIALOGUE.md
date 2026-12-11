@@ -82,3 +82,20 @@ The clean `7fbb876` [Bonsai2.5 review-v2 run](../fixtures/ai/bonsai25-review-v2.
 The clean `11be527` [Bonsai2.5 focused-v3 run](../fixtures/ai/bonsai25-review-v3.json) also matched 7/9 labels, with one unavailable case. It fixed v2's braced false rejection, but falsely rejected won and did not produce a contract-valid plain result. The [extra plain diagnostic](../fixtures/ai/bonsai25-review-v3-diagnostic.json) correctly returned UnsupportedRule for the scout/wave claim, but its assessment ended in a newline; strict metadata validation rejected it. This diagnostic is outside the corpus budget/score. Context relevance, semantic judgment and output-format compliance are distinct problems; a more focused prompt improves some decisions without establishing a reliable verifier. Native defaults remain unchanged.
 
 Next research direction: test narrow, typed judgments (role ownership, rule contradiction, selected-lesson alignment) independently, using a Jev-style classifier where measured latency/accuracy supports it. Keep physical combat prediction in its separate benchmark. A generated prose explanation should not be necessary to select a combat action. No Jev service calls or model promotion are claimed here.
+
+
+## Explicit speech perspective experiment
+
+Opt-in generation `sera-v10` and review `sera-review-v4` add a core-owned speech perspective: Sera/Rival is the speaker, Player is the addressee, first-person pronouns refer to Rival and second-person pronouns to Player. Generation receives that mapping; chat review also distinguishes instructions/hypothetical practice from assertions of completed history. Atomic review includes the same mapping in trusted sources, with its unchanged experimental policy. Historical generation/review bodies and native v8/review-v2 defaults remain pinned.
+
+The [16 authored paired diagnostics](../fixtures/ai/dialogue-perspective-cases-v1.json) vary human/rival targets, past/current targets, repair ownership, negative ability claims and review versus Study. Their labels follow demo adaptations, not book canon. They are explicit development examples, not independent held-out data or evidence of generalization. Each proposal is structurally valid so metadata rejection cannot masquerade as semantic detection.
+
+Use the existing downloaded local runtime/model, then run:
+
+```sh
+python3 tools/evaluate_local_rival.py --review-corpus --perspective-review --perspective-corpus \
+  --local-model-path /tmp/rithmatics-bonsai25/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf \
+  --model rithmatics-bonsai25-27b --output /tmp/rithmatics-perspective-paired
+```
+
+Omit `--perspective-corpus` to retain the original nine-case regression set. Local inference does not use Jev credentials or paid calls. Live evaluation of the new perspective is pending; no quality improvement or promotion is claimed. The semantic blocker on #32 remains open.

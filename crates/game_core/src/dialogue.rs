@@ -265,3 +265,25 @@ impl DialogueContext {
         })
     }
 }
+
+/// Explicit speech ownership for the opt-in v10/v4 experiment, outside old catalogues.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct DialoguePerspective {
+    pub speaker: Actor,
+    pub speaker_name: &'static str,
+    pub addressee: Actor,
+    pub first_person: Actor,
+    pub second_person: Actor,
+}
+
+impl DialoguePerspective {
+    pub fn sera_to_player() -> Self {
+        Self {
+            speaker: Actor::Rival,
+            speaker_name: "Sera",
+            addressee: Actor::Player,
+            first_person: Actor::Rival,
+            second_person: Actor::Player,
+        }
+    }
+}

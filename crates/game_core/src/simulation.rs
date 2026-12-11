@@ -655,7 +655,9 @@ impl State {
                     };
                     tx.queue_dialogue_followup(
                         JobKind::DialogueReview,
-                        if job.prompt_version == FOCUSED_REVIEWED_DIALOGUE_VERSION {
+                        if job.prompt_version == PERSPECTIVE_DIALOGUE_VERSION {
+                            PERSPECTIVE_REVIEW_VERSION
+                        } else if job.prompt_version == FOCUSED_REVIEWED_DIALOGUE_VERSION {
                             FOCUSED_DIALOGUE_REVIEW_VERSION
                         } else if job.prompt_version == CURRENT_REVIEWED_DIALOGUE_VERSION {
                             CURRENT_DIALOGUE_REVIEW_VERSION
@@ -672,7 +674,9 @@ impl State {
                 {
                     tx.queue_dialogue_followup(
                         JobKind::Dialogue,
-                        if job.prompt_version == FOCUSED_DIALOGUE_REVIEW_VERSION {
+                        if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
+                            PERSPECTIVE_DIALOGUE_VERSION
+                        } else if job.prompt_version == FOCUSED_DIALOGUE_REVIEW_VERSION {
                             FOCUSED_REVIEWED_DIALOGUE_VERSION
                         } else if job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION {
                             CURRENT_REVIEWED_DIALOGUE_VERSION

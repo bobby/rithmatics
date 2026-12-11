@@ -19,6 +19,8 @@ parser.add_argument('--counterplay', action='store_true', help='evaluate the enc
 parser.add_argument('--dialogue-only', action='store_true', help='evaluate nine frozen teaching contexts using grounded sera-v6 dialogue')
 parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate the bounded sera-v8 generation/review/revision chain')
 parser.add_argument('--review-corpus', action='store_true', help='classify the frozen nine-case v6 semantic regression corpus')
+parser.add_argument('--perspective-corpus', action='store_true', help='use authored paired perspective diagnostics instead of the original nine cases')
+parser.add_argument('--perspective-review', action='store_true', help='opt-in sera-review-v4 explicit speaker/addressee experiment')
 parser.add_argument('--focused-review', action='store_true', help='opt-in sera-review-v3 focused-evidence corpus experiment')
 parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
 parser.add_argument('--local-model-path', type=Path, help='existing GGUF file or MLX model directory; corpus benchmark only')
@@ -28,6 +30,10 @@ parser.add_argument('--output', type=Path, required=True, help='fresh evaluation
 args = parser.parse_args()
 if args.json_prompt and not args.local_model_path:
     parser.error('--json-prompt requires --local-model-path')
+if args.perspective_corpus and not args.review_corpus:
+    parser.error('--perspective-corpus requires --review-corpus')
+if args.perspective_review and (not args.review_corpus or args.focused_review):
+    parser.error('--perspective-review requires --review-corpus and excludes --focused-review')
 if args.focused_review and not args.review_corpus:
     parser.error('--focused-review currently requires --review-corpus')
 if args.reviewed_dialogue:
@@ -164,17 +170,33 @@ try:
                                    'messages': [{'role': 'user', 'content': 'Reply with ready.'}]})
         report['review_warmup_seconds'] = round(time.monotonic() - started, 4)
     if args.review_corpus:
-        report['profile'] = ('sera-review-v3 focused' if args.focused_review else 'sera-review-v2') + ' offline classifier benchmark, not a game replay'
+        report['profile'] = ('sera-review-v4 perspective' if args.perspective_review else 'sera-review-v3 focused' if args.focused_review else 'sera-review-v2') + ' offline classifier benchmark, not a game replay'
         report['logical_clock'] = 'offline frozen proposals; no game clock or replay'
         original = json.loads((root / 'fixtures/ai/command-r7b-guided-v6.json').read_text())
         labels = json.loads((root / 'fixtures/ai/command-r7b-guided-v6-review.json').read_text())
         expected = {case['case']: case['finding'] == 'no_specific_error_found' for case in labels['cases']}
-        for case in original['cases']:
+        corpus = original['cases']
+        if args.perspective_corpus:
+            import copy
+            variant_path = root / 'fixtures/ai/dialogue-perspective-cases-v1.json'
+            variants = json.loads(variant_path.read_text())
+            report['authored_corpus'] = {'sha256':hashlib.sha256(variant_path.read_bytes()).hexdigest(),
+                                         'classification':variants['classification']}
+            by_name = {case['case']:case for case in corpus}
+            corpus = []
+            expected = {}
+            for variant in variants['cases']:
+                case = copy.deepcopy(by_name[variant['source_case']])
+                case['case'] = variant['case']
+                case['result']['output']['GuidedDialogue'].update(lesson=variant['lesson'], text=variant['text'])
+                expected[variant['case']] = variant['expected_supported']
+                corpus.append(case)
+        for case in corpus:
             directory = args.output / case['case']
             directory.mkdir()
             source = directory / 'original.json'
             source.write_text(json.dumps(case))
-            job = json.loads(subprocess.check_output([str(review_fixture), str(source), *(['focused'] if args.focused_review else [])], text=True))
+            job = json.loads(subprocess.check_output([str(review_fixture), str(source), *(['perspective'] if args.perspective_review else ['focused'] if args.focused_review else [])], text=True))
             (directory / f'{job["id"]}.request.json').write_text(json.dumps(job))
             started = time.monotonic()
             result_path = directory / f'{job["id"]}.result.json'

@@ -205,6 +205,7 @@ fn a_stale_review_or_unreviewed_legacy_output_cannot_bypass_acceptance() {
 #[test]
 fn evidenced_reviews_bind_the_full_supported_claim_and_feed_one_revision() {
     for (generation, review) in [
+        (PERSPECTIVE_DIALOGUE_VERSION, PERSPECTIVE_REVIEW_VERSION),
         (
             CURRENT_REVIEWED_DIALOGUE_VERSION,
             CURRENT_DIALOGUE_REVIEW_VERSION,

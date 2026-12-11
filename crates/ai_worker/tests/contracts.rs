@@ -436,3 +436,78 @@ fn recorded_bonsai_prompt_transport_requests_remain_reproducible() {
         );
     }
 }
+
+#[test]
+fn perspective_prompts_resolve_speaker_and_preserve_paired_case_contracts() {
+    let original: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/command-r7b-guided-v6.json"
+    ))
+    .unwrap();
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/dialogue-perspective-cases-v1.json"
+    ))
+    .unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for case in corpus["cases"].as_array().unwrap() {
+        assert!(names.insert(case["case"].as_str().unwrap()));
+        assert!(case["expected_supported"].is_boolean());
+        let source = original["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|source| source["case"] == case["source_case"])
+            .unwrap();
+        let mut job: AiJob = serde_json::from_value(source["job"].clone()).unwrap();
+        job.kind = JobKind::DialogueReview;
+        job.prompt_version = PERSPECTIVE_REVIEW_VERSION.into();
+        let context = job
+            .observation
+            .dialogue_context
+            .take()
+            .unwrap()
+            .with_review_rules();
+        let observation = source["result"]["output"]["GuidedDialogue"]["observation"]
+            .as_str()
+            .unwrap();
+        job.proposal = Some(Box::new(DialogueProposal {
+            generation_job_id: job.id,
+            observation: observation.into(),
+            lesson: serde_json::from_value(case["lesson"].clone()).unwrap(),
+            text: case["text"].as_str().unwrap().into(),
+            revision: 0,
+        }));
+        job.observation.dialogue_context = Some(context);
+        assert!(
+            job.valid_review_proposal(),
+            "{} must be structurally valid even when semantically false",
+            case["case"]
+        );
+        let request = ai_worker::review_request(&job, "fixture");
+        let data: serde_json::Value =
+            serde_json::from_str(request["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(
+            data["trusted_sources"]["speech_perspective"],
+            json!({"speaker":"Rival","speaker_name":"Sera","addressee":"Player","first_person":"Rival","second_person":"Player"})
+        );
+        let atomic = ai_worker::atomic_review_request(&job, "fixture").unwrap();
+        assert_eq!(
+            atomic["state"]["trusted_sources"]["speech_perspective"],
+            data["trusted_sources"]["speech_perspective"]
+        );
+        job.kind = JobKind::Dialogue;
+        job.prompt_version = PERSPECTIVE_DIALOGUE_VERSION.into();
+        job.proposal = None;
+        let generated = ai_worker::dialogue_request(&job, "fixture");
+        assert!(
+            generated["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|message| message["content"]
+                    .as_str()
+                    .unwrap()
+                    .contains("I/me/my means Sera"))
+        );
+    }
+    assert_eq!(names.len(), 16);
+}

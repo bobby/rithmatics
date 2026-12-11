@@ -18,10 +18,15 @@ pub const CURRENT_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v2";
 pub const FOCUSED_REVIEWED_DIALOGUE_VERSION: &str = "sera-v9";
 pub const FOCUSED_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v3";
 
+// Opt-in explicit speaker/addressee experiment; historical requests remain frozen.
+pub const PERSPECTIVE_DIALOGUE_VERSION: &str = "sera-v10";
+pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
+
 pub fn evidenced_review(version: &str) -> bool {
     [
         CURRENT_DIALOGUE_REVIEW_VERSION,
         FOCUSED_DIALOGUE_REVIEW_VERSION,
+        PERSPECTIVE_REVIEW_VERSION,
     ]
     .contains(&version)
 }
@@ -31,6 +36,7 @@ pub fn reviewed_generation(version: &str) -> bool {
         REVIEWED_DIALOGUE_VERSION,
         CURRENT_REVIEWED_DIALOGUE_VERSION,
         FOCUSED_REVIEWED_DIALOGUE_VERSION,
+        PERSPECTIVE_DIALOGUE_VERSION,
     ]
     .contains(&version)
 }
