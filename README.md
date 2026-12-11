@@ -159,3 +159,5 @@ A separate [native/WASM replay probe](docs/WASM_REPLAY.md) executes four combat 
 An opt-in explicit speaker/addressee dialogue experiment and authored paired diagnostics are documented in [reviewed dialogue](docs/REVIEWED_DIALOGUE.md#explicit-speech-perspective-experiment). Native defaults remain unchanged; semantic quality is still incomplete.
 
 A separate [Jev tactical-choice benchmark](docs/JEV_TACTICAL_EVALUATION.md) prepares four accepted synthetic states and a parallel request without credentials or calls. It exposes a scout-position observation gap; no new hosted tactical quality or latency is claimed.
+
+Opt-in [spatial tactical context](docs/SPATIAL_TACTICS.md) adds visible slate geometry, scout positions and legal action paths through sera-v11. Offline `prepare-spatial` fixtures distinguish the previously aliased scout placements. Native scheduling stays v5; no new hosted inference or tactical-quality improvement is claimed.

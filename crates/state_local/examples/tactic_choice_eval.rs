@@ -19,6 +19,9 @@ fn advance(a: &mut LocalAuthority) {
     }
 }
 fn setup(a: &mut LocalAuthority, name: &str) {
+    setup_version(a, name, CURRENT_COUNTERPLAY_PROMPT_VERSION);
+}
+fn setup_version(a: &mut LocalAuthority, name: &str, version: &str) {
     let circle = || Command::Draw {
         tool: Tool::CircleSimpleV1,
         points: circle_fixture(PLAYER_CENTER, 0.32, 0.06),
@@ -98,7 +101,7 @@ fn setup(a: &mut LocalAuthority, name: &str) {
         Actor::System,
         Command::QueueAiVersioned {
             kind: JobKind::Tactic,
-            prompt_version: CURRENT_COUNTERPLAY_PROMPT_VERSION.into(),
+            prompt_version: version.into(),
         },
     )
     .unwrap();
@@ -189,22 +192,26 @@ fn report(a: &LocalAuthority, name: &str) -> Value {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() < 2
-        || !["prepare", "apply"].contains(&args[0].as_str())
-        || (args[0] == "prepare" && args.len() != 2)
+        || !["prepare", "prepare-spatial", "apply"].contains(&args[0].as_str())
+        || (args[0].starts_with("prepare") && args.len() != 2)
         || (args[0] == "apply" && (args.len() != 3 || !CASES.contains(&args[2].as_str())))
     {
         return Err(
-            "Usage: tactic_choice_eval prepare FRESH_DIRECTORY | apply DIRECTORY CASE".into(),
+            "Usage: tactic_choice_eval prepare|prepare-spatial FRESH_DIRECTORY | apply DIRECTORY CASE".into(),
         );
     }
     let root = Path::new(&args[1]);
-    if args[0] == "prepare" {
+    if args[0].starts_with("prepare") {
         std::fs::create_dir(root)?;
         for name in CASES {
             let directory = root.join(name);
             std::fs::create_dir(&directory)?;
             let mut a = LocalAuthority::open(directory.join("history.json"))?;
-            setup(&mut a, name);
+            if args[0] == "prepare-spatial" {
+                setup_version(&mut a, name, SPATIAL_TACTIC_VERSION);
+            } else {
+                setup(&mut a, name);
+            }
             a.sync_ai(&directory.join("history.ai"))?;
             std::fs::write(
                 directory.join("prepared.json"),
@@ -265,6 +272,162 @@ mod tests {
             3.0
         );
     }
+    #[test]
+    fn spatial_pair_exposes_positions_without_changing_legacy_observations_or_outcomes() {
+        let mut on = LocalAuthority::memory();
+        setup_version(&mut on, "scout-on-line", SPATIAL_TACTIC_VERSION);
+        let mut off = LocalAuthority::memory();
+        setup_version(&mut off, "scout-off-line", SPATIAL_TACTIC_VERSION);
+        let mut a = on.state().pending_ai[0].clone();
+        let mut b = off.state().pending_ai[0].clone();
+        assert_ne!(a.observation.spatial, b.observation.spatial);
+        let visible = a.observation.spatial.take().unwrap();
+        b.observation.spatial = None;
+        assert_eq!(a, b);
+        assert_eq!(visible.player_circle.arcs.len(), 48);
+        assert_eq!(visible.scouts.len(), 1);
+        assert_eq!(
+            rollout(on.state(), Tactic::ProbeWeakArc)["player_arc_damage"],
+            0.0
+        );
+        assert_eq!(
+            rollout(off.state(), Tactic::ProbeWeakArc)["player_arc_damage"],
+            3.0
+        );
+        on.verify_history().unwrap();
+        off.verify_history().unwrap();
+    }
+
+    #[test]
+    fn spatial_paths_match_authoritative_attacks_and_only_legal_candidates_are_exposed() {
+        for name in CASES {
+            let mut a = LocalAuthority::memory();
+            setup_version(&mut a, name, SPATIAL_TACTIC_VERSION);
+            let state = a.state();
+            let job = &state.pending_ai[0];
+            let spatial = job.observation.spatial.as_ref().unwrap();
+            assert_eq!(
+                spatial.candidates.len(),
+                job.observation.legal_tactics.len()
+            );
+            for path in &spatial.candidates {
+                let mut branch = state.clone();
+                step(
+                    &mut branch,
+                    Actor::System,
+                    Command::ExpireAi { job_id: job.id },
+                );
+                step(
+                    &mut branch,
+                    Actor::Rival,
+                    Command::RivalPlan {
+                        tactic: path.tactic,
+                    },
+                );
+                if path.tactic == Tactic::SendChalkling {
+                    let scout = branch
+                        .chalklings
+                        .iter()
+                        .find(|c| c.owner == Actor::Rival)
+                        .unwrap();
+                    assert_eq!(scout.position_at(branch.tick), path.from);
+                    if let game_core::chalkling::ScoutMode::Attacking { to, target_arc, .. } =
+                        scout.mode
+                    {
+                        assert_eq!((to, target_arc), (path.to, path.target_arc));
+                    } else {
+                        panic!("new scout must attack");
+                    }
+                } else {
+                    let wave = branch.projectiles.last().unwrap();
+                    assert_eq!(
+                        (wave.from, wave.to, wave.target_arc),
+                        (path.from, path.to, path.target_arc)
+                    );
+                }
+            }
+            // Private supply mutations cannot change the queued provider observation.
+            let mut private = state.clone();
+            step(
+                &mut private,
+                Actor::System,
+                Command::ExpireAi { job_id: job.id },
+            );
+            let mut other = private.clone();
+            other.player.chalk = 1;
+            other.training_loadout = Some(game_core::chalk::TrainingLoadout::PRESETS[2]);
+            let queue = Command::QueueAiVersioned {
+                kind: JobKind::Tactic,
+                prompt_version: SPATIAL_TACTIC_VERSION.into(),
+            };
+            step(&mut private, Actor::System, queue.clone());
+            step(&mut other, Actor::System, queue);
+            assert_eq!(private.pending_ai, other.pending_ai);
+        }
+    }
+
+    #[test]
+    fn spatial_result_and_observation_survive_checkpoint_full_audit_and_reopen() {
+        let root = std::env::temp_dir().join(format!(
+            "rithmatics-spatial-tactic-test-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join("history.json");
+        let mut a = LocalAuthority::open(&path).unwrap();
+        setup_version(&mut a, "scout-on-line", SPATIAL_TACTIC_VERSION);
+        let job = a.state().pending_ai[0].clone();
+        a.checkpoint().unwrap();
+        drop(a);
+        let mut a = LocalAuthority::open_existing(&path).unwrap();
+        assert_eq!(a.state().pending_ai[0], job);
+        let result = ModelResult {
+            job_id: job.id,
+            context_revision: job.observation.revision,
+            prompt_version: job.prompt_version.clone(),
+            model: "recorded-spatial-fixture-not-live".into(),
+            response_hash: "a".repeat(64),
+            input_tokens: 0,
+            output_tokens: 0,
+            output: ModelOutput::Tactic {
+                tactic: Tactic::ProbeWeakArc,
+            },
+            review_judgments: None,
+        };
+        a.command(Actor::System, Command::CompleteAi { result })
+            .unwrap();
+        assert!(a.state().pending_ai.is_empty());
+        a.checkpoint().unwrap();
+        a.verify_history().unwrap();
+        let expected = a.state().clone();
+        drop(a);
+        let a = LocalAuthority::open_existing(&path).unwrap();
+        assert_eq!(a.state(), &expected);
+        drop(a);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn spatial_version_is_tactic_only_and_legacy_profile_cannot_request_it() {
+        assert!(prompt_matches_job(
+            SPATIAL_TACTIC_VERSION,
+            RivalProfile::CounterplayV1,
+            JobKind::Tactic
+        ));
+        for kind in [JobKind::Dialogue, JobKind::DialogueReview] {
+            assert!(!prompt_matches_job(
+                SPATIAL_TACTIC_VERSION,
+                RivalProfile::CounterplayV1,
+                kind
+            ));
+        }
+        assert!(!prompt_matches_job(
+            SPATIAL_TACTIC_VERSION,
+            RivalProfile::LegacyV2,
+            JobKind::Tactic
+        ));
+    }
+
     #[test]
     fn all_prepared_actions_are_legal_and_setup_history_is_accepted() {
         for name in CASES {

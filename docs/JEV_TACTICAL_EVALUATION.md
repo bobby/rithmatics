@@ -36,3 +36,5 @@ Latency covers direct HTTP/TLS and response read, excluding worker startup, vali
 No new hosted Jev result is claimed. Before richer tactical quality claims, provide the missing visible spatial evidence through a new versioned observation and use broader, adjudicated scenarios. This benchmark alone cannot resolve dialogue semantics or complete #12.
 
 Clean `47706ba` [prepared inputs and rollout summaries](../fixtures/ai/jev-tactic-prepared-v1.json) contain four single requests, one four-question batch and zero reserved calls. All 142 workspace tests passed before adding the exact prepared-body regression; targeted body checks and four Python budget/endpoint/privacy/loopback tests pass. Independent core and host-tool reviews approved. This remains preparation evidence, not hosted Jev performance.
+
+An opt-in [sera-v11 spatial context](SPATIAL_TACTICS.md) now supplies the missing scout positions and action paths. This original prepared benchmark remains v5; no spatial live run or new paid request is implied.

@@ -1066,6 +1066,7 @@ impl State {
             rival_profile: self.rival_profile,
             last_model_tactic: self.last_model_tactic,
             dialogue_context: None,
+            spatial: None,
         }
     }
 
@@ -1095,6 +1096,100 @@ pub struct RivalObservation {
     pub last_model_tactic: Option<Tactic>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dialogue_context: Option<DialogueContext>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spatial: Option<SpatialTacticObservation>,
+}
+
+/// Visible logical slate geometry at the observation tick, never room/location data.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct SpatialTacticObservation {
+    pub player_circle: VisibleCircle,
+    pub scouts: Vec<VisibleScout>,
+    pub candidates: Vec<VisibleTacticPath>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleCircle {
+    pub center: Vec2,
+    pub radius: f32,
+    pub arcs: Vec<VisibleArc>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleArc {
+    pub index: usize,
+    pub point: Vec2,
+    pub quality: f32,
+    pub support: f32,
+    pub remaining: f32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleScout {
+    pub id: u64,
+    pub owner: Actor,
+    pub position: Vec2,
+    pub radius: f32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleTacticPath {
+    pub tactic: Tactic,
+    pub from: Vec2,
+    pub to: Vec2,
+    pub target_arc: usize,
+}
+
+impl State {
+    fn rival_tactic_path(&self, tactic: Tactic) -> Option<VisibleTacticPath> {
+        let target = self.player.defense.as_ref()?;
+        let target_arc = visible_weak_arc(target, RIVAL_CENTER, tactic == Tactic::PressureBrace);
+        let to = target.point_on_arc(target_arc);
+        let from = if tactic == Tactic::SendChalkling {
+            let own = self.rival.defense.as_ref()?;
+            own.center + (to - own.center).normalize() * (own.radius + 0.05)
+        } else {
+            RIVAL_CENTER
+        };
+        Some(VisibleTacticPath {
+            tactic,
+            from,
+            to,
+            target_arc,
+        })
+    }
+
+    fn spatial_tactic_observation(&self, legal: &[Tactic]) -> Option<SpatialTacticObservation> {
+        let circle = self.player.defense.as_ref()?;
+        Some(SpatialTacticObservation {
+            player_circle: VisibleCircle {
+                center: circle.center,
+                radius: circle.radius,
+                arcs: circle
+                    .arcs
+                    .iter()
+                    .enumerate()
+                    .map(|(index, arc)| VisibleArc {
+                        index,
+                        point: circle.point_on_arc(index),
+                        quality: arc.quality,
+                        support: arc.support,
+                        remaining: arc.remaining(),
+                    })
+                    .collect(),
+            },
+            scouts: self
+                .chalklings
+                .iter()
+                .map(|scout| VisibleScout {
+                    id: scout.id,
+                    owner: scout.owner,
+                    position: scout.position_at(self.tick),
+                    radius: scout.radius,
+                })
+                .collect(),
+            candidates: legal
+                .iter()
+                .filter_map(|tactic| self.rival_tactic_path(*tactic))
+                .collect(),
+        })
+    }
 }
 
 impl Transaction {
@@ -1144,6 +1239,11 @@ impl Transaction {
             }
         }
         let mut observation = self.state.rival_observation();
+        if prompt_version == SPATIAL_TACTIC_VERSION {
+            observation.spatial = self
+                .state
+                .spatial_tactic_observation(&observation.legal_tactics);
+        }
         if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
             observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {
                 self.state.dialogue_context()
@@ -1693,11 +1793,9 @@ impl Transaction {
     }
 
     fn rival_attack(&mut self, tactic: Tactic) -> Result<(), CommandError> {
-        let target = self
+        let path = self
             .state
-            .player
-            .defense
-            .as_ref()
+            .rival_tactic_path(tactic)
             .ok_or(CommandError::WrongPhase)?;
         if tactic == Tactic::SendChalkling
             && self
@@ -1710,12 +1808,11 @@ impl Transaction {
         {
             return Err(CommandError::Invalid("rival scout limit reached".into()));
         }
-        let arc = visible_weak_arc(target, RIVAL_CENTER, tactic == Tactic::PressureBrace);
-        let to = target.point_on_arc(arc);
+        let arc = path.target_arc;
+        let to = path.to;
         self.spend(Actor::Rival, 600)?;
         if tactic == Tactic::SendChalkling {
-            let center = self.state.rival.defense.as_ref().expect("rival defense");
-            let from = center.center + (to - center.center).normalize() * (center.radius + 0.05);
+            let from = path.from;
             let sketch = ScoutSketch::diamond(from);
             let mode = Chalkling::attack_mode(from, to, arc, self.state.tick);
             self.spawn_scout(Actor::Rival, sketch, mode);

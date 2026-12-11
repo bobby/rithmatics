@@ -549,3 +549,67 @@ fn prepared_tactical_bodies_remain_pinned_and_guard_alias_is_explicit() {
         rows[3]["rollouts"][0]["player_arc_damage"]
     );
 }
+
+#[test]
+fn spatial_tactic_context_reaches_both_providers_and_results_stay_typed() {
+    use game_core::geometry::circle_fixture;
+    let mut state = State::default();
+    for command in [
+        Command::Draw {
+            tool: Tool::CircleSimpleV1,
+            points: circle_fixture(PLAYER_CENTER, 0.32, 0.06),
+        },
+        Command::StartTrainingDuel,
+        Command::Advance { ticks: 120 },
+        Command::Advance { ticks: 60 },
+        Command::QueueAiVersioned {
+            kind: JobKind::Tactic,
+            prompt_version: SPATIAL_TACTIC_VERSION.into(),
+        },
+    ] {
+        let actor = if matches!(
+            command,
+            Command::Advance { .. } | Command::QueueAiVersioned { .. }
+        ) {
+            Actor::System
+        } else {
+            Actor::Player
+        };
+        let events = state
+            .decide(&Request {
+                id: state.revision + 1,
+                expected_revision: state.revision,
+                actor,
+                command,
+            })
+            .unwrap();
+        for event in events {
+            state.apply(&event);
+        }
+    }
+    let job = &state.pending_ai[0];
+    let choice = choice_request(job, "jev-fixture");
+    assert_eq!(
+        choice["state"]["observed"]["spatial"],
+        serde_json::to_value(&job.observation.spatial).unwrap()
+    );
+    assert_eq!(
+        choice["state"]["observed"]["spatial"]["player_circle"]["arcs"]
+            .as_array()
+            .unwrap()
+            .len(),
+        48
+    );
+    let chat = ai_worker::chat_tactic_request(job, "chat-fixture");
+    let user: RivalObservation =
+        serde_json::from_str(chat["messages"][1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(user, job.observation);
+    assert!(serde_json::to_vec(&choice).unwrap().len() < 32 * 1024);
+    let choice_response = json!({"model":"jev-fixture", "answers":{"tactic":{"type":"choice", "choice":"ProbeWeakArc", "confidence":0.8,
+        "probabilities":{"ProbeWeakArc":0.8,"PressureBrace":0.1,"SendChalkling":0.1}}}, "usage":{"input_tokens":100,"output_tokens":10}});
+    let result = parse_response(job, choice_response).unwrap();
+    assert!(result.valid_for(job));
+    let chat_response = json!({"model":"chat-fixture", "choices":[{"message":{"content":"{\"tactic\":\"ProbeWeakArc\"}"}}],"usage":{"prompt_tokens":100,"completion_tokens":10}});
+    let chat_result = ai_worker::parse_chat_response(job, chat_response).unwrap();
+    assert_eq!(chat_result.output, result.output);
+}

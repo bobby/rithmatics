@@ -22,6 +22,9 @@ pub const FOCUSED_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v3";
 pub const PERSPECTIVE_DIALOGUE_VERSION: &str = "sera-v10";
 pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
 
+// Opt-in visible-surface tactical context; legacy/native scheduling stays pinned.
+pub const SPATIAL_TACTIC_VERSION: &str = "sera-v11";
+
 pub fn evidenced_review(version: &str) -> bool {
     [
         CURRENT_DIALOGUE_REVIEW_VERSION,
@@ -45,6 +48,9 @@ pub fn semantic_review(version: &str) -> bool {
 }
 
 pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
+    if version == SPATIAL_TACTIC_VERSION {
+        return kind == JobKind::Tactic && profile == RivalProfile::CounterplayV1;
+    }
     if version == GUIDED_DIALOGUE_VERSION || reviewed_generation(version) {
         return kind == JobKind::Dialogue;
     }
