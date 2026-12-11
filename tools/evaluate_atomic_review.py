@@ -52,7 +52,7 @@ def main():
     if args.live:
         env = {key:value for key,value in os.environ.items() if not key.startswith(('RITHMATICS_', 'TYPESAFE_'))}
 
-        env.update(TYPESAFE_MODEL=args.model,TYPESAFE_API_KEY=os.environ['TYPESAFE_API_KEY'],RITHMATICS_REVIEW_PROVIDER='typesafe')
+        env.update(TYPESAFE_MODEL=args.model,TYPESAFE_API_KEY=os.environ['TYPESAFE_API_KEY'],RITHMATICS_REVIEW_PROVIDER='typesafe',TYPESAFE_PROVIDER_ID=os.environ.get('TYPESAFE_PROVIDER_ID','typesafe'))
         if os.environ.get('TYPESAFE_ENDPOINT'):env['TYPESAFE_ENDPOINT']=os.environ['TYPESAFE_ENDPOINT']
     for case in cases:
         directory=output/case['case'];directory.mkdir()

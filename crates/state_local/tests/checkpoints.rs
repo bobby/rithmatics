@@ -191,6 +191,7 @@ fn pending_stroke_and_model_job_can_resume_from_snapshot_without_respending() {
             .unwrap();
     }
     let result = ModelResult {
+        provider_id: None,
         job_id: job.id,
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version,

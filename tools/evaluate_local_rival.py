@@ -145,6 +145,7 @@ env = {key: value for key, value in os.environ.items()
        if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'RITHMATICS_REVIEW_', 'TYPESAFE_'))}
 env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
            RITHMATICS_LLM_MODEL=args.model, RITHMATICS_LLM_API_KEY='ignored-local',
+           RITHMATICS_LLM_PROVIDER_ID='local-file-server' if local_identity else 'ollama-local',
            RITHMATICS_TACTIC_PROVIDER='chat', RITHMATICS_REVIEW_MODEL=review_model)
 if args.json_prompt:
     env['RITHMATICS_LLM_JSON_MODE'] = 'prompt'

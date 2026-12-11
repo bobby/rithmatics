@@ -12,3 +12,6 @@ serde_json.workspace = true
 thiserror.workspace = true
 reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 sha2 = "=0.10.9"
+
+[dev-dependencies]
+state_local = { path = "../state_local" }

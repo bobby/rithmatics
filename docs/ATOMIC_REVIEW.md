@@ -31,7 +31,7 @@ After owner approval for paid inference, `--live` validates exactly nine unique 
 
 ## Configure an approved worker
 
-Set `RITHMATICS_REVIEW_PROVIDER=typesafe` and configure existing `TYPESAFE_MODEL`, `TYPESAFE_API_KEY`, optionally `TYPESAFE_ENDPOINT`. Generation continues using the separate `RITHMATICS_LLM_*` endpoint; `RITHMATICS_REVIEW_MODEL` remains a chat-review-only override. Provider credentials stay outside core and Godot. Typesafe review supports the evidence-bearing v2/v3/v4 contracts; legacy review-v1 stays chat-only and is rejected before HTTP in atomic mode.
+Set `RITHMATICS_REVIEW_PROVIDER=typesafe` and configure existing `TYPESAFE_MODEL`, `TYPESAFE_API_KEY`, `TYPESAFE_PROVIDER_ID=typesafe`, optionally `TYPESAFE_ENDPOINT`. Generation continues using the separate `RITHMATICS_LLM_*` endpoint; `RITHMATICS_REVIEW_MODEL` remains a chat-review-only override. Provider credentials stay outside core and Godot. Typesafe review supports the evidence-bearing v2/v3/v4 contracts; legacy review-v1 stays chat-only and is rejected before HTTP in atomic mode.
 
 Do not enable this provider by default or call it reliable based on typed output alone. The next gate is false accepts/rejects and abstention on the retained corpus plus held-out generated dialogue, followed by live latency/cost under realistic network conditions. Combat action selection is a separate existing Choice interface; this review experiment neither replaces authoritative geometry nor proves a combat OODA-loop improvement.
 

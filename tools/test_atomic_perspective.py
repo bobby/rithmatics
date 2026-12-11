@@ -61,7 +61,7 @@ class MockProvider:
 
     def env(self):
         result = {key: value for key, value in os.environ.items() if not key.startswith(('RITHMATICS_', 'TYPESAFE_'))}
-        result.update(TYPESAFE_API_KEY='test-only-key', TYPESAFE_MODEL=evaluator.MODEL,
+        result.update(TYPESAFE_API_KEY='test-only-key', TYPESAFE_PROVIDER_ID='typesafe-test', TYPESAFE_MODEL=evaluator.MODEL,
                       RITHMATICS_REVIEW_PROVIDER='typesafe', TYPESAFE_ENDPOINT=f'http://127.0.0.1:{self.server.server_port}/v1/systemone')
         return result
 

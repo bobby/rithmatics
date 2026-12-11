@@ -2,6 +2,7 @@ use crate::WorkerError;
 
 // Intentionally no Debug implementation: configuration contains credentials.
 pub(crate) struct Endpoint {
+    pub provider_id: String,
     pub url: String,
     pub model: String,
     pub key: String,
@@ -33,8 +34,9 @@ impl Config {
         let endpoint = |url_name: &'static str,
                         model_name: &'static str,
                         key_name: &'static str,
+                        provider_name: &'static str,
                         default_url: Option<&str>| {
-            if [url_name, model_name, key_name]
+            if [url_name, model_name, key_name, provider_name]
                 .iter()
                 .all(|name| get(name).is_none())
             {
@@ -61,7 +63,12 @@ impl Config {
             {
                 return Err(WorkerError::Invalid);
             }
+            let provider_id = required(provider_name)?;
+            if !game_core::ai::valid_provider_id(&provider_id) {
+                return Err(WorkerError::Invalid);
+            }
             Ok(Some(Endpoint {
+                provider_id,
                 url,
                 model: required(model_name)?,
                 key: required(key_name)?,
@@ -71,12 +78,14 @@ impl Config {
             "RITHMATICS_LLM_URL",
             "RITHMATICS_LLM_MODEL",
             "RITHMATICS_LLM_API_KEY",
+            "RITHMATICS_LLM_PROVIDER_ID",
             None,
         )?;
         let choice = endpoint(
             "TYPESAFE_ENDPOINT",
             "TYPESAFE_MODEL",
             "TYPESAFE_API_KEY",
+            "TYPESAFE_PROVIDER_ID",
             Some("https://api.typesafe.ai/v1/systemone"),
         )?;
         let tactics = match get("RITHMATICS_TACTIC_PROVIDER")
@@ -138,6 +147,7 @@ mod tests {
             ),
             ("RITHMATICS_LLM_MODEL", "local-fixture"),
             ("RITHMATICS_LLM_API_KEY", "ignored-local"),
+            ("RITHMATICS_LLM_PROVIDER_ID", "local-chat-test"),
             ("RITHMATICS_TACTIC_PROVIDER", "chat"),
         ])
         .unwrap();
@@ -149,6 +159,7 @@ mod tests {
     fn choice_only_needs_no_dialogue_configuration() {
         let config = read(&[
             ("TYPESAFE_MODEL", "choice-fixture"),
+            ("TYPESAFE_PROVIDER_ID", "typesafe-test"),
             ("TYPESAFE_API_KEY", "test-key"),
         ])
         .unwrap();
@@ -163,6 +174,7 @@ mod tests {
     fn json_transport_mode_is_explicit_and_defaults_to_schema() {
         let pairs = [
             ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_PROVIDER_ID", "typesafe-test"),
             ("TYPESAFE_API_KEY", "fixture"),
         ];
         assert!(!read(&pairs).unwrap().json_prompt);
@@ -184,6 +196,7 @@ mod tests {
     fn atomic_review_provider_is_explicit_and_needs_its_own_endpoint_configuration() {
         let pairs = [
             ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_PROVIDER_ID", "typesafe-test"),
             ("TYPESAFE_API_KEY", "fixture"),
         ];
         assert!(matches!(read(&pairs).unwrap().review, ReviewSource::Chat));
@@ -213,10 +226,48 @@ mod tests {
                 read(&[
                     ("TYPESAFE_ENDPOINT", url),
                     ("TYPESAFE_MODEL", "test"),
+                    ("TYPESAFE_PROVIDER_ID", "typesafe-test"),
                     ("TYPESAFE_API_KEY", "test")
                 ])
                 .is_err()
             );
         }
+    }
+
+    #[test]
+    fn provider_identity_is_explicit_bounded_and_not_an_endpoint() {
+        let chat = [
+            (
+                "RITHMATICS_LLM_URL",
+                "http://127.0.0.1:11434/v1/chat/completions",
+            ),
+            ("RITHMATICS_LLM_MODEL", "fixture"),
+            ("RITHMATICS_LLM_API_KEY", "test-only"),
+            ("RITHMATICS_TACTIC_PROVIDER", "chat"),
+        ];
+        assert!(matches!(
+            read(&chat),
+            Err(WorkerError::Missing("RITHMATICS_LLM_PROVIDER_ID"))
+        ));
+        let mut configured = chat.to_vec();
+        configured.push(("RITHMATICS_LLM_PROVIDER_ID", "ollama-local"));
+        assert_eq!(
+            read(&configured).unwrap().chat.unwrap().provider_id,
+            "ollama-local"
+        );
+        for invalid in ["", "two words", "https://service.example", "label\n", "🦄"] {
+            configured.last_mut().unwrap().1 = invalid;
+            assert!(read(&configured).is_err());
+        }
+        let long = "x".repeat(65);
+        configured.last_mut().unwrap().1 = &long;
+        assert!(read(&configured).is_err());
+        assert!(matches!(
+            read(&[
+                ("TYPESAFE_MODEL", "fixture"),
+                ("TYPESAFE_API_KEY", "test-only")
+            ]),
+            Err(WorkerError::Missing("TYPESAFE_PROVIDER_ID"))
+        ));
     }
 }
