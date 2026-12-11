@@ -322,6 +322,8 @@ fn evidenced_review_parsing_checks_quotes_and_preserves_the_first_review_contrac
     for source in [
         include_str!("../../../fixtures/ai/command-r7b-review-v1.json"),
         include_str!("../../../fixtures/ai/dolphin-phi-review-v1.json"),
+        include_str!("../../../fixtures/ai/command-r7b-review-v2.json"),
+        include_str!("../../../fixtures/ai/dolphin-phi-review-v2.json"),
     ] {
         let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
         for case in artifact["cases"].as_array().unwrap() {
