@@ -26,6 +26,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: python3 tools/test_atomic_review.py
       - run: python3 tools/test_android_package.py
+      - run: python3 tools/test_jev_tactics.py
       - run: cargo fmt --manifest-path experiments/wasm-replay/Cargo.toml -- --check
       - run: cargo test --manifest-path experiments/wasm-replay/Cargo.toml --locked
       - run: cargo clippy --manifest-path experiments/wasm-replay/Cargo.toml --all-targets --locked -- -D warnings

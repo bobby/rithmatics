@@ -11,3 +11,7 @@ serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
 sha2 = "=0.10.9"
+
+[[example]]
+name = "tactic_choice_eval"
+test = true

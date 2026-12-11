@@ -157,3 +157,5 @@ An opt-in [atomic semantic review experiment](docs/ATOMIC_REVIEW.md) prepares a 
 A separate [native/WASM replay probe](docs/WASM_REPLAY.md) executes four combat traces through the shared Rust core in native and installed Node WebAssembly runtimes. It does not establish SpacetimeDB compatibility.
 
 An opt-in explicit speaker/addressee dialogue experiment and authored paired diagnostics are documented in [reviewed dialogue](docs/REVIEWED_DIALOGUE.md#explicit-speech-perspective-experiment). Native defaults remain unchanged; semantic quality is still incomplete.
+
+A separate [Jev tactical-choice benchmark](docs/JEV_TACTICAL_EVALUATION.md) prepares four accepted synthetic states and a parallel request without credentials or calls. It exposes a scout-position observation gap; no new hosted tactical quality or latency is claimed.
