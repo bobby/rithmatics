@@ -44,13 +44,13 @@ Open each PR as a draft before running an independent agent simplification and c
 
 ## Working and validation
 
-No new workspace or supported root build exists yet. Do not claim commands work until scaffolding is implemented and checked. Update README.md with exact working prerequisites/commands when that changes. Do not bootstrap from the historical prototype.
+The current workspace contains the pure Rust game_core. State/persistence, model workers and Godot integration follow in subsequent stack layers. Use the tested commands in README.md and update them as layers are added. Do not bootstrap from the historical prototype.
 
 Implement the smallest milestone that validates the current uncertainty. Use headless stroke/geometry fixtures and pose replay before requiring hardware. Pin compatible versions rather than assuming the latest versions interoperate.
 
 For gameplay changes, prioritize meaningful checks of geometry, local breaches/repair, chalk conservation/exhaustion, input ordering, and replay. Backend changes need relevant duplicate/reconnect/authorization/atomicity checks. Plugins need budget/trap/invalid-output checks. Documentation-only edits need consistency, links, and diff review rather than invented runtime test results.
 
-Once a workspace exists, run formatting, targeted tests, and relevant lint/build checks using documented commands. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
+Run formatting, targeted tests, and relevant lint/build checks using documented commands. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
 
 Do not introduce unsolicited architectural infrastructure, empty crates, commercial SDK dependencies, cloud deployments, paid model jobs, or purchases. Routine reversible implementation work within the requested scope does not need additional confirmation. Preserve secrets and private camera/room/location/player data.
 

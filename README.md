@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: design phase.** The new Rust workspace and Godot client have not been implemented. The obsolete prototype has been removed; it remains available in Git history and is not a supported build path.
+**Status: implementation in progress.** The engine-independent Rust combat core is available. State/persistence, model workers and the Godot scene follow in subsequent stack layers. The obsolete prototype remains available in Git history.
 
 ## Start here
 
@@ -40,9 +40,15 @@ Platform APIs differ. OpenXR support alone does not guarantee hand joints, plane
 
 ## Development
 
-There are currently no supported root build, run, or test commands. Do not use the old prototype's Makefile or dependency versions to bootstrap the new application.
+Use Rust **1.99.0**, pinned by `rust-toolchain.toml`. This stack layer contains only `game_core`, with no engine or backend dependencies.
 
-The first implementation milestone establishes the Rust workspace, pins a compatible Godot/gdext/toolchain tuple, and implements a minimal drawing scene with desktop pose replay and target-device export. At that point, document exact prerequisites, build/test commands, extension installation, and device launch steps here.
+```sh
+cargo test --workspace --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+```
+
+The core includes normalized finger/surface input, local geometric circle integrity, chalk accounting, validated wave profiles, scout movement/binding/combat, and typed commands/events/model contracts. Numeric formulas and diameter binding are explicitly demo adaptations; exact source rules remain under verification. `fixtures/strokes.json` contains original synthetic drawing examples.
 
 Develop headless geometry and state transitions independently of headset availability. Use recorded pose traces and canonical stroke fixtures. Keep Godot and backend concerns in their adapters. Validate localized breaches, chalk accounting, replay, and failure behavior before expanding content.
 

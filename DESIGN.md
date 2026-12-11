@@ -1,6 +1,6 @@
 # Rithmatics: game and technical design
 
-Authoritative design, established 2026-12-10. Status: pre-implementation.
+Authoritative design, established 2026-12-10. Status: implementation in progress; the pure Rust combat core is the first stack layer. The full first-playable milestone remains incomplete.
 
 This document describes the intended product, not implemented functionality. **Decided** items reflect the owner's direction. **Proposed** items are defaults to test. **Open** items require evidence or a product decision. Update this document when decisions change; README.md and AGENTS.md summarize it.
 

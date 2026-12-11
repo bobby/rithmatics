@@ -1,0 +1,13 @@
+//! Engine- and backend-independent chalk combat. Values use meters and logical ticks.
+pub mod ai;
+pub mod chalkling;
+pub mod drawing;
+pub mod geometry;
+pub mod physics;
+pub mod simulation;
+pub mod wave;
+
+pub use glam::{Vec2, Vec3};
+
+pub const RULESET: &str = "demo-adaptation-v2";
+pub const SCHEMA_VERSION: u32 = 2;
