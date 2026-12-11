@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKER = 'RITHMATICS_POSE_REPLAY_OK '
 
 
-def run(godot, path, fps=None, success=True):
-    options = ['--pose-replay-fast'] if fps is None else ['--pose-replay-exit']
+def run(godot, path, fps=None, success=True, plain=False):
+    options = [] if plain else (['--pose-replay-fast'] if fps is None else ['--pose-replay-exit'])
     command = [godot, '--headless', '--path', str(ROOT / 'godot')]
     if fps:
         command += ['--fixed-fps', str(fps)]
@@ -80,7 +80,23 @@ def main():
             path.write_text(json.dumps(trace))
             run(args.godot, path, success=False)
         run(args.godot, root / 'missing.json', success=False)
-        print('7 malformed/missing/failed-expectation traces rejected')
+        # A failed expectation must also exit nonzero in ordinary visual mode.
+        run(args.godot, root / 'invalid-5.json', success=False, plain=True)
+        for scenario in ['lift', 'eof', 'auto-flush', 'timed-flush']:
+            count = 64 if scenario == 'auto-flush' else 3 if scenario in ['lift', 'timed-flush'] else 2
+            samples = [dict(at_us=i * 100, time_us=i * 100, frame_id=1,
+                            position=[5 + i * .002, 0, .75], tracked=True, engaged=True)
+                       for i in range(count)]
+            if scenario == 'lift':
+                samples[-1]['engaged'] = False
+            elif scenario == 'timed-flush':
+                samples[-1]['at_us'] = samples[-1]['time_us'] = 60000
+            path = root / f'rejected-{scenario}.json'
+            path.write_text(json.dumps(dict(version=1, space='arena-local-meters', samples=samples)))
+            # Schema-valid positions outside the authority's ±4 m drawing bounds.
+            run(args.godot, path, success=False)
+            run(args.godot, path, success=False, plain=True)
+        print('16 malformed/missing/failed-expectation/authority-rejection runs failed closed')
     print('RITHMATICS_POSE_TESTS_OK')
 
 

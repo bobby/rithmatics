@@ -95,7 +95,9 @@ func advance(host: Node3D, delta: float, fast: bool) -> void:
 		var position := Vector3(sample.position[0], sample.position[1], sample.position[2])
 		tip.position = position
 		tip.visible = sample.tracked
-		host._consume_hand_update(host.game.finger_sample(position, int(sample.time_us), int(sample.frame_id), sample.tracked, sample.engaged))
+		if not host._consume_hand_update(host.game.finger_sample(position, int(sample.time_us), int(sample.frame_id), sample.tracked, sample.engaged)):
+			failure = "Pose input rejected at sample %d: %s" % [cursor + 1, host.message.text]
+			break
 		cursor += 1
 		if sample.has("expect") and not _check(host.state, sample.expect):
 			failure = "Pose expectation failed at sample %d: %s" % [cursor, JSON.stringify(sample.expect)]
@@ -104,14 +106,17 @@ func advance(host: Node3D, delta: float, fast: bool) -> void:
 		completed = true
 		# Do not invent a lift: an unterminated recording is an interrupted contact.
 		if host.drawing or host.state.get("pending_stroke") != null:
-			host._finish_stroke(true, true)
+			if not host._finish_stroke(true, true):
+				failure = "Pose EOF cancellation rejected: " + host.message.text
 		if failure.is_empty():
 			print("RITHMATICS_POSE_REPLAY_OK " + JSON.stringify({"samples": cursor, "snapshot": host.state}))
 			host.message.text = "Pose replay complete · %d samples · chalk %d" % [cursor, host.state.player.chalk]
 		else:
 			push_error(failure)
 			host.message.text = failure
-		if failure.is_empty() and host._capture_requested():
+		if not failure.is_empty():
+			host.get_tree().quit(1)
+		elif host._capture_requested():
 			host._capture()
 		elif fast or "--pose-replay-exit" in OS.get_cmdline_user_args():
 			host.get_tree().quit(0 if failure.is_empty() else 1)

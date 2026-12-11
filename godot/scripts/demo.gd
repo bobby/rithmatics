@@ -317,19 +317,21 @@ func _pointer(screen: Vector2) -> void:
 		return
 	_append_point(point)
 
-func _begin_contact() -> void:
+func _begin_contact() -> bool:
 	if last_input_valid or state.get("pending_stroke") != null:
-		_finish_stroke(true, true)
+		if not _finish_stroke(true, true):
+			return false
 	stroke_blocked = false
 	last_input_valid = false
 	stroke.clear()
 	drawing = true
+	return true
 
-func _append_point(point: Vector2) -> void:
+func _append_point(point: Vector2) -> bool:
 	if stroke_blocked or not persistence_ok:
-		return
+		return persistence_ok
 	if last_input_valid and last_input_point.distance_to(point) <= 0.0015:
-		return
+		return true
 	drawing = true
 	last_input_valid = true
 	last_input_point = point
@@ -340,7 +342,8 @@ func _append_point(point: Vector2) -> void:
 		stroke.append(point)
 	_preview()
 	if tool != 6 and stroke.size() == 64:
-		_flush_stroke(false)
+		return _flush_stroke(false)
+	return true
 
 func _preview() -> void:
 	_clear(preview)
@@ -374,7 +377,8 @@ func _flush_stroke(finish: bool) -> bool:
 		drawing = false
 	return true
 
-func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
+func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
+	var accepted := true
 	var must_lift := stroke_blocked or last_input_valid
 	cancelled = cancelled or stroke_blocked
 	drawing = false
@@ -384,22 +388,25 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> void:
 			_refresh()
 			if not error.is_empty():
 				message.text = error
+				accepted = false
 	elif cancelled:
 		# Valid points received before interruption remain deposited and paid.
-		_flush_stroke(false)
+		accepted = _flush_stroke(false)
 	else:
-		_flush_stroke(true)
+		accepted = _flush_stroke(true)
 	# A failed completion must never be joined to a later contact.
 	if state.get("pending_stroke") != null and persistence_ok:
 		var error := game.cancel_stroke()
 		_refresh()
 		if not error.is_empty():
+			accepted = false
 			persistence_ok = false
 			message.text = "Cannot persist stroke cancellation; restart after resolving storage: " + error
 	stroke.clear()
 	stroke_blocked = false if released else must_lift
 	last_input_valid = false
 	_clear(preview)
+	return accepted
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
@@ -494,13 +501,16 @@ func _update_hand() -> void:
 			position = arena.to_local(xr_origin.global_transform * joint.origin)
 	_consume_hand_update(game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true))
 
-func _consume_hand_update(update: Dictionary) -> void:
+func _consume_hand_update(update: Dictionary) -> bool:
 	if update.get("lifted", false):
-		_finish_stroke(update.get("cancelled", false), true)
+		if not _finish_stroke(update.get("cancelled", false), true):
+			return false
 	if update.has("point"):
 		if update.get("begins", false):
-			_begin_contact()
-		_append_point(update.point)
+			if not _begin_contact():
+				return false
+		return _append_point(update.point)
+	return true
 
 func _smoke() -> void:
 	assert(state.phase == "Preparing")
