@@ -62,9 +62,11 @@ godot --path godot -- --capture=/tmp/rithmatics-demo.png
 
 For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/bin/godot` (adjust the executable path on other systems).
 
-The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` / `RITHMATICS_SPATIAL_MENU_OK` / `RITHMATICS_TRACKING_PAUSE_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
+The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` / `RITHMATICS_SPATIAL_MENU_OK` / `RITHMATICS_TRACKING_PAUSE_OK` / `RITHMATICS_ARC_INSPECTION_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
 
 Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
+
+Enable **Inspect circle arcs (no chalk)** to read local quality, material, support, capacity, damage and remaining resistance by hovering a circle edge. It also works in before/after breach review. Switch off to draw; combat continues unless paused. See [arc inspection](docs/ARC_INSPECTION.md).
 
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
 

@@ -115,6 +115,8 @@ Attacks target positions; local resistance and connectivity determine damage, re
 
 Inspecting a defense should explain the threatened arc, the geometric weakness, and damage already suffered. In-match feedback should remain readable without exposing all opponent information. Post-match replay can provide a detailed learning view.
 
+The laboratory offers explicit read-only arc inspection for live and historical views. A player selects a drawn edge to see accepted local quality, material, support, capacity, damage and remaining resistance. Input picking and highlighting are presentation only; entering inspection cancels unfinished contact and does not pause combat. See [inspection contract](docs/ARC_INSPECTION.md).
+
 ### Attacks and resolution
 
 Wave strokes determine a constrained trajectory/profile; validated rule definitions determine interactions. Chalklings have a geometric footprint, appearance, behavior, commands, attachments, and permitted attacks. Their authoritative footprint and capabilities come from validated data, independently of generated artwork.

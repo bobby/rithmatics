@@ -12,6 +12,12 @@ var camera: Camera3D
 var arena := Node3D.new()
 var marks := Node3D.new()
 var preview := Node3D.new()
+var inspection_marks := Node3D.new()
+var inspect_mode := false
+var inspect_toggle: CheckButton
+var inspect_label: Label
+var inspected_actor := ""
+var inspected_arc := -1
 var stroke := PackedVector2Array()
 var drawing := false
 var stroke_blocked := false
@@ -68,6 +74,7 @@ func _ready() -> void:
 	add_child(arena)
 	arena.add_child(marks)
 	arena.add_child(preview)
+	arena.add_child(inspection_marks)
 	_build_room()
 	_build_ui()
 	_refresh()
@@ -151,6 +158,15 @@ func _build_ui() -> void:
 		tool_picker.add_item(text)
 	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = index)
 	column.add_child(tool_picker)
+	inspect_toggle = CheckButton.new()
+	inspect_toggle.text = "Inspect circle arcs (no chalk)"
+	inspect_toggle.disabled = pose_replay_requested
+	inspect_toggle.toggled.connect(_set_inspection)
+	column.add_child(inspect_toggle)
+	inspect_label = Label.new()
+	inspect_label.custom_minimum_size.x = 560
+	inspect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(inspect_label)
 	var row := HBoxContainer.new()
 	column.add_child(row)
 	for entry in [["Begin duel", "begin"], ["Rematch", "rematch"], ["Refill chalk", "refill"], ["Pause", "pause"], ["Resume", "resume"]]:
@@ -319,6 +335,7 @@ func _refresh() -> void:
 		_add_line(marks, [impact + Vector2(0, -0.035), impact + Vector2(0, 0.035)], Color("f6c274"))
 		status.text = "REPLAY · " + status.text
 		message.text = "%s decisive impact · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · Incoming damage %.2f" % ["After" if review_after else "Before", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, breach_review.damage]
+	_render_inspection()
 
 func _select_loadout(index: int) -> void:
 	if not persistence_ok or pose_replay_requested or review_active or drawing:
@@ -353,6 +370,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if spatial_menu != null and not xr_active and _route_menu_mouse(event):
 		get_viewport().set_input_as_handled()
 		return
+	if inspect_mode and (event is InputEventMouseMotion or event is InputEventMouseButton):
+		_inspect_pointer(event.position)
+		return
 	if review_active:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -372,6 +392,8 @@ func _update_help() -> void:
 		controls = "SPATIAL PREVIEW · mouse picks sidebar; draw on slate.\nIsolated training; no player save or model worker."
 	if xr_active:
 		controls = "XR: right index touches slate to draw; touch the sidebar for controls.\nTracking/focus loss pauses training; recover, then Resume.\nManual table at 0.75 m; automatic planes/anchors pending."
+	if inspect_mode:
+		controls += "\nINSPECT: hover a circle arc; switch off to draw. Combat still runs unless paused."
 	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
@@ -398,6 +420,68 @@ func _refresh_progression() -> void:
 		study_button.disabled = pose_replay_requested or state.phase == "Dueling"
 	else:
 		study_button.text = "Apprentice: finish a breach duel to learn bracing\nConceding does not qualify"
+
+func _set_inspection(enabled: bool) -> void:
+	if not _finish_stroke(true, true):
+		inspect_toggle.set_pressed_no_signal(inspect_mode)
+		return
+	inspect_mode = enabled
+	inspected_actor = ""
+	inspected_arc = -1
+	_refresh()
+
+func _inspect_pointer(screen: Vector2) -> void:
+	var hit = Plane(Vector3.UP, board_height).intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+	if hit == null:
+		_pick_inspection(Vector2(INF, INF))
+	else:
+		var local: Vector3 = arena.to_local(hit)
+		_pick_inspection(Vector2(local.x, -local.z))
+
+func _pick_inspection(point: Vector2) -> void:
+	var actor_hit := ""
+	var arc_hit := -1
+	var nearest := 0.05 * 0.05 # UI pick tolerance in slate meters, not a combat rule.
+	if inspect_mode and point.is_finite():
+		for actor in ["player", "rival"]:
+			var defense = state[actor].defense
+			if defense == null: continue
+			var center := Vector2(defense.center[0], defense.center[1])
+			for i in range(defense.stroke.size() - 1):
+				var a := Vector2(defense.stroke[i][0], defense.stroke[i][1])
+				var b := Vector2(defense.stroke[i+1][0], defense.stroke[i+1][1])
+				var edge := b - a
+				var closest := a if edge.length_squared() == 0 else a + edge * clampf((point - a).dot(edge) / edge.length_squared(), 0, 1)
+				var distance := point.distance_squared_to(closest)
+				if distance < nearest:
+					nearest = distance
+					actor_hit = actor
+					# Match the render segment's arc attribution; never decide damage here.
+					arc_hit = mini(int(fposmod(((a+b)*0.5-center).angle(), TAU) / TAU * 48), 47)
+	if actor_hit != inspected_actor or arc_hit != inspected_arc:
+		inspected_actor = actor_hit
+		inspected_arc = arc_hit
+		_render_inspection()
+
+func _render_inspection() -> void:
+	_clear(inspection_marks)
+	inspect_label.visible = inspect_mode
+	if not inspect_mode: return
+	var defense = state.get(inspected_actor, {}).get("defense")
+	if defense == null or inspected_arc < 0 or inspected_arc >= defense.arcs.size():
+		inspected_actor = ""
+		inspected_arc = -1
+		inspect_label.text = "Hover a drawn circle edge to inspect local integrity. No chalk is spent."
+		return
+	var arc = defense.arcs[inspected_arc]
+	var owner := "Your" if inspected_actor == "player" else "Sera's"
+	var view := "REPLAY · " if review_active else ""
+	var condition := "BREACHED" if arc.remaining <= 0 else "intact"
+	inspect_label.text = "%s%s arc %d · %s\nQuality %.3f · material %.2f · support %.2f\nCapacity %.3f · damage %.3f · remaining %.3f" % [view, owner, inspected_arc, condition, arc.quality, arc.material, arc.support, arc.capacity, arc.damage, arc.remaining]
+	var angle := (inspected_arc + 0.5) / 48.0 * TAU
+	var point: Vector2 = Vector2(defense.center[0], defense.center[1]) + Vector2(cos(angle), sin(angle)) * defense.radius
+	_add_line(inspection_marks, [point + Vector2(-0.02, 0), point + Vector2(0.02, 0)], Color("70e8ed"), 0.014)
+	_add_line(inspection_marks, [point + Vector2(0, -0.02), point + Vector2(0, 0.02)], Color("70e8ed"), 0.014)
 
 func _pointer(screen: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(screen)
@@ -671,6 +755,10 @@ func _consume_tracked_hand(world_position: Vector3, time_us: int, input_frame: i
 		spatial_menu.dispatch(packet)
 		if packet.capture:
 			return true
+	if inspect_mode:
+		var local := arena.to_local(world_position)
+		_pick_inspection(Vector2(local.x, -local.z) if tracked and local.is_finite() and absf(local.y) <= 0.035 else Vector2(INF, INF))
+		return _consume_hand_update(game.finger_sample(local, time_us, input_frame, false, false))
 	if review_active:
 		return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, false, false))
 	return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, tracked, engaged))
@@ -848,6 +936,7 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_arc_inspection()
 	_smoke_tracking_pause()
 	await _smoke_spatial_menu()
 	_smoke_simple_boundary()
@@ -855,6 +944,86 @@ func _smoke() -> void:
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_arc_inspection() -> void:
+	# Inspect accepted historical damage, keeping the current live authority untouched.
+	var live := game.snapshot_json()
+	_action("review_before")
+	assert(review_active)
+	inspect_toggle.button_pressed = true
+	assert(inspect_mode)
+	var actor: String = "player" if breach_review.actor == "Player" else "rival"
+	var point := Vector2(breach_review.impact_point[0], breach_review.impact_point[1])
+	_pick_inspection(point)
+	assert(inspected_actor == actor and inspected_arc == int(breach_review.arc))
+	assert(inspect_label.text.contains("REPLAY") and inspect_label.text.contains("intact"))
+	_action("review_after")
+	assert(inspect_label.text.contains("BREACHED"))
+	assert(game.snapshot_json() == live)
+	_action("return_live")
+	_pick_inspection(Vector2(INF, INF))
+	assert(inspected_arc == -1)
+	inspect_toggle.button_pressed = false
+	# Enabling inspection cancels paid contact without completing an attack.
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	_refresh()
+	assert(game.append_stroke(0, PackedVector2Array([Vector2.ZERO, Vector2(0.1, 0)]), false).is_empty())
+	_refresh()
+	var paid: int = state.player.chalk
+	inspect_toggle.button_pressed = true
+	assert(state.pending_stroke == null and state.player.chalk == paid and state.player.defense == null)
+	var after_cancel := game.snapshot_json()
+	var motion := InputEventMouseMotion.new()
+	motion.position = camera.unproject_position(arena.to_global(Vector3(0, 0, 0.75)))
+	_unhandled_input(motion)
+	assert(_consume_tracked_hand(arena.to_global(Vector3(0, 0, 0.75)), 10000, frame_id, true))
+	assert(game.snapshot_json() == after_cancel and not drawing)
+	inspect_toggle.button_pressed = false
+	_action("rematch")
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	_action("begin")
+	assert(game.advance(120).is_empty())
+	assert(game.advance(60).is_empty())
+	assert(game.rival_turn().is_empty())
+	assert(game.advance(30).is_empty())
+	_refresh()
+	var damaged_arc := -1
+	for i in range(48):
+		if state.player.defense.arcs[i].damage > 0: damaged_arc = i
+	assert(damaged_arc >= 0)
+	var damage: float = state.player.defense.arcs[damaged_arc].damage
+	var remaining: float = state.player.defense.arcs[damaged_arc].remaining
+	var center := Vector2(state.player.defense.center[0], state.player.defense.center[1])
+	var radius: float = state.player.defense.radius
+	var angle := (damaged_arc + 0.5) / 48.0 * TAU
+	point = center + Vector2(cos(angle), sin(angle)) * radius
+	inspect_toggle.button_pressed = true
+	_pick_inspection(point)
+	assert(inspected_actor == "player" and inspected_arc == damaged_arc)
+	assert(inspect_label.text.contains("damage %.3f" % damage))
+	inspect_toggle.button_pressed = false
+	var repair := PackedVector2Array()
+	for i in range(5):
+		var theta := angle + (i - 2) * 0.02
+		repair.append(center + Vector2(cos(theta), sin(theta)) * radius)
+	assert(game.draw_stroke(2, repair).is_empty())
+	_refresh()
+	inspect_toggle.button_pressed = true
+	_pick_inspection(point)
+	assert(state.player.defense.arcs[damaged_arc].damage == damage)
+	assert(state.player.defense.arcs[damaged_arc].remaining > remaining)
+	assert(inspect_label.text.contains("remaining %.3f" % state.player.defense.arcs[damaged_arc].remaining))
+	inspect_toggle.button_pressed = false
+	game.free()
+	game = laboratory
+	_refresh()
+	print("RITHMATICS_ARC_INSPECTION_OK")
 
 func _smoke_tracking_pause() -> void:
 	var laboratory := game
