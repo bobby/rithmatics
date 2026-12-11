@@ -510,6 +510,8 @@ func _interrupt_play(reason: String) -> void:
 	if spatial_menu != null:
 		spatial_menu.cancel()
 	if not _finish_stroke(true, true):
+		persistence_ok = false
+		message.text = "Cannot finish interruption safely; reopen before playing."
 		return
 	# Pause the live authority, even while the display shows a historical breach.
 	var live: Dictionary = JSON.parse_string(game.snapshot_json())
@@ -525,8 +527,10 @@ func _interrupt_play(reason: String) -> void:
 func _observe_xr_input(available: bool) -> void:
 	var was_available := xr_input_available
 	xr_input_available = available
-	if not available and (was_available or (state.get("phase") == "Dueling" and not state.get("paused", false))):
-		_interrupt_play("XR input unavailable; training paused.")
+	if not available and persistence_ok:
+		var live: Dictionary = JSON.parse_string(game.snapshot_json())
+		if was_available or (live.phase == "Dueling" and not live.paused):
+			_interrupt_play("XR input unavailable; training paused.")
 
 func _xr_session_interrupted() -> void:
 	_observe_xr_input(false)
@@ -576,6 +580,8 @@ func _process(delta: float) -> void:
 		return
 	if xr_active:
 		_update_hand()
+		if not persistence_ok:
+			return
 	if review_active:
 		return
 	if drawing and tool != 6:
@@ -854,6 +860,12 @@ func _smoke_tracking_pause() -> void:
 	var laboratory := game
 	game = RithmaticsGame.new()
 	add_child(game)
+	var save := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--smoke-save="):
+			save = argument.trim_prefix("--smoke-save=") + ".tracking.json"
+	if not save.is_empty():
+		assert(game.open_journal(save).is_empty())
 	_refresh()
 	var circle := PackedVector2Array()
 	for i in range(193):
@@ -878,6 +890,13 @@ func _smoke_tracking_pause() -> void:
 	assert(state.paused and state.pending_stroke == null and state.player.chalk == chalk)
 	assert(state.next_projectile_id == projectile and frame_id == original_frame + 1)
 	var paused_snapshot := game.snapshot_json()
+	if not save.is_empty():
+		game.free()
+		game = RithmaticsGame.new()
+		add_child(game)
+		assert(game.open_journal(save).is_empty())
+		_refresh()
+		assert(game.snapshot_json() == paused_snapshot and state.paused)
 	_observe_xr_input(false)
 	assert(game.snapshot_json() == paused_snapshot) # No repeated pause receipts.
 	_action("resume")
@@ -912,8 +931,56 @@ func _smoke_tracking_pause() -> void:
 	assert(not state.paused)
 	_action("concede")
 	assert(state.phase == "Lost") # Recovery remains possible without chalk/input.
-	game.queue_free()
+	# A historical pre-breach display must not trigger repeated live interruptions.
+	_action("rematch")
+	assert(game.draw_stroke(0, circle).is_empty())
+	_action("begin")
+	for _i in range(8):
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(42).is_empty())
+		_refresh()
+		if state.phase != "Dueling": break
+	assert(state.phase == "Won")
+	_action("review_before")
+	assert(review_active and state.phase == "Dueling")
+	xr_input_available = false
+	var review_frame := frame_id
+	var reviewed_snapshot := game.snapshot_json()
+	_observe_xr_input(false)
+	_observe_xr_input(false)
+	assert(frame_id == review_frame and game.snapshot_json() == reviewed_snapshot)
+	_action("return_live")
+	assert(state.phase == "Won")
+	game.free()
+	# Failed initial deposition must stop both focus recovery and this XR frame.
+	for source in ["focus", "xr"]:
+		game = RithmaticsGame.new()
+		add_child(game)
+		_refresh()
+		assert(game.draw_stroke(0, circle).is_empty())
+		_action("begin")
+		_begin_contact()
+		assert(_append_point(Vector2(5, 0)))
+		assert(_append_point(Vector2(5.02, 0)))
+		var rejected_snapshot := game.snapshot_json()
+		if source == "focus":
+			_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+			_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+		else:
+			xr_active = true
+			xr_input_available = true
+			_process(1.0) # No runtime: _update_hand interrupts during this frame.
+			xr_active = false
+		assert(not persistence_ok and state.pending_stroke == null)
+		assert(game.snapshot_json() == rejected_snapshot)
+		_process(1.0)
+		_action("resume")
+		assert(game.snapshot_json() == rejected_snapshot)
+		game.free()
+		persistence_ok = true # Discard isolated failure; real sessions must reopen.
+
 	game = laboratory
+	persistence_ok = true # Discard the failed isolated session; real sessions must reopen.
 	tool = 0
 	_refresh()
 	print("RITHMATICS_TRACKING_PAUSE_OK")
