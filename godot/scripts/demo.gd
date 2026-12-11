@@ -310,7 +310,7 @@ func _update_help() -> void:
 	var controls := "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position"
 	if xr_active:
 		controls = "XR: right index fingertip touches the virtual slate to draw.\nManual table at 0.75 m; automatic planes/anchors pending."
-	var profile := "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
+	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
 		moves = "Legacy probe/pressure: round 3 damage / 0.5 s"
