@@ -48,3 +48,19 @@ The remaining9 approved calls tested [negative violation wording](../fixtures/ai
 The [comparison ledger](../fixtures/ai/jev-atomic-comparison-v1.json) accounts for all18 approved requests and72 returned judgments. No further requests were made. Native defaults remain unchanged; the quality gate still fails.
 
 A plausible context gap is that speaker/addressee and pronoun mappings are not explicit enough: Sera is the rival speaking to the human, so “you/your” and “I/my” have specific owners. This is a hypothesis, not a measured cause. Next inputs should make that perspective explicit and narrow each judgment's claim scope. Thresholds/composition need a larger adjudicated training/calibration set and separate held-out encounters; do not tune on these nine rows and claim generalization. Combat Choice/action-selection latency and quality remain a separate unmeasured Jev task.
+
+## Offline threshold sensitivity
+
+The [retained analysis](../fixtures/ai/jev-threshold-sensitivity-v1.json) reuses the exact hash-checked 18-request artifacts, with **zero new inference calls**. It complements negative violation scores into support scores and exhaustively checks shared-threshold acceptance sets over [0,1]. With no reference false accepts, the best shared threshold accepts only1/4 supported cases for positive wording, or2/4 for negative wording. Neither variant has a shared threshold separating all nine labels. This concerns acceptance only: non-acceptance can be abstention, not an explicit detected error.
+
+A separate diagnostic fits one threshold per question to the minimum score among supported rows. This is the most restrictive axis-aligned lower-bound box that still accepts every supported training row. Both variants fit all nine reference labels (4 true accepts,0 false accepts). Those thresholds are selected using the same four supported examples; they are **not calibrated probabilities or a production policy**.
+
+Refitting that exact procedure while leaving each row out gives7/9 binary decisions for positive wording (braced and won withheld), and6/9 for negative wording (braced, guarded and conceded withheld). This is sensitivity analysis on an already-inspected development corpus, not independent held-out validation. It shows why perfect in-sample fitting is insufficient. It does not prove that other policies or better inputs cannot work.
+
+Reproduce without credentials or network access:
+
+```sh
+python3 tools/analyze_atomic_thresholds.py --output /tmp/jev-threshold-sensitivity.json
+```
+
+The output file must be new. The report pins source hashes/commit, raw support vectors, all shared-threshold acceptance changes, fitted thresholds and every leave-one-out decision. No worker, model endpoint, core policy or native default is changed. The next semantic gate needs prospectively fixed inputs/policy and separately adjudicated new dialogue, including role/target and negative-ability cases; tuning these nine rows alone cannot make #32 ready.
