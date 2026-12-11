@@ -50,3 +50,9 @@ Source-mode dialogue uses `binding-lessons-v1` / `binding-review-v1` catalogues 
 | Core owns validity | `binding.rs` and `geometry.rs` use domain/glam values. Godot consumes guide points/arc IDs and submits ordinary commands; scene meshes and physics do not choose legal bindings. |
 
 Run the full locked workspace suite and rebuilt strict native smoke using README commands. The source-binding marker is `RITHMATICS_SOURCE_BINDING_OK`; the complete smoke now has fourteen markers including process restart. Hardware tests remain unrun. Nine-point recognition, satellite ward networks, exact canonical strength/size formulas, full glyph programming and Forbiddance reflection are later implementations, not hidden parts of this selected binding profile.
+
+## Refreshed ARM64 packages
+
+Clean source `8b8bf2f` packages this implementation for both [Quest](../fixtures/platforms/source-binding-quest-arm64-v1.json) and [Android XR](../fixtures/platforms/source-binding-androidxr-arm64-v1.json). Signature, 16 KiB alignment, manifest/permission checks and exact packaged extension identity pass. The staged script matches this source. Both reuse the prior development signer; the earlier reports remain unchanged. These are debug install artifacts with an optimized native extension, not device-runtime evidence.
+
+Local APKs are `/tmp/rithmatics-source-binding-quest-8b8bf2f/rithmatics.apk` and `/tmp/rithmatics-source-binding-androidxr-8b8bf2f/rithmatics.apk`; their SHA-256 identities are in the receipts. Rebuild with the existing [Quest](QUEST_EXPORT.md#build) or [Android XR](ANDROID_XR_EXPORT.md#build) commands, selecting fresh output directories. No suitable headset is available for installation, hand tracking or comfort validation.
