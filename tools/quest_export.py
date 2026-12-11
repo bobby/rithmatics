@@ -34,20 +34,36 @@ def true_attribute(block, name):
     return bool(re.search(r'A: android:' + name + r'(?:\([^)]*\))?=(?:true|\(type 0x12\)0xffffffff)(?:\s|$)', root_attributes(block)))
 
 
+def children(block, tag):
+    depths = [len(match[1]) for line in block.splitlines()[1:] if (match := re.match(r'(\s*)E:', line))]
+    if not depths:
+        return []
+    depth = min(depths)
+    return [node for node in blocks(block, tag) if len(re.match(r'\s*', node)[0]) == depth]
+
+
 def verify_package(apk, tree):
-    hands = [block for block in blocks(tree, 'uses-feature') if attribute(block, 'name') == 'oculus.software.handtracking']
+    roots = list(blocks(tree, 'manifest'))
+    if len(roots) != 1:
+        raise ValueError('Expected one manifest root')
+    hands = [block for block in children(roots[0], 'uses-feature') if attribute(block, 'name') == 'oculus.software.handtracking']
     if len(hands) != 1 or not true_attribute(hands[0], 'required'):
         raise ValueError('Missing required Quest hand feature')
-    metadata = {attribute(block, 'name'): attribute(block, 'value') for block in blocks(tree, 'meta-data')}
+    applications = children(roots[0], 'application')
+    if len(applications) != 1:
+        raise ValueError('Expected one manifest application')
+    metadata = children(applications[0], 'meta-data')
     for name, value in {'com.oculus.supportedDevices': 'quest3|quest3s', 'com.oculus.handtracking.frequency': 'HIGH', 'com.oculus.handtracking.version': 'V2.0'}.items():
-        if metadata.get(name) != value:
+        matches = [block for block in metadata if attribute(block, 'name') == name]
+        if len(matches) != 1 or attribute(matches[0], 'value') != value:
             raise ValueError('Missing or wrong Quest metadata: ' + name)
-    launchers = [block for block in blocks(tree, 'activity-alias') if (attribute(block, 'name') or '').endswith('.GodotAppLauncher')]
+    launchers = [block for block in children(applications[0], 'activity-alias') if (attribute(block, 'name') or '').endswith('.GodotAppLauncher')]
     if len(launchers) != 1 or not true_attribute(launchers[0], 'exported'):
         raise ValueError('Missing exported Quest launcher')
-    filters = list(blocks(launchers[0], 'intent-filter'))
+    filters = children(launchers[0], 'intent-filter')
     categories = ['com.oculus.intent.category.VR', 'org.khronos.openxr.intent.category.IMMERSIVE_HMD', 'android.intent.category.LAUNCHER']
-    if not any(all(name in block for name in categories) and 'android.intent.action.MAIN' in block for block in filters):
+    if not any(set(categories).issubset({attribute(node, 'name') for node in children(block, 'category')})
+               and 'android.intent.action.MAIN' in {attribute(node, 'name') for node in children(block, 'action')} for block in filters):
         raise ValueError('Quest VR categories are not on the exported launcher')
     with zipfile.ZipFile(apk) as archive:
         if any('quest_manifest/' in name for name in archive.namelist()):

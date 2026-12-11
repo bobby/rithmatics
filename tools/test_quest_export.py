@@ -66,6 +66,14 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 quest_export.verify_package(apk, TREE)
 
+    def test_misplaced_metadata_and_lookalike_categories_are_rejected(self):
+        section = TREE[TREE.index('    E: meta-data'):TREE.index('    E: activity-alias')]
+        hidden = '    E: activity\n      A: android:name="HiddenActivity"\n' + '\n'.join('  ' + line for line in section.splitlines()) + '\n'
+        for tree in [TREE.replace(section, hidden), TREE.replace('com.oculus.intent.category.VR', 'com.oculus.intent.category.VR.debug'),
+                     TREE.replace('android.intent.action.MAIN', 'android.intent.action.MAIN.debug')]:
+            with self.subTest(tree=tree), self.assertRaises(ValueError):
+                quest_export.verify_package(Path('not-opened.apk'), tree)
+
 
 if __name__ == '__main__':
     unittest.main()

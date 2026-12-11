@@ -2,7 +2,7 @@
 
 This addresses the packaging portion of issues #2, #3 and #15. It does not establish a playable Quest/Aura build. There is no device attached to this development session; install, launch, XR tracking, permissions, suspend/resume, frame pacing and comfort are untested.
 
-Three checked-in presets use the same scene and pure Rust rules:
+Four checked-in presets use the same scene and pure Rust rules:
 
 - **Android ARM64 laboratory:** ordinary Android window/pointer experiment, package `org.rithmatics.laboratory`.
 - **Generic OpenXR ARM64 experimental:** OpenXR export/startup mode, package `org.rithmatics.openxrlab`. This is a generic engine-package experiment, not a vendor-specific Quest or Android XR preset. The project reuses Godot's existing XR session if initialized; it never opens a competing raw session.
