@@ -18,7 +18,8 @@ python3 experiments/spacetimedb/run.py --output /tmp/rithmatics-spacetimedb-repo
 
 Choose a new report filename each run. Port **127.0.0.1:38743** must be free.
 The runner explicitly pins the host/WASM targets and target directory, reads
-Cargo's reported executable paths, and owns the server process it stops.
+Cargo's reported executable paths, pins private verified executable/module copies,
+and owns the server process it stops.
 It uses an isolated temporary configuration, JWT keys, data directory and
 synthetic client identities; these are removed on completion. Only the public
 report survives. It checks both binaries report 2.18.0 and records their hashes;
@@ -29,7 +30,9 @@ transactional receipts/inventory/snapshots/domain history, caller-filtered
 views, and a scheduled 60 Hz scripted rival. The native client tests chunked
 circle input, duplicate/stale/conflicting commands, foreign ownership, denied
 private-table subscriptions, no-op receipts and post-write transaction rollback.
-The owner CLI exports synthetic private tables for a native re-decision audit.
+It advances at least 240 ticks, asserting a rival plan and a real localized
+3-damage wave impact. The owner CLI exports synthetic private tables for a
+native re-decision audit.
 An explicit SDK disconnect/reconnect and a graceful server stop/restart check
 identity, inventory, receipts, snapshots and history. This does not measure
 automatic reconnect or crash/power-loss durability.
@@ -48,6 +51,7 @@ authority or enable generated plugins through it.
 Validation:
 
 ```sh
+python3 experiments/spacetimedb/test_runner.py
 cargo fmt --manifest-path experiments/spacetimedb/Cargo.toml --all -- --check
 cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-probe --locked -- -D warnings
 cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-spike --target wasm32-unknown-unknown --locked -- -D warnings

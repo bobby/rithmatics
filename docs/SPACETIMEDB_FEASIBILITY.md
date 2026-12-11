@@ -49,7 +49,9 @@ delivered 183 projection updates, reaching 181 ticks before pause. Each newly
 delivered projection row encoded to **23,352 BSATN bytes**, about **4.27 MB** in
 new rows over the duel. This excludes old-row deletes, protocol envelopes,
 receipts and compression, so it is not measured wire bandwidth. Full JSON
-defenses are rewritten on each tick; replication needs compact geometry,
+defenses are rewritten on each tick; this prototype also widens f32 coordinates
+through a JSON Value, inflating decimal text. Neither serializer choice nor
+projection size is an inherent SpacetimeDB requirement; replication needs compact geometry,
 change-based projections and a measured update rate before a mobile trial.
 
 That run took about 3.33 s to reach 181 ticks plus pause, with median/p95

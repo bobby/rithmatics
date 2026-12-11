@@ -37,6 +37,7 @@ jobs:
       - run: cargo clippy --manifest-path experiments/wasm-replay/Cargo.toml --all-targets --locked -- -D warnings
       - run: python3 tools/evaluate_wasm_replay.py --require-match --output "$RUNNER_TEMP/wasm-replay"
       - run: cargo fmt --manifest-path experiments/spacetimedb/Cargo.toml --all -- --check
+      - run: python3 experiments/spacetimedb/test_runner.py
       - run: cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-probe --locked -- -D warnings
       - run: cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-spike --target wasm32-unknown-unknown --locked -- -D warnings
       - uses: actions/upload-artifact@v4

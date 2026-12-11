@@ -278,14 +278,27 @@ fn prepare(private_path: &str) -> Result<Value> {
     });
     a.command(10, &Command::StartTrainingDuel)?;
     let start = Instant::now();
-    while a.projection().tick < 180 && start.elapsed() < Duration::from_secs(10) {
+    while a.projection().tick < 240 && start.elapsed() < Duration::from_secs(10) {
         a.conn.frame_tick()?;
         thread::sleep(Duration::from_millis(2));
     }
     a.pause()?;
     let projection = a.projection();
     assert!(a.conn.db.own_receipts().iter().all(|r| r.owner == a.owner));
-    assert!(projection.tick >= 180, "scheduler failed to advance");
+    assert!(projection.tick >= 240, "scheduler failed to advance");
+    let defenses: Value = serde_json::from_str(&projection.defenses_json)?;
+    let damage: Vec<_> = defenses["player"]["arcs"]
+        .as_array()
+        .expect("arcs")
+        .iter()
+        .enumerate()
+        .filter_map(|(arc, value)| {
+            let damage = value["damage"].as_f64().expect("damage");
+            (damage > 0.0).then_some((arc, damage))
+        })
+        .collect();
+    assert_eq!(damage.len(), 1, "expected one localized rival impact");
+    assert_eq!(damage[0].1, 3.0);
     let recovery = Recovery {
         token: a.token.clone(),
         owner: a.owner,
@@ -302,7 +315,7 @@ fn prepare(private_path: &str) -> Result<Value> {
     a.conn.disconnect()?;
     b.conn.disconnect()?;
     Ok(
-        json!({"phase":"prepare", "owner":a.owner.to_hex().to_string(), "checks":["two_identities", "caller_filtered_inventory", "private_subscription_denied", "foreign_command_denied", "system_command_denied", "noop_batch_retained", "post_write_abort_rollback", "duplicate_no_charge", "id_conflict_rejected", "stale_revision_rejected", "chunked_circle", "scheduled_duel"], "tick":projection.tick, "chalk":recovery.chalk,
+        json!({"phase":"prepare", "owner":a.owner.to_hex().to_string(), "checks":["two_identities", "caller_filtered_inventory", "private_subscription_denied", "foreign_command_denied", "system_command_denied", "noop_batch_retained", "post_write_abort_rollback", "duplicate_no_charge", "id_conflict_rejected", "stale_revision_rejected", "chunked_circle", "scheduled_duel", "localized_rival_impact"], "tick":projection.tick, "chalk":recovery.chalk, "player_arc_damage":damage,
         "revision":projection.revision, "sequence":projection.sequence, "batches":projection.batches,
         "elapsed_seconds":measured_seconds, "projection_observations_tick_age_micros_bsatn_bytes":observations}),
     )

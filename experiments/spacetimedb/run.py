@@ -8,10 +8,10 @@ The public report contains synthetic identities and measurements, never tokens.
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import signal
+import shutil
 import socket
 import statistics
 import subprocess
@@ -50,6 +50,15 @@ def build(package, target, directory, kind):
         name for name in matches[0]["filenames"] if name.endswith(".wasm"))
     assert artifact and Path(artifact).is_file()
     return Path(artifact)
+
+
+def pin_artifact(source, destination, mode):
+    """Use private verified copies throughout, never mutable Cargo outputs."""
+    expected = digest(source)
+    shutil.copyfile(source, destination)
+    destination.chmod(mode)
+    assert digest(destination) == expected == digest(source), "artifact changed during copy"
+    return destination, expected
 
 
 def rows(path):
@@ -91,9 +100,15 @@ def audit(probe, exports, private):
         assert native == json.loads(snapshot["state_json"]), "native re-decision final snapshot differs"
         owned_receipts = [r for r in receipts if owner(r) == identity]
         assert all(1 <= r["batch"] <= len(stream) for r in owned_receipts)
+        rival_plans = sum("RivalPlan" in json.loads(b["request_json"])["command"] for b in stream)
+        player_damage = sum(isinstance(e, dict) and e.get("ArcDamaged", {}).get("actor") == "Player"
+                            for _, _, e in expected_events)
+        if any(json.loads(b["request_json"])["command"] == "StartTrainingDuel" for b in stream):
+            assert rival_plans > 0 and player_damage > 0, "scheduled rival never inflicted damage"
         summary.append({"owner":identity, "batches":len(stream), "events":sequence,
                         "noop_batches":sum(b["count"] == 0 for b in stream),
-                        "receipts":len(owned_receipts), "native_redecision_matches":True})
+                        "receipts":len(owned_receipts), "rival_plans":rival_plans,
+                        "player_arc_damage_events":player_damage, "native_redecision_matches":True})
     return summary
 
 
@@ -110,8 +125,6 @@ def main():
         assert "2.18.0" in run([binary, "--version"]).stdout
     host = next(line.split(": ", 1)[1] for line in run(["rustc", "-vV"]).stdout.splitlines() if line.startswith("host:"))
     target_dir = REPO / "build/spacetimedb-feasibility"
-    wasm = build("rithmatics-db-spike", "wasm32-unknown-unknown", target_dir, "wasm")
-    probe = build("rithmatics-db-probe", host, target_dir, "bin")
     revision = run(["git", "rev-parse", "HEAD"]).stdout.strip()
     dirty = bool(run(["git", "status", "--porcelain"]).stdout)
     # Fixed loopback port deliberately makes concurrent probes fail rather than attach.
@@ -119,6 +132,12 @@ def main():
         sock.bind(("127.0.0.1", 38743))
     with tempfile.TemporaryDirectory(prefix="rithmatics-spacetimedb-") as temporary:
         private = Path(temporary)
+        wasm, wasm_hash = pin_artifact(
+            build("rithmatics-db-spike", "wasm32-unknown-unknown", target_dir, "wasm"),
+            private / "module.wasm", 0o400)
+        probe, probe_hash = pin_artifact(
+            build("rithmatics-db-probe", host, target_dir, "bin"),
+            private / "probe", 0o500)
         root, data = private / "root", private / "data"
         prefix = [cli, "--root-dir", root]
         server = None
@@ -183,7 +202,7 @@ def main():
             report = {"runtime_version":"2.18.0", "source_commit":revision, "source_dirty":dirty,
                 "host":host, "platform":platform.platform(), "runner_sha256":digest(__file__),
                 "cli_sha256":digest(cli), "server_sha256":digest(standalone),
-                "module_sha256":digest(wasm), "client_sha256":digest(probe),
+                "module_sha256":wasm_hash, "client_sha256":probe_hash,
                 "cargo_lock_sha256":digest(MANIFEST.with_name("Cargo.lock")), "page_pool_limit_bytes":134217728,
                 "prepare":prepare, "reconnect":reconnect, "restart":recovered,
                 "restart_to_subscribed_seconds":restart_seconds, "native_audit":audited,
@@ -193,11 +212,12 @@ def main():
                     "same_host_age_micros_median":statistics.median(ages), "same_host_age_micros_p95":ages[int((len(ages)-1)*0.95)],
                     "same_host_age_micros_max":max(ages), "bsatn_row_bytes_min":min(sizes), "bsatn_row_bytes_max":max(sizes),
                     "bsatn_new_rows_bytes_total":sum(sizes)},
-                "scope":{"network":"loopback only", "simulation":"one scripted duel, two identities, target at least 180 ticks",
+                "scope":{"network":"loopback only", "simulation":"one scripted duel, two identities, target at least 240 ticks through first rival impact",
                     "restart":"graceful stop, same data and JWT keys; explicit SDK reconnect",
                     "payload":"BSATN new projection rows only; not measured wire bytes; excludes old rows, envelopes, receipts, compression",
                     "history":"explicit domain tables; no pruning/archival implemented",
                     "unverified":["crash/power-loss durability", "automatic SDK reconnect", "remote networking", "multi-encounter load", "nested WASM execution", "mobile clients"]}}
+            assert digest(wasm) == wasm_hash and digest(probe) == probe_hash
             args.output.parent.mkdir(parents=True, exist_ok=True)
             with args.output.open("x") as destination:
                 json.dump(report, destination, indent=2)
