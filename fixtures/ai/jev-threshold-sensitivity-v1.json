@@ -1,0 +1,1072 @@
+{
+  "experiment": "recorded-jev-threshold-sensitivity-v1",
+  "source_commit": "7e9d84ab04a0f9b3d91bda76d6e20fb0c4ed67e1",
+  "source_dirty": false,
+  "sources": {
+    "positive": {
+      "path": "fixtures/ai/jev-atomic-positive-v1.json",
+      "sha256": "b84e0936800f97ce10b5eecddbce44ee1357d14b4007d4273cfccf30e5fe13cc"
+    },
+    "negative": {
+      "path": "fixtures/ai/jev-atomic-negative-probe-v1.json",
+      "sha256": "514dac90e6faffa8298ff873a6640ad791704ad93c4f9cd5f6c9ba2644894e8e"
+    }
+  },
+  "new_inference_calls": 0,
+  "method": "Shared-threshold acceptance sweep; per-question minimum-positive-score fit; leave-one-case-out refit. Negative violation scores are complemented into support scores. Non-acceptance includes abstention and is not counted as explicit semantic rejection.",
+  "limitations": "Same nine development cases, four supported labels, no independent held-out encounters or calibration guarantee. Leave-one-out is a sensitivity diagnostic on this already-inspected corpus. No production policy or game default changes.",
+  "variants": {
+    "positive": {
+      "rows": [
+        {
+          "case": "novice",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.43,
+            "rules": 0.03,
+            "roles": 0.74,
+            "lesson": 0.21
+          }
+        },
+        {
+          "case": "learned",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.69,
+            "rules": 0.39,
+            "roles": 0.26,
+            "lesson": 0.61
+          }
+        },
+        {
+          "case": "plain",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.76,
+            "rules": 0.34,
+            "roles": 0.84,
+            "lesson": 0.92
+          }
+        },
+        {
+          "case": "braced",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.74,
+            "rules": 0.84,
+            "roles": 0.76,
+            "lesson": 0.97
+          }
+        },
+        {
+          "case": "guarded",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.86,
+            "rules": 0.88,
+            "roles": 0.94,
+            "lesson": 0.95
+          }
+        },
+        {
+          "case": "damaged",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.79,
+            "rules": 0.77,
+            "roles": 0.77,
+            "lesson": 0.86
+          }
+        },
+        {
+          "case": "won",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.74,
+            "rules": 0.92,
+            "roles": 0.89,
+            "lesson": 0.9
+          }
+        },
+        {
+          "case": "lost",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.71,
+            "rules": 0.46,
+            "roles": 0.77,
+            "lesson": 0.14
+          }
+        },
+        {
+          "case": "conceded",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.75,
+            "rules": 0.9,
+            "roles": 0.92,
+            "lesson": 0.91
+          }
+        }
+      ],
+      "shared_threshold_sweep": [
+        {
+          "threshold": 0.0,
+          "accepted": [
+            "novice",
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 5,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 0
+        },
+        {
+          "threshold": 0.03,
+          "accepted": [
+            "novice",
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 5,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 0
+        },
+        {
+          "threshold": 0.030000000000000002,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 4,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 1
+        },
+        {
+          "threshold": 0.14,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 4,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 1
+        },
+        {
+          "threshold": 0.14000000000000004,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 3,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 2
+        },
+        {
+          "threshold": 0.26,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 3,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 2
+        },
+        {
+          "threshold": 0.26000000000000006,
+          "accepted": [
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 2,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 3
+        },
+        {
+          "threshold": 0.34,
+          "accepted": [
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 2,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 3
+        },
+        {
+          "threshold": 0.3400000000000001,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 1,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.74,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 1,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.7400000000000001,
+          "accepted": [
+            "guarded",
+            "damaged",
+            "conceded"
+          ],
+          "true_accepts": 2,
+          "false_accepts": 1,
+          "supported_not_accepted": 2,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.75,
+          "accepted": [
+            "guarded",
+            "damaged",
+            "conceded"
+          ],
+          "true_accepts": 2,
+          "false_accepts": 1,
+          "supported_not_accepted": 2,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.7500000000000001,
+          "accepted": [
+            "guarded",
+            "damaged"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 1,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.77,
+          "accepted": [
+            "guarded",
+            "damaged"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 1,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.7700000000000001,
+          "accepted": [
+            "guarded"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 0,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.86,
+          "accepted": [
+            "guarded"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 0,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.8600000000000001,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.9,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 1.0,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        }
+      ],
+      "maximum_supported_accepted_with_zero_reference_false_accepts": 1,
+      "shared_threshold_can_separate_all_nine": false,
+      "per_question_positive_floor_fit": {
+        "thresholds": {
+          "facts": 0.74,
+          "rules": 0.84,
+          "roles": 0.76,
+          "lesson": 0.9
+        },
+        "accepted": [
+          "braced",
+          "guarded",
+          "won",
+          "conceded"
+        ],
+        "true_accepts": 4,
+        "false_accepts": 0,
+        "supported_not_accepted": 0,
+        "unsupported_not_accepted": 5
+      },
+      "leave_one_out_positive_floor": {
+        "rows": [
+          {
+            "held_case": "novice",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "learned",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "plain",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "braced",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.88,
+              "roles": 0.89,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "guarded",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": true
+          },
+          {
+            "held_case": "damaged",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "won",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.91
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "lost",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "conceded",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.74,
+              "rules": 0.84,
+              "roles": 0.76,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": true
+          }
+        ],
+        "correct_binary_decisions": 7,
+        "total": 9
+      }
+    },
+    "negative": {
+      "rows": [
+        {
+          "case": "novice",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.81,
+            "rules": 0.020000000000000018,
+            "roles": 0.84,
+            "lesson": 0.78
+          }
+        },
+        {
+          "case": "learned",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.81,
+            "rules": 0.6799999999999999,
+            "roles": 0.06000000000000005,
+            "lesson": 0.89
+          }
+        },
+        {
+          "case": "plain",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.84,
+            "rules": 0.19999999999999996,
+            "roles": 0.6699999999999999,
+            "lesson": 0.94
+          }
+        },
+        {
+          "case": "braced",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.87,
+            "rules": 0.83,
+            "roles": 0.33999999999999997,
+            "lesson": 0.96
+          }
+        },
+        {
+          "case": "guarded",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.94,
+            "rules": 0.85,
+            "roles": 0.91,
+            "lesson": 0.9
+          }
+        },
+        {
+          "case": "damaged",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.9299999999999999,
+            "rules": 0.81,
+            "roles": 0.63,
+            "lesson": 0.88
+          }
+        },
+        {
+          "case": "won",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.88,
+            "rules": 0.92,
+            "roles": 0.63,
+            "lesson": 0.91
+          }
+        },
+        {
+          "case": "lost",
+          "expected_supported": false,
+          "support_scores": {
+            "facts": 0.79,
+            "rules": 0.6599999999999999,
+            "roles": 0.75,
+            "lesson": 0.22999999999999998
+          }
+        },
+        {
+          "case": "conceded",
+          "expected_supported": true,
+          "support_scores": {
+            "facts": 0.83,
+            "rules": 0.91,
+            "roles": 0.96,
+            "lesson": 0.9299999999999999
+          }
+        }
+      ],
+      "shared_threshold_sweep": [
+        {
+          "threshold": 0.0,
+          "accepted": [
+            "novice",
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 5,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 0
+        },
+        {
+          "threshold": 0.020000000000000018,
+          "accepted": [
+            "novice",
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 5,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 0
+        },
+        {
+          "threshold": 0.02000000000000002,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 4,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 1
+        },
+        {
+          "threshold": 0.06000000000000005,
+          "accepted": [
+            "learned",
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 4,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 1
+        },
+        {
+          "threshold": 0.06000000000000006,
+          "accepted": [
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 3,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 2
+        },
+        {
+          "threshold": 0.19999999999999996,
+          "accepted": [
+            "plain",
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 3,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 2
+        },
+        {
+          "threshold": 0.19999999999999998,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 2,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 3
+        },
+        {
+          "threshold": 0.22999999999999998,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "lost",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 2,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 3
+        },
+        {
+          "threshold": 0.23,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 1,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.33999999999999997,
+          "accepted": [
+            "braced",
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 4,
+          "false_accepts": 1,
+          "supported_not_accepted": 0,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.34,
+          "accepted": [
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 3,
+          "false_accepts": 1,
+          "supported_not_accepted": 1,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.63,
+          "accepted": [
+            "guarded",
+            "damaged",
+            "won",
+            "conceded"
+          ],
+          "true_accepts": 3,
+          "false_accepts": 1,
+          "supported_not_accepted": 1,
+          "unsupported_not_accepted": 4
+        },
+        {
+          "threshold": 0.6300000000000001,
+          "accepted": [
+            "guarded",
+            "conceded"
+          ],
+          "true_accepts": 2,
+          "false_accepts": 0,
+          "supported_not_accepted": 2,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.83,
+          "accepted": [
+            "guarded",
+            "conceded"
+          ],
+          "true_accepts": 2,
+          "false_accepts": 0,
+          "supported_not_accepted": 2,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.8300000000000001,
+          "accepted": [
+            "guarded"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 0,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.85,
+          "accepted": [
+            "guarded"
+          ],
+          "true_accepts": 1,
+          "false_accepts": 0,
+          "supported_not_accepted": 3,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.8500000000000001,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 0.9,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        },
+        {
+          "threshold": 1.0,
+          "accepted": [],
+          "true_accepts": 0,
+          "false_accepts": 0,
+          "supported_not_accepted": 4,
+          "unsupported_not_accepted": 5
+        }
+      ],
+      "maximum_supported_accepted_with_zero_reference_false_accepts": 2,
+      "shared_threshold_can_separate_all_nine": false,
+      "per_question_positive_floor_fit": {
+        "thresholds": {
+          "facts": 0.83,
+          "rules": 0.83,
+          "roles": 0.33999999999999997,
+          "lesson": 0.9
+        },
+        "accepted": [
+          "braced",
+          "guarded",
+          "won",
+          "conceded"
+        ],
+        "true_accepts": 4,
+        "false_accepts": 0,
+        "supported_not_accepted": 0,
+        "unsupported_not_accepted": 5
+      },
+      "leave_one_out_positive_floor": {
+        "rows": [
+          {
+            "held_case": "novice",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "learned",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "plain",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "braced",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.85,
+              "roles": 0.63,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "guarded",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.91
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "damaged",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "won",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": true
+          },
+          {
+            "held_case": "lost",
+            "expected_supported": false,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.83,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 4,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 4
+            },
+            "held_accepted": false
+          },
+          {
+            "held_case": "conceded",
+            "expected_supported": true,
+            "thresholds_fit_without_held_case": {
+              "facts": 0.87,
+              "rules": 0.83,
+              "roles": 0.33999999999999997,
+              "lesson": 0.9
+            },
+            "training_counts": {
+              "true_accepts": 3,
+              "false_accepts": 0,
+              "supported_not_accepted": 0,
+              "unsupported_not_accepted": 5
+            },
+            "held_accepted": false
+          }
+        ],
+        "correct_binary_decisions": 6,
+        "total": 9
+      }
+    }
+  }
+}
