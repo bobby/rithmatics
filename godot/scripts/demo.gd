@@ -223,6 +223,8 @@ func _build_ui() -> void:
 	dialogue_rule.add_theme_font_size_override("font_size", 16)
 	column.add_child(dialogue_rule)
 	help = Label.new()
+	help.custom_minimum_size.x = 560
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(help)
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -393,7 +395,11 @@ func _update_help() -> void:
 	if xr_active:
 		controls = "XR: right index touches slate to draw; touch the sidebar for controls.\nTracking/focus loss pauses training; recover, then Resume.\nManual table at 0.75 m; automatic planes/anchors pending."
 	if inspect_mode:
-		controls += "\nINSPECT: hover a circle arc; switch off to draw. Combat still runs unless paused."
+		controls = "INSPECT: hover/touch an edge; switch off to draw.\nCombat continues unless paused."
+		if xr_active:
+			controls += "\nTracking loss pauses training; recover, then Resume."
+		elif spatial_preview_requested:
+			controls += "\nIsolated preview; no player save or model worker."
 	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
@@ -1494,6 +1500,12 @@ func _capture() -> void:
 			points.append(Vector2(cos(angle), sin(angle)) * radius + Vector2(0, -0.75))
 		game.draw_stroke(0, points)
 	_refresh()
+	# Keep replay captures faithful, including paid marks with no active defense.
+	if not pose_replay_requested and state.player.defense != null and not state.player.defense.stroke.is_empty():
+		inspect_toggle.button_pressed = true
+		var boundary: Array = state.player.defense.stroke
+		var edge = boundary[mini(12, boundary.size() - 1)]
+		_pick_inspection(Vector2(edge[0], edge[1]))
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	for arg in OS.get_cmdline_user_args():

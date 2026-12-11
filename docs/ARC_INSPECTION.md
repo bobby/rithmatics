@@ -12,6 +12,10 @@ Before/after breach review uses the displayed historical values and labels them 
 
 Capacity and resistance are read from the Rust adapter's render projection, not recomputed in GDScript. The scene only picks a rendered arc and presents its numbers. No model inference, private room data, network service or save schema changes are involved.
 
+![Synthetic desktop arc inspection readout and selected arc marker](images/arc-inspection.png)
+
+The isolated `--capture=...` fixture selects an accepted circle edge. Replay captures retain their replay state, including paid marks without an active defense. No room/player data appears in this capture.
+
 ## Validation
 
 Rebuild the extension, then run:
@@ -23,3 +27,5 @@ python3 tools/test_pose_replay.py /opt/homebrew/bin/godot
 ```
 
 The strict helper requires `RITHMATICS_ARC_INSPECTION_OK` in addition to the previous eight markers. Synthetic checks cover before/after decisive-hit inspection without live mutations, cancellation with retained paid chalk, read-only pointer/fingertip input, live local damage and material repair with unchanged accumulated damage. The picker/render tests use software slate coordinates; physical pointing accuracy, readability and comfort remain unverified without a headset.
+
+Rebuilt nine-marker smoke and seven pose scenarios at fast/30/144 FPS pass; 16 negative pose cases fail closed. The desktop render was inspected and help wrapping corrected. A graphical dropout replay capture preserves a null player defense and prints both replay/capture success markers. Independent reviews approved the behavior and identified the subsequently fixed capture guard. Hardware usability remains unrun.
