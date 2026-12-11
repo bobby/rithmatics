@@ -30,6 +30,29 @@ fn raw_crossings_touches_and_retracing_fail_without_reinterpreting_legacy_circle
             GeometryError::SelfIntersection
         );
     }
+    let mut overlap = circle_fixture(Vec2::ZERO, 0.32, 0.0);
+    let replay = overlap[41..44].to_vec();
+    overlap.splice(45..45, replay);
+    assert!(Defense::analyze(&overlap).is_ok());
+    assert_eq!(
+        Defense::analyze_simple_v1(&overlap).unwrap_err(),
+        GeometryError::SelfIntersection
+    );
+    let mut touching = circle_fixture(Vec2::ZERO, 0.32, 0.0);
+    let contact = touching[40];
+    touching.splice(
+        41..41,
+        [
+            contact + Vec2::X * 0.0001,
+            contact + Vec2::splat(0.0001),
+            contact,
+        ],
+    );
+    assert!(Defense::analyze(&touching).is_ok());
+    assert_eq!(
+        Defense::analyze_simple_v1(&touching).unwrap_err(),
+        GeometryError::SelfIntersection
+    );
     // Tiny retrace is shorter than a resampling interval: raw topology must still see it.
     let mut points = circle_fixture(Vec2::ZERO, 0.32, 0.0);
     let start = points[40];

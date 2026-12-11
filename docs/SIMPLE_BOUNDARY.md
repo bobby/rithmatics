@@ -19,3 +19,8 @@ This is a gameplay topology adaptation, not a verified canonical formula or a ne
 ## Validation
 
 Regression scenarios cover reversed arcs, raw sub-resampling retraces, repeated samples, clockwise/counterclockwise input, local dents and small synthetic noise across sizes, the 4,096-point limit, paid whole/streamed invalid geometry, and mixed legacy/new-tool histories through checkpoint/reopen/full re-decision. Native smoke exercises actual circle-tool mapping, invalid feedback and a subsequent valid defense. Hardware tracking tolerances and usability remain unverified.
+
+
+Local validation: all 140 workspace tests, formatting and clippy pass. Rebuilt strict Godot smoke prints all six required markers; seven pose scenarios match at fast/30/144 FPS and 16 negative runs fail closed. Pure-core WASM compilation passes. Independent geometry/authority and native-client simplification/code reviews approved.
+
+A clean `92e4491` [release profile on macOS ARM64](../fixtures/geometry/simple-boundary-arm64.json) measures the whole recognizer, 100 iterations per fixture. Median times are 7.25 microseconds for a flawed 193-point circle and 81 microseconds for a simple 4,096-point circle; crossed fixtures also fail as expected. These four cases are not worst-case timing, headset frame pacing or cross-platform determinism evidence. Reproduce with `cargo run --release --locked -p state_local --example circle_topology_profile -- 100`.
