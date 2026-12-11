@@ -1,0 +1,98 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "source_commit": "cbb4c950e28df3fa0b22aa2ba1086e1308274079",
+  "source_dirty": false,
+  "preset": "Android XR ARM64 experimental",
+  "vendor_plugin": {
+    "version": "5.2.1-stable",
+    "addon_sha256": "feeac18cae3274b007607ddd032bdf4aaf3f1f60cba13619b7d7e02019dee2f8",
+    "android_source_sha256": "a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3",
+    "gradle_distribution_sha256": "f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6",
+    "staged_files_sha256": {
+      "khronos/LICENSE": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac",
+      "plugin.gdextension": "affa7263b1b839fd83842e627b78801bca23f2e5cf3bc1515e0bd3d9ea26254e",
+      ".bin/macos/template_debug/libgodotopenxrvendors.macos.framework/libgodotopenxrvendors.macos": "fae057ce4a877b42fff5a47f9ed112334ad5970ec3dbdb556acc07fe0b5a6e55",
+      ".bin/android/debug/godotopenxr-androidxr-debug.aar": "17f2ce35a1a35272fc5387148c24ef8593203282f1428983b9ce99b3de6286cb",
+      ".bin/android/template_debug/arm64/libgodotopenxrvendors.so": "000983653f212ed27d1cdd93e5573f889eda79ca38e7cc1ad275a68c1f3f1c83",
+      "androidxr/LICENSE": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac",
+      "plugin.gdextension.uid": "3a01525e667e91244e80725705af2fd1dd38a1bb434c4ba9c61c917a4ae33239",
+      "LICENSE": "6133abb9ee2e3752675df201d5a5c0942a0762558b35d2471ebfae72cad82b61"
+    },
+    "android_native_sha256": "52d3ecac9b0681803ec5590140ad3e2322edddedb59d012a394da9452940019f",
+    "scope": "AndroidXR AAR plus host exporter/common ARM64 library; no Meta/Pico/MagicLeap/Lynx AAR or loader staged"
+  },
+  "androidxr_checks": {
+    "native_plugin_matches": true,
+    "manifest_plugin_metadata": true,
+    "hand_tracking_declared": true,
+    "license_notices_match": true
+  },
+  "apk_bytes": 92018332,
+  "apk_sha256": "760057719d934404e7083bd8c57cdf3a07fd054b1dad716590745162457f60b8",
+  "template_sha256": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d",
+  "native_profile": "release in debug APK",
+  "debug_key_reused": true,
+  "package": "org.rithmatics.androidxrlab",
+  "sdk_versions": {
+    "minSdkVersion": 34,
+    "targetSdkVersion": 36
+  },
+  "permissions": [
+    "android.permission.HAND_TRACKING",
+    "org.khronos.openxr.permission.OPENXR",
+    "org.khronos.openxr.permission.OPENXR_SYSTEM"
+  ],
+  "java_version": "openjdk version \"17.0.15\" 2025-04-15\nOpenJDK Runtime Environment Homebrew (build 17.0.15+0)\nOpenJDK 64-Bit Server VM Homebrew (build 17.0.15+0, mixed mode, sharing)",
+  "ndk": "Pkg.Desc = Android NDK\nPkg.Revision = 27.0.12077973\nPkg.BaseRevision = 27.0.12077973\nPkg.ReleaseName = r27",
+  "cargo_ndk": "cargo-ndk 4.1.2",
+  "verification_build_tools": "35.0.0",
+  "native_libraries": [
+    {
+      "file": "lib/arm64-v8a/libc++_shared.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libengine_adapter.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgodot_android.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgodotopenxrvendors.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libopenxr_loader.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    }
+  ],
+  "signature_verified": true,
+  "zipalign_16k_verified": true,
+  "device_tests": "unrun; packaging checks do not prove Android or XR runtime support",
+  "previous_debug_signer_matches": true,
+  "signer_certificate_sha256": "b393bca132b7bfc9586cd83936f388d5145535b30cf94e8314a05239d5337749",
+  "previous_package_report": "androidxr-gradle-arm64.json"
+}
