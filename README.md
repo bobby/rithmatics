@@ -119,7 +119,7 @@ The [play guide](#play-on-macos) covers the laboratory controls. Detailed contra
 
 ## Saves and model worker
 
-The [bounded SubQ assessment](docs/SUBQ_EVALUATION.md) evaluates Snap decisions and Savant dialogue/memory against existing failures and accepted synthetic encounters. It is research; native defaults and ordinary worker settings remain unchanged.
+The [completed SubQ assessment](docs/SUBQ_EVALUATION.md) records fast legal Snap choices and working Savant dialogue/memory, plus fresh grounding/ownership failures that prevent semantic-quality promotion. Native defaults and ordinary worker settings remain unchanged.
 
 An opt-in [compact spatial tactic format](docs/COMPACT_SPATIAL_TACTICS.md) retains every v11 visible geometry value while reducing the four measured request bodies by roughly 36–45%. The first local v12 request timed out and no result was accepted; native tactics remain v5. Smaller inputs alone do not establish faster or better model decisions.
 

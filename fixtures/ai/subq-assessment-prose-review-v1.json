@@ -1,0 +1,78 @@
+{
+  "raw_report_sha256": "789889a623e7423e647f54e26ffe48666f9c597468b73f1ee5621fd44d77ee7e",
+  "scope": "Manual source-grounded prose inspection plus independent agent review; development fixtures, not held-out evaluation.",
+  "dialogue": [
+    {
+      "case": "novice",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "learned",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "plain",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "braced",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "guarded",
+      "finding": "unsupported_specific_arc_support_claim"
+    },
+    {
+      "case": "damaged",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "won",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "lost",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "conceded",
+      "finding": "no_specific_error_found"
+    }
+  ],
+  "dialogue_detail": {
+    "case": "guarded",
+    "quote": "it won't cover weak arc 5",
+    "finding": "The actual supplied dialogue_context names weak arc5 and one brace but supplies no endpoint IDs/orientation/support map. The claim is not established by the model input even if it coincides with the omniscient fixture. Snap approved it."
+  },
+  "memory": [
+    {
+      "case": "8-compact",
+      "structured_fields_match": true,
+      "finding": "player_learning_misattributed_to_sera_with_ambiguous_owner_projection"
+    },
+    {
+      "case": "8-events",
+      "structured_fields_match": true,
+      "finding": "player_learning_misattributed_to_sera_with_ambiguous_owner_projection"
+    },
+    {
+      "case": "16-compact",
+      "structured_fields_match": true,
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "16-events",
+      "structured_fields_match": true,
+      "finding": "no_specific_error_found"
+    }
+  ],
+  "memory_detail": "The8-compact and8-events replies say Sera learned diameter bracing; domain Study unlock belongs to Player. The compact field diameter_bracing_learned and public TechniqueLearned event omit actor attribution, so this also exposes an observation/schema gap. A4/4 field score is not a prose-memory quality pass.",
+  "style": "Won and conceded repeat their accepted outcomes verbatim; lessons mostly paraphrase the catalogue. The8-events reply ends with repeated arc5 text. No broad character/narrative richness claim.",
+  "decisions": {
+    "snap_tactics": "Candidate for bounded opt-in trials; four synthetic singles and one batch, frozen clock, not production/positional/realtime proof.",
+    "snap_semantic_review": "Defer promotion:25/25 frozen binary labels pass, but one unsupported new draft was accepted.",
+    "savant_generation": "Retain as a candidate; defer production/native default because one unsupported accepted dialogue and owner-ambiguous memory prose remain.",
+    "savant_semantic_review": "Defer:7/9 labels matched with2timeout-unavailable cases; no false accept among returned cases.",
+    "savant_long_history": "Structured fields4/4; no observed accuracy gain over compact summaries and two wrong-owner replies. Not a4M-token capacity test."
+  }
+}
