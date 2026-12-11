@@ -30,3 +30,5 @@ Each case alternates v5/v11. The helper reserves at most eight calls, with no re
 The next useful change is a more compact, still faithful spatial representation or an explicitly approved fast decision-provider evaluation. Repeating this unchanged configuration is not justified by these results. Native tactics and dialogue defaults remain unchanged; the first-playable milestone is incomplete.
 
 Validation: both independent reviews approved the corrected harness and retained evidence. Explicit-host offline tool build, 20 worker contract tests, formatting/clippy and two Python proxy/preflight regressions and four legacy Choice/batch pipeline tests pass locally. No game-core or native-default behavior changed in this research follow-up.
+
+A subsequent [lossless compact v12 experiment](COMPACT_SPATIAL_TACTICS.md) retains all visible values while reducing the measured request bodies by36–45%. Its first local request also timed out, and idle monitoring stopped the run before a second call. No v12 output, quality improvement or model promotion is established.

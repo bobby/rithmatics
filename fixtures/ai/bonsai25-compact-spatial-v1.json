@@ -1,0 +1,628 @@
+{
+  "experiment": "compact-spatial-local-v1",
+  "decision": "Do not promote this Bonsai configuration for realtime tactics; no completed v12 response or tactical-quality evidence.",
+  "run_report_sha256": "b15086da1a36303cc7c7db9af113aefefa884442236577b027f6aea703cdd5ab",
+  "run": {
+    "source_commit": "67c14f47e63a4d6ed7ae9c953530ed25407afaaf",
+    "source_dirty": false,
+    "model_sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+    "server_model": "rithmatics-bonsai25-27b",
+    "executables": {
+      "tactic_choice_eval": {
+        "path": "/private/tmp/rithmatics-compact-local-1/bin/tactic_choice_eval",
+        "sha256": "114f20e09bb4f45671ce2b855a29ce21d6a68a6ae620b2bfe613e5417e0bf19d"
+      },
+      "request_fixture": {
+        "path": "/private/tmp/rithmatics-compact-local-1/bin/request_fixture",
+        "sha256": "e9cf0cc487fbd7e0410e9211e9959b0986f50f50459029dd120d6bda043acfd6"
+      },
+      "validate_choice": {
+        "path": "/private/tmp/rithmatics-compact-local-1/bin/validate_choice",
+        "sha256": "4da0fa4d5de6962ce9962d27aa4ffeb2547a1ff14cb983ff4583433bc563649b"
+      }
+    },
+    "context_tokens_reported": 4096,
+    "requests_reserved": 1,
+    "max_generation_requests": 4,
+    "rows": [
+      {
+        "case": "plain",
+        "version": "v12",
+        "job": {
+          "id": 10,
+          "kind": "Tactic",
+          "prompt_version": "sera-v12",
+          "observation": {
+            "revision": 9,
+            "encounter": 1,
+            "tick": 180,
+            "player_weak_arc": 5,
+            "visible_braces": 0,
+            "visible_player_scouts": 0,
+            "memory": {
+              "encounters": 0,
+              "player_wins": 0,
+              "braced_encounters": 0,
+              "last_breached_arc": null
+            },
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "rival_profile": "CounterplayV1",
+            "spatial": {
+              "player_circle": {
+                "center": [
+                  -0.00357641,
+                  -0.7499999
+                ],
+                "radius": 0.31805456,
+                "arcs": [
+                  {
+                    "index": 0,
+                    "point": [
+                      0.31379718,
+                      -0.7291981
+                    ],
+                    "quality": 0.7979306,
+                    "support": 0.0,
+                    "remaining": 10.1813755
+                  },
+                  {
+                    "index": 1,
+                    "point": [
+                      0.30836684,
+                      -0.6879505
+                    ],
+                    "quality": 0.8604734,
+                    "support": 0.0,
+                    "remaining": 10.744261
+                  },
+                  {
+                    "index": 2,
+                    "point": [
+                      0.29759905,
+                      -0.64776456
+                    ],
+                    "quality": 0.9535877,
+                    "support": 0.0,
+                    "remaining": 11.58229
+                  },
+                  {
+                    "index": 3,
+                    "point": [
+                      0.28167808,
+                      -0.6093279
+                    ],
+                    "quality": 0.9750821,
+                    "support": 0.0,
+                    "remaining": 11.775739
+                  },
+                  {
+                    "index": 4,
+                    "point": [
+                      0.2608763,
+                      -0.5732982
+                    ],
+                    "quality": 0.9403598,
+                    "support": 0.0,
+                    "remaining": 11.463238
+                  },
+                  {
+                    "index": 5,
+                    "point": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "quality": 0.9313011,
+                    "support": 0.0,
+                    "remaining": 11.38171
+                  },
+                  {
+                    "index": 6,
+                    "point": [
+                      0.20613152,
+                      -0.5108738
+                    ],
+                    "quality": 0.9333182,
+                    "support": 0.0,
+                    "remaining": 11.399864
+                  },
+                  {
+                    "index": 7,
+                    "point": [
+                      0.17312524,
+                      -0.48554718
+                    ],
+                    "quality": 0.93865687,
+                    "support": 0.0,
+                    "remaining": 11.447912
+                  },
+                  {
+                    "index": 8,
+                    "point": [
+                      0.13709551,
+                      -0.4647454
+                    ],
+                    "quality": 0.94495034,
+                    "support": 0.0,
+                    "remaining": 11.504553
+                  },
+                  {
+                    "index": 9,
+                    "point": [
+                      0.098658875,
+                      -0.44882444
+                    ],
+                    "quality": 0.9517106,
+                    "support": 0.0,
+                    "remaining": 11.565395
+                  },
+                  {
+                    "index": 10,
+                    "point": [
+                      0.058472928,
+                      -0.43805665
+                    ],
+                    "quality": 0.9587905,
+                    "support": 0.0,
+                    "remaining": 11.629114
+                  },
+                  {
+                    "index": 11,
+                    "point": [
+                      0.017225374,
+                      -0.4326263
+                    ],
+                    "quality": 0.96606845,
+                    "support": 0.0,
+                    "remaining": 11.694616
+                  },
+                  {
+                    "index": 12,
+                    "point": [
+                      -0.024378184,
+                      -0.4326263
+                    ],
+                    "quality": 0.9734206,
+                    "support": 0.0,
+                    "remaining": 11.760786
+                  },
+                  {
+                    "index": 13,
+                    "point": [
+                      -0.06562582,
+                      -0.43805665
+                    ],
+                    "quality": 0.9807202,
+                    "support": 0.0,
+                    "remaining": 11.826482
+                  },
+                  {
+                    "index": 14,
+                    "point": [
+                      -0.10581169,
+                      -0.44882444
+                    ],
+                    "quality": 0.98784333,
+                    "support": 0.0,
+                    "remaining": 11.89059
+                  },
+                  {
+                    "index": 15,
+                    "point": [
+                      -0.14424834,
+                      -0.4647454
+                    ],
+                    "quality": 0.99466604,
+                    "support": 0.0,
+                    "remaining": 11.951994
+                  },
+                  {
+                    "index": 16,
+                    "point": [
+                      -0.1802781,
+                      -0.4855472
+                    ],
+                    "quality": 0.99830186,
+                    "support": 0.0,
+                    "remaining": 11.984716
+                  },
+                  {
+                    "index": 17,
+                    "point": [
+                      -0.21328439,
+                      -0.51087385
+                    ],
+                    "quality": 0.9930559,
+                    "support": 0.0,
+                    "remaining": 11.937503
+                  },
+                  {
+                    "index": 18,
+                    "point": [
+                      -0.24270251,
+                      -0.54029197
+                    ],
+                    "quality": 0.98781466,
+                    "support": 0.0,
+                    "remaining": 11.890332
+                  },
+                  {
+                    "index": 19,
+                    "point": [
+                      -0.26802912,
+                      -0.5732982
+                    ],
+                    "quality": 0.98329824,
+                    "support": 0.0,
+                    "remaining": 11.849684
+                  },
+                  {
+                    "index": 20,
+                    "point": [
+                      -0.28883088,
+                      -0.609328
+                    ],
+                    "quality": 0.9795848,
+                    "support": 0.0,
+                    "remaining": 11.816263
+                  },
+                  {
+                    "index": 21,
+                    "point": [
+                      -0.30475184,
+                      -0.6477646
+                    ],
+                    "quality": 0.97674155,
+                    "support": 0.0,
+                    "remaining": 11.790674
+                  },
+                  {
+                    "index": 22,
+                    "point": [
+                      -0.31551963,
+                      -0.6879505
+                    ],
+                    "quality": 0.9748173,
+                    "support": 0.0,
+                    "remaining": 11.7733555
+                  },
+                  {
+                    "index": 23,
+                    "point": [
+                      -0.32094997,
+                      -0.7291982
+                    ],
+                    "quality": 0.97384673,
+                    "support": 0.0,
+                    "remaining": 11.764621
+                  },
+                  {
+                    "index": 24,
+                    "point": [
+                      -0.32094997,
+                      -0.7708017
+                    ],
+                    "quality": 0.9738466,
+                    "support": 0.0,
+                    "remaining": 11.76462
+                  },
+                  {
+                    "index": 25,
+                    "point": [
+                      -0.31551963,
+                      -0.81204927
+                    ],
+                    "quality": 0.97481805,
+                    "support": 0.0,
+                    "remaining": 11.773362
+                  },
+                  {
+                    "index": 26,
+                    "point": [
+                      -0.30475184,
+                      -0.85223514
+                    ],
+                    "quality": 0.9767425,
+                    "support": 0.0,
+                    "remaining": 11.790683
+                  },
+                  {
+                    "index": 27,
+                    "point": [
+                      -0.28883085,
+                      -0.89067185
+                    ],
+                    "quality": 0.97958636,
+                    "support": 0.0,
+                    "remaining": 11.8162775
+                  },
+                  {
+                    "index": 28,
+                    "point": [
+                      -0.26802906,
+                      -0.92670155
+                    ],
+                    "quality": 0.9833,
+                    "support": 0.0,
+                    "remaining": 11.8497
+                  },
+                  {
+                    "index": 29,
+                    "point": [
+                      -0.24270247,
+                      -0.95970786
+                    ],
+                    "quality": 0.9878171,
+                    "support": 0.0,
+                    "remaining": 11.890354
+                  },
+                  {
+                    "index": 30,
+                    "point": [
+                      -0.2132843,
+                      -0.989126
+                    ],
+                    "quality": 0.9930583,
+                    "support": 0.0,
+                    "remaining": 11.937525
+                  },
+                  {
+                    "index": 31,
+                    "point": [
+                      -0.18027799,
+                      -1.0144527
+                    ],
+                    "quality": 0.9983032,
+                    "support": 0.0,
+                    "remaining": 11.984729
+                  },
+                  {
+                    "index": 32,
+                    "point": [
+                      -0.14424835,
+                      -1.0352544
+                    ],
+                    "quality": 0.9946631,
+                    "support": 0.0,
+                    "remaining": 11.951968
+                  },
+                  {
+                    "index": 33,
+                    "point": [
+                      -0.10581163,
+                      -1.0511754
+                    ],
+                    "quality": 0.9878408,
+                    "support": 0.0,
+                    "remaining": 11.890567
+                  },
+                  {
+                    "index": 34,
+                    "point": [
+                      -0.065625794,
+                      -1.061943
+                    ],
+                    "quality": 0.98071694,
+                    "support": 0.0,
+                    "remaining": 11.826452
+                  },
+                  {
+                    "index": 35,
+                    "point": [
+                      -0.024378128,
+                      -1.0673735
+                    ],
+                    "quality": 0.9734166,
+                    "support": 0.0,
+                    "remaining": 11.76075
+                  },
+                  {
+                    "index": 36,
+                    "point": [
+                      0.017225467,
+                      -1.0673735
+                    ],
+                    "quality": 0.9660648,
+                    "support": 0.0,
+                    "remaining": 11.694583
+                  },
+                  {
+                    "index": 37,
+                    "point": [
+                      0.058472987,
+                      -1.061943
+                    ],
+                    "quality": 0.9587872,
+                    "support": 0.0,
+                    "remaining": 11.629085
+                  },
+                  {
+                    "index": 38,
+                    "point": [
+                      0.09865882,
+                      -1.0511754
+                    ],
+                    "quality": 0.9517074,
+                    "support": 0.0,
+                    "remaining": 11.565367
+                  },
+                  {
+                    "index": 39,
+                    "point": [
+                      0.13709553,
+                      -1.0352544
+                    ],
+                    "quality": 0.94494766,
+                    "support": 0.0,
+                    "remaining": 11.504529
+                  },
+                  {
+                    "index": 40,
+                    "point": [
+                      0.1731253,
+                      -1.0144526
+                    ],
+                    "quality": 0.9386536,
+                    "support": 0.0,
+                    "remaining": 11.447883
+                  },
+                  {
+                    "index": 41,
+                    "point": [
+                      0.20613152,
+                      -0.98912597
+                    ],
+                    "quality": 0.9333154,
+                    "support": 0.0,
+                    "remaining": 11.399838
+                  },
+                  {
+                    "index": 42,
+                    "point": [
+                      0.23554961,
+                      -0.9597079
+                    ],
+                    "quality": 0.9312987,
+                    "support": 0.0,
+                    "remaining": 11.381688
+                  },
+                  {
+                    "index": 43,
+                    "point": [
+                      0.26087636,
+                      -0.9267014
+                    ],
+                    "quality": 0.9403571,
+                    "support": 0.0,
+                    "remaining": 11.463214
+                  },
+                  {
+                    "index": 44,
+                    "point": [
+                      0.28167808,
+                      -0.8906718
+                    ],
+                    "quality": 0.97508043,
+                    "support": 0.0,
+                    "remaining": 11.775723
+                  },
+                  {
+                    "index": 45,
+                    "point": [
+                      0.29759908,
+                      -0.8522351
+                    ],
+                    "quality": 0.95358896,
+                    "support": 0.0,
+                    "remaining": 11.5823
+                  },
+                  {
+                    "index": 46,
+                    "point": [
+                      0.30836684,
+                      -0.8120492
+                    ],
+                    "quality": 0.86047363,
+                    "support": 0.0,
+                    "remaining": 10.744263
+                  },
+                  {
+                    "index": 47,
+                    "point": [
+                      0.31379718,
+                      -0.77080154
+                    ],
+                    "quality": 0.792747,
+                    "support": 0.0,
+                    "remaining": 10.134724
+                  }
+                ]
+              },
+              "scouts": [],
+              "candidates": [
+                {
+                  "tactic": "ProbeWeakArc",
+                  "from": [
+                    0.0,
+                    0.75
+                  ],
+                  "to": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "target_arc": 5
+                },
+                {
+                  "tactic": "PressureBrace",
+                  "from": [
+                    0.0,
+                    0.75
+                  ],
+                  "to": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "target_arc": 5
+                },
+                {
+                  "tactic": "SendChalkling",
+                  "from": [
+                    0.06042148,
+                    0.3903773
+                  ],
+                  "to": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "target_arc": 5
+                }
+              ]
+            }
+          }
+        },
+        "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"encounter\\\":1,\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"memory\\\":{\\\"braced_encounters\\\":0,\\\"encounters\\\":0,\\\"last_breached_arc\\\":null,\\\"player_wins\\\":0},\\\"player_weak_arc\\\":5,\\\"revision\\\":9,\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"arc_columns\\\":[\\\"index\\\",\\\"point_xy_m\\\",\\\"quality\\\",\\\"support\\\",\\\"remaining\\\"],\\\"arcs\\\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\\\"candidate_columns\\\":[\\\"tactic\\\",\\\"from_xy_m\\\",\\\"to_xy_m\\\",\\\"target_arc\\\"],\\\"candidates\\\":[[\\\"ProbeWeakArc\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"PressureBrace\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"SendChalkling\\\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"scout_columns\\\":[\\\"id\\\",\\\"owner\\\",\\\"position_xy_m\\\",\\\"radius_m\\\"],\\\"scouts\\\":[]},\\\"tick\\\":180,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":0}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+        "status": "unavailable",
+        "http_seconds": 8.000889167,
+        "idle_wait_seconds": 0.0008575840000002444,
+        "error_type": "timeout"
+      }
+    ],
+    "versions": [
+      "v12"
+    ],
+    "scope": "proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof"
+  },
+  "termination": {
+    "process_exit_code": 1,
+    "stage": "idle_monitor_before_second_case",
+    "error_type": "socket.timeout",
+    "generation_requests_sent": 1,
+    "unattempted_cases": [
+      "braced-after-probe",
+      "scout-on-line",
+      "scout-off-line"
+    ],
+    "accepted_results": 0,
+    "owned_server_stopped": true
+  },
+  "runtime": {
+    "binary_sha256": "196c3b5844ecefbed5fb9062cb708e4910e826b18e74e2531e6aedf7ae16ca55",
+    "context_tokens": 4096,
+    "slots": 1,
+    "reasoning": "off",
+    "reasoning_max_tokens_floor": 0,
+    "min_p": 0,
+    "gpu_layers": "all",
+    "warmup_requests": 0
+  },
+  "logs": {
+    "client_sha256": "3c0a8b2e443158d5764d8af887f63209cac8f75c0159b3f4b08597a0c90388d7",
+    "client": "plain v12 unavailable 8.001\nTraceback (most recent call last):\n  File \"/Users/bobby/code/github/bobby/rithmatics/tools/evaluate_local_tactics.py\", line 157, in <module>\n    main()\n  File \"/Users/bobby/code/github/bobby/rithmatics/tools/evaluate_local_tactics.py\", line 123, in main\n    idle_wait = wait_idle(opener)\n  File \"/Users/bobby/code/github/bobby/rithmatics/tools/evaluate_local_tactics.py\", line 43, in wait_idle\n    with opener.open(URL + '/slots', timeout=3) as response:\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py\", line 517, in open\n    response = self._open(req, data)\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py\", line 534, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py\", line 494, in _call_chain\n    result = func(*args)\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py\", line 1375, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py\", line 1350, in do_open\n    r = h.getresponse()\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py\", line 1349, in getresponse\n    response.begin()\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py\", line 316, in begin\n    version, status, reason = self._read_status()\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py\", line 277, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socket.py\", line 704, in readinto\n    return self._sock.recv_into(b)\nsocket.timeout: timed out\n",
+    "server_sha256": "8327f3752ff5896b7f6d62eb08c869169c8220fbecaafb6caf4fcd5189d24c8d",
+    "server": "0.00.125.455 I srv  llama_server: initializing ...\n0.00.125.463 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.127.366 I srv  init_listene: The UI is disabled\n0.00.127.369 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable\n0.00.127.683 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.129.484 I srv    load_model: loading model '/tmp/rithmatics-bonsai25/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf'\n0.03.136.172 I cmn          init: llama threadpool init, n_threads = 6\n0.03.777.289 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'\n0.03.785.294 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.03.785.566 I srv  server_run_i: model loaded\n0.03.785.570 I srv  server_on_li: listening on http://127.0.0.1:8087\n0.21.339.642 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n0.21.340.669 I slot launch_slot_: id  0 | task 2 | processing task, is_child = 0\n0.29.359.838 W srv          stop: cancel task, id_task = 2\n0.42.651.785 I slot      release: id  0 | task 2 | stop processing: n_tokens = 2296, truncated = 0\n0.45.725.964 W srv          stop: cancel task, id_task = 136\n0.58.075.901 I srv    operator(): operator(): cleaning up before exit...\n"
+  },
+  "scope": "One local generation request;8-second socket timeout, not a production worker total deadline. Idle monitor timed out before another generation. No v12 model output, accepted result or live replay proof. Prompt/serialization, context capacity and cold/warm state differ from the old v11 run; no causal timing comparison. No hosted calls or downloads."
+}

@@ -5,6 +5,9 @@ observation as tables. Native scheduling stays v5; v11 and all historical
 request bodies remain pinned. This is not a learned world model or a dialogue
 semantic fix. Model participation/latency must be measured separately.
 
+The first local run below did not produce a completed v12 decision. Keep the
+format opt-in; do not promote this Bonsai configuration for realtime tactics.
+
 ## Contract
 
 The authoritative core captures exactly the same observation as v11. Only the
@@ -59,6 +62,31 @@ and compare the complete original observation. Other tests preserve the held
 scout on/off-path distinction, actual attack paths, private-supply isolation,
 pending-job checkpoint/full replay/reopen, accepted choice memory and old exact
 requests. These checks do not establish model comprehension or tactical quality.
+
+## Local measurement: no completed decision
+
+The clean 67c14f4 [actual partial run](../fixtures/ai/bonsai25-compact-spatial-v1.json)
+reserved/sent **one of at most four** generation requests. Plain v12 timed out
+after approximately 8.001 seconds. Before a second request, the three-second
+idle-status query also timed out and the process exited nonzero. The other three
+cases were not attempted. The owned server was stopped; no retry or repeat
+experiment was run.
+
+There is no returned tactic, accepted result, model-quality score or live replay
+evidence for v12. Software synthetic-result/replay tests still pass, but cannot
+replace this missing external result. Timeout is unavailability, not an incorrect
+action label. The raw report and client/server logs retain the failure and
+artifact hashes rather than counting unattempted cases as semantic failures.
+
+The server used the same pinned model/runtime with a 4,096-token context, one
+slot, reasoning off and no warmup request. The earlier failed v11 attempt used
+8,192 context tokens and different cache/request ordering. Encoding, instructions
+and serving conditions differ, so these observations do not isolate a causal
+latency effect or prove that compact inputs cannot help another configuration.
+Smaller bytes alone did not yield a completed decision within this run's bound.
+Do not repeat this unchanged local configuration. A measured fast provider or
+another bounded approach needs its own declared inputs/allowance before a new
+participation and action-quality evaluation; native v5 defaults remain pinned.
 
 ## Reproduce
 

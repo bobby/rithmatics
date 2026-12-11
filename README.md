@@ -83,7 +83,7 @@ Drawing now deposits paid chunks during contact (up to 64 points, normally flush
 
 ## Saves and model worker
 
-An opt-in [compact spatial tactic format](docs/COMPACT_SPATIAL_TACTICS.md) retains every v11 visible geometry value while reducing the four measured request bodies by roughly 36–45%. Native tactics remain v5; smaller inputs alone do not establish faster or better model decisions.
+An opt-in [compact spatial tactic format](docs/COMPACT_SPATIAL_TACTICS.md) retains every v11 visible geometry value while reducing the four measured request bodies by roughly 36–45%. The first local v12 request timed out and no result was accepted; native tactics remain v5. Smaller inputs alone do not establish faster or better model decisions.
 
 The [short-output local review diagnostic](docs/LOCAL_BOOLEAN_REVIEW.md) uses the existing Bonsai model and four boolean judgments. Its clean nine-request run still falsely approved three unsupported replies; it is research only and does not change native dialogue or review defaults.
 
