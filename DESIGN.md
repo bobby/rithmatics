@@ -77,6 +77,8 @@ Implemented demo protocol: a stroke has a stable ID, fixed tool and ordered chun
 
 Use platform hand tracking first; a custom camera vision model is optional research. Each sample carries monotonic time, joint identity, pose, tracking validity/confidence where available, and coordinate-frame identity. No raw camera frames are required in the core.
 
+Implemented input experiment: the native XR selector offers near-surface contact or near-surface contact gated by a left thumb/index pinch. Defaults remain provisional; no hardware winner is selected. Changing mode cancels paid contact and pauses an active duel. See [comparison contract](docs/HARDWARE_FREE_VALIDATION.md#chalk-engagement-comparison).
+
 Proposed input: index fingertip near the drawing plane engages chalk; leaving a hysteresis band lifts it. Compare this with a deliberate non-drawing-hand gesture to engage/disengage. Avoid a gesture that occludes the drawing finger. Erasure is a separate intentional action. Validate seated/tabletop and floor-scale drawing before selecting defaults.
 
 Filtering removes sensor noise without turning an irregular circle into a perfect circle. Show the interpreted stroke immediately. Tracking loss visibly lifts chalk, breaks the sample sequence, and requires reacquisition; never connect distant samples across a dropout. Local feedback is immediate while authoritative acceptance may lag.

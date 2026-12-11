@@ -2,6 +2,11 @@ extends Node3D
 ## Input/presentation only. Geometry, resources and combat resolve in the Rust authority.
 
 const SpatialMenu = preload("res://scripts/spatial_menu.gd")
+const PinchGate = preload("res://scripts/pinch_gate.gd")
+var pinch_gate := PinchGate.new()
+var offhand_pinch := false
+var engagement_picker: OptionButton
+var engagement_hint: Label
 var spatial_menu: SpatialMenu
 var ui_panel: PanelContainer
 var spatial_preview_requested := false
@@ -175,6 +180,15 @@ func _build_ui() -> void:
 	inspect_toggle.disabled = pose_replay_requested
 	inspect_toggle.toggled.connect(_set_inspection)
 	column.add_child(inspect_toggle)
+	engagement_picker = OptionButton.new()
+	engagement_picker.add_item("XR chalk: near surface (provisional)")
+	engagement_picker.add_item("XR chalk: surface + left-hand pinch (experiment)")
+	engagement_picker.item_selected.connect(_set_engagement)
+	column.add_child(engagement_picker)
+	engagement_hint = Label.new()
+	engagement_hint.custom_minimum_size.x = 560
+	engagement_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(engagement_hint)
 	inspect_label = Label.new()
 	inspect_label.custom_minimum_size.x = 560
 	inspect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -302,6 +316,9 @@ func _refresh() -> void:
 			dialogue_pending = true
 	talk.text = "Cancel Sera request" if dialogue_pending else "Ask Sera · separate model worker required"
 	talk.disabled = not persistence_ok or pose_replay_requested
+	engagement_picker.disabled = not persistence_ok or pose_replay_requested
+	engagement_picker.select(1 if offhand_pinch else 0)
+	_update_engagement_hint()
 	if review_active:
 		state = breach_review.after if review_after else breach_review.before
 	else:
@@ -639,6 +656,7 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 	return accepted
 
 func _interrupt_play(reason: String) -> void:
+	pinch_gate.reset()
 	preview_mouse_down = false
 	frame_id += 1
 	tick_accumulator = 0
@@ -883,10 +901,11 @@ func _enable_spatial_menu() -> void:
 		camera.position = Vector3(0.6, 1.1, 1.65)
 		camera.look_at(arena.global_position + Vector3(-0.3, 0.35, 0.3))
 
-func _consume_tracked_hand(world_position: Vector3, time_us: int, input_frame: int, tracked: bool, engaged: bool = true) -> bool:
+func _consume_tracked_hand(world_position: Vector3, time_us: int, input_frame: int, tracked: bool, engaged: bool = true, chalk_tracking: bool = true, chalk_engaged: bool = true) -> bool:
 	if spatial_menu != null:
 		var packet := spatial_menu.sample(world_position, time_us, input_frame, tracked, engaged)
 		if packet.capture:
+			pinch_gate.reset()
 			# Interrupt the chalk tracker and cancel local/persisted contact before a GUI action.
 			if not _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, false, false)):
 				return false
@@ -901,7 +920,7 @@ func _consume_tracked_hand(world_position: Vector3, time_us: int, input_frame: i
 		return _consume_hand_update(game.finger_sample(local, time_us, input_frame, false, false))
 	if review_active:
 		return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, false, false))
-	return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, tracked, engaged))
+	return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, tracked and chalk_tracking, engaged and chalk_engaged))
 
 func _route_menu_mouse(event: InputEvent) -> bool:
 	if not event is InputEventMouseMotion and not event is InputEventMouseButton:
@@ -935,10 +954,58 @@ func _update_hand() -> void:
 	var session_ready := xr_interface != null and xr_interface.get_session_state() == OpenXRInterface.SESSION_STATE_FOCUSED
 	var tracking_ready := xr_interface != null and xr_interface.get_tracking_status() in [XRInterface.XR_NORMAL_TRACKING, XRInterface.XR_UNKNOWN_TRACKING]
 	var available := application_focused and session_ready and tracking_ready and tracked and position.is_finite()
+	_consume_xr_hand(position, Time.get_ticks_usec(), available)
+
+func _set_engagement(index: int) -> void:
+	if index not in [0, 1] or not persistence_ok or pose_replay_requested:
+		engagement_picker.select(1 if offhand_pinch else 0)
+		return
+	if offhand_pinch == (index == 1):
+		return
+	_interrupt_play("XR chalk engagement changed.")
+	if persistence_ok:
+		offhand_pinch = index == 1
+	_refresh()
+
+func _offhand_state(time_us: int) -> Dictionary:
+	if not offhand_pinch:
+		return {"available": true, "engaged": true}
+	var hand := XRServer.get_tracker("/user/hand_tracker/left") as XRHandTracker
+	var valid := hand != null and hand.has_tracking_data
+	var index := Vector3.ZERO
+	var thumb := Vector3.ZERO
+	if valid:
+		var required := XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED | XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID
+		valid = (hand.get_hand_joint_flags(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP) & required) == required and (hand.get_hand_joint_flags(XRHandTracker.HAND_JOINT_THUMB_TIP) & required) == required
+		index = hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP).origin
+		thumb = hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP).origin
+	return pinch_gate.sample(index, thumb, time_us, frame_id, valid)
+
+func _consume_xr_hand(position: Vector3, time_us: int, right_available: bool) -> bool:
+	if not right_available:
+		pinch_gate.reset()
+	var gate := _offhand_state(time_us) if right_available else {"available": not offhand_pinch, "engaged": not offhand_pinch}
+	var available: bool = right_available and gate.available
 	_observe_xr_input(available)
+	if not persistence_ok:
+		return false
 	if available and not placement_initialized and is_instance_valid(xr_camera):
 		_place_slate_from(xr_camera.global_transform)
-	_consume_tracked_hand(position, Time.get_ticks_usec(), frame_id, available)
+	# Right-hand menu contact remains usable if the experimental offhand gate is unavailable.
+	var accepted := _consume_tracked_hand(position, time_us, frame_id, right_available, true, gate.available, gate.engaged)
+	_update_engagement_hint(gate.available)
+	return accepted
+
+func _update_engagement_hint(available: bool = true) -> void:
+	engagement_hint.visible = offhand_pinch
+	if not available:
+		engagement_hint.text = "Left hand unavailable. Restore tracking or choose near-surface mode."
+	elif not pinch_gate.armed:
+		engagement_hint.text = "Open left thumb and index to arm chalk; then pinch to draw."
+	elif pinch_gate.held:
+		engagement_hint.text = "Chalk engaged. Lift the right fingertip or release the left pinch to finish."
+	else:
+		engagement_hint.text = "Ready. Pinch left thumb/index and touch the slate with the right index."
 
 func _consume_hand_update(update: Dictionary) -> bool:
 	if update.get("lifted", false):
@@ -1078,6 +1145,7 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	_smoke_engagement()
 	_smoke_slate_placement()
 	_smoke_arc_inspection()
 	_smoke_tracking_pause()
@@ -1087,6 +1155,109 @@ func _smoke() -> void:
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _smoke_engagement() -> void:
+	var laboratory := game
+	var original_mode := offhand_pinch
+	var original_available := xr_input_available
+	var original_tool := tool
+	var old_left := XRServer.get_tracker("/user/hand_tracker/left")
+	var left := XRHandTracker.new()
+	left.name = "/user/hand_tracker/left"
+	left.has_tracking_data = true
+	var flags := XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID | XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED
+	for joint in [XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP, XRHandTracker.HAND_JOINT_THUMB_TIP]:
+		left.set_hand_joint_flags(joint, flags)
+	left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP, Transform3D.IDENTITY)
+	XRServer.add_tracker(left)
+	var baseline := ""
+	tool = 0
+	for mode in [0, 1]:
+		game = RithmaticsGame.new()
+		add_child(game)
+		xr_input_available = false
+		offhand_pinch = false
+		pinch_gate.reset()
+		_refresh()
+		engagement_picker.item_selected.emit(mode)
+		assert(offhand_pinch == (mode == 1))
+		var clock := 10000
+		var first := arena.to_global(Vector3(0.32, 0, 0.75))
+		left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.02, 0, 0)))
+		if mode == 1:
+			# Inactive right/session input must not pre-arm the offhand in preparation.
+			left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.05, 0, 0)))
+			assert(_consume_xr_hand(first, clock, false))
+			clock += 10000
+			left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.02, 0, 0)))
+			assert(_consume_xr_hand(first, clock, false))
+			clock += 10000
+			assert(_consume_xr_hand(first, clock, true))
+			assert(not drawing and state.player.chalk == 20000) # Already pinched never auto-arms.
+			clock += 10000
+			left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.05, 0, 0)))
+			assert(_consume_xr_hand(first, clock, true))
+			left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.02, 0, 0)))
+		for i in range(193):
+			clock += 10000
+			var angle := TAU * i / 192.0
+			var point := arena.to_global(Vector3(cos(angle) * 0.32, 0, 0.75 - sin(angle) * 0.32))
+			assert(_consume_xr_hand(point, clock, true))
+			if i % 8 == 0:
+				assert(_flush_stroke(false))
+		assert(state.pending_stroke != null and state.player.defense == null)
+		clock += 10000
+		left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.05, 0, 0)))
+		var lift := first if mode == 1 else first + arena.global_basis.y * 0.06
+		assert(_consume_xr_hand(lift, clock, true))
+		assert(state.pending_stroke == null and state.player.defense != null)
+		if mode == 0:
+			baseline = game.snapshot_json()
+		else:
+			assert(game.snapshot_json() == baseline) # Same geometry and chalk; only engagement differs.
+			assert(game.action("begin").is_empty())
+			_refresh()
+			tool = 4
+			left.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, Vector3(0.02, 0, 0)))
+			for i in range(20):
+				clock += 10000
+				assert(_consume_xr_hand(arena.to_global(Vector3(i * 0.003, 0, 0.75)), clock, true))
+			assert(_flush_stroke(false))
+			var spent: int = state.player.chalk
+			left.has_tracking_data = false
+			assert(_consume_xr_hand(first, clock + 10000, true))
+			assert(state.paused and state.pending_stroke == null and state.player.chalk == spent)
+			left.has_tracking_data = true
+			assert(_consume_xr_hand(first, clock + 20000, true))
+			assert(not drawing) # Reacquisition while still pinched needs open then close.
+			engagement_picker.item_selected.emit(0)
+			assert(not offhand_pinch and state.paused)
+		game.free()
+	# Hysteresis and discontinuities independently exercise the native gate's policy.
+	var gate := PinchGate.new()
+	assert(not gate.sample(Vector3.ZERO, Vector3(0.05, 0, 0), 10000, 1, true).engaged)
+	assert(gate.sample(Vector3.ZERO, Vector3(0.02, 0, 0), 20000, 1, true).engaged)
+	assert(gate.sample(Vector3.ZERO, Vector3(0.03, 0, 0), 30000, 1, true).engaged)
+	assert(not gate.sample(Vector3.ZERO, Vector3(0.03, 0, 0), 30000, 1, true).available)
+	assert(not gate.sample(Vector3.ZERO, Vector3(0.02, 0, 0), 40000, 1, true).engaged)
+	assert(not gate.sample(Vector3.ZERO, Vector3(0.05, 0, 0), 200001, 1, true).available)
+	assert(not gate.sample(Vector3.ZERO, Vector3(0.05, 0, 0), 210001, 2, true).available)
+	assert(not gate.sample(Vector3(1, 0, 0), Vector3(1.02, 0, 0), 220001, 2, true).available)
+	assert(not gate.sample(Vector3(INF, 0, 0), Vector3.ZERO, 230001, 2, true).available)
+	var edge := PinchGate.new()
+	assert(edge.sample(Vector3.ZERO, Vector3(0.05, 0, 0), 10000, 1, true).available)
+	assert(edge.sample(Vector3.ZERO, Vector3(0.02, 0, 0), 160000, 1, true).engaged)
+	assert(not edge.sample(Vector3.ZERO, Vector3(0.02, 0, 0), 310001, 1, true).available)
+	XRServer.remove_tracker(left)
+	if old_left != null:
+		XRServer.add_tracker(old_left)
+	game = laboratory
+	tool = original_tool
+	offhand_pinch = original_mode
+	xr_input_available = original_available
+	pinch_gate.reset()
+	_refresh()
+	print("RITHMATICS_ENGAGEMENT_OK")
 
 func _smoke_slate_placement() -> void:
 	var laboratory := game
@@ -1565,6 +1736,23 @@ func _smoke_spatial_menu() -> void:
 		assert(placement_initialized and frame_id == placement_frame + 1)
 		assert(game.snapshot_json() == before_placement)
 	assert(is_equal_approx(board_height, camera.global_position.y - 0.725))
+	# Missing offhand input cannot trap the player in the experimental mode.
+	_set_engagement(1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var menu_chalk: int = state.player.chalk
+	var engagement_clock := placement_clock + 10000
+	pixel = engagement_picker.get_global_rect().get_center()
+	for depth in [0.06, 0.06, 0.01, 0.06]:
+		assert(_consume_xr_hand(spatial_menu.pixel_to_world(pixel, depth), engagement_clock, true))
+		engagement_clock += 10000
+	await get_tree().process_frame
+	var engagement_popup := engagement_picker.get_popup()
+	assert(engagement_popup.visible)
+	var near_mode_pixel := Vector2(engagement_popup.position) + Vector2(30, engagement_popup.size.y * 0.25)
+	assert(_consume_xr_hand(spatial_menu.pixel_to_world(near_mode_pixel, 0.01), engagement_clock, true))
+	assert(_consume_xr_hand(spatial_menu.pixel_to_world(near_mode_pixel, 0.06), engagement_clock + 10000, true))
+	assert(not offhand_pinch and state.player.chalk == menu_chalk)
 	arena.global_transform = saved_transform
 	board_height = saved_height
 	placement_initialized = saved_placement[0]

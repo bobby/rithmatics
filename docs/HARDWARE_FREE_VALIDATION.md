@@ -44,3 +44,20 @@ Samples enter the same `RithmaticsGame.finger_sample` → `FingerDrawing` → sc
 - **Android XR Emulator:** **not suitable for this game's immersive path**. [Google explicitly excludes Godot and OpenXR apps](https://developer.android.com/develop/xr/jetpack-xr-sdk/run/create-avds/xr-headsets-glasses). An Android native library build is also not an APK/export/runtime test.
 
 Physical devices are still required for fingertip noise and drawing error, real dropout frequency, tracking-to-display latency, anchors/relocalization, comfort, thermal behavior and device-specific capabilities. Keep those requirements open in the milestone. Any real pose diagnostics need explicit collection/retention controls; do not include raw cameras, room meshes or player identifiers in fixtures.
+
+## Chalk engagement comparison
+
+Issue #4 requires comparing surface contact with a deliberate engagement gesture. The native XR chalk selector now offers two **provisional, session-local** modes; neither is declared the final hardware control scheme:
+
+- Near surface: existing right-index contact/lift hysteresis.
+- Surface + left-hand pinch: open the left thumb/index first, pinch while the right index contacts the slate to draw, then release the pinch or lift the right finger to complete. Pointer controls are unchanged.
+
+The offhand classifier uses the existing Godot XRHandTracker left index/thumb tips, requiring valid/tracked finite positions. Pinch engages at≤2.5cm and releases at≥4cm; the intervening band preserves the held state. These are engineering starting values, not measured ergonomic thresholds. Its positions use the existing metre-scale XR rig assumption; actual native transforms/hand-source quality remain unverified.
+
+Offhand tracking loss, nonfinite data, nonincreasing timestamps, gaps>150ms, coordinate-frame changes or centroid jumps>15cm disarm the gate. Right/session input loss also resets it. Reacquiring while still pinched cannot start chalk; open then pinch again. Tracking failure cancels paid input and pauses active local training through the existing interruption path. Switching mode also cancels/preserves spending and pauses; recovery requires explicit Resume. No poses, session policy or wall clock are added to domain history.
+
+Right-hand menu contact is independent of the offhand gate, so a missing left hand cannot trap the player in this mode. Menu capture cancels chalk and resets pinch arming; after menu use, open the left hand before drawing again. The selector/hint show the mode and whether to open, pinch or restore tracking. Pose replay disables selection and preserves its version1 explicit engaged flags.
+
+The strict smoke adds RITHMATICS_ENGAGEMENT_OK. It registers a synthetic Godot hand tracker and drives the normal fingertip/deposition path: both modes produce the identical final circle snapshot and chalk spending; release completes; loss cancels without refund; reacquisition does not auto-draw; mode changes preserve pause. Separate checks exercise hysteresis and stale/gap/frame/jump/nonfinite cases. A real world-space dropdown is used with the offhand missing to return to surface mode without chalk spending. This is software behavior, not a measured input-quality/comfort comparison or proof of optical tracking.
+
+Hardware comparison still needs both modes on Quest3/Aura under representative lighting: completion/false-contact rates, static jitter and dropout/rearm counts, visible latency, precision near weak arcs, two-hand fatigue/reach and subjective comfort. Use observed results to select defaults and tune thresholds; do not choose from synthetic smoke scores.
