@@ -482,3 +482,16 @@ fn existing_only_open_rejects_missing_paths_and_directories_without_creating_a_s
     let fresh = LocalAuthority::open(&path).unwrap();
     assert_eq!(*fresh.state(), State::default());
 }
+
+#[test]
+fn reserved_lock_and_temporary_suffixes_cannot_alias_the_history_file() {
+    let directory = Directory::new("reserved");
+    let bytes = include_bytes!("../../../fixtures/legacy-v2-journal.json");
+    for suffix in ["lock", "LOCK", "pending", "PENDING"] {
+        let path = directory.0.join(format!("history.{suffix}"));
+        fs::write(&path, bytes).unwrap();
+        assert!(LocalAuthority::open_existing(&path).is_err());
+        assert!(LocalAuthority::open(&path).is_err());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+    }
+}

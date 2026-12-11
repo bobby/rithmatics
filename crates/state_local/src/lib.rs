@@ -86,6 +86,16 @@ pub struct LocalAuthority {
     _lock: Option<File>,
 }
 
+impl Drop for LocalAuthority {
+    fn drop(&mut self) {
+        // Forked descendants can briefly retain the open-file description until exec.
+        // Release logical ownership now, rather than waiting for every duplicate to close.
+        if let Some(lock) = &self._lock {
+            let _ = File::unlock(lock);
+        }
+    }
+}
+
 impl Default for LocalAuthority {
     fn default() -> Self {
         Self::memory()
@@ -122,6 +132,19 @@ impl LocalAuthority {
 
     fn open_mode(path: &Path, require_existing: bool) -> Result<Self, StoreError> {
         let path = path.to_path_buf();
+        if path
+            .extension()
+            .and_then(|s| s.to_str())
+            .is_some_and(|suffix| {
+                suffix.eq_ignore_ascii_case("lock") || suffix.eq_ignore_ascii_case("pending")
+            })
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "History paths may not use reserved .lock or .pending suffixes.",
+            )
+            .into());
+        }
         if require_existing {
             if !fs::metadata(&path)?.is_file() {
                 return Err(std::io::Error::new(
@@ -465,6 +488,28 @@ mod journal_limits {
     use super::*;
 
     #[test]
+    fn closing_the_authority_releases_its_lock_even_with_an_inherited_descriptor() {
+        let directory =
+            std::env::temp_dir().join(format!("rithmatics-inherited-lock-{}", std::process::id()));
+        fs::create_dir(&directory).unwrap();
+        let path = directory.join("history.json");
+        let mut first = LocalAuthority::open(&path).unwrap();
+        first.command(Actor::Player, Command::Refill).unwrap();
+        // A forked process briefly inherits this open-file description until exec.
+        let inherited = first._lock.as_ref().unwrap().try_clone().unwrap();
+        drop(first);
+        let second = LocalAuthority::open(&path).unwrap();
+        drop(inherited);
+        assert!(matches!(
+            LocalAuthority::open(&path),
+            Err(StoreError::Locked)
+        ));
+        second.verify_history().unwrap();
+        drop(second);
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
     fn indeterminate_commit_blocks_further_writes_until_reopen() {
         let directory =
             std::env::temp_dir().join(format!("rithmatics-uncertain-{}", std::process::id()));
@@ -515,7 +560,7 @@ mod journal_limits {
     fn oversize_transaction_preserves_the_last_readable_journal() {
         let path =
             std::env::temp_dir().join(format!("rithmatics-size-limit-{}.json", std::process::id()));
-        let mut journal = LocalAuthority::memory().journal;
+        let mut journal = LocalAuthority::memory().journal.clone();
         storage::commit(&path, &journal, &[]).unwrap();
         let saved = fs::read(&path).unwrap();
         journal.batches.push(Batch {
