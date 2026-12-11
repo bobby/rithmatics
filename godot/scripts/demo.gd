@@ -234,6 +234,9 @@ func _build_ui() -> void:
 	var models := CheckButton.new()
 	models.text = "Use model rival (worker required)"
 	models.toggled.connect(func(enabled: bool):
+		if not persistence_ok:
+			models.set_pressed_no_signal(not enabled)
+			return
 		var error := game.set_ai_enabled(enabled)
 		_refresh()
 		if not error.is_empty():
@@ -292,6 +295,7 @@ func _clear(parent: Node3D) -> void:
 func _refresh() -> void:
 	# Requests belong to live state even while an older breach is being reviewed.
 	var live: Dictionary = JSON.parse_string(game.snapshot_json())
+	persistence_ok = persistence_ok and not game.ai_sync_failed()
 	dialogue_pending = false
 	for job in live.pending_ai:
 		if job.kind in ["Dialogue", "DialogueReview"]:
@@ -301,7 +305,7 @@ func _refresh() -> void:
 	if review_active:
 		state = breach_review.after if review_after else breach_review.before
 	else:
-		state = JSON.parse_string(game.snapshot_json())
+		state = live
 	_clear(marks)
 	for actor in ["player", "rival"]:
 		var defense = state[actor]["defense"]
@@ -1725,8 +1729,43 @@ func _smoke_progression() -> void:
 		assert(game.open_journal(save).is_empty())
 		_refresh()
 		assert(dialogue_pending and talk.text == "Cancel Sera request")
+		var model_button := _find_menu_button("Use model rival (worker required)") as CheckButton
+		model_button.button_pressed = true
+		assert(game.action("begin").is_empty())
+		assert(game.rival_turn().is_empty())
+		_refresh()
+		assert(state.pending_ai.size() == 2)
+		# Cancellation can commit before transport fails. Stop even after the dialogue job is gone.
+		var transport_path := save.get_basename() + ".ai/transport.json"
+		var transport := FileAccess.get_file_as_string(transport_path)
+		output = FileAccess.open(transport_path, FileAccess.WRITE)
+		assert(output != null)
+		output.store_string("{}")
+		output.close()
 		talk.pressed.emit()
-		assert(not dialogue_pending)
+		assert(not dialogue_pending and not persistence_ok and talk.disabled)
+		var failed_snapshot := game.snapshot_json()
+		model_button.button_pressed = false
+		assert(model_button.button_pressed) # Restore blocked toggle without retiring its tactic.
+		_action("refill")
+		_process(1.0)
+		assert(game.snapshot_json() == failed_snapshot)
+		output = FileAccess.open(transport_path, FileAccess.WRITE)
+		assert(output != null)
+		output.store_string(transport)
+		output.close()
+		# Correcting the sidecar alone cannot clear the latched stop; reopen can.
+		_refresh()
+		assert(not persistence_ok)
+		game.free()
+		game = RithmaticsGame.new()
+		add_child(game)
+		assert(game.open_journal(save).is_empty())
+		assert(not game.ai_sync_failed())
+		persistence_ok = true
+		_refresh()
+		assert(not dialogue_pending and not talk.disabled)
+		model_button.set_pressed_no_signal(false)
 		print("RITHMATICS_DIALOGUE_RECOVERY_OK")
 		game.free()
 	game = laboratory

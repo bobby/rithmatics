@@ -22,6 +22,7 @@ struct RithmaticsGame {
     drawing: FingerDrawing,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
+    ai_sync_failed: bool,
     dialogue_wait: dialogue_wait::DialogueWait,
     base: Base<Node>,
 }
@@ -34,6 +35,7 @@ impl INode for RithmaticsGame {
             drawing: FingerDrawing::default(),
             ai_spool: None,
             ai_enabled: false,
+            ai_sync_failed: false,
             dialogue_wait: dialogue_wait::DialogueWait::default(),
             base,
         }
@@ -77,6 +79,7 @@ impl RithmaticsGame {
                     }
                 }
                 self.authority = authority;
+                self.ai_sync_failed = false;
                 self.dialogue_wait = dialogue_wait::DialogueWait::default();
                 self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
                 self.poll_ai()
@@ -342,8 +345,16 @@ impl RithmaticsGame {
             .sync(&mut self.authority, path, std::time::Instant::now())
         {
             Ok(_) => GString::new(),
-            Err(error) => error.to_string().as_str().into(),
+            Err(error) => {
+                self.ai_sync_failed = true;
+                error.to_string().as_str().into()
+            }
         }
+    }
+
+    #[func]
+    fn ai_sync_failed(&self) -> bool {
+        self.ai_sync_failed
     }
 }
 
@@ -358,17 +369,13 @@ impl RithmaticsGame {
         );
         match self.authority.command(actor, command) {
             Ok(_) => {
-                if synchronize
-                    && let Some(path) = &self.ai_spool
-                    && let Err(error) = self.dialogue_wait.sync(
-                        &mut self.authority,
-                        path,
-                        std::time::Instant::now(),
-                    )
-                {
-                    return format!("Command accepted, but AI transport failed: {error}")
-                        .as_str()
-                        .into();
+                if synchronize {
+                    let error = self.poll_ai();
+                    if !error.is_empty() {
+                        return format!("Command accepted, but AI transport failed: {error}")
+                            .as_str()
+                            .into();
+                    }
                 }
                 GString::new()
             }
