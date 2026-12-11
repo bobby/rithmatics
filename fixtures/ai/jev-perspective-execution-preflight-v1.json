@@ -1,0 +1,28 @@
+{
+  "experiment": "prepared-jev-perspective-v4-v1",
+  "mode": "offline_preflight",
+  "source_commit": "ed092ac6a8101718749ad2667f1b4db82cd8b170",
+  "source_dirty": false,
+  "manifest_sha256": "b34089dbdfc855feb542b7d741c26169b68a10055c306ae7a56994cccec61a7c",
+  "host_target": "aarch64-apple-darwin",
+  "tools": {
+    "atomic_review_once": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/atomic_review_once",
+      "sha256": "e29eba4224ab2c1799aceaf7a6a7756b443c396ecc9fee1a8f2ecfb46256b9d3"
+    },
+    "request_fixture": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/request_fixture",
+      "sha256": "bae3c372a027d66fcb1ca6ce95dd9faec70dab6b5cd3c9a87ab641898ec06630"
+    }
+  },
+  "driver_sha256": "38b94a9ec4182efb70127345cbb8622d17edb4591c03be49def2563de46494e9",
+  "request_reservations": 0,
+  "max_physical_requests": 25,
+  "questions_per_request": 4,
+  "validated_cases": 25,
+  "allowance_scope": "One designated checkout; other worktrees/clones do not share this local ledger.",
+  "retries": 0,
+  "cases": [],
+  "status": "preflight_passed",
+  "scope": "Frozen development diagnostics only; shadow policy is report-only. No game commands or model promotion."
+}
