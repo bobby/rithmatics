@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SNAP, SAVANT = 'subq-snap-1.3', 'subq-savant-1.4'
 CASES = ('novice','learned','plain','braced','guarded','damaged','won','lost','conceded')
 LEDGER = ROOT / 'build/evaluations/subq-assessment-v1-allowance'
+PRIOR_SHA = '916bbffafbbdc8367bd4ecd7595f8f5c07d1efcc9cb7ce082949c8cc638b2239'
 LIMIT = 79  #25 Snap regressions +5 tactics +9 Savant reviews +36 chain stages +4 memory
 OUTPUT_LIMIT = 4096
 MAX_BODY = 524288
@@ -177,8 +178,25 @@ def verify_initial(t,row,mode):
     if request(t,row['job'],mode)!=row['body']: raise ValueError('Prepared request no longer matches its job')
 
 class Live:
-    def __init__(self,prepared,output,key):
+    def __init__(self,prepared,output,key,prior=None):
         self.plan=read(prepared/'plan.json');self.tools=self.plan['tools'];self.key=key
+        self.continuation=prior is not None
+        self.previous={}
+        prior_report=None
+        if prior:
+            if sha(prior.read_bytes())!=PRIOR_SHA: raise IntegrityError('Unrecognized stopped assessment')
+            prior_report=read(prior)
+            if {p.name for p in LEDGER.iterdir()}!={'claim.json'}|{f'{i}.json' for i in range(1,9)}:
+                raise IntegrityError('Original allowance has extra or pending receipts')
+            if prior_report['reservations']!=8 or prior_report['status']!='stopped_after_uncertain_or_failed_transport':
+                raise IntegrityError('Unexpected prior allowance')
+            if read(LEDGER/'claim.json')['plan_sha256']!=prior_report['plan_sha256']: raise IntegrityError('Prior claim mismatch')
+            for index,row in enumerate(prior_report['calls'],1):
+                receipt=read(LEDGER/f'{index}.json')
+                if receipt!={'case':row['case'],'body_sha256':row['body_sha256']}: raise IntegrityError('Prior receipt mismatch')
+                if not row['case'].startswith(('snap-regression-','savant-review-regression-')): raise IntegrityError('Only the stopped review phase can continue')
+                self.previous[row['case']]=row
+            if len(self.previous)!=8: raise IntegrityError('Duplicate prior calls')
         if (prepared/'plan.sha256').read_text().strip()!=sha((prepared/'plan.json').read_bytes()):
             raise ValueError('Prepared plan changed')
         if self.plan['driver_sha256']!=sha(Path(__file__).read_bytes()): raise ValueError('Driver changed since preparation')
@@ -188,23 +206,40 @@ class Live:
         verify_tools(self.tools)
         for group,mode in (('reviews','atomic'),('tactics','choice'),('dialogue','chat')):
             for row in self.plan[group]: verify_initial(self.tools,row,mode)
+        if prior_report:
+            current={}
+            for row in self.plan['reviews']:
+                current['snap-'+row['case']]=row['body']
+                if row['savant_body']: current['savant-review-'+row['case']]=row['savant_body']
+            for name,row in self.previous.items():
+                if name not in current or sha(encoded(current[name]))!=row['body_sha256']:
+                    raise IntegrityError('Continuation changes an attempted request')
         output.mkdir(parents=True,exist_ok=False)
-        durable_mkdir(LEDGER)  # Fixed single-use authorization; never reset/resume.
+        self.ledger=LEDGER.with_name('subq-assessment-v1-remaining-allowance') if prior else LEDGER
+        durable_mkdir(self.ledger)  # Distinct one-use claim; never resets the original allowance.
         self.output=output
         self.report={'experiment':'subq-assessment-v1','source_commit':self.plan['source_commit'],
                      'plan_sha256':sha((prepared/'plan.json').read_bytes()),'reservations':0,'reserved_guard_usd':0,
                      'calls':[],'snap_reviews':[],'savant_reviews':[],'tactics':[],'dialogue':[],'memory':[],
                      'scope':'Development diagnostics; direct HTTP latency, frozen game clock. No native defaults, private data or hardware evidence.',
                      'pricing':self.plan['pricing'],'limits':self.plan['limits'],'status':'running'}
-        save(LEDGER/'claim.json',{'plan_sha256':self.report['plan_sha256']},True)
+        if prior_report:
+            self.report.update(reservations=prior_report['reservations'],reserved_guard_usd=prior_report['reserved_guard_usd'],
+                               calls=copy.deepcopy(prior_report['calls']),prior_report_sha256=PRIOR_SHA,prior_source_commit=prior_report['source_commit'],
+                               continuation='Prior responses reused, prior timeout unavailable; only unattempted IDs can call HTTP. Original79-attempt/$20 guard includes both phases.')
+        save(self.ledger/'claim.json',{'plan_sha256':self.report['plan_sha256'],'prior_report_sha256':PRIOR_SHA if prior else None},True)
         self.persist()
     def persist(self): save(self.output/'report.json',self.report)
     def call(self,name,body):
         if self.report['status']!='running': raise ValueError('Stopped assessments cannot make another call')
         verify_tools(self.tools)
+        previous=getattr(self,'previous',{}).get(name) or next((r for r in self.report['calls'] if r['case']==name),None)
+        if previous:
+            if previous['body_sha256']!=sha(encoded(body)): raise IntegrityError('Prior request bytes changed')
+            return copy.deepcopy(previous.get('response'))  # Includes unavailable; never retries.
         reserve(self.report,body)
         ident=self.report['reservations']
-        save(LEDGER/f'{ident}.json',{'case':name,'body_sha256':sha(encoded(body))},True)
+        save(getattr(self,'ledger',LEDGER)/f'{ident}.json',{'case':name,'body_sha256':sha(encoded(body))},True)
         row={'case':name,'request':body,'body_sha256':sha(encoded(body))}
         self.report['calls'].append(row);self.persist()
         endpoint='https://api.subq.ai/v1/'+('chat/completions' if body['model']==SAVANT else 'systemone')
@@ -213,26 +248,31 @@ class Live:
         try:
             with urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()).open(req,timeout=45) as response:
                 raw=response.read(262145)
-            row['http_seconds']=time.monotonic()-started
-            if len(raw)>262144 or self.key.encode() in raw: raise ValueError('Unsafe response')
-            result=json.loads(raw)
-            if secret_in(result,self.key): raise ValueError('Credential echo')
-            encoded(result)  # Reject non-finite JSON before it can poison a durable report.
-            if result.get('model')!=body['model']: raise ValueError('Model mismatch')
-            usage=result.get('usage')
-            names=('prompt_tokens','completion_tokens') if body['model']==SAVANT else ('input_tokens','output_tokens')
-            if not isinstance(usage,dict) or any(type(usage.get(k)) is not int or not 0<=usage[k]<=2**32-1 for k in names):
-                raise ValueError('Invalid provider usage')
-            row.update(response=result,wire_sha256=sha(raw))
-            (self.output/f'{ident}.response.json').write_bytes(raw)
-            self.persist()
-            return result
         except Exception as error:
             row['failure_type']=type(error).__name__
             if isinstance(error,urllib.error.HTTPError): row['http_status']=error.code
+            recoverable=(error.code==429 or error.code>=500) if isinstance(error,urllib.error.HTTPError) else isinstance(error,(OSError,urllib.error.URLError))
+            if getattr(self,'continuation',False) and recoverable:
+                row['http_seconds']=time.monotonic()-started
+                row['unavailable']=True;self.persist();return None
             self.report['status']='stopped_after_uncertain_or_failed_transport';self.persist()
             raise RuntimeError('Stopped; inspect safe report, do not reset allowance') from None
+        row['http_seconds']=time.monotonic()-started
+        if len(raw)>262144 or self.key.encode() in raw: raise ValueError('Unsafe response')
+        result=json.loads(raw)
+        if secret_in(result,self.key): raise ValueError('Credential echo')
+        encoded(result)  # Reject non-finite JSON before it can poison a durable report.
+        if result.get('model')!=body['model']: raise ValueError('Model mismatch')
+        usage=result.get('usage')
+        names=('prompt_tokens','completion_tokens') if body['model']==SAVANT else ('input_tokens','output_tokens')
+        if not isinstance(usage,dict) or any(type(usage.get(k)) is not int or not 0<=usage[k]<=2**32-1 for k in names):
+            raise ValueError('Invalid provider usage')
+        row.update(response=result,wire_sha256=sha(raw))
+        (self.output/f'{ident}.response.json').write_bytes(raw)
+        self.persist()
+        return result
     def parse(self,mode,job,response):
+        if response is None: raise ValueError('Unavailable provider response')
         if mode=='chat':
             choices=response.get('choices')
             if not isinstance(choices,list) or not choices or not isinstance(choices[0],dict):
@@ -243,8 +283,8 @@ class Live:
         path=self.output/'parse-response.json';save(path,response)
         return json.loads(invoke(self.tools,'subq_eval',mode,job,path,'subq'))
 
-def live(prepared,output,key):
-    state=Live(prepared,output,key);p=state.plan
+def live(prepared,output,key,prior=None):
+    state=Live(prepared,output,key,prior);p=state.plan
     try:
         execute(state,prepared,output,p)
     except Exception:
@@ -292,7 +332,7 @@ def execute(state,prepared,output,p):
             selected['answers']={'tactic':response['answers'][row['case']]}
             result=state.parse('choice',row['job'],selected)
             state.report['batch_choices'][row['case']]=result['output']['Tactic']['tactic']
-        except (ValueError,KeyError,subprocess.SubprocessError):
+        except (ValueError,KeyError,TypeError,subprocess.SubprocessError):
             state.report['batch_choices'][row['case']]=None
     state.persist()
     for row in p['dialogue']:
@@ -346,9 +386,10 @@ def summarize(report):
     for model in (SNAP,SAVANT):
         calls=[r for r in report['calls'] if r['request']['model']==model]
         field='usage'
-        usage[model]={'calls':len(calls),'http_seconds':[r['http_seconds'] for r in calls if 'http_seconds' in r],
-                      'input_tokens':sum(r.get('response',{}).get(field,{}).get('prompt_tokens' if model==SAVANT else 'input_tokens',0) for r in calls),
-                      'output_tokens':sum(r.get('response',{}).get(field,{}).get('completion_tokens' if model==SAVANT else 'output_tokens',0) for r in calls)}
+        usage[model]={'calls':len(calls),'successful_http_seconds':[r['http_seconds'] for r in calls if 'response' in r and 'http_seconds' in r],
+                      'calls_without_observed_usage':sum('response' not in r for r in calls),
+                      'observed_input_tokens':sum(r.get('response',{}).get(field,{}).get('prompt_tokens' if model==SAVANT else 'input_tokens',0) for r in calls),
+                      'observed_output_tokens':sum(r.get('response',{}).get(field,{}).get('completion_tokens' if model==SAVANT else 'output_tokens',0) for r in calls)}
     summary['usage']=usage
     return summary
 
@@ -357,14 +398,15 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--prepared',type=Path)
+    parser.add_argument('--continue-from',type=Path,help='Only the pinned8-attempt stopped report; skip all attempted IDs, retaining original cap')
     args=parser.parse_args()
     if not args.live:
-        if args.prepared: parser.error('--prepared is for --live')
+        if args.prepared or args.continue_from: parser.error('--prepared/--continue-from are for --live')
         prepare(args.output.resolve());return
     if not args.prepared: parser.error('--live requires --prepared')
     key=os.environ.get('SUBQ_API_KEY','').strip()
     if not key: parser.error('Provide SUBQ_API_KEY only in the host environment')
-    live(args.prepared.resolve(),args.output.resolve(),key)
+    live(args.prepared.resolve(),args.output.resolve(),key,args.continue_from.resolve() if args.continue_from else None)
     report=read(args.output.resolve()/'report.json')
     report['summary']=summarize(report);save(args.output.resolve()/'report.json',report)
 

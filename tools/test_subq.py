@@ -48,6 +48,52 @@ class SubqTests(unittest.TestCase):
                          {'choices':[{'finish_reason':'stop','message':{'refusal':'no'}}]}]:
             with self.assertRaises(ValueError): state.parse('chat','unused',response)
 
+    def test_continuation_reuses_both_success_and_timeout_without_reserving_again(self):
+        state=object.__new__(m.Live);state.tools={}
+        state.report={'status':'running','reservations':8,'calls':[]}
+        body={'model':m.SNAP};response={'model':m.SNAP,'answers':{}}
+        state.previous={'done':{'body_sha256':m.sha(m.encoded(body)),'response':response},
+                        'timeout':{'body_sha256':m.sha(m.encoded(body))}}
+        with patch.object(m.urllib.request,'build_opener',side_effect=AssertionError('must not retry')):
+            self.assertEqual(state.call('done',body),response)
+            self.assertIsNone(state.call('timeout',body))
+            self.assertEqual(state.report['reservations'],8)
+            with self.assertRaises(m.IntegrityError): state.call('done',{'model':m.SAVANT})
+
+    def test_remaining_phase_counts_unknown_outcome_and_moves_only_to_distinct_work(self):
+        with tempfile.TemporaryDirectory() as root:
+            root=Path(root);state=object.__new__(m.Live)
+            state.output=root;state.key='mock-only-secret';state.tools={};state.continuation=True
+            state.ledger=root/'remaining';state.ledger.mkdir()
+            state.report={'reservations':8,'reserved_guard_usd':1.5,'calls':[],'status':'running'}
+            with patch.object(m.urllib.request,'build_opener') as opener:
+                opener.return_value.open.side_effect=TimeoutError()
+                self.assertIsNone(state.call('unattempted',{'model':m.SNAP}))
+                self.assertEqual(state.report['reservations'],9)
+                self.assertTrue((state.ledger/'9.json').exists())
+                self.assertEqual(state.report['status'],'running')
+                self.assertIsNone(state.call('unattempted',{'model':m.SNAP}))
+                self.assertEqual(opener.return_value.open.call_count,1)
+                self.assertEqual(state.report['reservations'],9)
+
+    def test_response_file_failure_is_terminal_local_failure_even_in_continuation(self):
+        with tempfile.TemporaryDirectory() as root:
+            root=Path(root);state=object.__new__(m.Live)
+            state.output=root;state.key='mock-only-secret';state.tools={};state.continuation=True;state.plan={}
+            state.ledger=root/'remaining';state.ledger.mkdir()
+            state.report={'reservations':8,'reserved_guard_usd':1.5,'calls':[],'status':'running'}
+            response={'model':m.SNAP,'answers':{},'usage':{'input_tokens':10,'output_tokens':0}}
+            class Opener:
+                def open(self,*args,**kwargs): return io.BytesIO(json.dumps(response).encode())
+            def execute(*args): state.call('unattempted',{'model':m.SNAP})
+            with patch.object(m,'Live',return_value=state),patch.object(m,'execute',side_effect=execute),\
+                 patch.object(m.urllib.request,'build_opener',return_value=Opener()),\
+                 patch.object(Path,'write_bytes',side_effect=OSError('mock local write failure')):
+                with self.assertRaises(RuntimeError): m.live(root,root,'mock-only-secret')
+            self.assertEqual(state.report['status'],'stopped_after_local_failure')
+            self.assertNotIn('unavailable',state.report['calls'][0])
+            self.assertEqual(state.report['reservations'],9)
+
     def test_offline_preparation_and_mock_live_authority_pipeline(self):
         # Exercise private host binaries, accepted fixtures and full replay with synthetic HTTP.
         with tempfile.TemporaryDirectory() as root:
