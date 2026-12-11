@@ -143,3 +143,5 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 ## Project and source material
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
+
+A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays recorded model decisions, compares legal action branches and tests local transition proxies without changing live combat. Run `python3 tools/evaluate_world_model.py --output /tmp/rithmatics-world-model` for the offline path.

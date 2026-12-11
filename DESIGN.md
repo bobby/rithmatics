@@ -322,3 +322,5 @@ Retain local normalized pose samples only as needed; uploaded diagnostic traces 
 - Geographic world scope, phone companion scope, distribution rights, and business model.
 
 Resolve routine implementation choices autonomously within the decided boundaries. Record consequential choices here with rationale and evidence. Do not present proposed values, research results, platform support, or gameplay content as implemented until verified.
+
+Research implementation: the [bounded combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) defines proposed visible physical features and replayable action-conditioned transitions. It compares historical typed selections, the scripted policy and simulator branches; optional rules-prompted local LLM prediction is explicitly distinct from a game-trained world model. Production learned prediction remains deferred pending held-out error, counterplay and latency evidence.
