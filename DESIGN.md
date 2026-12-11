@@ -364,4 +364,5 @@ The native dialogue client uses a provisional 120-second monotonic session deadl
 Quest3/3S has a separate manifest-only debug packaging experiment using existing Godot OpenXR support. It adds no Meta SDK dependency and is not a substitute for measured headset/hand/permission/lifecycle tests. See [Quest export scope](docs/QUEST_EXPORT.md).
 
 An isolated [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) presents the current draw/repair/breach/study/rematch loop through the existing fingertip command path. Its scripted rival and offline frame timing do not satisfy headset, live-model or restart gates.
+
 Research implementation: the [bounded combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) defines proposed visible physical features and replayable action-conditioned transitions. It compares historical typed selections, the scripted policy and simulator branches; optional rules-prompted local LLM prediction is explicitly distinct from a game-trained world model. Production learned prediction remains deferred pending held-out error, counterplay and latency evidence.
