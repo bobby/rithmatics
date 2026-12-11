@@ -1,0 +1,320 @@
+use game_core::ai::JobKind;
+use game_core::chalkling::{ScoutMode, ScoutOrder};
+use game_core::{Vec2, Vec3, drawing::*, simulation::*};
+use godot::classes::{INode, Node};
+use godot::prelude::*;
+use state_local::LocalAuthority;
+use std::path::PathBuf;
+
+struct RithmaticsExtension;
+
+// SAFETY: Godot owns the extension lifecycle; engine objects never enter the core.
+#[gdextension]
+unsafe impl ExtensionLibrary for RithmaticsExtension {}
+
+#[derive(GodotClass)]
+#[class(base=Node)]
+struct RithmaticsGame {
+    authority: LocalAuthority,
+    drawing: FingerDrawing,
+    stroke: Vec<Vec2>,
+    ai_spool: Option<PathBuf>,
+    ai_enabled: bool,
+    base: Base<Node>,
+}
+
+#[godot_api]
+impl INode for RithmaticsGame {
+    fn init(base: Base<Node>) -> Self {
+        Self {
+            authority: LocalAuthority::memory(),
+            drawing: FingerDrawing::default(),
+            stroke: Vec::new(),
+            ai_spool: None,
+            ai_enabled: false,
+            base,
+        }
+    }
+}
+
+#[godot_api]
+impl RithmaticsGame {
+    #[func]
+    fn open_journal(&mut self, path: GString) -> GString {
+        match LocalAuthority::open(path.to_string()) {
+            Ok(authority) => {
+                self.authority = authority;
+                self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
+                GString::new()
+            }
+            Err(error) => error.to_string().as_str().into(),
+        }
+    }
+
+    #[func]
+    fn snapshot_json(&self) -> GString {
+        serde_json::to_string(&render_view(self.authority.state()))
+            .expect("finite validated state")
+            .as_str()
+            .into()
+    }
+
+    #[func]
+    fn breach_review_json(&self) -> GString {
+        if self.authority.state().phase == Phase::Dueling {
+            return "{}".into();
+        }
+        let Some(review) = self.authority.last_breach_review() else {
+            return "{}".into();
+        };
+        let mut value = serde_json::to_value(&review).expect("finite replay state");
+        value["before"] = render_view(&review.before);
+        value["after"] = render_view(&review.after);
+        serde_json::to_string(&value)
+            .expect("finite replay view")
+            .as_str()
+            .into()
+    }
+
+    #[func]
+    fn observation_json(&self) -> GString {
+        serde_json::to_string(&self.authority.state().rival_observation())
+            .unwrap_or_default()
+            .as_str()
+            .into()
+    }
+
+    #[func]
+    fn draw_stroke(&mut self, tool: i32, points: PackedVector2Array) -> GString {
+        let Some(tool) = tool_from_id(tool) else {
+            return "Unknown drawing tool".into();
+        };
+        self.dispatch(
+            Actor::Player,
+            Command::Draw {
+                tool,
+                points: points
+                    .as_slice()
+                    .iter()
+                    .map(|p| Vec2::new(p.x, p.y))
+                    .collect(),
+            },
+        )
+    }
+
+    /// Normalized, surface-local tracking data; raw camera/anchor handles never cross the boundary.
+    #[func]
+    fn finger_sample(
+        &mut self,
+        position: Vector3,
+        time_us: i64,
+        frame_id: i64,
+        tracked: bool,
+        engaged: bool,
+    ) -> VarDictionary {
+        let mut result = VarDictionary::new();
+        if time_us < 0 || frame_id < 0 {
+            return result;
+        }
+        let sample = FingerSample {
+            position: Vec3::new(position.x, position.y, position.z),
+            time_us: time_us as u64,
+            frame_id: frame_id as u64,
+            tracked,
+            engaged,
+        };
+        match self.drawing.sample(sample, Surface::tabletop()) {
+            DrawingUpdate::Point {
+                point,
+                begins_stroke,
+            } => {
+                if begins_stroke {
+                    self.stroke.clear();
+                }
+                self.stroke.push(point);
+                result.set("point", Vector2::new(point.x, point.y));
+                result.set("begins", begins_stroke);
+            }
+            DrawingUpdate::Lifted => {
+                result.set("lifted", true);
+            }
+            DrawingUpdate::Ignored => {}
+        }
+        result
+    }
+
+    #[func]
+    fn action(&mut self, action: GString) -> GString {
+        match action.to_string().as_str() {
+            "begin" => self.dispatch(Actor::Player, Command::StartDuel),
+            "rematch" => self.dispatch(Actor::Player, Command::Rematch),
+            "refill" => self.dispatch(Actor::Player, Command::Refill),
+            "pause" => self.dispatch(Actor::System, Command::SetPaused { paused: true }),
+            "resume" => self.dispatch(Actor::System, Command::SetPaused { paused: false }),
+            "concede" => self.dispatch(Actor::Player, Command::Concede),
+            "scouts_attack" => self.dispatch(
+                Actor::Player,
+                Command::OrderScouts {
+                    order: ScoutOrder::Attack,
+                },
+            ),
+            "scouts_hold" => self.dispatch(
+                Actor::Player,
+                Command::OrderScouts {
+                    order: ScoutOrder::Hold,
+                },
+            ),
+            "ask_sera" => {
+                let result = self.dispatch(
+                    Actor::System,
+                    Command::QueueAi {
+                        kind: JobKind::Dialogue,
+                    },
+                );
+                let _ = self.poll_ai();
+                result
+            }
+            _ => "Unknown action".into(),
+        }
+    }
+
+    #[func]
+    fn advance(&mut self, ticks: i32) -> GString {
+        if !(1..=120).contains(&ticks) {
+            return "Tick batch must be 1..120".into();
+        }
+        self.dispatch(
+            Actor::System,
+            Command::Advance {
+                ticks: ticks as u32,
+            },
+        )
+    }
+
+    #[func]
+    fn rival_turn(&mut self) -> GString {
+        if self.ai_enabled && self.ai_spool.is_some() {
+            let _ = self.poll_ai();
+            let state = self.authority.state();
+            if state.tick < state.next_rival_tick {
+                return GString::new();
+            }
+            if let Some(job) = state
+                .pending_ai
+                .iter()
+                .find(|j| j.kind == JobKind::Tactic)
+                .cloned()
+            {
+                if state.tick.saturating_sub(job.observation.tick) < 120 {
+                    return GString::new();
+                }
+                let _ = self.dispatch(Actor::System, Command::ExpireAi { job_id: job.id });
+            } else {
+                let result = self.dispatch(
+                    Actor::System,
+                    Command::QueueAi {
+                        kind: JobKind::Tactic,
+                    },
+                );
+                if result.is_empty() {
+                    let _ = self.poll_ai();
+                    return result;
+                }
+            }
+        }
+        let observation = self.authority.state().rival_observation();
+        let tactic = if observation.visible_braces > 0 || observation.memory.braced_encounters > 0 {
+            Tactic::PressureBrace
+        } else {
+            Tactic::ProbeWeakArc
+        };
+        self.dispatch(Actor::Rival, Command::RivalPlan { tactic })
+    }
+
+    #[func]
+    fn set_ai_enabled(&mut self, enabled: bool) {
+        self.ai_enabled = enabled;
+    }
+
+    #[func]
+    fn ai_spool_path(&self) -> GString {
+        self.ai_spool
+            .as_ref()
+            .map(|p| p.to_string_lossy().as_ref().into())
+            .unwrap_or_default()
+    }
+
+    #[func]
+    fn poll_ai(&mut self) -> GString {
+        let Some(path) = &self.ai_spool else {
+            return GString::new();
+        };
+        match self.authority.sync_ai(path) {
+            Ok(_) => GString::new(),
+            Err(error) => error.to_string().as_str().into(),
+        }
+    }
+}
+
+impl RithmaticsGame {
+    fn dispatch(&mut self, actor: Actor, command: Command) -> GString {
+        let synchronize = matches!(
+            command,
+            Command::QueueAi { .. } | Command::ExpireAi { .. } | Command::Rematch
+        );
+        match self.authority.command(actor, command) {
+            Ok(_) => {
+                if synchronize
+                    && let Some(path) = &self.ai_spool
+                    && let Err(error) = self.authority.sync_ai(path)
+                {
+                    return format!("Command accepted, but AI transport failed: {error}")
+                        .as_str()
+                        .into();
+                }
+                GString::new()
+            }
+            Err(error) => error.to_string().as_str().into(),
+        }
+    }
+}
+
+fn tool_from_id(id: i32) -> Option<Tool> {
+    Some(match id {
+        0 => Tool::Circle,
+        1 => Tool::Brace,
+        2 => Tool::Repair,
+        3 => Tool::RoundWave,
+        4 => Tool::SawWave,
+        5 => Tool::Chalkling,
+        6 => Tool::Erase,
+        _ => return None,
+    })
+}
+
+fn render_view(state: &State) -> serde_json::Value {
+    let mut view = serde_json::to_value(state).expect("finite validated state");
+    for (actor, fighter) in [("player", &state.player), ("rival", &state.rival)] {
+        if let Some(defense) = &fighter.defense {
+            for (index, arc) in defense.arcs.iter().enumerate() {
+                view[actor]["defense"]["arcs"][index]["capacity"] =
+                    serde_json::json!(arc.capacity());
+                view[actor]["defense"]["arcs"][index]["remaining"] =
+                    serde_json::json!(arc.remaining());
+            }
+        }
+    }
+    for (index, scout) in state.chalklings.iter().enumerate() {
+        view["chalklings"][index]["position"] = serde_json::json!(scout.position_at(state.tick));
+        if let ScoutMode::Bound { arc, .. } = scout.mode {
+            let defense = match scout.owner {
+                Actor::Player => &state.player.defense,
+                _ => &state.rival.defense,
+            };
+            if let Some(defense) = defense {
+                view["chalklings"][index]["anchor"] = serde_json::json!(defense.point_on_arc(arc));
+            }
+        }
+    }
+    view
+}

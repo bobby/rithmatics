@@ -1,0 +1,15 @@
+[package]
+name = "engine_adapter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+game_core = { path = "../game_core" }
+state_local = { path = "../state_local" }
+godot.workspace = true
+serde_json.workspace = true

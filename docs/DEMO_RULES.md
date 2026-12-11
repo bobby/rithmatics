@@ -1,0 +1,62 @@
+# Demo ruleset: demo-adaptation-v2
+
+Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these numerical rules appear in the novel. The current laboratory is an implementation foundation, not the completed milestone.
+
+## Provenance
+
+| ID | Rule | Classification / evidence |
+| --- | --- | --- |
+| warding-circle | A drawn warding circle provides defense; drawing quality matters | Source concept: [author's book introduction](https://www.brandonsanderson.com/pages/standalones-non-cosmere), introductory description of Lilly drawing a warding circle |
+| vigor-offense | Lines of Vigor attack an opponent's circle | Source concept: [publisher's chapter-one excerpt](https://us.macmillan.com/books/9781427221148/therithmatist/) |
+| local-resistance | A circle has 48 angular arcs with local quality, material, support, and damage | Gameplay adaptation; no canonical formula claimed |
+| diameter-brace | Straight opposite-edge diameter supports three arcs at each endpoint, at most four support points per arc | Provisional gameplay adaptation; not a verified canonical construction or binding scheme |
+| wave-profiles | Round and saw tools launch 3- and 4-damage packets with 30/42-tick travel | Gameplay adaptation: validate round/saw profiles before activation; reflection and exact canonical distinction remain unverified |
+| making-scout | A validated closed footprint creates a 3 HP scout, moving at 0.35 m/s and biting one arc for 1.5 damage every 60 ticks | Gameplay adaptation; this is an entity with a route and attack timer, not a wave projectile |
+| scout-binding | Draw near a diameter endpoint to bind a guard; Attack releases it, Hold stops it | Gameplay adaptation, not a verified canonical bind-point construction |
+| scout-contact | Guards intercept enemy waves; opposing scouts exchange 1-damage contact attacks every 30 ticks | Gameplay adaptation; fixed 60 Hz checks and swept sphere queries define collisions |
+| duel-breach | One fully depleted arc ends a training duel | Gameplay adaptation. Physical gap width is radius × TAU / 48; multi-arc gap thresholds are future rules versions |
+| chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training starts/refills with 20,000 | Gameplay adaptation. No separate mana/manna pool |
+
+The evidence above verifies the broad concepts only. Internal polygon constructions, precise canonical bind points, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
+
+## Recognition and integrity
+
+Circle recognition requires at least 12 points, at least 0.4 m of path, finite coordinates within ±4 m, fitted radius 0.08–1.25 m, a closure gap no greater than `max(radius × 0.12, 0.012 m)`, and one full turn without excessive reversals. The laboratory additionally requires the player's circle within 0.3 m of the near marker and radius at most 0.6 m.
+
+Arc quality derives from deviation from an algebraically fitted circle, after resampling by path length to avoid rewarding or penalizing tracking sample density. Current local capacity is `(3 + 9 × quality) × material + support`. Remaining resistance is `max(0, capacity − damage)`. Impacts affect one local arc. Retracing in repair mode adds material (capped at three coats), retaining prior damage. No scalar circle HP replaces these arcs. This formula does not yet model canonical radius-dependent strength.
+
+Invalid completed drawings still deposit and consume chalk but produce no new magical defense. Technical invalid requests (nonfinite coordinates, oversized payloads) are rejected before spending. Cancellation does not refund accepted marks. An exhausted stroke is truncated and visible, with no newly activated magic. Consumption currently occurs on stroke completion, not streamed chunks; online chunk acceptance is still required.
+
+Erasure removes the player defense during preparation and converts its bound guards to held scouts. Local erasure, advanced topology and canonical binding constructions remain open. Waves use validated drawn profiles and endpoint direction with circle intersection; this is not a completed optical wave/reflection model. Rival targets are restricted to circle arcs facing the attacker, rather than phasing through the front to strike the back.
+
+## Offensive recognition and scout behavior
+
+Wave strokes must progress forward at least 0.12 m, contain at least eight usable samples, and alternate between crests/troughs with amplitude 0.005–0.15 m. Resampling along the travel axis removes tracking-speed bias. Round curves have continuously varying slope; angular saw profiles have nearly constant slope between corners. A slope-flatness threshold of 0.82 separates them in this adaptation. Wrong-profile/straight/invalid drawings consume deposited chalk but do not launch attacks. Thresholds need real finger-tracking playtests. World rotation and uneven sample density are covered by headless fixtures.
+
+A scout outline is a small simple closed polygon (at least four corners, radius 0.02–0.15 m, no nonadjacent edge intersections). Its original local outline is retained, with a circumscribed sphere as its declared collision footprint. Art cannot change that radius or the scout's strength. At most six scouts per actor can be active. Their creation consumes actual stroke material; commands consume no additional chalk.
+
+An outline within 0.075 m of an unoccupied brace endpoint binds outside that endpoint as a guard. Other nearby outlines start an attack route. Friendly circles permit passage in this adaptation. Guards and held scouts stay still; Attack issues a route from their current position and Hold freezes their current position. Routes use absolute logical ticks so movement does not accumulate per-frame integration drift. Scouts bite their chosen arc on arrival and then once per second. Opposing bodies fight on contact; that shared attack cooldown takes precedence over biting a circle while engaged.
+
+Waves can hit a moving enemy scout before reaching a circle. Relative swept motion, evaluated at the fixed 60 Hz timebase with Rapier sphere queries, prevents fast waves from tunneling between ticks. A destroyed scout is removed by a recorded event. A guard protects its physical location, not the entire circle; a rational rival may choose a different exposed arc. Headless scenarios first damage an arc and then brace/guard it to demonstrate genuine interception and contact defense.
+
+These are reviewed gameplay adaptations in development, not claims of canonical creature behavior. Full Forbiddance interactions, wave reflection, richer commands and generated chalkling forms remain future work.
+
+## State and replay
+
+One local authority accepts actor-scoped commands and appends event batches transactionally. A per-encounter logical clock advances in batches at a 60 Hz timebase. Arrival order and projectile ID break impact ties. No global wall clock, provider call or Godot object enters the core.
+
+The local backend rewrites its JSON event journal through a synced temporary file and rename before updating in-memory state. This is a correctness-first backend for short laboratory sessions, not the final high-volume storage design. No snapshot compaction is implemented yet. Full history replay validates commands and event sequences. Duplicate command IDs return the original outcome; reused IDs with a different request fail.
+
+The current persistence determinism domain is the pinned native build on this machine. Cross-target replay must be measured before being advertised, even with Rapier enhanced determinism. Separate commands and accepted model results are recorded. The before/after breach view replays accepted events to reconstruct the actual decisive impact without model calls or changes to live state. Concession records a loss without inventing a breached arc, then permits refill/rematch.
+
+Schema/ruleset v2 uses a separate `demo-history-v2.json` file. Existing v1 journals remain preserved; migration is not implemented and incompatible history is refused rather than silently replayed with different rules.
+
+## Input and fixtures
+
+`fixtures/strokes.json` contains original synthetic examples: a closed circle, a local dent, an open circle, a straight diameter, round/saw wave sketches, and a simple chalkling sketch. They are developer fixtures, not copied book art or canon assertions. Tests also generate translated/rotated and unevenly sampled paths.
+
+Fingertip projection uses a frozen logical plane, 2 cm engagement / 3.5 cm lift bands, a 1.5 mm sample deadband, and a 150 ms stale-sample cutoff. Jumps over 15 cm lift chalk. These are provisional noise-handling constants, not measured skill-scoring tolerances. Dropout/frame changes cannot bridge disconnected strokes. Desktop pointer input bypasses the hand tracker but uses the same authoritative stroke commands.
+
+## Remaining milestone evidence
+
+Track the complete acceptance criteria in [the milestone](https://github.com/bobby/rithmatics/milestone/1). In particular, the current scripted rival is not model-driven; the initial OpenXR hand input is not hardware verified; manual plane placement is not automatic plane detection or shared anchoring. No issue should be closed solely because a development proxy works.

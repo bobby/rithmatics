@@ -44,13 +44,13 @@ Open each PR as a draft before running an independent agent simplification and c
 
 ## Working and validation
 
-The current workspace contains game_core, state_local and a separate ai_worker. Godot integration follows in the next stack layer. Use the tested commands in README.md and update them as layers are added. Do not bootstrap from the historical prototype.
+A new workspace and native Godot laboratory exist. Use README.md for pinned versions, commands, saves and the separate model worker. Read docs/IMPLEMENTATION_STATUS.md and docs/DEMO_RULES.md to distinguish verified foundations, unverified adaptations and remaining milestone criteria. Do not bootstrap from the historical prototype or close issues based on development proxies.
 
 Implement the smallest milestone that validates the current uncertainty. Use headless stroke/geometry fixtures and pose replay before requiring hardware. Pin compatible versions rather than assuming the latest versions interoperate.
 
 For gameplay changes, prioritize meaningful checks of geometry, local breaches/repair, chalk conservation/exhaustion, input ordering, and replay. Backend changes need relevant duplicate/reconnect/authorization/atomicity checks. Plugins need budget/trap/invalid-output checks. Documentation-only edits need consistency, links, and diff review rather than invented runtime test results.
 
-Run formatting, targeted tests, and relevant lint/build checks using documented commands. Use `cargo test --workspace --locked` to include worker tests. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
+Run formatting, targeted tests and relevant lint/build checks using documented commands. The full suite is `cargo test --workspace --locked`; default members omit worker tests. Rebuild the extension before Godot smoke tests; require RITHMATICS_SMOKE_OK without script errors. Broaden testing when findings justify it. Cross-platform determinism requires explicit evidence; fixed timesteps alone are insufficient. Report hardware tests as unrun when the device/runtime is unavailable.
 
 Do not introduce unsolicited architectural infrastructure, empty crates, commercial SDK dependencies, cloud deployments, paid model jobs, or purchases. Routine reversible implementation work within the requested scope does not need additional confirmation. Preserve secrets and private camera/room/location/player data.
 

@@ -1,0 +1,29 @@
+# First playable demo implementation evidence
+
+The [milestone](https://github.com/bobby/rithmatics/milestone/1) remains active. This is an evidence ledger, not a replacement for its acceptance criteria.
+
+| Issue | Current evidence | Still required |
+| --- | --- | --- |
+| #1 rules | Provenance ledger, synthetic fixtures, explicit adaptation formulas | Canonical constructions/bind points, exact wave interactions |
+| #2 workspace | Four active Rust crates compile; native Godot smoke completes draw/duel/win/rematch; Android ARM64 library builds | APK/export/runtime verification, remotely executed CI |
+| #3 XR | Godot OpenXR hand-input adapter, manual plane, desktop input | Actual head/hand/device tests, plane/anchor providers, Quest/Aura export/install |
+| #4 freehand | Core dropout/frame/jump tests, immediate pointer preview | Real tracking quality/comfort measurements, streaming chunks |
+| #5 geometry | Fitted circles, local defects, diameter support; headless invariance/invalid-input tests | Verified canonical complex construction and binding relationships |
+| #6 integrity | Per-arc capacity/damage/material, local breach, repair retains damage | More intersection/degenerate fixtures and physical gap policy validation |
+| #7 chalk | Depletion/truncation, atomic journal spending, duplicate protection, training refill | Streamed consumption and complete cancellation semantics |
+| #8 offense | Validated round/saw wave profiles; drawn moving scouts, endpoint binding, commands, repeated local bites, wave interception/contact combat; headless scenarios | Canonical interaction verification, richer Forbiddance/reflection behavior and hardware drawing playtests |
+| #9 history | Actor validation, command idempotency, durable event batches, restart/replay and failed-write tests | Snapshots/compaction, migration and broader interruption/cross-target checks |
+| #10 loop | Preparation/drawing/start/duel/outcome/rematch, concession/refill, before/after decisive breach replay | Manual/hardware playthrough, loadout UX and tracking-loss/presentation polish |
+| #11 model jobs | Typed observations/jobs, durable outbox, separate HTTP worker, stale/duplicate/wrong-kind rejection, bounded retries/calls; recorded-contract/replay tests | Live provider/failure/latency verification, money budgets and stronger semantic validation |
+| #12 rival | Scripted baseline, persisted encounter facts, opt-in sidecar dialogue/tactics path | Live model quality, lessons/progression and measured adaptation |
+| #13 SpacetimeDB | Not started | Bounded shared-core/transaction/subscription/restart feasibility spike |
+| #14 world model | Replay trajectories available | Bounded evaluation and evidence-based go/defer decision |
+| #15 release | Native extension loads; headless scene smoke passes | Full demo, hardware evidence, install artifacts/walkthrough, model-failure checks |
+
+## Environment (2026-12-10)
+
+Rust 1.99.0, godot crate/gdext 0.5.6 targeting Godot API 4.6, Godot 4.6.3 stable `7d41c59c4` and Homebrew Godot 4.7.2 stable `ed1daf0bf`, macOS ARM64. Both runtimes passed the initial native duel smoke. The expanded v2 scout/wave/replay/recovery smoke is validated with Homebrew Godot 4.7.2 separately below. Godot downloaded from its official GitHub release and checked against its published SHA-512 before execution. `glam` 0.34.3, `rapier3d` 0.36.1 (`enhanced-determinism`).
+
+Native ARM64 extension builds with cargo-ndk and Android NDK 27.0.12077973. The shared core also passes `cargo check` for `wasm32-unknown-unknown`; this establishes compilation, not cross-platform determinism or SpacetimeDB compatibility. ADB reports no attached devices, so no Quest 3/Aura install/runtime validation has been performed.
+
+Thirty-eight Rust tests pass across geometry/input, authority/persistence and model contracts/jobs; formatting, clippy and the native scene smoke pass. A native rendered capture was inspected for board/control layout. No model credentials have been requested or consumed, and no paid inference has been run. CI is configured but has not run remotely for these uncommitted implementation files.

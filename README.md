@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: implementation in progress.** The engine-independent Rust combat core is available. A local event-sourced authority now persists command/event batches and reconstructs post-match breach reviews. A separate model worker provides typed Jev decisions and chat-compatible dialogue; the Godot scene follows in the next stack layer. The obsolete prototype remains available in Git history.
+**Status: implementation in progress.** A native Godot chalk laboratory and headless Rust combat/state tests are available. The milestone is incomplete: full offensive mechanics, live-model quality, and Quest/Aura validation still need evidence. See [implementation status](docs/IMPLEMENTATION_STATUS.md). The obsolete prototype has been removed; it remains available in Git history.
 
 ## Start here
 
@@ -20,7 +20,7 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 ## Technical direction
 
-Godot 4 with godot-rust (`gdext`), organized into three layers:
+Godot 4 with [godot-rust](https://godot-rust.github.io/) (`gdext`), organized into three layers:
 
 | Layer | Owns |
 | --- | --- |
@@ -40,17 +40,67 @@ Platform APIs differ. OpenXR support alone does not guarantee hand joints, plane
 
 ## Development
 
-Use Rust **1.99.0**, pinned by `rust-toolchain.toml`. The workspace contains `game_core` and `state_local`; the core has no engine or backend SDK dependencies.
+Use Rust **1.99.0** (pinned in `rust-toolchain.toml`), Python 3, and Godot **4.7.2** (the Homebrew installation). gdext is pinned to **0.5.6**, targeting API **4.6**. Native smoke tests pass with both Godot 4.7.2 and 4.6.3 on macOS ARM64; Android and visionOS exports are not verified. Do not use the old Makefile.
 
 ```sh
 cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
+python3 tools/build.py
+godot --headless --path godot --editor --import --quit
+godot --path godot
 ```
 
-The local authority deduplicates commands, validates actors/revisions, commits a synced temporary journal before changing memory, replays accepted events, and mirrors durable AI jobs for a separate future worker. This correctness-first journal is for short local sessions; snapshots/compaction and legacy migrations remain incomplete.
+Replace `godot` with your executable path if needed. `tools/build.py` copies the extension into the library path declared in `godot/rithmatics.gdextension`. Stop Godot before rebuilding its loaded library. Import once after a clean checkout to register the extension.
 
-The core includes normalized finger/surface input, local geometric circle integrity, chalk accounting, validated wave profiles, scout movement/binding/combat, and typed commands/events/model contracts. Numeric formulas and diameter binding are explicitly demo adaptations; exact source rules remain under verification. `fixtures/strokes.json` contains original synthetic drawing examples.
+```sh
+# Isolated smoke test; no credentials or saved-game changes:
+godot --headless --path godot -- --smoke
+# Visual fixture; requires a display/GPU:
+godot --path godot -- --capture=/tmp/rithmatics-demo.png
+```
+
+For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/bin/godot` (adjust the executable path on other systems).
+
+The smoke test must print `RITHMATICS_SMOKE_OK`. Godot can return zero despite script errors, so inspect output as well as exit status.
+
+Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
+
+The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
+
+## Saves and model worker
+
+History lives at `user://demo-history-v2.json` in Godot's application user-data directory. The scene refuses gameplay if the save cannot open, preserving existing data. Only one writer can hold its lock. After a crash, remove `demo-history-v2.lock` only after confirming no process is using the save. Keep the history and sibling `demo-history-v2.ai/` together; never copy results into an unrelated save. The v2 ruleset introduces real scouts and waveform validation. Prior v1 journals remain at their original filename; they are not silently reinterpreted, overwritten or migrated. The current journal is intended for short laboratory sessions; snapshot compaction and legacy migration are pending.
+
+The Rust `ai_worker` is a separate local process, calling a chat-completions-compatible endpoint for dialogue and TypeSafe's System One endpoint for tactics. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
+
+- `RITHMATICS_LLM_URL`: full chat-completions URL.
+- `RITHMATICS_LLM_MODEL` and `RITHMATICS_LLM_API_KEY`: chosen model and credential.
+- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY`: chosen TypeSafe model and credential.
+- Optional `TYPESAFE_ENDPOINT`: full URL, default `https://api.typesafe.ai/v1/systemone`.
+
+HTTPS is required except for loopback testing. The LLM endpoint must accept `messages`/`max_tokens` and return `choices[0].message.content`, a model ID, and token usage. Live provider compatibility is not yet verified.
+
+```sh
+# Use the sibling .ai directory of your Godot save:
+cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai'
+```
+
+Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and one-hour watch limit. Tactical choices fall back to the baseline after two simulated seconds. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
+
+Provider use may incur charges. Tests and launching Godot alone make no live calls. No live-provider or dialogue-quality verification has been performed; tests use synthetic recorded contracts. Token usage is recorded, but a dollar-based spending cap is not implemented. The file sidecar is single-user development transport, not the production multiplayer boundary. It contains visible combat observations/results, not credentials or camera footage. References: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice).
+
+## XR development
+
+The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and Android export presets are pending. Display-only glasses are not assumed to supply positional or hand tracking.
+
+For the Android native library, install `cargo-ndk`, the Android NDK and Rust `aarch64-linux-android` target, set `ANDROID_NDK_HOME`, then run:
+
+```sh
+python3 tools/build.py --android
+```
+
+This helper builds/copies an ARM64 library; it does **not** produce a tested APK or prove Quest/Aura support.
 
 Develop headless geometry and state transitions independently of headset availability. Use recorded pose traces and canonical stroke fixtures. Keep Godot and backend concerns in their adapters. Validate localized breaches, chalk accounting, replay, and failure behavior before expanding content.
 
@@ -59,17 +109,3 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 ## Project and source material
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
-
-## Separate model worker
-
-The `ai_worker` process reads durable `*.request.json` jobs mirrored by `LocalAuthority::sync_ai`, writes bounded versioned results, and keeps provider credentials outside the core/client. Set these variables only in the worker terminal:
-
-- `RITHMATICS_LLM_URL`, `RITHMATICS_LLM_MODEL`, `RITHMATICS_LLM_API_KEY` for a chat-completions-compatible dialogue endpoint.
-- `TYPESAFE_MODEL` and `TYPESAFE_API_KEY` for typed decisions.
-- Optional `TYPESAFE_ENDPOINT`, default `https://api.typesafe.ai/v1/systemone`.
-
-```sh
-cargo run --locked -p ai_worker -- --watch '/absolute/path/to/history.ai'
-```
-
-The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and a one-hour watch limit. Tests use synthetic recorded contracts and make no live calls. Real inference requires explicitly configured credentials and may incur charges. Token usage is recorded, but a dollar-based spending cap and live provider/quality verification are pending. See the [TypeSafe System One API](https://docs.typesafe.ai/api/system-one).
