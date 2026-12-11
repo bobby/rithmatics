@@ -8,7 +8,7 @@ The following JPGs were inspected on 2026-12-11. These source concepts are disti
 | --- | --- |
 | [Two-/four-point circles](the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg) | Two opposite bind points, or four quarter-turn bind points. Dots and internal diameters are instructional guides, not strokes drawn in use. |
 | [Advanced bind points](the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg) | Layouts may rotate freely. Other lines meeting a warding circle away from legal bind points weaken the junction. |
-| [Binding chalklings](the-rithmatist-interior-art_files/298px-Binding_Chalklings.jpg) | A chalkling attaches at a bind point, usually through a tether. Its binding determines which fellow chalklings a defensive instruction protects. |
+| [Binding chalklings](the-rithmatist-interior-art_files/298px-Binding_Chalklings.jpg) | A chalkling attaches at a bind point, usually through a tether. Defend behavior excludes same-circle chalklings from perimeter threats. |
 | [Six-point circle](the-rithmatist-interior-art_files/298px-Rithmatist_-_Six-Point_Circle.jpg) | Bind points follow an imagined inscribed hexagon; the hexagon and cross-lines are not drawn. |
 | [Nine-point circles](the-rithmatist-interior-art_files/298px-Rithmatist_-_Nine-Point_Circles.jpg) | Points derive from an imagined non-obtuse triangle and are not evenly spaced. This image alone is not a numerical recognition fixture. |
 | [Line strengths](the-rithmatist-interior-art_files/298px-Rithmatist_-_Line_Strengths.jpg) | Warding strength depends on local curvature; Forbiddance and Vigor have distinct shape-dependent properties. No game formula is supplied. |
