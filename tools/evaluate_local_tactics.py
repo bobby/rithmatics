@@ -23,11 +23,35 @@ def run(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True, stderr=subprocess.PIPE)
 
 
+def local_opener():
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+
+
+def prepare_tools():
+    run('cargo', 'build', '--offline', '--locked', '-p', 'state_local', '--example', 'tactic_choice_eval', '-p', 'ai_worker', '--example', 'request_fixture', '--example', 'validate_choice')
+    return {name: hashlib.sha256((ROOT / 'target/debug/examples' / name).read_bytes()).hexdigest()
+            for name in ['tactic_choice_eval', 'request_fixture', 'validate_choice']}
+
+
+def wait_idle(opener):
+    started = time.monotonic()
+    while time.monotonic() - started < 60:
+        with opener.open(URL + '/slots', timeout=3) as response:
+            slots = json.loads(response.read(65537))
+        if not isinstance(slots, list) or not slots or any('is_processing' not in slot for slot in slots):
+            raise ValueError('Local server must expose slot processing status')
+        if all(slot['is_processing'] is False for slot in slots):
+            return time.monotonic() - started
+        time.sleep(0.1)
+    raise TimeoutError('Previous local inference did not drain; stop instead of queueing another')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='fresh directory')
     parser.add_argument('--model-path', type=Path, required=True, help='existing pinned Bonsai GGUF')
     args = parser.parse_args()
+    tools = prepare_tools()
     expected = json.loads((ROOT / 'fixtures/ai/bonsai25-runtime.json').read_text())
     digest = hashlib.sha256()
     with args.model_path.open('rb') as stream:
@@ -35,19 +59,23 @@ def main():
             digest.update(chunk)
     if digest.hexdigest() != expected['sha256']:
         raise ValueError('Expected the previously approved pinned Bonsai model')
-    opener = urllib.request.build_opener(NoRedirect)
+    opener = local_opener()
     with opener.open(URL + '/v1/models', timeout=3) as response:
         models = json.loads(response.read(65537))
     if MODEL not in [row['id'] for row in models['data']]:
         raise ValueError('Local server must advertise the pinned alias')
+    wait_idle(opener)
+    with opener.open(URL + '/props', timeout=3) as response:
+        properties = json.loads(response.read(65537))
     output = args.output.resolve()
     output.mkdir()
     report = {
         'source_commit': run('git', 'rev-parse', 'HEAD').strip(),
         'source_dirty': bool(run('git', 'status', '--porcelain').strip()),
-        'model_sha256': digest.hexdigest(), 'server_model': MODEL,
+        'model_sha256': digest.hexdigest(), 'server_model': MODEL, 'executables_sha256': tools,
+        'context_tokens_reported': properties['default_generation_settings']['n_ctx'],
         'requests_reserved': 0, 'max_generation_requests': 8, 'rows': [],
-        'scope': 'local HTTP only;8-second timeout;no retries;alternating v5/v11 per case;shared warm cache;logical clock frozen;accepted replay is not realtime or tactical quality proof',
+        'scope': 'proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;alternating v5/v11 per case;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof',
     }
     def save():
         (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -67,8 +95,9 @@ def main():
             body = run(builder, str(jobs[0]), MODEL).strip()
             if len(body.encode()) > 32768 or report['requests_reserved'] >= 8:
                 raise ValueError('Request budget exceeded')
+            idle_wait = wait_idle(opener)
             row = {'case': case, 'version': version, 'job': job, 'request_body': body,
-                   'status': 'reserved', 'http_seconds': None}
+                   'status': 'reserved', 'http_seconds': None, 'idle_wait_seconds': idle_wait}
             report['requests_reserved'] += 1
             report['rows'].append(row)
             save()  # Reservation precedes HTTP; never resume/retry a partial run.
