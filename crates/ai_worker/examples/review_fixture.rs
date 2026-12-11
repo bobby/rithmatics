@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let job = AiJob {
         id: original.id + 1_000_000,
         kind: JobKind::DialogueReview,
-        prompt_version: DIALOGUE_REVIEW_VERSION.into(),
+        prompt_version: CURRENT_DIALOGUE_REVIEW_VERSION.into(),
         scheduled_tick: None,
         observation: observed,
         proposal: Some(Box::new(DialogueProposal {

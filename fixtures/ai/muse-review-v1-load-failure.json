@@ -1,0 +1,15 @@
+{
+  "model": "command-r7b:latest",
+  "model_digest": "ff4e9696ef9f19b62e3f7d7261c95dcc9bb15a7c0398493366d851119fe2e1ef",
+  "review_model": "muse-glimmer:30b-mlx",
+  "review_model_digest": "ef32a55b4976faa955cbab0462d09bd081351ef5b87d73d8fcd299bf17c111d7",
+  "profile": "LegacyV2",
+  "source_commit": "cbc96bf42db4e2f3caccc37d4dfd72b22faaefe4",
+  "source_dirty": false,
+  "latency_scope": "whole worker process per job, including startup, HTTP and durable output",
+  "logical_clock": "held at the decision tick during inference; this is not a realtime playtest",
+  "cases": [],
+  "job_timings": [],
+  "status": "failed",
+  "error_type": "HTTPError"
+}

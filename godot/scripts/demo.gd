@@ -737,7 +737,7 @@ func _smoke_progression() -> void:
 		assert(game.action("ask_sera").is_empty())
 		_refresh()
 		var job: Dictionary = state.pending_ai[0]
-		assert(job.prompt_version == "sera-v7")
+		assert(job.prompt_version == "sera-v8")
 		var context: Dictionary = job.observation.dialogue_context
 		var result := {"job_id": int(job.id), "context_revision": int(job.observation.revision), "prompt_version": job.prompt_version,
 			"model": "recorded-contract-fixture", "response_hash": "a".repeat(64), "input_tokens": 0, "output_tokens": 0,
@@ -750,10 +750,10 @@ func _smoke_progression() -> void:
 		_refresh()
 		assert(state.get("dialogue_source") == null and not dialogue_rule.visible)
 		var review: Dictionary = state.pending_ai[0]
-		assert(review.kind == "DialogueReview" and review.prompt_version == "sera-review-v1")
+		assert(review.kind == "DialogueReview" and review.prompt_version == "sera-review-v2")
 		result = {"job_id": int(review.id), "context_revision": int(review.observation.revision), "prompt_version": review.prompt_version,
 			"model": "recorded-review-fixture", "response_hash": "b".repeat(64), "input_tokens": 0, "output_tokens": 0,
-			"output": {"DialogueReview": {"verdict": "Supported"}}}
+			"output": {"DialogueAssessment": {"verdict": "Supported", "claim": review.proposal.text, "assessment": "The selected rule supports this advice."}}}
 		output = FileAccess.open(save.get_basename() + ".ai/" + str(int(review.id)) + ".result.json", FileAccess.WRITE)
 		assert(output != null)
 		output.store_string(JSON.stringify(result))

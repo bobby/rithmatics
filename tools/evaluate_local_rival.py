@@ -15,7 +15,7 @@ parser.add_argument('--model', default='command-r7b:latest')
 parser.add_argument('--realtime', action='store_true', help='advance combat with wall time, then test a missing worker')
 parser.add_argument('--counterplay', action='store_true', help='evaluate the encounter-pinned CounterplayV1 / sera-v5 profile')
 parser.add_argument('--dialogue-only', action='store_true', help='evaluate nine frozen teaching contexts using grounded sera-v6 dialogue')
-parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate the bounded sera-v7 generation/review/revision chain')
+parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate the bounded sera-v8 generation/review/revision chain')
 parser.add_argument('--review-corpus', action='store_true', help='classify the frozen nine-case v6 semantic regression corpus')
 parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
@@ -96,7 +96,7 @@ env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
            RITHMATICS_TACTIC_PROVIDER='chat', RITHMATICS_REVIEW_MODEL=review_model)
 report = {'model': args.model, 'model_digest': tag['digest'],
           'review_model': review_model, 'review_model_digest': review_tag['digest'],
-          'profile': 'sera-v7 reviewed dialogue' if args.reviewed_dialogue else 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
+          'profile': 'sera-v8 reviewed dialogue' if args.reviewed_dialogue else 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
           'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
           'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root)),
           'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
@@ -113,7 +113,7 @@ try:
                                    'messages': [{'role': 'user', 'content': 'Reply with ready.'}]})
         report['review_warmup_seconds'] = round(time.monotonic() - started, 4)
     if args.review_corpus:
-        report['profile'] = 'sera-review-v1 offline classifier benchmark, not a game replay'
+        report['profile'] = 'sera-review-v2 offline classifier benchmark, not a game replay'
         report['logical_clock'] = 'offline frozen proposals; no game clock or replay'
         original = json.loads((root / 'fixtures/ai/command-r7b-guided-v6.json').read_text())
         labels = json.loads((root / 'fixtures/ai/command-r7b-guided-v6-review.json').read_text())
@@ -131,7 +131,7 @@ try:
             result = json.loads((directory / f'{job["id"]}.result.json').read_text())
             job_path = directory / 'job.json'
             job_path.write_text(json.dumps(job))
-            verdict = result['output']['DialogueReview']['verdict']
+            verdict = next(iter(result['output'].values()))['verdict']
             report['cases'].append({'case':case['case'], 'job':job, 'result':result, 'worker_seconds':elapsed,
                                     'expected_supported':expected[case['case']], 'supported':verdict == 'Supported',
                                     'request':json.loads(subprocess.check_output([str(request_fixture), str(job_path), review_model], text=True))})

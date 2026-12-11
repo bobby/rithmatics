@@ -298,3 +298,38 @@ fn review_verdicts_are_strict_typed_decisions_separate_from_generated_prose() {
             .contains("untrusted data")
     );
 }
+
+#[test]
+fn evidenced_review_parsing_checks_quotes_and_preserves_the_first_review_contract() {
+    let mut job = job(JobKind::DialogueReview);
+    job.prompt_version = CURRENT_DIALOGUE_REVIEW_VERSION.into();
+    job.observation.dialogue_context = Some(State::default().reviewed_dialogue_context());
+    job.proposal = Some(Box::new(DialogueProposal {
+        generation_job_id: 1,
+        observation: "You have no active circle.".into(),
+        lesson: game_core::dialogue::LessonId::DrawCircle,
+        text: "Draw a closed circle.".into(),
+        revision: 0,
+    }));
+    let response = |text| json!({"model":"fixture","choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":100,"completion_tokens":30}});
+    assert!(ai_worker::parse_chat_response(&job, response(r#"{"claim":"Draw a closed circle.","assessment":"This matches the circle guidance.","verdict":"Supported"}"#)).is_ok());
+    for text in [
+        r#"{"claim":"Draw","assessment":"True fragment only.","verdict":"Supported"}"#,
+        r#"{"claim":"Invented quote.","assessment":"Not in the proposal.","verdict":"UnsupportedRule"}"#,
+    ] {
+        assert!(ai_worker::parse_chat_response(&job, response(text)).is_err());
+    }
+    for source in [
+        include_str!("../../../fixtures/ai/command-r7b-review-v1.json"),
+        include_str!("../../../fixtures/ai/dolphin-phi-review-v1.json"),
+    ] {
+        let artifact: serde_json::Value = serde_json::from_str(source).unwrap();
+        for case in artifact["cases"].as_array().unwrap() {
+            let old: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+            assert_eq!(
+                ai_worker::review_request(&old, artifact["review_model"].as_str().unwrap()),
+                case["request"]
+            );
+        }
+    }
+}

@@ -597,12 +597,9 @@ impl State {
                 {
                     return Err(CommandError::Stale);
                 }
-                if [
-                    GUIDED_DIALOGUE_VERSION,
-                    REVIEWED_DIALOGUE_VERSION,
-                    DIALOGUE_REVIEW_VERSION,
-                ]
-                .contains(&job.prompt_version.as_str())
+                if (job.prompt_version == GUIDED_DIALOGUE_VERSION
+                    || reviewed_generation(&job.prompt_version)
+                    || semantic_review(&job.prompt_version))
                     && job.observation.dialogue_context.as_ref()
                         != Some(&if job.prompt_version == GUIDED_DIALOGUE_VERSION {
                             self.dialogue_context()
@@ -658,22 +655,36 @@ impl State {
                     };
                     tx.queue_dialogue_followup(
                         JobKind::DialogueReview,
-                        DIALOGUE_REVIEW_VERSION,
+                        if job.prompt_version == CURRENT_REVIEWED_DIALOGUE_VERSION {
+                            CURRENT_DIALOGUE_REVIEW_VERSION
+                        } else {
+                            DIALOGUE_REVIEW_VERSION
+                        },
                         Some(proposal),
                         None,
                     )?;
-                } else if let ModelOutput::DialogueReview { verdict } = result.output
+                } else if let Some(verdict) = result.output.review_verdict()
                     && verdict != ReviewVerdict::Supported
                     && let Some(proposal) = job.proposal.as_deref()
                     && proposal.revision == 0
                 {
                     tx.queue_dialogue_followup(
                         JobKind::Dialogue,
-                        REVIEWED_DIALOGUE_VERSION,
+                        if job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION {
+                            CURRENT_REVIEWED_DIALOGUE_VERSION
+                        } else {
+                            REVIEWED_DIALOGUE_VERSION
+                        },
                         None,
                         Some(DialogueRevision {
                             proposal: proposal.clone(),
                             verdict,
+                            assessment: match &result.output {
+                                ModelOutput::DialogueAssessment {
+                                    claim, assessment, ..
+                                } => Some(format!("Claim: {claim}; assessment: {assessment}")),
+                                _ => None,
+                            },
                         }),
                     )?;
                 }
@@ -859,7 +870,7 @@ impl State {
                 } else if matches!(result.output, ModelOutput::DialogueDraft { .. }) {
                     self.dialogue = "Sera is checking her lesson.".into();
                     self.dialogue_source = None;
-                } else if let ModelOutput::DialogueReview { verdict } = result.output {
+                } else if let Some(verdict) = result.output.review_verdict() {
                     self.dialogue_source = None;
                     if verdict == ReviewVerdict::Supported
                         && let Some(proposal) = proposal
@@ -1091,7 +1102,7 @@ impl Transaction {
             }
         }
         let mut observation = self.state.rival_observation();
-        if [GUIDED_DIALOGUE_VERSION, REVIEWED_DIALOGUE_VERSION].contains(&prompt_version) {
+        if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
             observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {
                 self.state.dialogue_context()
             } else {

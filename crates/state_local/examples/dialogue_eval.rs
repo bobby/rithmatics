@@ -170,7 +170,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Command::QueueAiVersioned {
                 kind: JobKind::Dialogue,
                 prompt_version: if reviewed {
-                    REVIEWED_DIALOGUE_VERSION
+                    CURRENT_REVIEWED_DIALOGUE_VERSION
                 } else {
                     GUIDED_DIALOGUE_VERSION
                 }
