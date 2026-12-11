@@ -46,6 +46,7 @@ def stage(project, addon, source, notice, java):
     if not exact.issubset(selected) or not any(name.startswith(host_prefix) for name in selected):
         raise ValueError('Pinned addon missing required files')
     (destination / 'LICENSE').write_bytes(notice.read_bytes())
+    selected['LICENSE'] = hashlib.sha256(notice.read_bytes()).hexdigest()
     build = project / 'android/build'
     build.mkdir(parents=True)
     with zipfile.ZipFile(source) as archive:
@@ -78,7 +79,7 @@ def stage(project, addon, source, notice, java):
             'scope': 'AndroidXR AAR plus host exporter/common ARM64 library; no Meta/Pico/MagicLeap/Lynx AAR or loader staged'}
 
 
-def verify_package(apk, expected_native_hash, manifest):
+def verify_package(apk, expected_native_hash, manifest, notices):
     """Reject a nominal Android XR export without its native plugin/entry metadata."""
     required = ['android.software.xr.api.openxr', 'android.hardware.xr.input.hand_tracking',
                 'android.permission.HAND_TRACKING', 'org.godotengine.plugin.v2.GodotOpenXR',
@@ -87,10 +88,14 @@ def verify_package(apk, expected_native_hash, manifest):
     if any(name not in manifest for name in required):
         raise ValueError('Missing Android XR manifest feature, permission or plugin entry')
     with zipfile.ZipFile(apk) as archive:
+        for relative in ['LICENSE', 'androidxr/LICENSE', 'khronos/LICENSE']:
+            name = 'assets/addons/godotopenxrvendors/' + relative
+            if name not in archive.namelist() or hashlib.sha256(archive.read(name)).hexdigest() != notices[relative]:
+                raise ValueError('Missing or mismatched exported vendor license notice')
         data = archive.read('lib/arm64-v8a/libgodotopenxrvendors.so')
         if hashlib.sha256(data).hexdigest() != expected_native_hash:
             raise ValueError('Packaged Android XR native plugin mismatch')
         dex = [name for name in archive.namelist() if name.startswith('classes') and name.endswith('.dex')]
         if not any(b'Lorg/godotengine/openxr/vendors/GodotOpenXR;' in archive.read(name) for name in dex):
             raise ValueError('Missing Android XR Java plugin class')
-    return {'native_plugin_matches': True, 'manifest_plugin_metadata': True, 'hand_tracking_declared': True}
+    return {'native_plugin_matches': True, 'manifest_plugin_metadata': True, 'hand_tracking_declared': True, 'license_notices_match': True}

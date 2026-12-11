@@ -174,7 +174,7 @@ def main():
     vendor_checks = None
     if args.androidxr:
         manifest = execute([str(build_tools/'aapt2'),'dump','xmltree',str(apk),'--file','AndroidManifest.xml'], output/'manifest-tree.log', environment)
-        vendor_checks = android_xr_export.verify_package(apk, vendor['android_native_sha256'], manifest)
+        vendor_checks = android_xr_export.verify_package(apk, vendor['android_native_sha256'], manifest, vendor['staged_files_sha256'])
     report = {'godot':version, 'source_commit':subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
               'source_dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),
               'preset':PRESETS[preset_index], 'vendor_plugin':vendor, 'androidxr_checks':vendor_checks, 'apk_bytes':apk.stat().st_size, 'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),

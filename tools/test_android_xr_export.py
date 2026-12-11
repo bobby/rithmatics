@@ -59,17 +59,21 @@ class Tests(unittest.TestCase):
                 'android.permission.HAND_TRACKING', 'org.godotengine.plugin.v2.GodotOpenXR',
                 'org.godotengine.openxr.vendors.GodotOpenXR', 'android.window.PROPERTY_XR_ACTIVITY_START_MODE',
                 'XR_ACTIVITY_START_MODE_FULL_SPACE_UNMANAGED'])
-            for body, dex, valid in [(native, True, True), (b'wrong', True, False), (native, False, False)]:
+            license_data = {'LICENSE':b'MIT', 'androidxr/LICENSE':b'Apache2', 'khronos/LICENSE':b'Apache2'}
+            notices = {name:hashlib.sha256(body).hexdigest() for name,body in license_data.items()}
+            for body, dex, licenses, valid in [(native, True, True, True), (b'wrong', True, True, False), (native, False, True, False), (native, True, False, False)]:
                 with zipfile.ZipFile(apk, 'w') as archive:
                     archive.writestr('lib/arm64-v8a/libgodotopenxrvendors.so', body)
+                    if licenses:
+                        for name, data in license_data.items(): archive.writestr('assets/addons/godotopenxrvendors/'+name, data)
                     archive.writestr('classes.dex', b'Lorg/godotengine/openxr/vendors/GodotOpenXR;' if dex else b'absent')
                 if valid:
-                    self.assertTrue(xr.verify_package(apk, digest, manifest)['native_plugin_matches'])
+                    self.assertTrue(xr.verify_package(apk, digest, manifest, notices)['native_plugin_matches'])
                     with self.assertRaises(ValueError):
-                        xr.verify_package(apk, digest, manifest.replace('android.permission.HAND_TRACKING', ''))
+                        xr.verify_package(apk, digest, manifest.replace('android.permission.HAND_TRACKING', ''), notices)
                 else:
                     with self.assertRaises(ValueError):
-                        xr.verify_package(apk, digest, manifest)
+                        xr.verify_package(apk, digest, manifest, notices)
 
 
 if __name__ == '__main__':
