@@ -1,7 +1,7 @@
 # Short-output local dialogue review
 
 Contributes to #11/#12. Decision: **do not promote this task or model**. This
-diagnostic does not satisfy the rival dialogue quality gate or make PR #32 ready.
+diagnostic does not satisfy the rival dialogue quality gate or justify a production reviewer promotion.
 
 The hypothesis was that removing copied prose and generated assessments might
 reduce the review task's output burden without losing its judgments. The new

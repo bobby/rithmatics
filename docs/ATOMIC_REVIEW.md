@@ -63,7 +63,7 @@ Reproduce without credentials or network access:
 python3 tools/analyze_atomic_thresholds.py --output /tmp/jev-threshold-sensitivity.json
 ```
 
-The output file must be new. The report pins source hashes/commit, raw support vectors, all shared-threshold acceptance changes, fitted thresholds and every leave-one-out decision. No worker, model endpoint, core policy or native default is changed. The next semantic gate needs prospectively fixed inputs/policy and separately adjudicated new dialogue, including role/target and negative-ability cases; tuning these nine rows alone cannot make #32 ready.
+The output file must be new. The report pins source hashes/commit, raw support vectors, all shared-threshold acceptance changes, fitted thresholds and every leave-one-out decision. No worker, model endpoint, core policy or native default is changed. The next semantic gate needs prospectively fixed inputs/policy and separately adjudicated new dialogue, including role/target and negative-ability cases; tuning these nine rows alone cannot justify promoting a reviewer to production.
 
 ## Prepared explicit-perspective diagnostic
 
