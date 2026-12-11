@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Opt-in evaluation using an existing local Ollama model; no downloads or hosted calls."""
+"""Opt-in evaluation using an existing local model; no downloads or hosted calls."""
 import argparse
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -9,6 +10,7 @@ import signal
 import subprocess
 import time
 import urllib.request
+from urllib.parse import urlsplit
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--model', default='command-r7b:latest')
@@ -19,6 +21,8 @@ parser.add_argument('--reviewed-dialogue', action='store_true', help='evaluate t
 parser.add_argument('--review-corpus', action='store_true', help='classify the frozen nine-case v6 semantic regression corpus')
 parser.add_argument('--focused-review', action='store_true', help='opt-in sera-review-v3 focused-evidence corpus experiment')
 parser.add_argument('--review-model', help='already downloaded local review model; defaults to the generation model')
+parser.add_argument('--local-model-path', type=Path, help='existing GGUF file or MLX model directory; corpus benchmark only')
+parser.add_argument('--server-url', default='http://127.0.0.1:8087', help='loopback-only OpenAI-compatible server for --local-model-path')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
 if args.focused_review and not args.review_corpus:
@@ -33,6 +37,34 @@ if args.dialogue_only and (args.realtime or args.counterplay):
     parser.error('--dialogue-only uses its own fixed teaching contexts; omit --realtime and --counterplay')
 root = Path(__file__).resolve().parent.parent
 origin = 'http://127.0.0.1:11434'
+local_identity = None
+if args.local_model_path:
+    if not args.review_corpus:
+        parser.error('--local-model-path currently requires --review-corpus')
+    if args.review_model and args.review_model != args.model:
+        parser.error('The local-file benchmark uses one explicit server model')
+    parsed = urlsplit(args.server_url)
+    if (parsed.scheme != 'http' or parsed.hostname != '127.0.0.1'
+            or parsed.username or parsed.password or parsed.path not in ('', '/')
+            or parsed.query or parsed.fragment):
+        parser.error('--server-url must be an HTTP IPv4 loopback origin without credentials/path/query')
+    origin = args.server_url.rstrip('/')
+    model_path = args.local_model_path.resolve(strict=True)
+    files = ([model_path] if model_path.is_file() else
+             sorted(p for p in model_path.iterdir() if p.is_file()
+                    and p.suffix in ('.json', '.safetensors', '.jinja')))
+    if not files or not any(p.suffix in ('.safetensors', '.gguf') for p in files):
+        parser.error('Expected existing local GGUF or MLX weights')
+    manifest = []
+    for path in files:
+        digest = hashlib.sha256()
+        with path.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b''):
+                digest.update(chunk)
+        manifest.append({'file':path.name, 'bytes':path.stat().st_size, 'sha256':digest.hexdigest()})
+    local_identity = {'path':str(model_path), 'files':manifest,
+                      'digest':hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
+                      'verification':'Local files hashed and server model ID checked; not remote attestation of loaded weights.'}
 
 
 def api(path, body=None):
@@ -61,20 +93,28 @@ def run_realtime(command, env, timeout=70):
             process.wait()
 
 
-tags = api('/api/tags')['models']
-tag = next((m for m in tags if m.get('name') == args.model), None)
-if tag is None or tag.get('size', 0) <= 0 or ':cloud' in args.model:
-    parser.error('Select an already downloaded local model; cloud models/downloads are not allowed')
-details = api('/api/show', {'model': args.model})
-if details.get('remote_host') or details.get('remote_model'):
-    parser.error('Remote model proxies are not allowed in this local evaluation')
 review_model = args.review_model or args.model
-review_tag = next((model for model in tags if model.get('name') == review_model), None)
-if review_tag is None or review_tag.get('size', 0) <= 0 or ':cloud' in review_model:
-    parser.error('Select an already downloaded local review model; no cloud models/downloads')
-review_details = api('/api/show', {'model': review_model})
-if review_details.get('remote_host') or review_details.get('remote_model'):
-    parser.error('Remote review proxies are not allowed')
+if local_identity:
+    advertised = api('/v1/models')
+    if not any(model.get('id') == args.model for model in advertised.get('data', [])):
+        parser.error('--model must exactly match a model ID advertised by the local server')
+    local_identity['server_models'] = advertised
+    tag = review_tag = {'digest':local_identity['digest']}
+else:
+    tags = api('/api/tags')['models']
+    tag = next((m for m in tags if m.get('name') == args.model), None)
+    if tag is None or tag.get('size', 0) <= 0 or ':cloud' in args.model:
+        parser.error('Select an already downloaded local model; cloud models/downloads are not allowed')
+    details = api('/api/show', {'model': args.model})
+    if details.get('remote_host') or details.get('remote_model'):
+        parser.error('Remote model proxies are not allowed in this local evaluation')
+    review_model = args.review_model or args.model
+    review_tag = next((model for model in tags if model.get('name') == review_model), None)
+    if review_tag is None or review_tag.get('size', 0) <= 0 or ':cloud' in review_model:
+        parser.error('Select an already downloaded local review model; no cloud models/downloads')
+    review_details = api('/api/show', {'model': review_model})
+    if review_details.get('remote_host') or review_details.get('remote_model'):
+        parser.error('Remote review proxies are not allowed')
 args.output = args.output.resolve()
 args.output.mkdir(parents=True, exist_ok=False)
 subprocess.run(['cargo', 'build', '--locked', '-p', 'ai_worker', '--bin', 'ai_worker', '--example', 'request_fixture'], cwd=root, check=True)
@@ -105,6 +145,8 @@ report = {'model': args.model, 'model_digest': tag['digest'],
           'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
           'logical_clock': 'held at the decision tick during inference; this is not a realtime playtest',
           'cases': [], 'job_timings': []}
+if local_identity:
+    report['local_model_identity'] = local_identity
 try:
     started = time.monotonic()
     api('/v1/chat/completions', {'model': review_model if args.review_corpus else args.model, 'max_tokens': 8, 'temperature': 0,

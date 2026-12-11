@@ -145,3 +145,5 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 ## Project and source material
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
+
+Local reviewer evaluation also accepts an already installed MLX model directory or GGUF file through a loopback OpenAI-compatible server; see [commands and measured quality failures](docs/REVIEWED_DIALOGUE.md). The current rival dialogue remains experimental.

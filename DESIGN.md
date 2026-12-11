@@ -324,3 +324,5 @@ Retain local normalized pose samples only as needed; uploaded diagnostic traces 
 - Geographic world scope, phone companion scope, distribution rights, and business model.
 
 Resolve routine implementation choices autonomously within the decided boundaries. Record consequential choices here with rationale and evidence. Do not present proposed values, research results, platform support, or gameplay content as implemented until verified.
+
+Implementation evidence: the first nine-context live generation/review run preserved durable approval-only presentation, but two approved replies mixed human and rival arcs. Focused reviewer retrieval also failed its corpus test. Local-file MLX/GGUF benchmarking is available; neither semantic correctness nor a model promotion is established. See [reviewed dialogue](docs/REVIEWED_DIALOGUE.md).

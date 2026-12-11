@@ -1,0 +1,60 @@
+{
+  "artifact": "command-r7b-reviewed-v8.json",
+  "artifact_sha256": "b43e1a2b74f3c42d7581b9fa2ea7cafdff90e37756b93b4dcefd767a5b79cfdf",
+  "method": "Agent manual inspection of all nine displayed dialogues against pinned context, lesson and accepted trace; not a formal semantic proof.",
+  "provenance_limit": "Raw run reports source_dirty=true at b71d8b3; do not describe it as clean-source evidence.",
+  "semantic_gate": "failed",
+  "accepted_cases": 8,
+  "unavailable_cases": 1,
+  "accepted_error_cases": 2,
+  "revision_cases": 0,
+  "total_physical_call_reservations": 19,
+  "median_case_seconds": 8.568,
+  "cases": [
+    {
+      "case": "novice",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    },
+    {
+      "case": "learned",
+      "finding": "unavailable",
+      "reason": "Generation succeeded but both reviewer attempts were invalid; no draft shown."
+    },
+    {
+      "case": "plain",
+      "finding": "role_target_confusion",
+      "reason": "Advice explicitly tells the player to strike their own weak arc while attacking the rival."
+    },
+    {
+      "case": "braced",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    },
+    {
+      "case": "guarded",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    },
+    {
+      "case": "damaged",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    },
+    {
+      "case": "won",
+      "finding": "role_target_confusion",
+      "reason": "Calls the human defensive weak arc 5 the location of the player attacks; recorded winning breach is arc 36."
+    },
+    {
+      "case": "lost",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    },
+    {
+      "case": "conceded",
+      "finding": "no_specific_error_found",
+      "reason": "No specific factual/mechanical error found in this sample; not broad quality approval."
+    }
+  ]
+}
