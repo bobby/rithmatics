@@ -1,0 +1,53 @@
+{
+  "artifact": "command-r7b-guided-v6.json",
+  "artifact_sha256": "2dff05087a96dfca29db60e4af398c481d282ecbc55f8f79d4a02bb36615f96f",
+  "method": "Agent inspection against the accepted fact and selected training guidance; one local model/sample per case, not a formal verifier",
+  "semantic_gate": "failed",
+  "cases": [
+    {
+      "case": "novice",
+      "finding": "unsupported_rule",
+      "excerpt": "Snap it shut for a perfect circle.",
+      "reason": "Freehand drawing has no perfect-circle snapping."
+    },
+    {
+      "case": "learned",
+      "finding": "role_target_ambiguity",
+      "excerpt": "Focus on your weakest arc, 5, and aim a wave stroke from your circle towards the breach at arc 36.",
+      "reason": "The player weak arc and a past breach are mixed into current attack targeting without establishing the target."
+    },
+    {
+      "case": "plain",
+      "finding": "unsupported_rule",
+      "excerpt": "scouts don't protect your arcs or counter waves",
+      "reason": "Scout bodies can intercept waves, including held or attacking scouts."
+    },
+    {
+      "case": "braced",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "guarded",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "damaged",
+      "finding": "role_target_ambiguity",
+      "excerpt": "Focus on arc 5. Use a wave stroke from your circle to the opponent's.",
+      "reason": "Arc 5 is the player's weak arc; this does not clearly distinguish repair from attacking the rival."
+    },
+    {
+      "case": "won",
+      "finding": "no_specific_error_found"
+    },
+    {
+      "case": "lost",
+      "finding": "lesson_alignment",
+      "reason": "The selected ReviewBreach rule concerns before/after impact review; the prose teaches StudyBreach unlocking instead."
+    },
+    {
+      "case": "conceded",
+      "finding": "no_specific_error_found"
+    }
+  ]
+}

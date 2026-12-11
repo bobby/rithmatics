@@ -73,7 +73,15 @@ impl State {
         ];
         if let Some(arc) = observed.player_weak_arc {
             facts.push(format!("Your weakest facing circle arc is {arc}."));
-            facts.push(format!("You have {} visible diameter braces.", self.braces));
+            facts.push(format!(
+                "You have {} visible diameter braces.",
+                self.player
+                    .defense
+                    .as_ref()
+                    .expect("observed circle")
+                    .braces
+                    .len()
+            ));
         } else {
             facts.push("You have no active circle.".into());
         }

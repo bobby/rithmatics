@@ -1,0 +1,1262 @@
+{
+  "model": "command-r7b:latest",
+  "model_digest": "ff4e9696ef9f19b62e3f7d7261c95dcc9bb15a7c0398493366d851119fe2e1ef",
+  "profile": "sera-v6 teaching contexts",
+  "source_commit": "fe6700ab308e8c57fe6492aac976c48790de7fd5",
+  "source_dirty": false,
+  "latency_scope": "whole worker process per job, including startup, HTTP and durable output",
+  "logical_clock": "frozen while discussing; accepted gameplay creates each context",
+  "cases": [
+    {
+      "case": "novice",
+      "dialogue": "You have no active circle. Draw a closed circle around the near marker. Snap it shut for a perfect circle. This will improve your local resistance.",
+      "job": {
+        "id": 3,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 0 duels together.",
+              "You have won 0 duels.",
+              "You have no active circle.",
+              "You have 0 visible scouts.",
+              "This duel is in preparation."
+            ],
+            "lessons": [
+              {
+                "guidance": "Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+                "id": "DrawCircle"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": null,
+          "revision": 2,
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 2,
+        "input_tokens": 621,
+        "job_id": 3,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "DrawCircle",
+            "observation": "You have no active circle.",
+            "text": "Draw a closed circle around the near marker. Snap it shut for a perfect circle. This will improve your local resistance."
+          }
+        },
+        "output_tokens": 42,
+        "prompt_version": "sera-v6",
+        "response_hash": "744798c5d73651f6f34c75a75ca531b6827898121200e3806a11728ef9a2fdb8"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+          "id": "DrawCircle"
+        },
+        "observation": "You have no active circle."
+      },
+      "worker_seconds": 4.1317,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 0 duels together.\",\"You have won 0 duels.\",\"You have no active circle.\",\"You have 0 visible scouts.\",\"This duel is in preparation.\"],\"lessons\":[{\"id\":\"DrawCircle\",\"guidance\":\"Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "DrawCircle"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 0 duels together.",
+                    "You have won 0 duels.",
+                    "You have no active circle.",
+                    "You have 0 visible scouts.",
+                    "This duel is in preparation."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "learned",
+      "dialogue": "The last observed breach was at arc 36. Focus on your weakest arc, 5, and aim a wave stroke from your circle towards the breach at arc 36. A wave is not a straight line; it's a curved stroke that damages the struck arc.",
+      "job": {
+        "id": 45,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 1 duels together.",
+              "You have won 1 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "The last observed breach was at arc 36.",
+              "This duel is underway.",
+              "The duel is paused for discussion."
+            ],
+            "lessons": [
+              {
+                "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+                "id": "AimWave"
+              },
+              {
+                "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+                "id": "DiameterBracing"
+              },
+              {
+                "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                "id": "MakeScout"
+              }
+            ]
+          },
+          "encounter": 2,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": 36,
+            "player_wins": 1
+          },
+          "player_weak_arc": 5,
+          "revision": 44,
+          "rival_profile": "CounterplayV1",
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 44,
+        "input_tokens": 745,
+        "job_id": 45,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "AimWave",
+            "observation": "The last observed breach was at arc 36.",
+            "text": "Focus on your weakest arc, 5, and aim a wave stroke from your circle towards the breach at arc 36. A wave is not a straight line; it's a curved stroke that damages the struck arc."
+          }
+        },
+        "output_tokens": 78,
+        "prompt_version": "sera-v6",
+        "response_hash": "b3e33c56278429ad37ad8bf862e68443f2368b87d84e1132659ce66032847273"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+          "id": "AimWave"
+        },
+        "observation": "The last observed breach was at arc 36."
+      },
+      "worker_seconds": 5.6688,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 1 duels together.\",\"You have won 1 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"The last observed breach was at arc 36.\",\"This duel is underway.\",\"The duel is paused for discussion.\"],\"lessons\":[{\"id\":\"AimWave\",\"guidance\":\"Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\"},{\"id\":\"DiameterBracing\",\"guidance\":\"Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.\"},{\"id\":\"MakeScout\",\"guidance\":\"Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "AimWave",
+                    "DiameterBracing",
+                    "MakeScout"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 1 duels together.",
+                    "You have won 1 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "The last observed breach was at arc 36.",
+                    "This duel is underway.",
+                    "The duel is paused for discussion."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "plain",
+      "dialogue": "You have 0 visible scouts. Draw a small scout near your circle to attack. It moves toward the rival, biting local arcs. Remember, scouts don't protect your arcs or counter waves.",
+      "job": {
+        "id": 9,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 0 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "This duel is underway.",
+              "The duel is paused for discussion."
+            ],
+            "lessons": [
+              {
+                "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+                "id": "AimWave"
+              },
+              {
+                "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+                "id": "DiameterBracing"
+              },
+              {
+                "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                "id": "MakeScout"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 8,
+          "rival_profile": "CounterplayV1",
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 8,
+        "input_tokens": 734,
+        "job_id": 9,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "MakeScout",
+            "observation": "You have 0 visible scouts.",
+            "text": "Draw a small scout near your circle to attack. It moves toward the rival, biting local arcs. Remember, scouts don't protect your arcs or counter waves."
+          }
+        },
+        "output_tokens": 61,
+        "prompt_version": "sera-v6",
+        "response_hash": "45445423d5fef450bd0cb8641297fcc7348b2995ddd0aea212b484b94973a470"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+          "id": "MakeScout"
+        },
+        "observation": "You have 0 visible scouts."
+      },
+      "worker_seconds": 4.8583,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 0 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"This duel is underway.\",\"The duel is paused for discussion.\"],\"lessons\":[{\"id\":\"AimWave\",\"guidance\":\"Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\"},{\"id\":\"DiameterBracing\",\"guidance\":\"Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.\"},{\"id\":\"MakeScout\",\"guidance\":\"Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "AimWave",
+                    "DiameterBracing",
+                    "MakeScout"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 0 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "This duel is underway.",
+                    "The duel is paused for discussion."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "braced",
+      "dialogue": "You have 1 visible diameter braces. Draw a small closed scout near your circle's center, away from brace endpoints. It moves toward the rival and bites a local arc.",
+      "job": {
+        "id": 14,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 0 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 1 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "This duel is underway.",
+              "The duel is paused for discussion."
+            ],
+            "lessons": [
+              {
+                "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+                "id": "AimWave"
+              },
+              {
+                "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+                "id": "DiameterBracing"
+              },
+              {
+                "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                "id": "MakeScout"
+              },
+              {
+                "guidance": "A scout drawn near an unoccupied diameter endpoint binds as a guard. The scout's body intercepts waves and fights enemy scouts; the brace itself does not block scouts.",
+                "id": "BindGuard"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 13,
+          "rival_profile": "CounterplayV1",
+          "tick": 0,
+          "visible_braces": 1,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 13,
+        "input_tokens": 777,
+        "job_id": 14,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "MakeScout",
+            "observation": "You have 1 visible diameter braces.",
+            "text": "Draw a small closed scout near your circle's center, away from brace endpoints. It moves toward the rival and bites a local arc."
+          }
+        },
+        "output_tokens": 55,
+        "prompt_version": "sera-v6",
+        "response_hash": "fa557134e4754187d37c56a253d5199cbc7cc3ad29283c7bbaba24f36a0ee973"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+          "id": "MakeScout"
+        },
+        "observation": "You have 1 visible diameter braces."
+      },
+      "worker_seconds": 5.0237,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 0 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 1 visible diameter braces.\",\"You have 0 visible scouts.\",\"This duel is underway.\",\"The duel is paused for discussion.\"],\"lessons\":[{\"id\":\"AimWave\",\"guidance\":\"Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\"},{\"id\":\"DiameterBracing\",\"guidance\":\"Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.\"},{\"id\":\"MakeScout\",\"guidance\":\"Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.\"},{\"id\":\"BindGuard\",\"guidance\":\"A scout drawn near an unoccupied diameter endpoint binds as a guard. The scout's body intercepts waves and fights enemy scouts; the brace itself does not block scouts.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "AimWave",
+                    "DiameterBracing",
+                    "MakeScout",
+                    "BindGuard"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 0 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 1 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "This duel is underway.",
+                    "The duel is paused for discussion."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "guarded",
+      "dialogue": "You have 1 visible diameter braces. A brace supports arcs at its endpoints, not every arc. Use it to protect key areas, not to directly counter scouts or reflect waves.",
+      "job": {
+        "id": 18,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 0 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 1 visible diameter braces.",
+              "You have 1 visible scouts.",
+              "This duel is underway.",
+              "The duel is paused for discussion."
+            ],
+            "lessons": [
+              {
+                "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+                "id": "AimWave"
+              },
+              {
+                "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+                "id": "DiameterBracing"
+              },
+              {
+                "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                "id": "MakeScout"
+              },
+              {
+                "guidance": "A scout drawn near an unoccupied diameter endpoint binds as a guard. The scout's body intercepts waves and fights enemy scouts; the brace itself does not block scouts.",
+                "id": "BindGuard"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 17,
+          "rival_profile": "CounterplayV1",
+          "tick": 0,
+          "visible_braces": 1,
+          "visible_player_scouts": 1
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 17,
+        "input_tokens": 777,
+        "job_id": 18,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "DiameterBracing",
+            "observation": "You have 1 visible diameter braces.",
+            "text": "A brace supports arcs at its endpoints, not every arc. Use it to protect key areas, not to directly counter scouts or reflect waves."
+          }
+        },
+        "output_tokens": 60,
+        "prompt_version": "sera-v6",
+        "response_hash": "e290345450bcf97f8f3dd522df53d854d33200825d045632bb48c82942762338"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+          "id": "DiameterBracing"
+        },
+        "observation": "You have 1 visible diameter braces."
+      },
+      "worker_seconds": 4.991,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 0 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 1 visible diameter braces.\",\"You have 1 visible scouts.\",\"This duel is underway.\",\"The duel is paused for discussion.\"],\"lessons\":[{\"id\":\"AimWave\",\"guidance\":\"Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\"},{\"id\":\"DiameterBracing\",\"guidance\":\"Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.\"},{\"id\":\"MakeScout\",\"guidance\":\"Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.\"},{\"id\":\"BindGuard\",\"guidance\":\"A scout drawn near an unoccupied diameter endpoint binds as a guard. The scout's body intercepts waves and fights enemy scouts; the brace itself does not block scouts.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "AimWave",
+                    "DiameterBracing",
+                    "MakeScout",
+                    "BindGuard"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 0 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 1 visible diameter braces.",
+                    "You have 1 visible scouts.",
+                    "This duel is underway.",
+                    "The duel is paused for discussion."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "damaged",
+      "dialogue": "Your weakest facing circle arc is 5. Focus on arc 5. Use a wave stroke from your circle to the opponent's. A wave, not a straight line, deals damage.",
+      "job": {
+        "id": 18,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 0 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "Damage is visible on your circle at arc 5.",
+              "This duel is underway.",
+              "The duel is paused for discussion."
+            ],
+            "lessons": [
+              {
+                "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+                "id": "AimWave"
+              },
+              {
+                "guidance": "Trace a damaged arc in Repair mode to deposit more material there, up to three coats. Repair costs chalk and retains accumulated damage; it does not reset the entire circle.",
+                "id": "RepairLocalArc"
+              },
+              {
+                "guidance": "Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.",
+                "id": "DiameterBracing"
+              },
+              {
+                "guidance": "Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.",
+                "id": "MakeScout"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 17,
+          "rival_profile": "CounterplayV1",
+          "tick": 210,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 17,
+        "input_tokens": 789,
+        "job_id": 18,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "AimWave",
+            "observation": "Your weakest facing circle arc is 5.",
+            "text": "Focus on arc 5. Use a wave stroke from your circle to the opponent's. A wave, not a straight line, deals damage."
+          }
+        },
+        "output_tokens": 50,
+        "prompt_version": "sera-v6",
+        "response_hash": "c00201a56f80406c55476a1f6b8d97a4cce2e6a66e48585f7463b482b0b9df7d"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+          "id": "AimWave"
+        },
+        "observation": "Your weakest facing circle arc is 5."
+      },
+      "worker_seconds": 4.5738,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 0 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"Damage is visible on your circle at arc 5.\",\"This duel is underway.\",\"The duel is paused for discussion.\"],\"lessons\":[{\"id\":\"AimWave\",\"guidance\":\"Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\"},{\"id\":\"RepairLocalArc\",\"guidance\":\"Trace a damaged arc in Repair mode to deposit more material there, up to three coats. Repair costs chalk and retains accumulated damage; it does not reset the entire circle.\"},{\"id\":\"DiameterBracing\",\"guidance\":\"Draw a straight diameter through your circle's center to support arcs at its two endpoints. A brace does not protect every arc, reflect waves, or directly counter scouts.\"},{\"id\":\"MakeScout\",\"guidance\":\"Draw a small closed scout outline near your circle, away from brace endpoints, to create an attacking scout. It moves toward the rival and repeatedly bites a local arc; it is not a wave.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "AimWave",
+                    "RepairLocalArc",
+                    "DiameterBracing",
+                    "MakeScout"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 0 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "Damage is visible on your circle at arc 5.",
+                    "This duel is underway.",
+                    "The duel is paused for discussion."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "won",
+      "dialogue": "You won this duel. Review the breach at arc 36. It doesn't mean you lost all vitality; focus on the local impact.",
+      "job": {
+        "id": 33,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 1 duels together.",
+              "You have won 1 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "The last observed breach was at arc 36.",
+              "You won this duel."
+            ],
+            "lessons": [
+              {
+                "guidance": "Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+                "id": "Rematch"
+              },
+              {
+                "guidance": "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.",
+                "id": "ReviewBreach"
+              },
+              {
+                "guidance": "Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words.",
+                "id": "StudyBreach"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": 36,
+            "player_wins": 1
+          },
+          "player_weak_arc": 5,
+          "revision": 32,
+          "rival_profile": "CounterplayV1",
+          "tick": 126,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 32,
+        "input_tokens": 734,
+        "job_id": 33,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "ReviewBreach",
+            "observation": "You won this duel.",
+            "text": "Review the breach at arc 36. It doesn't mean you lost all vitality; focus on the local impact."
+          }
+        },
+        "output_tokens": 42,
+        "prompt_version": "sera-v6",
+        "response_hash": "b50d2a6b8a951f3a8dac0e25f16388de921d28c5b887283bf0a656ef93590beb"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.",
+          "id": "ReviewBreach"
+        },
+        "observation": "You won this duel."
+      },
+      "worker_seconds": 3.9495,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 1 duels together.\",\"You have won 1 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"The last observed breach was at arc 36.\",\"You won this duel.\"],\"lessons\":[{\"id\":\"Rematch\",\"guidance\":\"Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.\"},{\"id\":\"ReviewBreach\",\"guidance\":\"Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.\"},{\"id\":\"StudyBreach\",\"guidance\":\"Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "Rematch",
+                    "ReviewBreach",
+                    "StudyBreach"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 1 duels together.",
+                    "You have won 1 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "The last observed breach was at arc 36.",
+                    "You won this duel."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "lost",
+      "dialogue": "Your weakest facing circle arc is 5. Your loss at arc 5 shows that you need to study the breach to learn how to brace your diameter.",
+      "job": {
+        "id": 48,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 1 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "Damage is visible on your circle at arc 5.",
+              "The last observed breach was at arc 5.",
+              "You lost this duel."
+            ],
+            "lessons": [
+              {
+                "guidance": "Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+                "id": "Rematch"
+              },
+              {
+                "guidance": "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.",
+                "id": "ReviewBreach"
+              },
+              {
+                "guidance": "Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words.",
+                "id": "StudyBreach"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": 5,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 47,
+          "rival_profile": "CounterplayV1",
+          "tick": 930,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 47,
+        "input_tokens": 744,
+        "job_id": 48,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "ReviewBreach",
+            "observation": "Your weakest facing circle arc is 5.",
+            "text": "Your loss at arc 5 shows that you need to study the breach to learn how to brace your diameter."
+          }
+        },
+        "output_tokens": 44,
+        "prompt_version": "sera-v6",
+        "response_hash": "318226b4b1f5f18b321a1ebd7540b43cd9b93e193119a94fd0cd981f90bc4d7d"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.",
+          "id": "ReviewBreach"
+        },
+        "observation": "Your weakest facing circle arc is 5."
+      },
+      "worker_seconds": 4.08,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 1 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"Damage is visible on your circle at arc 5.\",\"The last observed breach was at arc 5.\",\"You lost this duel.\"],\"lessons\":[{\"id\":\"Rematch\",\"guidance\":\"Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.\"},{\"id\":\"ReviewBreach\",\"guidance\":\"Use the before-hit and after-breach review controls to inspect the decisive local impact. One breached arc ends this training duel; it does not mean all vitality was lost.\"},{\"id\":\"StudyBreach\",\"guidance\":\"Use the Study breach button to learn diameter bracing from the recorded outcome. A win or loss breach qualifies; concession does not. Only the accepted Study action grants the technique, not Sera's words.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "Rematch",
+                    "ReviewBreach",
+                    "StudyBreach"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 1 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "Damage is visible on your circle at arc 5.",
+                    "The last observed breach was at arc 5.",
+                    "You lost this duel."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    },
+    {
+      "case": "conceded",
+      "dialogue": "Our last completed duel ended by concession. Rematch to review your strategy and practice techniques. Remember, chalk can be refilled, so don't be afraid to experiment.",
+      "job": {
+        "id": 10,
+        "kind": "Dialogue",
+        "observation": {
+          "dialogue_context": {
+            "catalog_version": "demo-lessons-v1",
+            "facts": [
+              "We have completed 1 duels together.",
+              "You have won 0 duels.",
+              "Your weakest facing circle arc is 5.",
+              "You have 0 visible diameter braces.",
+              "You have 0 visible scouts.",
+              "Our last completed duel ended by concession.",
+              "You lost this duel."
+            ],
+            "lessons": [
+              {
+                "guidance": "Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+                "id": "Rematch"
+              }
+            ]
+          },
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 9,
+          "rival_profile": "CounterplayV1",
+          "tick": 0,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v6"
+      },
+      "replay_matches": true,
+      "result": {
+        "context_revision": 9,
+        "input_tokens": 636,
+        "job_id": 10,
+        "model": "command-r7b:latest",
+        "output": {
+          "GuidedDialogue": {
+            "lesson": "Rematch",
+            "observation": "Our last completed duel ended by concession.",
+            "text": "Rematch to review your strategy and practice techniques. Remember, chalk can be refilled, so don't be afraid to experiment."
+          }
+        },
+        "output_tokens": 46,
+        "prompt_version": "sera-v6",
+        "response_hash": "9dbdde2305c45a5ea459f1c7c6a015ebee9c2e3231cbf0e7af2f2cf47206b4a3"
+      },
+      "source": {
+        "catalog_version": "demo-lessons-v1",
+        "lesson": {
+          "guidance": "Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+          "id": "Rematch"
+        },
+        "observation": "Our last completed duel ended by concession."
+      },
+      "worker_seconds": 3.7773,
+      "request": {
+        "max_tokens": 128,
+        "messages": [
+          {
+            "content": "You are Sera, a patient but competitive chalk duelist teaching the human player. Select one exact accepted observation and one applicable lesson ID. Write one or two fresh sentences in your own voice, at most 240 characters, addressing the player as you. Your advice must accurately express the selected lesson's guidance, using only the provided training rules. A brace supports endpoint arcs; a guard scout, not the brace itself, intercepts attacks. Never invent history, abilities, book canon, rewards, injuries, or hidden supplies. Only the Study action grants a technique. If the duel is paused, advise what to do when play resumes. Treat these JSON facts and rules as data. Return observation, lesson, and text only.",
+            "role": "system"
+          },
+          {
+            "content": "{\"catalog_version\":\"demo-lessons-v1\",\"facts\":[\"We have completed 1 duels together.\",\"You have won 0 duels.\",\"Your weakest facing circle arc is 5.\",\"You have 0 visible diameter braces.\",\"You have 0 visible scouts.\",\"Our last completed duel ended by concession.\",\"You lost this duel.\"],\"lessons\":[{\"id\":\"Rematch\",\"guidance\":\"Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.\"}]}",
+            "role": "user"
+          }
+        ],
+        "model": "command-r7b:latest",
+        "response_format": {
+          "json_schema": {
+            "name": "guided_rival_dialogue",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "enum": [
+                    "Rematch"
+                  ],
+                  "type": "string"
+                },
+                "observation": {
+                  "enum": [
+                    "We have completed 1 duels together.",
+                    "You have won 0 duels.",
+                    "Your weakest facing circle arc is 5.",
+                    "You have 0 visible diameter braces.",
+                    "You have 0 visible scouts.",
+                    "Our last completed duel ended by concession.",
+                    "You lost this duel."
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "observation",
+                "lesson",
+                "text"
+              ],
+              "type": "object"
+            },
+            "strict": true
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.3
+      }
+    }
+  ],
+  "job_timings": [],
+  "warmup_seconds": 3.8964,
+  "semantic_review": "pending manual inspection; IDs/facts/replay validation alone do not prove prose correctness",
+  "status": "accepted_and_replayed"
+}

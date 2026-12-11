@@ -232,3 +232,20 @@ fn v6_dialogue_retains_generated_prose_and_validates_fact_and_lesson_sources() {
         assert!(ai_worker::parse_chat_response(&job, response(text)).is_err());
     }
 }
+
+#[test]
+fn recorded_v6_teaching_requests_remain_pinned() {
+    let artifact: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/command-r7b-guided-v6.json"
+    ))
+    .unwrap();
+    let cases = artifact["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 9);
+    for case in cases {
+        let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+        assert_eq!(
+            dialogue_request(&job, artifact["model"].as_str().unwrap()),
+            case["request"]
+        );
+    }
+}

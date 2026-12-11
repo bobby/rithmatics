@@ -145,6 +145,66 @@ fn teaching_choices_follow_circle_training_and_guard_capabilities() {
 }
 
 #[test]
+fn erased_braces_do_not_become_facts_about_a_replacement_circle() {
+    let mut state = State::default();
+    circle(&mut state);
+    run(
+        &mut state,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::Brace,
+            points: vec![
+                PLAYER_CENTER - Vec2::Y * 0.32,
+                PLAYER_CENTER + Vec2::Y * 0.32,
+            ],
+        },
+    );
+    assert!(
+        state
+            .dialogue_context()
+            .facts
+            .contains(&"You have 1 visible diameter braces.".into())
+    );
+    let job = queue(&mut state);
+    run(
+        &mut state,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::Erase,
+            points: vec![PLAYER_CENTER, PLAYER_CENTER + Vec2::X * 0.01],
+        },
+    );
+    circle(&mut state);
+    assert_eq!(
+        state.rival_observation().visible_braces,
+        1,
+        "legacy counter stays replay-compatible"
+    );
+    let context = state.dialogue_context();
+    assert!(
+        context
+            .facts
+            .contains(&"You have 0 visible diameter braces.".into())
+    );
+    assert!(
+        !context
+            .lessons
+            .iter()
+            .any(|lesson| lesson.id == LessonId::BindGuard)
+    );
+    assert!(matches!(
+        state.decide(&request(
+            &state,
+            Actor::System,
+            Command::CompleteAi {
+                result: result(&job)
+            }
+        )),
+        Err(CommandError::Stale)
+    ));
+}
+
+#[test]
 fn typed_sources_reject_invented_facts_unavailable_lessons_and_legacy_output_shapes() {
     let mut state = State::default();
     let job = queue(&mut state);
