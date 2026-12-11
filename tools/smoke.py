@@ -18,5 +18,5 @@ with tempfile.TemporaryDirectory(prefix='rithmatics-smoke-') as directory:
         if result.returncode or 'ERROR:' in output or 'SCRIPT ERROR:' in output:
             raise SystemExit('Godot import/smoke failed; inspect output above')
         if '--smoke' in options and any(marker not in output for marker in
-                                       ['RITHMATICS_SMOKE_OK', 'RITHMATICS_PROGRESSION_OK', 'RITHMATICS_GUIDED_DIALOGUE_OK', 'RITHMATICS_REVIEWED_DIALOGUE_OK', 'RITHMATICS_LOADOUT_OK', 'RITHMATICS_SIMPLE_BOUNDARY_OK', 'RITHMATICS_SPATIAL_MENU_OK', 'RITHMATICS_TRACKING_PAUSE_OK', 'RITHMATICS_ARC_INSPECTION_OK', 'RITHMATICS_SLATE_PLACEMENT_OK']):
+                                       ['RITHMATICS_SMOKE_OK', 'RITHMATICS_PROGRESSION_OK', 'RITHMATICS_GUIDED_DIALOGUE_OK', 'RITHMATICS_REVIEWED_DIALOGUE_OK', 'RITHMATICS_LOADOUT_OK', 'RITHMATICS_SIMPLE_BOUNDARY_OK', 'RITHMATICS_SPATIAL_MENU_OK', 'RITHMATICS_TRACKING_PAUSE_OK', 'RITHMATICS_ARC_INSPECTION_OK', 'RITHMATICS_SLATE_PLACEMENT_OK', 'RITHMATICS_DIALOGUE_RECOVERY_OK']):
             raise SystemExit('Godot did not reach the complete smoke-test gate')

@@ -50,6 +50,8 @@ var application_focused := true
 var frame_id := 1
 var persistence_ok := true
 var board_height := 0.0
+var talk: Button
+var dialogue_pending := false
 var dialogue: Label
 var dialogue_rule: Label
 var ai_poll_accumulator := 0.0
@@ -239,9 +241,9 @@ func _build_ui() -> void:
 			message.text = error
 	)
 	column.add_child(models)
-	var talk := Button.new()
+	talk = Button.new()
 	talk.text = "Ask Sera · separate model worker required"
-	talk.pressed.connect(_action.bind("ask_sera"))
+	talk.pressed.connect(func(): _action("cancel_sera" if dialogue_pending else "ask_sera"))
 	column.add_child(talk)
 	dialogue = Label.new()
 	dialogue.custom_minimum_size.x = 560
@@ -288,6 +290,14 @@ func _clear(parent: Node3D) -> void:
 		child.queue_free()
 
 func _refresh() -> void:
+	# Requests belong to live state even while an older breach is being reviewed.
+	var live: Dictionary = JSON.parse_string(game.snapshot_json())
+	dialogue_pending = false
+	for job in live.pending_ai:
+		if job.kind in ["Dialogue", "DialogueReview"]:
+			dialogue_pending = true
+	talk.text = "Cancel Sera request" if dialogue_pending else "Ask Sera · separate model worker required"
+	talk.disabled = not persistence_ok or pose_replay_requested
 	if review_active:
 		state = breach_review.after if review_after else breach_review.before
 	else:
@@ -713,7 +723,12 @@ func _process(delta: float) -> void:
 	if ai_poll_accumulator >= 0.25:
 		ai_poll_accumulator = 0
 		if not state.pending_ai.is_empty():
-			game.poll_ai()
+			var ai_error := game.poll_ai()
+			if not ai_error.is_empty():
+				persistence_ok = false
+				_refresh()
+				message.text = "AI synchronization failed; reopen the laboratory: " + ai_error
+				return
 			_refresh()
 	if state.phase != "Dueling" or state.paused:
 		tick_accumulator = 0
@@ -1692,6 +1707,27 @@ func _smoke_progression() -> void:
 		assert(dialogue_rule.text.contains(context.lessons[0].guidance))
 		print("RITHMATICS_GUIDED_DIALOGUE_OK")
 		print("RITHMATICS_REVIEWED_DIALOGUE_OK")
+		# Exercise the actual request/cancel control against a durable outbox.
+		talk.pressed.emit()
+		assert(dialogue_pending and talk.text == "Cancel Sera request")
+		var cancelled: Dictionary = state.pending_ai[0]
+		var cancelled_id := str(int(cancelled.id))
+		talk.pressed.emit()
+		assert(not dialogue_pending and talk.text.begins_with("Ask Sera"))
+		assert(state.dialogue.contains("unavailable") and not dialogue_rule.visible)
+		assert(FileAccess.file_exists(save.get_basename() + ".ai/" + cancelled_id + ".cancelled.json"))
+		assert(not FileAccess.file_exists(save.get_basename() + ".ai/" + cancelled_id + ".request.json"))
+		talk.pressed.emit()
+		assert(dialogue_pending and state.pending_ai[0].id != cancelled.id)
+		game.free()
+		game = RithmaticsGame.new()
+		add_child(game)
+		assert(game.open_journal(save).is_empty())
+		_refresh()
+		assert(dialogue_pending and talk.text == "Cancel Sera request")
+		talk.pressed.emit()
+		assert(not dialogue_pending)
+		print("RITHMATICS_DIALOGUE_RECOVERY_OK")
 		game.free()
 	game = laboratory
 	tool = 0

@@ -1,3 +1,5 @@
+mod dialogue_wait;
+
 use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
 use game_core::chalk::TrainingLoadout;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
@@ -20,6 +22,7 @@ struct RithmaticsGame {
     drawing: FingerDrawing,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
+    dialogue_wait: dialogue_wait::DialogueWait,
     base: Base<Node>,
 }
 
@@ -31,6 +34,7 @@ impl INode for RithmaticsGame {
             drawing: FingerDrawing::default(),
             ai_spool: None,
             ai_enabled: false,
+            dialogue_wait: dialogue_wait::DialogueWait::default(),
             base,
         }
     }
@@ -73,6 +77,7 @@ impl RithmaticsGame {
                     }
                 }
                 self.authority = authority;
+                self.dialogue_wait = dialogue_wait::DialogueWait::default();
                 self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
                 self.poll_ai()
             }
@@ -258,17 +263,17 @@ impl RithmaticsGame {
                     order: ScoutOrder::Hold,
                 },
             ),
-            "ask_sera" => {
-                let result = self.dispatch(
-                    Actor::System,
-                    Command::QueueAiVersioned {
-                        kind: JobKind::Dialogue,
-                        prompt_version: CURRENT_REVIEWED_DIALOGUE_VERSION.into(),
-                    },
-                );
-                let _ = self.poll_ai();
-                result
-            }
+            "cancel_sera" => match self.dialogue_wait.cancel(&mut self.authority) {
+                Ok(()) => self.poll_ai(),
+                Err(error) => error.to_string().as_str().into(),
+            },
+            "ask_sera" => self.dispatch(
+                Actor::System,
+                Command::QueueAiVersioned {
+                    kind: JobKind::Dialogue,
+                    prompt_version: CURRENT_REVIEWED_DIALOGUE_VERSION.into(),
+                },
+            ),
             _ => "Unknown action".into(),
         }
     }
@@ -332,7 +337,10 @@ impl RithmaticsGame {
         let Some(path) = &self.ai_spool else {
             return GString::new();
         };
-        match self.authority.sync_ai(path) {
+        match self
+            .dialogue_wait
+            .sync(&mut self.authority, path, std::time::Instant::now())
+        {
             Ok(_) => GString::new(),
             Err(error) => error.to_string().as_str().into(),
         }
@@ -352,7 +360,11 @@ impl RithmaticsGame {
             Ok(_) => {
                 if synchronize
                     && let Some(path) = &self.ai_spool
-                    && let Err(error) = self.authority.sync_ai(path)
+                    && let Err(error) = self.dialogue_wait.sync(
+                        &mut self.authority,
+                        path,
+                        std::time::Instant::now(),
+                    )
                 {
                     return format!("Command accepted, but AI transport failed: {error}")
                         .as_str()

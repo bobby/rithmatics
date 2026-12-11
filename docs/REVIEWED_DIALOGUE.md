@@ -2,6 +2,12 @@
 
 The v6 corpus shows that valid source IDs do not establish prose correctness. New native requests use **sera-v8** generation and a separate **sera-review-v2** semantic classification job. Both consume **demo-lessons-v2**, which adds core-owned invariants about freehand geometry, scout interception, player/rival targeting and review versus study. Older templates/catalogues and recorded outcomes remain pinned.
 
+## Client outage recovery
+
+The native laboratory bounds a pending dialogue → review → optional revision chain to a provisional 120 seconds of client monotonic time, measured from its first sync. Pausing combat does not reset this deadline. The next live poll after focus recovery or leaving historical review checks expiry before consuming a late result. Review/revision job changes retain the original deadline; accepted terminal output or expiry clears it. Reopening a journal starts a fresh client-session wait for any recovered chain; no persisted wall-clock timestamp or deterministic core deadline is implied.
+
+While a dialogue/review job is pending, the existing Ask Sera control becomes Cancel Sera request. Cancellation/timeout records the existing authoritative AiExpired event, removes the pending job and publishes the normal cancellation tombstone. A late result cannot approve its hidden draft or affect a newer request. Neither path cancels tactical jobs, invokes a provider or resets encounter/worker budgets; retry can still be refused when those existing caps are exhausted. The fallback says dialogue is unavailable and leaves training playable. Poll transport/storage errors stop the laboratory until reopen instead of being ignored. This is outage recovery, not semantic validation or a deadline imposed on standalone worker/benchmark users.
+
 ## Durable workflow
 
 1. A generation job proposes a `DialogueDraft` containing an exact observation, applicable lesson ID and fresh prose. The core validates its structure and current teaching context, records it as a proposal, and queues a review. It does not display the draft.
