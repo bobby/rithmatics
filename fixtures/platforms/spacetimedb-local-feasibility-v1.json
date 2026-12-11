@@ -1,18 +1,18 @@
 {
   "runtime_version": "2.18.0",
-  "source_commit": "a6822ef60247293273dcc55752eebde5fec7365f",
+  "source_commit": "d80f5709b9033b22925b0af66048f0e90ae2fbc2",
   "source_dirty": false,
   "host": "aarch64-apple-darwin",
   "platform": "macOS-26.7.3-arm64-arm-64bit",
-  "runner_sha256": "7f5f9de4b5d1c50b6861fff73beaae1b619ab4d0d839e80bce756bc0bc8f83af",
+  "runner_sha256": "461ec85f88663f4b767a5b57da1c17b27d228775806dd09c32362318552007b4",
   "cli_sha256": "48f2f9e838cbc9b1d39fd9a32afe8a02cd2178fc7551cc63ea817d67590d097c",
   "server_sha256": "8e1f767a18cf7079fd8ae7009f34bbd15ac609d256144beec458238c64b24578",
   "module_sha256": "170088c9819369c2877915367220bc6fb7b967417ee463508ec1416acc23bccd",
-  "client_sha256": "d73256ae2b9c352a1f2dc1e15693709d8d65ee15bc3dc89d0a06f6c531d3fcb3",
+  "client_sha256": "dc877471e8c85a34f938093362ae877012c2c5a91974d123b5044d742d82e106",
   "cargo_lock_sha256": "5aefd6673393fe50cd44956bb841f8881fae118ef29e650039ed81bfd5134c1b",
   "page_pool_limit_bytes": 134217728,
   "prepare": {
-    "batches": 190,
+    "batches": 250,
     "chalk": 17989,
     "checks": [
       "two_identities",
@@ -26,17 +26,24 @@
       "id_conflict_rejected",
       "stale_revision_rejected",
       "chunked_circle",
-      "scheduled_duel"
+      "scheduled_duel",
+      "localized_rival_impact"
     ],
-    "elapsed_seconds": 3.332784334,
-    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "elapsed_seconds": 4.018648708,
+    "owner": "c200c2fa0b2988fef437771b3262f750b4e1fa25b9cff47f6529d4165425e283",
     "phase": "prepare",
-    "revision": 202,
-    "sequence": 202,
-    "tick": 181
+    "player_arc_damage": [
+      [
+        9,
+        3.0
+      ]
+    ],
+    "revision": 264,
+    "sequence": 264,
+    "tick": 241
   },
   "reconnect": {
-    "batches": 190,
+    "batches": 250,
     "chalk": 17989,
     "checks": [
       "same_identity",
@@ -44,14 +51,14 @@
       "durable_duplicate_no_charge",
       "receipts_filtered"
     ],
-    "connect_subscribe_seconds": 0.012335375,
-    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "connect_subscribe_seconds": 0.017208708,
+    "owner": "c200c2fa0b2988fef437771b3262f750b4e1fa25b9cff47f6529d4165425e283",
     "phase": "recover",
-    "revision": 202,
-    "sequence": 202
+    "revision": 264,
+    "sequence": 264
   },
   "restart": {
-    "batches": 190,
+    "batches": 250,
     "chalk": 17989,
     "checks": [
       "same_identity",
@@ -59,46 +66,50 @@
       "durable_duplicate_no_charge",
       "receipts_filtered"
     ],
-    "connect_subscribe_seconds": 0.681716541,
-    "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
+    "connect_subscribe_seconds": 0.65920175,
+    "owner": "c200c2fa0b2988fef437771b3262f750b4e1fa25b9cff47f6529d4165425e283",
     "phase": "recover",
-    "revision": 202,
-    "sequence": 202
+    "revision": 264,
+    "sequence": 264
   },
-  "restart_to_subscribed_seconds": 0.7417065830000009,
+  "restart_to_subscribed_seconds": 0.7226771250000006,
   "native_audit": [
     {
-      "owner": "c2009f125f4dd9e0a81584522444d679f5005adacc70882d696541b555664f1b",
-      "batches": 190,
-      "events": 202,
+      "owner": "c200c2fa0b2988fef437771b3262f750b4e1fa25b9cff47f6529d4165425e283",
+      "batches": 250,
+      "events": 264,
       "noop_batches": 1,
       "receipts": 7,
+      "rival_plans": 1,
+      "player_arc_damage_events": 1,
       "native_redecision_matches": true
     },
     {
-      "owner": "c200595cf949fefb3d7e7113fb65730791b77040aa3c0fe106d0fe8246aed9e5",
+      "owner": "c200b166c958e84d25043e8f874699a6cbc6b9fb9e923a7f5218b23bf7ac07db",
       "batches": 1,
       "events": 2,
       "noop_batches": 0,
       "receipts": 1,
+      "rival_plans": 0,
+      "player_arc_damage_events": 0,
       "native_redecision_matches": true
     }
   ],
-  "database_file_logical_bytes_after_graceful_stop": 257215094,
+  "database_file_logical_bytes_after_graceful_stop": 262618772,
   "database_file_allocated_bytes_after_graceful_stop": 273944576,
   "projection_delivery": {
-    "observations": 183,
-    "same_host_age_micros_min": 12997,
-    "same_host_age_micros_median": 19499,
-    "same_host_age_micros_p95": 29343,
-    "same_host_age_micros_max": 90907,
+    "observations": 243,
+    "same_host_age_micros_min": 14829,
+    "same_host_age_micros_median": 18523,
+    "same_host_age_micros_p95": 23735,
+    "same_host_age_micros_max": 29065,
     "bsatn_row_bytes_min": 23352,
     "bsatn_row_bytes_max": 23352,
-    "bsatn_new_rows_bytes_total": 4273416
+    "bsatn_new_rows_bytes_total": 5674536
   },
   "scope": {
     "network": "loopback only",
-    "simulation": "one scripted duel, two identities, 180 ticks",
+    "simulation": "one scripted duel, two identities, target at least 240 ticks through first rival impact",
     "restart": "graceful stop, same data and JWT keys; explicit SDK reconnect",
     "payload": "BSATN new projection rows only; not measured wire bytes; excludes old rows, envelopes, receipts, compression",
     "history": "explicit domain tables; no pruning/archival implemented",

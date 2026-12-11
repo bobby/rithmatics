@@ -23,7 +23,7 @@ Decided:
 - Target order: (1) Android XR/XREAL Aura and Quest/Quest 3; (2) Steam Frame and tethered display glasses; (3) Apple Vision Pro.
 - The obsolete prototype has been removed from the working tree and remains in Git history. It establishes no architectural or dependency precedent.
 
-Proposed: evaluate SpacetimeDB as the first network backend, preserve event-sourced domain history, and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
+The bounded SpacetimeDB evaluation defers adoption for the first demo; it remains a candidate network backend. Preserve event-sourced domain history and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
 
 ## 2. Player experience
 
@@ -243,7 +243,7 @@ Use `glam` at boundaries and isolate Rapier's mathematical types internally. Avo
 
 Own authentication, authorization, transport, durable event sequencing, snapshots, projection delivery, matchmaking/presence, and authoritative simulation hosting. Backend SDK details remain here. Local and remote authorities use the same game rules; local development must not require cloud services.
 
-Use SpacetimeDB as a candidate first remote implementation, not a decided requirement. Validate Rust module compatibility, state representation, scheduled ticks, subscription filtering, durability, restart behavior, deployment/licensing, and operating cost before adoption. A shared core must compile for its WASM environment; a native dynamic plugin runtime is not assumed available inside a database module.
+SpacetimeDB remains a candidate remote implementation, with adoption deferred for the first demo. The [local evaluation](docs/SPACETIMEDB_FEASIBILITY.md) verifies pinned Rust module/client compatibility, transactional state/history, scheduled combat, filtered subscriptions and graceful recovery. Validate compact replication, remote/load/crash behavior, archival, deployment licensing and operating cost before adoption. A shared core must compile for its WASM environment; a native dynamic plugin runtime is not assumed available inside a database module.
 
 ## 9. Events, replication, and CRDTs
 

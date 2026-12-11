@@ -20,6 +20,7 @@ Choose a new report filename each run. Port **127.0.0.1:38743** must be free.
 The runner explicitly pins the host/WASM targets and target directory, reads
 Cargo's reported executable paths, pins private verified executable/module copies,
 and owns the server process it stops.
+The artifact-replacement regression checks run without starting the database.
 It uses an isolated temporary configuration, JWT keys, data directory and
 synthetic client identities; these are removed on completion. Only the public
 report survives. It checks both binaries report 2.18.0 and records their hashes;

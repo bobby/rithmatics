@@ -15,7 +15,7 @@ with Rust 1.99.0 on macOS ARM64. Neither the core nor Godot adapter takes a new
 dependency. The server is bound only to 127.0.0.1; no cloud account, deployment,
 global installation or model call is required.
 
-One synthetic scripted duel targeting at least 180 ticks uses a 193-point freehand-style circle in
+One synthetic scripted duel targeting at least 240 ticks uses a 193-point freehand-style circle in
 four ordered chunks. Two distinct identities subscribe to public projections
 and caller-filtered private views. These checks exercise the actual database:
 
@@ -25,12 +25,13 @@ and caller-filtered private views. These checks exercise the actual database:
   receipt. Conflicting IDs, stale revisions, forged system commands and foreign
   ownership are rejected. The expected circle costs 2,011 of 20,000 chalk.
 - Successful no-op commands retain their batch/receipt although event revision
-  does not advance. The main stream has 190 batches, 202 events, one no-op and
+  does not advance. The main stream has 250 batches, 264 events, one no-op and
   seven client receipts; the second identity has its own batch/receipt.
 - Caller-filtered inventory and receipt views return the caller's rows. A raw
   subscription to private snapshots is rejected. Public projections contain
   visible defenses/cursors, not inventory, canaries or hidden scout routes.
-- The scheduler advances real core commands and a scripted rival. Explicit
+- The scheduler advances real core commands and a scripted rival. Accepted
+  history must include a rival plan and actual localized player arc damage. Explicit
   history is exported by the database owner; native Rust re-decides every
   request, compares emitted events and rebuilds the exact final snapshot.
 - Explicit SDK disconnect/reconnect and graceful server stop/restart retain
@@ -44,9 +45,10 @@ core commands or cross-platform determinism.
 
 ## Measurements and limits
 
-The [clean a6822ef run](../fixtures/platforms/spacetimedb-local-feasibility-v1.json)
-delivered 183 projection updates, reaching 181 ticks before pause. Each newly
-delivered projection row encoded to **23,352 BSATN bytes**, about **4.27 MB** in
+The [clean d80f570 run](../fixtures/platforms/spacetimedb-local-feasibility-v1.json)
+delivered 243 projection updates, reaching 241 ticks before pause and verifying
+a real rival wave dealt 3 damage to player arc 9. Each newly
+delivered projection row encoded to **23,352 BSATN bytes**, about **5.67 MB** in
 new rows over the duel. This excludes old-row deletes, protocol envelopes,
 receipts and compression, so it is not measured wire bandwidth. Full JSON
 defenses are rewritten on each tick; this prototype also widens f32 coordinates
@@ -54,9 +56,9 @@ through a JSON Value, inflating decimal text. Neither serializer choice nor
 projection size is an inherent SpacetimeDB requirement; replication needs compact geometry,
 change-based projections and a measured update rate before a mobile trial.
 
-That run took about 3.33 s to reach 181 ticks plus pause, with median/p95
-same-host projection age about 19.5/29.3 ms (maximum 90.9 ms). Explicit reconnect
-took about 12 ms; server restart through subscribed recovery took about 0.74 s. These are single
+That run took about 4.02 s to reach 241 ticks plus pause, with median/p95
+same-host projection age about 18.5/23.7 ms (maximum 29.1 ms). Explicit reconnect
+took about 17 ms; server restart through subscribed recovery took about 0.72 s. These are single
 debug-build loopback observations, including local scheduling/processing. A
 nominal 60 Hz schedule is not proof of 60 Hz under load or a headset latency
 budget. The retained report records its own measurements and source/artifact
