@@ -1,0 +1,23 @@
+// No network, packages or WASI imports; execute only the locally compiled trusted probe.
+import fs from 'node:fs';
+const [wasmPath, inputPath, outputPath] = process.argv.slice(2);
+if (!wasmPath || !inputPath || !outputPath) throw new Error('Usage: run_wasm_replay.mjs MODULE TRACE OUTPUT');
+const bytes = fs.readFileSync(inputPath);
+if (!bytes.length || bytes.length > 1048576) throw new Error('Oversized/empty trace');
+const module = await WebAssembly.compile(fs.readFileSync(wasmPath));
+const imports = WebAssembly.Module.imports(module);
+if (imports.length) throw new Error(`Unexpected runtime imports: ${JSON.stringify(imports)}`);
+const instance = await WebAssembly.instantiate(module, {});
+const api = instance.exports;
+const ptr = api.allocate(bytes.length);
+if (!ptr) throw new Error('Input allocation rejected');
+new Uint8Array(api.memory.buffer, ptr, bytes.length).set(bytes);
+const packed = api.evaluate(ptr, bytes.length);
+const outputPtr = Number(packed & 0xffffffffn);
+const length = Number(packed >> 32n);
+if (length > 16 * 1024 * 1024) throw new Error('Oversized result');
+const result = new TextDecoder('utf-8', {fatal:true}).decode(new Uint8Array(api.memory.buffer, outputPtr, length));
+api.release(outputPtr, length);
+const parsed = JSON.parse(result);
+if (parsed.error) throw new Error(parsed.error);
+fs.writeFileSync(outputPath, result + '\n', {flag:'wx'});

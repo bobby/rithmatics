@@ -149,3 +149,5 @@ This repository does not claim an official affiliation or permission to distribu
 Local reviewer evaluation also accepts an already installed MLX model directory or GGUF file through a loopback OpenAI-compatible server; see [commands and measured quality failures](docs/REVIEWED_DIALOGUE.md). The current rival dialogue remains experimental.
 
 An opt-in [atomic semantic review experiment](docs/ATOMIC_REVIEW.md) prepares a Jev benchmark without API calls. Native defaults remain unchanged; live paid evaluation requires owner approval.
+
+A separate [native/WASM replay probe](docs/WASM_REPLAY.md) executes four combat traces through the shared Rust core in native and installed Node WebAssembly runtimes. It does not establish SpacetimeDB compatibility.
