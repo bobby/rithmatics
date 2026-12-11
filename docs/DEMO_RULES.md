@@ -87,8 +87,8 @@ Legacy jobs omit `scheduled_tick` and preserve their original due/age checks. `f
 
 ## Local impact boundary evidence
 
-The [authority fixtures](../crates/state_local/tests/impact_boundaries.rs) fire accepted round-wave sketches2mm to either side of the rival circle's front arc boundary. Each pair of impacts changes only the selected arc (35 or36), preserves other arcs and the selected arc's quality/material/support, and charges drawing once. Checkpoint/reopen and full command re-decision match.
+The [authority fixtures](../crates/state_local/tests/impact_boundaries.rs) aim accepted round-wave sketches at points 2 mm to either side of the rival circle's front arc boundary. Each pair of impacts damages only the selected arc (35 or 36), preserving every other arc and the struck arc's quality, material and support. Each accepted sketch emits one drawing charge; resolving its impact adds none. Checkpoint/reopen and full command re-decision match.
 
-A separate geometric tangent construction places directions1milliradian inside/outside tangency against the accepted fitted circle. The inside sketch produces one local impact; the outside sketch is deposited/paid but misses and leaves every defensive arc unchanged. Advance does not charge chalk or repeat the hit. These offsets deliberately avoid floating-point ties; exact tangency and arbitrary cross-target bit identity are not established.
+A separate geometric tangent construction places directions 1 milliradian inside/outside tangency against the accepted fitted circle. The inside sketch produces one local impact; the outside sketch is deposited/paid but misses and leaves every defensive arc unchanged. Advance does not charge chalk or repeat the hit. These offsets deliberately avoid floating-point ties; exact tangency and arbitrary cross-target bit identity are not established.
 
 Run `cargo test -p state_local --test impact_boundaries --locked`. These are synthetic logical-slate cases under the existing adaptation, not physical gap/hand-tracking measurements or canonical wave rules.
