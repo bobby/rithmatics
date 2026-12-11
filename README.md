@@ -69,6 +69,8 @@ Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Br
 
 Enable **Inspect circle arcs (no chalk)** to read local quality, material, support, capacity, damage and remaining resistance by hovering a circle edge. It also works in before/after breach review. Switch off to draw; combat continues unless paused. See [arc inspection](docs/ARC_INSPECTION.md).
 
+In empty preparation, the [circle-rules selector](docs/SOURCE_BINDINGS.md) also offers source-backed two-/four-/six-point bindings. Draw scouts, then use **8 · Binding tether** from a circle point to a scout's current outline. First tether sets rotation; blue point guides are not chalk or reinforcement. Off-point tether junctions halve local capacity while retaining damage. The default diameter-brace training adaptation stays separate.
+
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
 
 Before drawing, choose ordinary chalk with a 20 m, 10 m or 5 m training supply. Refills and rematches restore your choice; geometry and per-meter cost stay the same. Selection locks after drawing, including cancelled or unrecognized marks; Rematch clears preparation. Existing saves keep 20 m unless you choose a loadout. See [training supplies](docs/TRAINING_LOADOUT.md).

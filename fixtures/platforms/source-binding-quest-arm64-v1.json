@@ -1,0 +1,76 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "source_commit": "8b8bf2fcba1652fa260ede9ff5fc4aeaf0c876c2",
+  "source_dirty": false,
+  "preset": "Quest OpenXR ARM64 experimental",
+  "gradle_template": {
+    "android_source_sha256": "a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3",
+    "gradle_distribution_sha256": "f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6"
+  },
+  "vendor_plugin": null,
+  "androidxr_checks": null,
+  "quest_checks": {
+    "required_hand_feature": true,
+    "quest_metadata": true,
+    "exported_vr_launcher": true,
+    "vendor_addon_absent": true,
+    "editor_hook_absent": true
+  },
+  "apk_bytes": 89622654,
+  "apk_sha256": "af7a639d183a333994079005cc7756486433b67c260fbc902ef78bae174dbcc1",
+  "template_sha256": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d",
+  "native_profile": "release in debug APK",
+  "debug_key_reused": true,
+  "package": "org.rithmatics.questlab",
+  "sdk_versions": {
+    "minSdkVersion": 32,
+    "targetSdkVersion": 34
+  },
+  "permissions": [
+    "com.oculus.permission.HAND_TRACKING",
+    "org.khronos.openxr.permission.OPENXR",
+    "org.khronos.openxr.permission.OPENXR_SYSTEM"
+  ],
+  "java_version": "openjdk version \"17.0.15\" 2025-04-15\nOpenJDK Runtime Environment Homebrew (build 17.0.15+0)\nOpenJDK 64-Bit Server VM Homebrew (build 17.0.15+0, mixed mode, sharing)",
+  "ndk": "Pkg.Desc = Android NDK\nPkg.Revision = 27.0.12077973\nPkg.BaseRevision = 27.0.12077973\nPkg.ReleaseName = r27",
+  "cargo_ndk": "cargo-ndk 4.1.2",
+  "verification_build_tools": "35.0.0",
+  "native_libraries": [
+    {
+      "file": "lib/arm64-v8a/libc++_shared.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libengine_adapter.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgodot_android.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libopenxr_loader.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    }
+  ],
+  "signature_verified": true,
+  "zipalign_16k_verified": true,
+  "device_tests": "unrun; packaging checks do not prove Android or XR runtime support"
+}

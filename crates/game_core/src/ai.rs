@@ -162,12 +162,19 @@ impl AiJob {
                 .dialogue_context
                 .as_ref()
                 .filter(|context| {
-                    context.catalog_version
-                        == if self.prompt_version == GUIDED_DIALOGUE_VERSION {
-                            crate::dialogue::LESSON_CATALOG_VERSION
-                        } else {
-                            crate::dialogue::REVIEWED_LESSON_CATALOG_VERSION
-                        }
+                    if self.prompt_version == GUIDED_DIALOGUE_VERSION {
+                        [
+                            crate::dialogue::LESSON_CATALOG_VERSION,
+                            crate::dialogue::BINDING_LESSON_CATALOG_VERSION,
+                        ]
+                        .contains(&context.catalog_version.as_str())
+                    } else {
+                        [
+                            crate::dialogue::REVIEWED_LESSON_CATALOG_VERSION,
+                            crate::dialogue::BINDING_REVIEW_CATALOG_VERSION,
+                        ]
+                        .contains(&context.catalog_version.as_str())
+                    }
                 })
                 .and_then(|context| context.source(observation, lesson))
                 .is_some()

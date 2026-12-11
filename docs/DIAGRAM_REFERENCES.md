@@ -34,4 +34,4 @@ SHA-256 identifies these downloaded copies, not a separate publisher authenticit
 
 ## Implementation boundary
 
-The demo's physically drawn diameter brace and endpoint-bound guards remain explicit adaptations. The source diagrams do not establish a physical diameter reinforcement rule. Source-backed layout recognition/binding, off-bind junction weakening, curvature-dependent strength and Forbiddance reflection need versioned implementations and tests before being claimed as playable. Existing accepted histories must retain their original rules.
+The demo's physically drawn diameter brace and endpoint-bound guards remain explicit adaptations. The source diagrams do not establish a physical diameter reinforcement rule. The opt-in [source-binding profile](SOURCE_BINDINGS.md) implements two-/four-/six-point topology and tether junction weakening with explicitly numerical adaptations. Nine-point/satellite geometry, exact curvature-dependent strength and Forbiddance reflection remain future implementations. Existing accepted histories retain their original rules.
