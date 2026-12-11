@@ -1,0 +1,12 @@
+[package]
+name = "rithmatics-db-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+game_core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+spacetimedb-sdk = "=2.18.0"
+

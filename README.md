@@ -29,7 +29,7 @@ Godot 4 with [godot-rust](https://godot-rust.github.io/) (`gdext`), organized in
 | Pure Rust game core | Geometry, `glam` math, `rapier3d` physics, rules, state transitions, AI/plugin contracts |
 | State and multiplayer | Local/remote authority, persistence, events, synchronization, external workers |
 
-The core has zero engine or backend SDK dependencies. SpacetimeDB is a candidate remote backend. Domain events support replay and persistent relationships; CRDTs support collaborative planning/editing where appropriate. WASM plugins are planned for user and model-generated extensibility; runtime selection remains open.
+The core has zero engine or backend SDK dependencies. SpacetimeDB remains a candidate remote backend; the [local feasibility evaluation](docs/SPACETIMEDB_FEASIBILITY.md) defers adoption for the first demo. Domain events support replay and persistent relationships; CRDTs support collaborative planning/editing where appropriate. WASM plugins are planned for user and model-generated extensibility; runtime selection remains open.
 
 Targets, in order:
 

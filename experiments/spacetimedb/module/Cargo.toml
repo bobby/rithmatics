@@ -1,0 +1,14 @@
+[package]
+name = "rithmatics-db-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+game_core.workspace = true
+serde_json.workspace = true
+spacetimedb = "=2.18.0"
+
