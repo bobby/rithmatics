@@ -44,7 +44,7 @@ Open each PR as a draft before running an independent agent simplification and c
 
 ## Working and validation
 
-The current workspace contains the pure Rust game_core. State/persistence, model workers and Godot integration follow in subsequent stack layers. Use the tested commands in README.md and update them as layers are added. Do not bootstrap from the historical prototype.
+The current workspace contains game_core and state_local. Model workers and Godot integration follow in subsequent stack layers. Use the tested commands in README.md and update them as layers are added. Do not bootstrap from the historical prototype.
 
 Implement the smallest milestone that validates the current uncertainty. Use headless stroke/geometry fixtures and pose replay before requiring hardware. Pin compatible versions rather than assuming the latest versions interoperate.
 

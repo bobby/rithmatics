@@ -2,7 +2,7 @@
 
 A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*: draw geometric defenses with a tracked finger, command chalklings, and face persistent AI rivals and wild chalklings.
 
-**Status: implementation in progress.** The engine-independent Rust combat core is available. State/persistence, model workers and the Godot scene follow in subsequent stack layers. The obsolete prototype remains available in Git history.
+**Status: implementation in progress.** The engine-independent Rust combat core is available. A local event-sourced authority now persists command/event batches and reconstructs post-match breach reviews. Model workers and the Godot scene follow in subsequent stack layers. The obsolete prototype remains available in Git history.
 
 ## Start here
 
@@ -40,13 +40,15 @@ Platform APIs differ. OpenXR support alone does not guarantee hand joints, plane
 
 ## Development
 
-Use Rust **1.99.0**, pinned by `rust-toolchain.toml`. This stack layer contains only `game_core`, with no engine or backend dependencies.
+Use Rust **1.99.0**, pinned by `rust-toolchain.toml`. The workspace contains `game_core` and `state_local`; the core has no engine or backend SDK dependencies.
 
 ```sh
 cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
+
+The local authority deduplicates commands, validates actors/revisions, commits a synced temporary journal before changing memory, replays accepted events, and mirrors durable AI jobs for a separate future worker. This correctness-first journal is for short local sessions; snapshots/compaction and legacy migrations remain incomplete.
 
 The core includes normalized finger/surface input, local geometric circle integrity, chalk accounting, validated wave profiles, scout movement/binding/combat, and typed commands/events/model contracts. Numeric formulas and diameter binding are explicitly demo adaptations; exact source rules remain under verification. `fixtures/strokes.json` contains original synthetic drawing examples.
 

@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/game_core"]
-default-members = ["crates/game_core"]
+members = ["crates/game_core", "crates/state_local"]
+default-members = ["crates/game_core", "crates/state_local"]
 resolver = "3"
 
 [workspace.package]
