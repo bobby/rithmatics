@@ -31,8 +31,10 @@ Synthetic desktop capture; no room scan or player data. This demonstrates framin
 
 Godot owns the viewport, mesh, GUI events and cursor. The component computes capture before dispatch; the host interrupts chalk first. It never writes domain state directly. Embedded popup menus stay within the viewport. Godot documents the [viewport input methods](https://docs.godotengine.org/en/4.6/classes/class_viewport.html) and [cancelled mouse-button event](https://docs.godotengine.org/en/4.6/classes/class_inputeventmousebutton.html) used here.
 
-No headset is attached. Hand-coordinate conversion, actual tracking availability, physical reach, text readability, scrolling, occlusion, comfort, frame pacing and platform lifecycle require device tests. Automatic planes/anchors, vendor permissions and Android model-worker transport remain separate unfinished work. Earlier Android packaging reports predate this sidebar; they do not prove that the new resources launched on a device.
+No headset is attached. Hand-coordinate conversion, actual tracking availability, physical reach, text readability, scrolling, occlusion, comfort, frame pacing and platform lifecycle require device tests. Automatic planes/anchors, vendor permissions and Android model-worker transport remain separate unfinished work. The original Android packaging reports predate this sidebar. A refreshed package check is recorded below; none proves device launch.
 
 ## Validation record
 
 Full locked workspace tests, formatting, clippy, rebuilt seven-marker strict Godot smoke and seven pose scenarios at fast/30/144 FPS pass locally; 16 malformed/missing/authority-rejection pose runs fail closed. Independent client and state/input reviews approved after fixing a lost-focus mouse latch and adding its regression. Hardware tests remain unrun.
+
+Clean source `d25d1cf` produced a 32,015,671-byte generic OpenXR ARM64 debug APK with verified signature, 16 KiB ZIP/ELF alignment and exact extension identity. See the [package report](../fixtures/platforms/android-spatial-openxr-arm64.json). The APK is at `/tmp/rithmatics-spatial-android-clean-2/rithmatics.apk`; min SDK 24, target SDK 36, no requested permissions. This remains a generic package, not an Android XR vendor integration or physical launch test.
