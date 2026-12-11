@@ -53,11 +53,11 @@ report = {'model': args.model, 'model_digest': tag['digest'],
           'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
           'logical_clock': 'held at the decision tick during inference; this is not a realtime playtest',
           'cases': [], 'job_timings': []}
-started = time.monotonic()
-api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
-                           'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
-report['warmup_seconds'] = round(time.monotonic() - started, 4)
 try:
+    started = time.monotonic()
+    api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
+                               'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
+    report['warmup_seconds'] = round(time.monotonic() - started, 4)
     for pattern in ['plain', 'braced']:
         subprocess.run([str(driver), 'prepare', str(args.output), pattern], check=True)
         spool = args.output / 'history.ai'
@@ -81,6 +81,10 @@ try:
         subprocess.run([str(driver), 'apply', str(args.output), pattern], check=True)
         report['cases'].append(json.loads((args.output / f'{pattern}.json').read_text()))
     report['status'] = 'accepted_and_replayed'
+except Exception as error:
+    report['status'] = 'failed'
+    report['error_type'] = type(error).__name__
+    raise
 finally:
     (args.output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
 print(args.output / 'report.json')

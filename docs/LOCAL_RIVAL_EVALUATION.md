@@ -24,8 +24,21 @@ V3 chat tactics choose one of the currently legal enum values. V3 dialogue selec
 
 ## Development evidence and remaining gate
 
-Early unstructured runs with the installed `command-r7b:latest` and `dolphin-phi:latest` accepted and replayed real outputs but repeated the same tactic for plain/braced encounters and produced generic or unsupported dialogue. The smaller model's tactics were below one second; the larger model's were above two seconds. These observations motivated clearer v3 context and the grounded dialogue slot. Final versioned run artifacts are published separately after the implementation commit is frozen.
+Early unstructured runs with the installed `command-r7b:latest` and `dolphin-phi:latest` accepted and replayed real outputs but repeated the same tactic for plain/braced encounters and produced generic or unsupported dialogue. The smaller model's tactics were below one second; the larger model's were above two seconds. These observations motivated clearer v3 context and the grounded dialogue slot. Final versioned runs below were captured from clean implementation commit `a9526b0`; both source and exact request bodies are recorded. Subsequent changes only add these artifacts and retain a report on warmup failure.
 
 Still required: measure current-template factual accuracy and lesson correctness, tactic variation across more player patterns, realtime acceptance versus fallback, model failure behavior, durable learned progression, and headset presentation. Jev has not been called and hosted provider compatibility/cost has not been measured. Do not close milestone #11/#12 from a successful local smoke alone.
 
 The local endpoint follows [Ollama's OpenAI compatibility interface](https://docs.ollama.com/api/openai-compatibility). The worker supports independent dialogue/choice configuration; `RITHMATICS_TACTIC_PROVIDER=chat` requires only the configured LLM endpoint, while `typesafe` uses the separately configured Jev endpoint.
+
+## Recorded v3 runs (2026-12-11)
+
+| Model / artifact | Plain → braced tactic | Tactical process time | Dialogue process time | Accepted / replay |
+| --- | --- | --- | --- | --- |
+| [command-r7b](../fixtures/ai/command-r7b-local-v3.json) | ProbeWeakArc → PressureBrace | 2.5917 / 2.1666 s | 3.4287 / 3.4833 s | 4 / 4; both restarts match |
+| [dolphin-phi](../fixtures/ai/dolphin-phi-local-v3.json) | SendChalkling → SendChalkling | 0.8231 / 0.4393 s | 0.9491 / 0.8234 s | 4 / 4; both restarts match |
+
+R7B used 2,265 game-request tokens; Phi used 813. Warmup is excluded from those token sums and job timings. Model binary digests and requests are in the linked artifacts. These are eight actual local game inferences, not fixture-generated responses. All selected tactics were legal, and all selected observation sentences matched the supplied facts by construction.
+
+R7B demonstrated context-dependent tactic variation in this small sample and produced useful brace/repair advice. Its tactical jobs exceeded the current two-second client fallback deadline, so successful frozen-tick acceptance does **not** establish realtime rival participation. Phi met that timing in this sample but repeated its tactic; its braced lesson said “practicing with the player bracing you,” which is awkward and not a useful supported construction instruction. Neither model is selected as the completed demo's default.
+
+Both models referenced current brace counts accurately through the constrained fact slot. Neither selected the completed-duel fact, so these runs establish persisted context and accepted-result replay, not convincing narrative memory/adaptation. V3 does not eliminate semantic errors in the generated lesson. Next steps are background decision scheduling/deadline evaluation, a broader pattern/lesson rubric, and progression grounded in accepted outcomes. Headset behavior, hosted provider failure/cost and Jev quality remain unmeasured.
