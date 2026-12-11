@@ -157,7 +157,7 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 
 ## Project and source material
 
-Use [The Rithmatist interior art on the Coppermind](https://coppermind.net/wiki/The_Rithmatist/Interior_art) as the authoritative diagram reference. The [source ledger](docs/DEMO_RULES.md) records which constructions have actually been verified.
+Use the [downloaded original JPGs](docs/DIAGRAM_REFERENCES.md) as the authoritative diagram reference, starting with [two-/four-point circles](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg) and [advanced bind points](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg). Open the JPGs directly; the saved HTML and remote gallery are unnecessary. The [source ledger](docs/DEMO_RULES.md) separates inspected concepts from implemented adaptations.
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
 

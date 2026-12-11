@@ -54,7 +54,7 @@ Campaign equipment may carry advantages. Competitive rules should declare allowe
 
 ## 3. Source rules and extensions
 
-The owner-designated authoritative diagram reference is [The Rithmatist interior art on the Coppermind](https://coppermind.net/wiki/The_Rithmatist/Interior_art). Use the original book illustrations collected there when verifying constructions and bind points. Record which diagrams were actually inspected; citing the index alone does not verify a layout or numerical gameplay formula. Access to this index failed in the current environment.
+The owner-downloaded original JPGs are the authoritative diagram reference: see the [local diagram index and inspected-file hashes](docs/DIAGRAM_REFERENCES.md), including [two-/four-point circles](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg) and [advanced bind points](docs/the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg). Open those files directly rather than fetching the remote gallery or reading the saved HTML. Source layouts and numerical gameplay adaptations remain distinct.
 
 Maintain a rule catalog with identifiers, source provenance, verification status, geometric constraints, interactions, and test fixtures. Distinguish:
 
