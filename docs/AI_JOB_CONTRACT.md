@@ -58,6 +58,23 @@ See [review and outage details](REVIEWED_DIALOGUE.md),
 [Android relay limits](ANDROID_AI_BRIDGE.md), and
 [bounded Jev diagnostic execution](ATOMIC_REVIEW.md#bounded-execution-preflight).
 
+## Fresh provider-identity measurement
+
+The clean `2a2f4fa` [local report](../fixtures/ai/provider-provenance-live-v1.json)
+records one actual request using the already installed, unchanged R7B artifact.
+The existing one-call worker enforced one reservation/attempt, no retries or
+warmup. It returned a legal typed tactic with `provider_id=ollama-local`; the
+accepted event, snapshot and full history audit/reopen match. Rival chalk was
+charged 600 once. The report retains job/request/result, source/executable/model
+hashes, usage and accepted state/events. No hosted call or new download occurred.
+
+Whole-worker elapsed time was about 6.40 seconds, including process/HTTP overhead.
+The game clock was frozen at the due tick. This is actual provenance/transport
+and replay evidence, not proof of the native tactical lookahead/grace deadline,
+useful action selection, dialogue accuracy or headset behavior. Raw-response
+bytes were not retained by the worker; its response hash identifies canonical
+parsed response content. The recorded ModelResult is the accepted artifact.
+
 ## What this does not establish
 
 The actual local v8 loop persisted/replayed correctly but manual review found
