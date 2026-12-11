@@ -69,6 +69,12 @@ fn malformed_or_partial_probability_sets_never_become_supported() {
     let mut raw = response();
     raw["answers"]["roles"]["type"] = json!("choice");
     assert!(parse_atomic_review_response(&job(), raw).is_err());
+    let mut invalid = job();
+    invalid.proposal.as_mut().unwrap().revision = 2;
+    assert!(atomic_review_request(&invalid, "fixture").is_err());
+    invalid = job();
+    invalid.proposal.as_mut().unwrap().text = "x".repeat(241);
+    assert!(atomic_review_request(&invalid, "fixture").is_err());
     let mut legacy = job();
     legacy.prompt_version = DIALOGUE_REVIEW_VERSION.into();
     assert!(atomic_review_request(&legacy, "fixture").is_err());

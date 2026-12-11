@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerError> {
-    if job.kind != JobKind::DialogueReview || !evidenced_review(&job.prompt_version) {
+    if !job.valid_review_proposal() || !evidenced_review(&job.prompt_version) {
         return Err(WorkerError::Invalid);
     }
     let proposal = job.proposal.as_deref().ok_or(WorkerError::Invalid)?;

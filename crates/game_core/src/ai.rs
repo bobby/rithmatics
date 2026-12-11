@@ -124,6 +124,17 @@ impl AiJob {
         }
     }
 
+    pub fn valid_review_proposal(&self) -> bool {
+        self.kind == JobKind::DialogueReview
+            && semantic_review(&self.prompt_version)
+            && self.revision.is_none()
+            && self.proposal.as_ref().is_some_and(|proposal| {
+                proposal.generation_job_id > 0
+                    && proposal.revision <= 1
+                    && self.valid_dialogue(&proposal.observation, proposal.lesson, &proposal.text)
+            })
+    }
+
     fn valid_dialogue(&self, observation: &str, lesson: LessonId, text: &str) -> bool {
         !text.trim().is_empty()
             && text.chars().count() <= 240
@@ -309,16 +320,7 @@ impl ModelResult {
                 }
                 (JobKind::DialogueReview, ModelOutput::DialogueReview { .. }) => {
                     job.prompt_version == DIALOGUE_REVIEW_VERSION
-                        && job.revision.is_none()
-                        && job.proposal.as_ref().is_some_and(|proposal| {
-                            proposal.generation_job_id > 0
-                                && proposal.revision <= 1
-                                && job.valid_dialogue(
-                                    &proposal.observation,
-                                    proposal.lesson,
-                                    &proposal.text,
-                                )
-                        })
+                        && job.valid_review_proposal()
                 }
                 (
                     JobKind::DialogueReview,
@@ -329,7 +331,7 @@ impl ModelResult {
                     },
                 ) => {
                     evidenced_review(&job.prompt_version)
-                        && job.revision.is_none()
+                        && job.valid_review_proposal()
                         && !assessment.trim().is_empty()
                         && assessment.chars().count() <= 160
                         && !assessment.chars().any(char::is_control)
