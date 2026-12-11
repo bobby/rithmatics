@@ -502,6 +502,7 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
+		preview_mouse_down = false
 		if spatial_menu != null:
 			spatial_menu.cancel()
 		_finish_stroke(true)
@@ -944,6 +945,26 @@ func _smoke_spatial_menu() -> void:
 	var pointer := InputEventMouseButton.new()
 	pointer.position = camera.unproject_position(spatial_menu.pixel_to_world(resume.get_global_rect().get_center()))
 	pointer.button_index = MOUSE_BUTTON_LEFT
+	pointer.pressed = true
+	assert(_route_menu_mouse(pointer))
+	pointer.pressed = false
+	assert(_route_menu_mouse(pointer))
+	assert(not state.paused)
+	# Losing focus can swallow the physical release: motion alone must not re-press.
+	_action("pause")
+	pointer.pressed = true
+	assert(_route_menu_mouse(pointer))
+	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert(not preview_mouse_down and not spatial_menu.pressed)
+	var motion := InputEventMouseMotion.new()
+	motion.position = camera.unproject_position(spatial_menu.pixel_to_world(Vector2(-100, -100)))
+	_route_menu_mouse(motion)
+	motion.position = pointer.position
+	_route_menu_mouse(motion)
+	assert(not spatial_menu.pressed and state.paused)
+	pointer.pressed = false
+	_route_menu_mouse(pointer)
+	assert(state.paused)
 	pointer.pressed = true
 	assert(_route_menu_mouse(pointer))
 	pointer.pressed = false

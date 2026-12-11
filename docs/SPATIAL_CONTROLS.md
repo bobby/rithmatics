@@ -23,8 +23,16 @@ The preview uses an isolated in-memory authority, no player journal and no model
 
 The strict smoke requires `RITHMATICS_SPATIAL_MENU_OK` in addition to the existing six markers. Synthetic world-space fingertip samples operate actual controls: select a loadout through a dropdown, begin/pause/resume/concede/rematch, cancel a held press across tracking failures, preserve paid chalk, and return from accepted breach review. A camera ray also operates the panel. These tests start after platform joint-to-world conversion.
 
+![Synthetic desktop preview of spatial controls beside the chalk slate](images/spatial-menu-preview.png)
+
+Synthetic desktop capture; no room scan or player data. This demonstrates framing, not headset readability.
+
 ## Boundaries and remaining validation
 
 Godot owns the viewport, mesh, GUI events and cursor. The component computes capture before dispatch; the host interrupts chalk first. It never writes domain state directly. Embedded popup menus stay within the viewport. Godot documents the [viewport input methods](https://docs.godotengine.org/en/4.6/classes/class_viewport.html) and [cancelled mouse-button event](https://docs.godotengine.org/en/4.6/classes/class_inputeventmousebutton.html) used here.
 
 No headset is attached. Hand-coordinate conversion, actual tracking availability, physical reach, text readability, scrolling, occlusion, comfort, frame pacing and platform lifecycle require device tests. Automatic planes/anchors, vendor permissions and Android model-worker transport remain separate unfinished work. Earlier Android packaging reports predate this sidebar; they do not prove that the new resources launched on a device.
+
+## Validation record
+
+Full locked workspace tests, formatting, clippy, rebuilt seven-marker strict Godot smoke and seven pose scenarios at fast/30/144 FPS pass locally; 16 malformed/missing/authority-rejection pose runs fail closed. Independent client and state/input reviews approved after fixing a lost-focus mouse latch and adding its regression. Hardware tests remain unrun.
