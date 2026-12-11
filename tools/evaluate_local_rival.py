@@ -14,10 +14,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--model', default='command-r7b:latest')
 parser.add_argument('--realtime', action='store_true', help='advance combat with wall time, then test a missing worker')
 parser.add_argument('--counterplay', action='store_true', help='evaluate the encounter-pinned CounterplayV1 / sera-v5 profile')
+parser.add_argument('--dialogue-only', action='store_true', help='evaluate nine frozen teaching contexts using grounded sera-v6 dialogue')
 parser.add_argument('--output', type=Path, required=True, help='fresh evaluation directory')
 args = parser.parse_args()
 if args.realtime and os.name != 'posix':
     parser.error('The bounded realtime evaluation currently requires a POSIX host')
+if args.dialogue_only and (args.realtime or args.counterplay):
+    parser.error('--dialogue-only uses its own fixed teaching contexts; omit --realtime and --counterplay')
 root = Path(__file__).resolve().parent.parent
 origin = 'http://127.0.0.1:11434'
 
@@ -65,6 +68,9 @@ driver = root / 'target/debug/examples' / ('rival_eval' + suffix)
 if args.realtime:
     subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 'realtime_rival_eval'], cwd=root, check=True)
     driver = root / 'target/debug/examples' / ('realtime_rival_eval' + suffix)
+if args.dialogue_only:
+    subprocess.run(['cargo', 'build', '--locked', '-p', 'state_local', '--example', 'dialogue_eval'], cwd=root, check=True)
+    driver = root / 'target/debug/examples' / ('dialogue_eval' + suffix)
 request_fixture = root / 'target/debug/examples' / ('request_fixture' + suffix)
 env = {key: value for key, value in os.environ.items()
        if not key.startswith(('RITHMATICS_LLM_', 'RITHMATICS_TACTIC_', 'TYPESAFE_'))}
@@ -72,7 +78,7 @@ env.update(RITHMATICS_LLM_URL=origin + '/v1/chat/completions',
            RITHMATICS_LLM_MODEL=args.model, RITHMATICS_LLM_API_KEY='ignored-local',
            RITHMATICS_TACTIC_PROVIDER='chat')
 report = {'model': args.model, 'model_digest': tag['digest'],
-          'profile': 'CounterplayV1' if args.counterplay else 'LegacyV2',
+          'profile': 'sera-v6 teaching contexts' if args.dialogue_only else 'CounterplayV1' if args.counterplay else 'LegacyV2',
           'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
           'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root)),
           'latency_scope': 'whole worker process per job, including startup, HTTP and durable output',
@@ -83,7 +89,21 @@ try:
     api('/v1/chat/completions', {'model': args.model, 'max_tokens': 8, 'temperature': 0,
                                'messages': [{'role': 'user', 'content': 'Reply with the single word ready.'}]})
     report['warmup_seconds'] = round(time.monotonic() - started, 4)
-    if args.realtime:
+    if args.dialogue_only:
+        report['logical_clock'] = 'frozen while discussing; accepted gameplay creates each context'
+        report['semantic_review'] = 'pending manual inspection; IDs/facts/replay validation alone do not prove prose correctness'
+        for case in ['novice', 'learned', 'plain', 'braced', 'guarded', 'damaged', 'won', 'lost', 'conceded']:
+            subprocess.run([str(driver), 'prepare', str(args.output), case], check=True)
+            directory = args.output / case
+            started = time.monotonic()
+            subprocess.run([str(worker), '--once', str(directory / 'history.ai')], env=env, check=True, timeout=15)
+            elapsed = round(time.monotonic() - started, 4)
+            subprocess.run([str(driver), 'apply', str(args.output), case], check=True)
+            evidence = json.loads((directory / 'report.json').read_text())
+            evidence['worker_seconds'] = elapsed
+            evidence['request'] = json.loads(subprocess.check_output([str(request_fixture), str(directory / 'job.json'), args.model], text=True))
+            report['cases'].append(evidence)
+    elif args.realtime:
         report['latency_scope'] = 'wall time to scheduled action, including worker polling and authority persistence'
         report['logical_clock'] = 'advances with monotonic wall time during tactical inference; pauses only for post-action dialogue'
         try:

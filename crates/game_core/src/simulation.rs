@@ -1,5 +1,6 @@
 use crate::ai::*;
 use crate::chalkling::*;
+use crate::dialogue::{DialogueContext, DialogueSource};
 use crate::stroke::{MAX_STROKE_POINTS, PendingStroke, StrokeEnd};
 use crate::wave::{WaveKind, WaveStroke};
 use crate::{RULESET, SCHEMA_VERSION, Vec2, geometry::*};
@@ -221,6 +222,8 @@ pub struct State {
     pub last_model_tactic: Option<Tactic>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub apprenticeship: Option<Apprenticeship>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dialogue_source: Option<DialogueSource>,
 }
 
 impl Default for State {
@@ -265,6 +268,7 @@ impl Default for State {
             rival_profile: RivalProfile::LegacyV2,
             last_model_tactic: None,
             apprenticeship: None,
+            dialogue_source: None,
         }
     }
 }
@@ -591,6 +595,11 @@ impl State {
                 if job.kind == JobKind::Dialogue && job.observation.memory != self.memory {
                     return Err(CommandError::Stale);
                 }
+                if job.prompt_version == GUIDED_DIALOGUE_VERSION
+                    && job.observation.dialogue_context.as_ref() != Some(&self.dialogue_context())
+                {
+                    return Err(CommandError::Stale);
+                }
                 if job.kind == JobKind::Tactic {
                     if self.phase != Phase::Dueling
                         || self.paused
@@ -782,6 +791,16 @@ impl State {
                 }
                 if let ModelOutput::Dialogue { text } = &result.output {
                     self.dialogue = text.clone();
+                    self.dialogue_source = None;
+                } else if let ModelOutput::GuidedDialogue {
+                    observation,
+                    lesson,
+                    text,
+                } = &result.output
+                {
+                    // Decide checked this exact teaching context before accepting the result.
+                    self.dialogue = format!("{observation} {text}");
+                    self.dialogue_source = self.dialogue_context().source(observation, *lesson);
                 }
             }
             Event::AiExpired { job_id } => {
@@ -798,6 +817,7 @@ impl State {
                     .any(|j| j.id == *job_id && j.kind == JobKind::Dialogue)
                 {
                     self.dialogue = "Model dialogue unavailable; training remains playable.".into();
+                    self.dialogue_source = None;
                 }
                 self.pending_ai.retain(|j| j.id != *job_id);
             }
@@ -922,6 +942,7 @@ impl State {
             .collect(),
             rival_profile: self.rival_profile,
             last_model_tactic: self.last_model_tactic,
+            dialogue_context: None,
         }
     }
 
@@ -949,6 +970,8 @@ pub struct RivalObservation {
     pub rival_profile: RivalProfile,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_model_tactic: Option<Tactic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dialogue_context: Option<DialogueContext>,
 }
 
 impl Transaction {
@@ -958,7 +981,7 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if !prompt_matches_profile(prompt_version, self.state.rival_profile) {
+        if !prompt_matches_job(prompt_version, self.state.rival_profile, kind) {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));
@@ -993,13 +1016,17 @@ impl Transaction {
                 return Err(CommandError::NoChalk);
             }
         }
+        let mut observation = self.state.rival_observation();
+        if prompt_version == GUIDED_DIALOGUE_VERSION {
+            observation.dialogue_context = Some(self.state.dialogue_context());
+        }
         self.emit(Event::AiRequested {
             job: AiJob {
                 id: self.state.revision + 1,
                 kind,
                 prompt_version: prompt_version.into(),
                 scheduled_tick,
-                observation: self.state.rival_observation(),
+                observation,
             },
         });
         Ok(())

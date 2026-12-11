@@ -206,3 +206,29 @@ fn v5_strategy_uses_recorded_model_choice_as_a_fact_and_keeps_options_typed() {
         json!(job.observation.legal_tactics)
     );
 }
+
+#[test]
+fn v6_dialogue_retains_generated_prose_and_validates_fact_and_lesson_sources() {
+    use game_core::dialogue::LessonId;
+    let mut job = job(JobKind::Dialogue);
+    job.prompt_version = GUIDED_DIALOGUE_VERSION.into();
+    job.observation.dialogue_context = Some(State::default().dialogue_context());
+    let request = dialogue_request(&job, "fixture");
+    assert_eq!(
+        request["response_format"]["json_schema"]["schema"]["properties"]["lesson"]["enum"],
+        json!([LessonId::DrawCircle])
+    );
+    let response = |text| json!({"model":"fixture", "choices":[{"message":{"content":text}}],"usage":{"prompt_tokens":100,"completion_tokens":30}});
+    let accepted = ai_worker::parse_chat_response(&job, response(r#"{"observation":"You have no active circle.","lesson":"DrawCircle","text":"Give your chalk a steady hand; a circle rewards patience."}"#)).unwrap();
+    assert!(matches!(
+        accepted.output,
+        ModelOutput::GuidedDialogue { .. }
+    ));
+    for text in [
+        r#"{"observation":"You won 99 duels.","lesson":"DrawCircle","text":"Practice."}"#,
+        r#"{"observation":"You have no active circle.","lesson":"BindGuard","text":"Practice."}"#,
+        r#"{"observation":"You have no active circle.","lesson":"DrawCircle","text":"Practice.","reward":99}"#,
+    ] {
+        assert!(ai_worker::parse_chat_response(&job, response(text)).is_err());
+    }
+}

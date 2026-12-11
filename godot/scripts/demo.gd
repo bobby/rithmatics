@@ -25,6 +25,7 @@ var frame_id := 1
 var persistence_ok := true
 var board_height := 0.0
 var dialogue: Label
+var dialogue_rule: Label
 var ai_poll_accumulator := 0.0
 var review_active := false
 var review_after := false
@@ -177,6 +178,11 @@ func _build_ui() -> void:
 	dialogue.custom_minimum_size.x = 560
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue)
+	dialogue_rule = Label.new()
+	dialogue_rule.custom_minimum_size.x = 560
+	dialogue_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_rule.add_theme_font_size_override("font_size", 16)
+	column.add_child(dialogue_rule)
 	help = Label.new()
 	column.add_child(help)
 
@@ -278,6 +284,10 @@ func _refresh() -> void:
 	_refresh_progression()
 	message.text = state.message if persistence_ok else "SAVE UNAVAILABLE. Close other sessions / inspect the journal error before playing."
 	dialogue.text = "Sera: " + state.dialogue
+	var source = state.get("dialogue_source")
+	dialogue_rule.visible = source != null
+	if source != null:
+		dialogue_rule.text = "Referenced training rule: " + source.lesson.guidance
 	if review_active:
 		var impact := Vector2(breach_review.impact_point[0], breach_review.impact_point[1])
 		_add_line(marks, [impact + Vector2(-0.035, 0), impact + Vector2(0.035, 0)], Color("f6c274"))
@@ -724,6 +734,23 @@ func _smoke_progression() -> void:
 		_refresh()
 		assert(state.apprenticeship.diameter_bracing == source and game.tool_available(1))
 		assert(state.braces == 1)
+		assert(game.action("ask_sera").is_empty())
+		_refresh()
+		var job: Dictionary = state.pending_ai[0]
+		assert(job.prompt_version == "sera-v6")
+		var context: Dictionary = job.observation.dialogue_context
+		var result := {"job_id": int(job.id), "context_revision": int(job.observation.revision), "prompt_version": job.prompt_version,
+			"model": "recorded-contract-fixture", "response_hash": "a".repeat(64), "input_tokens": 0, "output_tokens": 0,
+			"output": {"GuidedDialogue": {"observation": context.facts[0], "lesson": context.lessons[0].id, "text": context.lessons[0].guidance}}}
+		var output := FileAccess.open(save.get_basename() + ".ai/" + str(int(job.id)) + ".result.json", FileAccess.WRITE)
+		assert(output != null)
+		output.store_string(JSON.stringify(result))
+		output.close()
+		assert(game.poll_ai().is_empty())
+		_refresh()
+		assert(state.get("dialogue_source") != null and dialogue_rule.visible)
+		assert(dialogue_rule.text.contains(context.lessons[0].guidance))
+		print("RITHMATICS_GUIDED_DIALOGUE_OK")
 		game.free()
 	game = laboratory
 	tool = 0

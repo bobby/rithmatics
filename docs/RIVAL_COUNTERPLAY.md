@@ -17,7 +17,7 @@ Previously, different selected tactic labels could produce the same round wave a
 - Historical `StartDuel` selects the original behavior. Its messages, decisions and events are preserved.
 - The new `StartTrainingDuel` command emits `RivalProfilePinned { profile: CounterplayV1 }` immediately before `DuelStarted`. It is player-only, preparation-only, and rejects an unfinished stroke. Repeating it during combat cannot change the profile.
 - The profile is part of state, checkpoints and model observations. Missing fields deserialize as `LegacyV2`; legacy values are omitted on serialization so recorded requests retain their original representation.
-- New tactical requests use **sera-v5** only for CounterplayV1. Legacy jobs retain sera-v2/v3/v4 templates and validation. The native client chooses its dialogue prompt from the pinned profile; before starting a new duel it still uses the legacy preparation context.
+- New tactical requests use **sera-v5** only for CounterplayV1. Legacy jobs retain sera-v2/v3/v4 templates and validation. Native dialogue now uses the separate sera-v6 teaching contract; historical profile-based dialogue remains pinned. See [guided dialogue](GUIDED_DIALOGUE.md).
 - A model result for another profile is rejected. Rematch preserves memory and returns to preparation; the next accepted start command pins that encounter's profile again. Loading a legacy in-progress duel keeps its original profile.
 - The native help panel discloses the next/pinned profile, damage and travel times. Saw/round projectiles already render different wave glyphs.
 

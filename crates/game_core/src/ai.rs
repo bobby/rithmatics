@@ -1,4 +1,5 @@
 //! Typed AI contracts. Provider credentials, HTTP and execution live outside the core.
+use crate::dialogue::LessonId;
 use crate::simulation::{Actor, Command, Phase, RivalObservation, RivalProfile, State, Tactic};
 use serde::{Deserialize, Serialize};
 
@@ -7,6 +8,14 @@ pub const PROMPT_VERSION: &str = "sera-v2";
 pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
 pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
 pub const CURRENT_COUNTERPLAY_PROMPT_VERSION: &str = "sera-v5";
+pub const GUIDED_DIALOGUE_VERSION: &str = "sera-v6";
+
+pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
+    if version == GUIDED_DIALOGUE_VERSION {
+        return kind == JobKind::Dialogue;
+    }
+    prompt_matches_profile(version, profile)
+}
 
 pub fn prompt_matches_profile(version: &str, profile: RivalProfile) -> bool {
     match profile {
@@ -40,8 +49,17 @@ pub struct AiJob {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum ModelOutput {
-    Dialogue { text: String },
-    Tactic { tactic: Tactic },
+    Dialogue {
+        text: String,
+    },
+    GuidedDialogue {
+        observation: String,
+        lesson: LessonId,
+        text: String,
+    },
+    Tactic {
+        tactic: Tactic,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -67,9 +85,29 @@ impl ModelResult {
             && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
             && match (&job.kind, &self.output) {
                 (JobKind::Dialogue, ModelOutput::Dialogue { text }) => {
-                    !text.trim().is_empty()
+                    job.prompt_version != GUIDED_DIALOGUE_VERSION
+                        && !text.trim().is_empty()
                         && text.chars().count() <= 600
                         && !text.chars().any(|c| c.is_control() && c != '\n')
+                }
+                (
+                    JobKind::Dialogue,
+                    ModelOutput::GuidedDialogue {
+                        observation,
+                        lesson,
+                        text,
+                    },
+                ) => {
+                    job.prompt_version == GUIDED_DIALOGUE_VERSION
+                        && !text.trim().is_empty()
+                        && text.chars().count() <= 240
+                        && !text.chars().any(char::is_control)
+                        && job
+                            .observation
+                            .dialogue_context
+                            .as_ref()
+                            .and_then(|context| context.source(observation, *lesson))
+                            .is_some()
                 }
                 (JobKind::Tactic, ModelOutput::Tactic { tactic }) => {
                     job.observation.legal_tactics.contains(tactic)

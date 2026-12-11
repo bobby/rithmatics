@@ -1,6 +1,7 @@
 //! Engine- and backend-independent chalk combat. Values use meters and logical ticks.
 pub mod ai;
 pub mod chalkling;
+pub mod dialogue;
 pub mod drawing;
 pub mod geometry;
 pub mod physics;
