@@ -1,4 +1,7 @@
-use game_core::ai::{GUIDED_DIALOGUE_VERSION, JobKind};
+mod dialogue_wait;
+
+use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
+use game_core::chalk::TrainingLoadout;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
@@ -19,6 +22,8 @@ struct RithmaticsGame {
     drawing: FingerDrawing,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
+    ai_sync_failed: bool,
+    dialogue_wait: dialogue_wait::DialogueWait,
     base: Base<Node>,
 }
 
@@ -30,6 +35,8 @@ impl INode for RithmaticsGame {
             drawing: FingerDrawing::default(),
             ai_spool: None,
             ai_enabled: false,
+            ai_sync_failed: false,
+            dialogue_wait: dialogue_wait::DialogueWait::default(),
             base,
         }
     }
@@ -72,6 +79,8 @@ impl RithmaticsGame {
                     }
                 }
                 self.authority = authority;
+                self.ai_sync_failed = false;
+                self.dialogue_wait = dialogue_wait::DialogueWait::default();
                 self.ai_spool = Some(PathBuf::from(path.to_string()).with_extension("ai"));
                 self.poll_ai()
             }
@@ -211,6 +220,18 @@ impl RithmaticsGame {
     }
 
     #[func]
+    fn select_training_loadout(&mut self, index: i32) -> GString {
+        let Some(loadout) = usize::try_from(index)
+            .ok()
+            .and_then(|index| TrainingLoadout::PRESETS.get(index))
+            .copied()
+        else {
+            return "Unknown training chalk loadout.".into();
+        };
+        self.dispatch(Actor::Player, Command::SelectTrainingLoadout { loadout })
+    }
+
+    #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
             "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
@@ -245,17 +266,17 @@ impl RithmaticsGame {
                     order: ScoutOrder::Hold,
                 },
             ),
-            "ask_sera" => {
-                let result = self.dispatch(
-                    Actor::System,
-                    Command::QueueAiVersioned {
-                        kind: JobKind::Dialogue,
-                        prompt_version: GUIDED_DIALOGUE_VERSION.into(),
-                    },
-                );
-                let _ = self.poll_ai();
-                result
-            }
+            "cancel_sera" => match self.dialogue_wait.cancel(&mut self.authority) {
+                Ok(()) => self.poll_ai(),
+                Err(error) => error.to_string().as_str().into(),
+            },
+            "ask_sera" => self.dispatch(
+                Actor::System,
+                Command::QueueAiVersioned {
+                    kind: JobKind::Dialogue,
+                    prompt_version: CURRENT_REVIEWED_DIALOGUE_VERSION.into(),
+                },
+            ),
             _ => "Unknown action".into(),
         }
     }
@@ -319,10 +340,21 @@ impl RithmaticsGame {
         let Some(path) = &self.ai_spool else {
             return GString::new();
         };
-        match self.authority.sync_ai(path) {
+        match self
+            .dialogue_wait
+            .sync(&mut self.authority, path, std::time::Instant::now())
+        {
             Ok(_) => GString::new(),
-            Err(error) => error.to_string().as_str().into(),
+            Err(error) => {
+                self.ai_sync_failed = true;
+                error.to_string().as_str().into()
+            }
         }
+    }
+
+    #[func]
+    fn ai_sync_failed(&self) -> bool {
+        self.ai_sync_failed
     }
 }
 
@@ -337,13 +369,13 @@ impl RithmaticsGame {
         );
         match self.authority.command(actor, command) {
             Ok(_) => {
-                if synchronize
-                    && let Some(path) = &self.ai_spool
-                    && let Err(error) = self.authority.sync_ai(path)
-                {
-                    return format!("Command accepted, but AI transport failed: {error}")
-                        .as_str()
-                        .into();
+                if synchronize {
+                    let error = self.poll_ai();
+                    if !error.is_empty() {
+                        return format!("Command accepted, but AI transport failed: {error}")
+                            .as_str()
+                            .into();
+                    }
                 }
                 GString::new()
             }
@@ -354,7 +386,7 @@ impl RithmaticsGame {
 
 fn tool_from_id(id: i32) -> Option<Tool> {
     Some(match id {
-        0 => Tool::Circle,
+        0 => Tool::CircleSimpleV1,
         1 => Tool::Brace,
         2 => Tool::Repair,
         3 => Tool::RoundWave,
@@ -367,6 +399,16 @@ fn tool_from_id(id: i32) -> Option<Tool> {
 
 fn render_view(state: &State) -> serde_json::Value {
     let mut view = serde_json::to_value(state).expect("finite validated state");
+    let selected = TrainingLoadout::PRESETS
+        .iter()
+        .position(|loadout| Some(*loadout) == state.training_loadout)
+        .unwrap_or(0);
+    view["loadout_menu"] = serde_json::json!({
+        "labels": TrainingLoadout::PRESETS.map(TrainingLoadout::label),
+        "selected": selected,
+        "can_select": state.can_select_loadout(),
+        "capacity": state.training_chalk_capacity(),
+    });
     for (actor, fighter) in [("player", &state.player), ("rival", &state.rival)] {
         if let Some(defense) = &fighter.defense {
             for (index, arc) in defense.arcs.iter().enumerate() {

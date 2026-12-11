@@ -1,0 +1,48 @@
+{
+  "arch": "aarch64",
+  "cases": [
+    {
+      "accepted": true,
+      "case": "flawed-193",
+      "iterations": 100,
+      "max_us": 33.041,
+      "median_us": 7.25,
+      "p95_us": 7.958000000000001,
+      "points": 193
+    },
+    {
+      "accepted": true,
+      "case": "simple-4096",
+      "iterations": 100,
+      "max_us": 104.0,
+      "median_us": 81.0,
+      "p95_us": 83.417,
+      "points": 4096
+    },
+    {
+      "accepted": false,
+      "case": "crossed-193",
+      "iterations": 100,
+      "max_us": 12.208,
+      "median_us": 7.625,
+      "p95_us": 7.7090000000000005,
+      "points": 193
+    },
+    {
+      "accepted": false,
+      "case": "crossed-4096",
+      "iterations": 100,
+      "max_us": 67.167,
+      "median_us": 66.0,
+      "p95_us": 66.5,
+      "points": 4096
+    }
+  ],
+  "debug_assertions": false,
+  "os": "macos",
+  "ruleset": "demo-adaptation-v2",
+  "scope": "whole recognizer per fixture on this host, not frame pacing or a worst-case guarantee",
+  "tool": "CircleSimpleV1",
+  "source_commit": "92e449171f82fa4605d4975c65242efe856c39be",
+  "source_dirty": false
+}

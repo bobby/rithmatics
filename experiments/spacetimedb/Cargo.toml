@@ -1,0 +1,9 @@
+[workspace]
+members = ["module", "client"]
+resolver = "3"
+
+[workspace.dependencies]
+game_core = { path = "../../crates/game_core" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+

@@ -8,6 +8,7 @@ fn response(job: &AiJob) -> ModelResult {
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
         model: "recorded-contract-fixture".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 1,
         output_tokens: 1,

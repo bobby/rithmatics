@@ -23,7 +23,7 @@ Decided:
 - Target order: (1) Android XR/XREAL Aura and Quest/Quest 3; (2) Steam Frame and tethered display glasses; (3) Apple Vision Pro.
 - The obsolete prototype has been removed from the working tree and remains in Git history. It establishes no architectural or dependency precedent.
 
-Proposed: evaluate SpacetimeDB as the first network backend, preserve event-sourced domain history, and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
+The bounded SpacetimeDB evaluation defers adoption for the first demo; it remains a candidate network backend. Preserve event-sourced domain history and use CRDTs where concurrent collaborative edits need convergence. Rust is settled; Bevy and Zig are no longer competing implementation tracks.
 
 ## 2. Player experience
 
@@ -63,6 +63,8 @@ Maintain a rule catalog with identifiers, source provenance, verification status
 
 Candidate primitives include Lines of Warding, Forbiddance, Vigor, and Making. Defensive constructions involve circle geometry, internal constructions, and binding relationships. Do not assume arbitrary inscribed polygons or evenly spaced points are valid canonical defenses. Round and saw-wave attacks are requested features; their terminology, distinction, and exact interactions need source verification before being labeled canon.
 
+The [demo provenance ledger](docs/DEMO_RULES.md#provenance) records the directly checked primary-source scope separately from numerical adaptations. Exact complex-construction fixtures remain unresolved.
+
 Unverified formulas and invented recipes must remain labeled proposals. Record source references without copying substantial book text or illustrations. Branding, licensed assets, and public distribution rights remain a release-planning question; this design makes no claim of authorization.
 
 ## 4. Drawing and spatial interaction
@@ -75,9 +77,15 @@ Implemented demo protocol: a stroke has a stable ID, fixed tool and ordered chun
 
 Use platform hand tracking first; a custom camera vision model is optional research. Each sample carries monotonic time, joint identity, pose, tracking validity/confidence where available, and coordinate-frame identity. No raw camera frames are required in the core.
 
+Implemented input experiment: the native XR selector offers near-surface contact or near-surface contact gated by a left thumb/index pinch. Defaults remain provisional; no hardware winner is selected. Changing mode cancels paid contact and pauses an active duel. See [comparison contract](docs/HARDWARE_FREE_VALIDATION.md#chalk-engagement-comparison).
+
 Proposed input: index fingertip near the drawing plane engages chalk; leaving a hysteresis band lifts it. Compare this with a deliberate non-drawing-hand gesture to engage/disengage. Avoid a gesture that occludes the drawing finger. Erasure is a separate intentional action. Validate seated/tabletop and floor-scale drawing before selecting defaults.
 
 Filtering removes sensor noise without turning an irregular circle into a perfect circle. Show the interpreted stroke immediately. Tracking loss visibly lifts chalk, breaks the sample sequence, and requires reacquisition; never connect distant samples across a dropout. Local feedback is immediate while authoritative acceptance may lag.
+
+The laboratory presents its existing controls on a world-space sidebar when XR is enabled. Fingertip contact maps to the same Godot controls; menu capture cancels unfinished chalk before dispatching actions. Tracking interruption cancels presses and requires a lift before retouch. An isolated desktop preview exercises this path without a runtime. Panel dimensions, placement and thresholds are provisional until device reach, readability and comfort are tested. See [spatial controls](docs/SPATIAL_CONTROLS.md).
+
+Local laboratory interruption policy: application focus loss and unavailable XR input cancel contact and authoritatively pause an active duel. Return/reacquisition never resumes automatically; Start/Resume requires available input. Runtime session loss/recenter invalidates input but does not change authoritative surface geometry. This single-player policy does not grant multiplayer clients pause authority. See [tracking recovery](docs/TRACKING_RECOVERY.md).
 
 ### Coordinates and surfaces
 
@@ -86,6 +94,8 @@ Use meters and seconds. Define a versioned right-handed core coordinate conventi
 The adapter converts Godot/platform types to core types once at the boundary. Rapier/nalgebra conversion helpers remain private to the physics implementation. Anchor handles, tracking-origin changes, and native resources stay in the adapter; core receives identifiers and normalized values.
 
 Physical planes seed arena placement. Once accepted, logical arena geometry is authoritative; changing room meshes must not silently alter defenses. Relocalization changes the render-space mapping, not logical chalk coordinates. Large alignment errors require recalibration with visible feedback.
+
+The laboratory now supports session-local horizontal slate placement from the current view, followed by bounded height/distance/yaw nudges. It cancels contact and pauses an active duel before changing the render mapping; accepted logical geometry remains unchanged. This is virtual placement, not physical plane discovery or an anchor, and its initial bounds are unverified on hardware. See [placement contract](docs/SLATE_PLACEMENT.md).
 
 ### Device capabilities
 
@@ -99,7 +109,7 @@ The laboratory now accepts bounded version-1 normalized fingertip traces through
 
 ### Circle representation
 
-Keep the sampled stroke, interpreted geometric construction, topology/binding graph, and local damage field. Rendering meshes are derived outputs, never the source of combat truth. Analyze closure, local curvature/radius variation, intersections, supported construction relationships, and rule-specific bind points. Exact quality functions and thresholds require canon review and playtesting.
+Keep the sampled stroke, interpreted geometric construction, topology/binding graph, and local damage field. Rendering meshes are derived outputs, never the source of combat truth. Analyze closure, local curvature/radius variation, intersections, supported construction relationships, and rule-specific bind points. Exact quality functions and thresholds require canon review and playtesting. New native circles use the additive CircleSimpleV1 mode: raw boundary crossings, self-touching and retracing prevent activation without refunding chalk. Legacy Circle inputs retain their historical interpretation. The fit and local quality are unchanged; this topology adaptation is not a canonical construction. See [versioned simple-boundary validation](docs/SIMPLE_BOUNDARY.md).
 
 Proposed model: partition the circle into stable arc segments. Each segment has geometric quality `q`, construction support `s`, deposited material `m`, and damage `d`. An illustrative local remaining resistance is:
 
@@ -110,6 +120,8 @@ This is a design shape, not a canonical equation. Internal constructions affect 
 Attacks target positions; local resistance and connectivity determine damage, reflection, passage, or breach. A zero-resistance segment becomes a breach only when the configured gap/connectivity rule is met. Distinguish pre-existing gaps, valid closed circles, partial constructions, and damage-created openings. Repair adds new material and changes local topology; retracing cannot reset damage for free.
 
 Inspecting a defense should explain the threatened arc, the geometric weakness, and damage already suffered. In-match feedback should remain readable without exposing all opponent information. Post-match replay can provide a detailed learning view.
+
+The laboratory offers explicit read-only arc inspection for live and historical views. A player selects a drawn edge to see accepted local quality, material, support, capacity, damage and remaining resistance. Input picking and highlighting are presentation only; entering inspection cancels unfinished contact and does not pause combat. See [inspection contract](docs/ARC_INSPECTION.md).
 
 ### Attacks and resolution
 
@@ -124,6 +136,8 @@ Combat advances at a fixed logical timestep. Proposed initial simulation target:
 Chalk is both inventory and magical capacity. Players buy it using in-game currency or craft it before leaving safe areas. Real-money sales are not decided. No separate regenerating magic meter exists.
 
 Proposed consumption depends on accepted stroke length, deposition/width, and formulation. Server validation checks available quantity and deducts it atomically with accepted stroke events. Chunk long strokes so chalk can run out mid-drawing; local prediction displays provisional consumption. Define refunds for rejected technical input separately from intentional cancellation. Duplicate commands must not consume chalk twice.
+
+Implemented training preparation offers ordinary chalk at 20 m, 10 m or 5 m supply, chosen before drawing and retained across refill/rematch/restart. The versioned closed catalogue accepts only OrdinaryV1 and the three declared supply presets; no arbitrary numeric buff payload can change rules. Existing histories without a selection retain 20 m. All choices have identical cost and geometric behavior. See [loadout contract](docs/TRAINING_LOADOUT.md).
 
 Candidate formulations, explicitly non-canonical: durable chalk resists abrasion but costs more material; quick-mark chalk deposits faster but wears sooner; binding chalk supports certain attachments at the expense of other uses. Recipes carry bounded properties and compatibility rules. Bonuses cannot make invalid geometry valid or eliminate all counterplay. Durability, rarity, recipe costs, carrying capacity, switching, and recovery are open balancing choices.
 
@@ -163,7 +177,9 @@ External jobs use stable job IDs, bounded retries/deadlines, context revisions, 
 
 ### Discovery and learned world models
 
-Native dialogue now uses a separately versioned `sera-v6` teaching context: exact accepted facts plus applicable `demo-lessons-v1` rules. The model chooses sources and generates fresh prose; the core validates source membership and rejects a changed teaching context. The UI displays the referenced training rule beside the response. Typed sources distinguish accepted facts/rules from generated narration, but do not establish prose correctness; evaluate semantic contradictions explicitly. Historical v2–v5 templates and tactical decisions remain pinned. See [guided dialogue](docs/GUIDED_DIALOGUE.md).
+Native generation now uses `sera-v8` with a separate `sera-review-v2` classification job over core-owned `demo-lessons-v2` rules. Draft prose is recorded as a proposal and remains hidden until a Supported review. Rejection permits one reviewed revision, with the entire remaining job chain reserved against encounter limits. Worker requests remain one call per job/attempt and ready tactics receive priority between stages. A model verdict is fallible; measure false accepts/rejects against recorded failures and inspect accepted prose. See [reviewed dialogue](docs/REVIEWED_DIALOGUE.md). Historical source-checked v6 remains replayable.
+
+The earlier source-checked `sera-v6` contract introduced a teaching context: exact accepted facts plus applicable `demo-lessons-v1` rules. The model chooses sources and generates fresh prose; the core validates source membership and rejects a changed teaching context. The UI displays the referenced training rule beside the response. Typed sources distinguish accepted facts/rules from generated narration, but do not establish prose correctness; evaluate semantic contradictions explicitly. Historical v2–v5 templates and tactical decisions remain pinned. See [guided dialogue](docs/GUIDED_DIALOGUE.md).
 
 New native-client training duels explicitly pin `CounterplayV1`, an adaptation profile that maps brace pressure to the existing slower/heavier saw wave while retaining the quick round probe and moving scout. The profile is disclosed before combat and included in accepted history, snapshots and model observations. Its jobs use `sera-v5`; historical starts and v2/v3 prompts keep their old behavior. Evaluation records actual tactical effects and requires variation across two player patterns, rather than treating different labels as sufficient. See [rival profiles and verification](docs/RIVAL_COUNTERPLAY.md). This does not complete progression or prove broad model quality.
 
@@ -227,7 +243,7 @@ Use `glam` at boundaries and isolate Rapier's mathematical types internally. Avo
 
 Own authentication, authorization, transport, durable event sequencing, snapshots, projection delivery, matchmaking/presence, and authoritative simulation hosting. Backend SDK details remain here. Local and remote authorities use the same game rules; local development must not require cloud services.
 
-Use SpacetimeDB as a candidate first remote implementation, not a decided requirement. Validate Rust module compatibility, state representation, scheduled ticks, subscription filtering, durability, restart behavior, deployment/licensing, and operating cost before adoption. A shared core must compile for its WASM environment; a native dynamic plugin runtime is not assumed available inside a database module.
+SpacetimeDB remains a candidate remote implementation, with adoption deferred for the first demo. The [local evaluation](docs/SPACETIMEDB_FEASIBILITY.md) verifies pinned Rust module/client compatibility, transactional state/history, scheduled combat, filtered subscriptions and graceful recovery. Validate compact replication, remote/load/crash behavior, archival, deployment licensing and operating cost before adoption. A shared core must compile for its WASM environment; a native dynamic plugin runtime is not assumed available inside a database module.
 
 ## 9. Events, replication, and CRDTs
 
@@ -322,3 +338,43 @@ Retain local normalized pose samples only as needed; uploaded diagnostic traces 
 - Geographic world scope, phone companion scope, distribution rights, and business model.
 
 Resolve routine implementation choices autonomously within the decided boundaries. Record consequential choices here with rationale and evidence. Do not present proposed values, research results, platform support, or gameplay content as implemented until verified.
+
+Implementation evidence: the first nine-context live generation/review run preserved durable approval-only presentation, but two approved replies mixed human and rival arcs. Focused reviewer retrieval also failed its corpus test. Local-file MLX/GGUF benchmarking is available; neither semantic correctness nor a model promotion is established. See [reviewed dialogue](docs/REVIEWED_DIALOGUE.md).
+
+Proposed semantic review alternative: four independent typed judgments over the same proposal/context, with an explicit versioned abstention policy and full probabilities preserved in accepted history. The core verifies composition; semantic calibration remains an external evaluation. See [atomic review experiment](docs/ATOMIC_REVIEW.md). This does not settle a provider or change combat rules.
+
+Shared-core validation now includes a locked, offline native/Node-WASM replay probe over original stroke fixtures. It compares accepted commands, events, resources and serialized state; findings remain scoped to the measured inputs and runtimes. See [WASM replay evidence](docs/WASM_REPLAY.md). The separate [SpacetimeDB feasibility evaluation](docs/SPACETIMEDB_FEASIBILITY.md) now verifies a pinned local module/client fixture; remote authority remains unadopted.
+
+Opt-in dialogue v10/review-v4 makes Sera-to-human speech ownership explicit in core-owned provider context. This is an unverified prompt experiment; authored paired diagnostics supplement the original regression corpus and do not establish held-out quality. Native defaults stay pinned. See [reviewed dialogue](docs/REVIEWED_DIALOGUE.md#explicit-speech-perspective-experiment).
+
+Android packaging now has separate ordinary-window and generic OpenXR experimental presets, a pinned-template exporter and ARM64/16KiB package checks. This does not establish Quest/Aura runtime support; Android XR still needs the specified vendor/Gradle/min-SDK integration and physical spatial-UI/device evidence. The separate desktop model-worker transport is not implemented on Android. See [export scope and blockers](docs/ANDROID_EXPORT.md).
+
+The sera-v5 tactical observation exposes counts and a weak arc, not full visible positions. A paired held-scout diagnostic shows identical model inputs with different interception outcomes. Position-dependent planning needs a new versioned spatial observation, rather than scoring this ambiguity as a model error. A five-request tactical benchmark is prepared offline; additional paid evaluation remains unapproved. See [tactical evaluation scope](docs/JEV_TACTICAL_EVALUATION.md).
+
+Opt-in sera-v11 tactical jobs include logical-slate circle arcs, current scout bodies and initial legal-action paths. Historical/default jobs omit this additive field. Exact supplies, room/location data and future orders remain private. Snapshots are as of the observation tick; the authority recomputes targeting when a choice executes. Spatial observations fix the measured count-only ambiguity without proving model reasoning quality or changing the default. See [spatial tactic contract](docs/SPATIAL_TACTICS.md).
+
+Local Bonsai spatial-tactic trials failed availability/latency checks: the initial run was queue-confounded and the corrected run stopped on unavailable idle monitoring. No validated v11 choice or positional-quality result was obtained. Defer this local configuration for realtime tactics; compact observations and fast-provider evaluation remain open. See [retained local experiment](docs/LOCAL_SPATIAL_TACTICS.md).
+
+Android XR has a separate Gradle export experiment with pinned OpenXR Vendors5.2.1 AndroidXR staging, minimum API34, Mobile renderer and explicit hand-permission/manifest checks. The AndroidXR AAR and host exporter are staged outside the source tree with no other vendor AARs/loaders. This does not establish native runtime support, physical anchors or Android model-worker transport. See [Android XR packaging](docs/ANDROID_XR_EXPORT.md).
+
+An ADB-only development transport now scopes Android AI spool deliveries by save stream and exact request hash. Backend metadata/envelopes are outside core/domain history; existing authoritative result validation and budgets remain in force. The host bridge never starts providers or copies credentials, and no client network permission is added. This is a debugging path, not the untethered Android backend or hardware/model-quality completion. See [Android AI bridge](docs/ANDROID_AI_BRIDGE.md).
+
+The native dialogue client uses a provisional 120-second monotonic session deadline across generation/review/revision and an explicit cancel control, issuing existing authoritative expiry commands. Reopen grants recovered jobs a fresh session wait; deterministic core history contains expiry outcomes, not wall-clock reads. See [client outage recovery](docs/REVIEWED_DIALOGUE.md#client-outage-recovery). Model semantic quality remains unproven.
+
+Quest3/3S has a separate manifest-only debug packaging experiment using existing Godot OpenXR support. It adds no Meta SDK dependency and is not a substitute for measured headset/hand/permission/lifecycle tests. See [Quest export scope](docs/QUEST_EXPORT.md).
+
+An isolated [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) presents the current draw/repair/breach/study/rematch loop through the existing fingertip command path. Its scripted rival and offline frame timing do not satisfy headset, live-model or restart gates.
+
+Research implementation: the [bounded combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) defines proposed visible physical features and replayable action-conditioned transitions. It compares historical typed selections, the scripted policy and simulator branches; optional rules-prompted local LLM prediction is explicitly distinct from a game-trained world model. Production learned prediction remains deferred pending held-out error, counterplay and latency evidence.
+
+The publisher-preview [construction audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's nine satellite circles and irregular internal nonagon with three omitted sides. Instructional guide lines are not combat strokes. Exact bind-point placement and numerical support remain unresolved; the current diameter-brace adaptation is not promoted to a canonical defense.
+
+The prospective Jev diagnostic now has an [offline preflight and bounded execution helper](docs/ATOMIC_REVIEW.md#bounded-execution-preflight): exact frozen requests, durable single-use allowance and one physical attempt per case. The provider client disables implicit protocol retries so transport attempts require reservations. No additional paid evaluation, semantic-quality improvement or policy promotion is established.
+
+The owner-authorized SpacetimeDB2.18.0 native runtime has been acquired and its published archive checksum and executable versions checked. The subsequent local evaluation below supplies bounded module/SDK, transaction, subscription, authorization and graceful restart evidence; it does not establish production readiness. See [acquisition scope](docs/WASM_REPLAY.md#spacetimedb-boundary).
+
+SpacetimeDB 2.18.0 evaluation decision (#13): **defer adoption for the first playable demo**, retaining the local event-sourced authority. Actual shared-core WASM compilation, charged chunk transactions/rollback, owner-filtered SDK subscriptions, duplicate prevention, explicit native domain replay and graceful restart/reconnect passed in a bounded macOS ARM64 loopback fixture. Full JSON defense projections cost 23,352 BSATN bytes per new row in that fixture; this is not wire bandwidth. Compact replication, load/crash/remote tests, retention and production licensing/cost checks precede a PvP adoption decision. Nested WASM execution remains unproven; keep generated plugin execution outside the database. See [evidence and next steps](docs/SPACETIMEDB_FEASIBILITY.md).
+
+A [short-output local review diagnostic](docs/LOCAL_BOOLEAN_REVIEW.md) tested four boolean judgments against the same nine frozen v4 source/proposal messages. The clean local Bonsai run matched 6/9 labels with three false accepts, including the known scout/wave error. Removing prose output did not resolve this regression; no reviewer/default promotion is justified. This is development evidence, not held-out quality or a causal prompt-length comparison.
+
+Opt-in sera-v12 [compact spatial context](docs/COMPACT_SPATIAL_TACTICS.md) uses worker-side lossless table serialization of the same v11 typed observation. All 48 arcs, visible scout bodies, candidate paths and accepted facts remain; no core geometry or combat rules change. Four prepared provider bodies are about 36–45% smaller. The clean local v12 attempt sent one of at most four requests, timed out, then stopped after idle monitoring failed; there is no completed decision or quality evidence. Native scheduling remains v5 until actual participation, latency and action-quality evidence warrants another decision.

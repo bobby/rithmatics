@@ -23,7 +23,7 @@ The obsolete prototype has been removed from the working tree and remains in Git
 - Normalize poses, timestamps, units, coordinate frames, tracking validity, and capabilities at the engine boundary. Tracking dropout must not join unrelated points.
 - Keep Godot scene/resource ownership and platform-native handles in the adapter. Vision Pro is not assumed to use OpenXR. Do not run a competing raw XR session alongside Godot.
 - Keep Rapier/nalgebra types internal to physics; expose domain/glam values. Geometry/topology, rather than a rigid-body approximation, determines circle integrity.
-- Treat SpacetimeDB as a candidate backend until its milestone checks pass. Its commit log is not the application domain history, and its WASM module does not imply dynamic nested-plugin support.
+- SpacetimeDB 2.18.0 has a bounded local feasibility probe under experiments/spacetimedb; adoption is deferred for the first demo (docs/SPACETIMEDB_FEASIBILITY.md). Keep it a candidate for remote authority. Its commit log is not the application domain history, and its WASM module does not imply dynamic nested-plugin support.
 - Keep actual provider calls and plugin execution hosts outside deterministic core logic. Core validates their proposals.
 
 ## State, generation, and multiplayer
@@ -40,7 +40,9 @@ The obsolete prototype has been removed from the working tree and remains in Git
 
 ## Pull request workflow
 
-Work using GitHub pull requests. Each pull request should address one or more issues. Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
+Work using GitHub pull requests. Each pull request should full resolve (with an issue link for auto-close) one or more issues. It is costly in terms of CI and human review to open large numbers of pull requests against a single issue.
+
+Stack pull requests wherever practical and use `gh stack` to rebase these stacks when necessary.
 
 Open each PR as a draft before running an independent agent simplification and code review. Once review findings are addressed, mark the PR as ready for the user's review and merge.
 

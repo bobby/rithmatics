@@ -1,7 +1,12 @@
 name: Rust and Godot laboratory
 on:
   push:
+    branches: [main]
   pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,10 +19,44 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.99.0
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: python3 tools/test_atomic_review.py
+      - run: python3 tools/test_atomic_perspective.py
+      - run: python3 tools/test_android_package.py
+      - run: python3 tools/test_android_xr_export.py
+      - run: python3 tools/test_quest_export.py
+      - run: python3 tools/test_jev_tactics.py
+      - run: python3 tools/test_local_tactics.py
+      - run: python3 tools/test_local_boolean_review.py
+      - run: python3 tools/test_android_ai_bridge.py
+      - run: cargo fmt --manifest-path experiments/wasm-replay/Cargo.toml -- --check
+      - run: cargo test --manifest-path experiments/wasm-replay/Cargo.toml --locked
+      - run: cargo clippy --manifest-path experiments/wasm-replay/Cargo.toml --all-targets --locked -- -D warnings
+      - run: python3 tools/evaluate_wasm_replay.py --require-match --output "$RUNNER_TEMP/wasm-replay"
+      - run: cargo fmt --manifest-path experiments/spacetimedb/Cargo.toml --all -- --check
+      - run: python3 experiments/spacetimedb/test_runner.py
+      - run: cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-probe --locked -- -D warnings
+      - run: cargo clippy --manifest-path experiments/spacetimedb/Cargo.toml -p rithmatics-db-spike --target wasm32-unknown-unknown --locked -- -D warnings
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-wasm-replay
+          path: |
+            ${{ runner.temp }}/wasm-replay/report.json
+            ${{ runner.temp }}/wasm-replay/trace.json
+            ${{ runner.temp }}/wasm-replay/native.json
+            ${{ runner.temp }}/wasm-replay/wasm.json
+          if-no-files-found: ignore
+
+      - name: Replay world-model evidence with Cargo target overrides
+        env:
+          CARGO_BUILD_TARGET: wasm32-unknown-unknown
+          CARGO_TARGET_DIR: ${{ runner.temp }}/unused-world-model-target
+        run: python3 tools/evaluate_world_model.py --output "$RUNNER_TEMP/world-model-evaluation"
       - run: python3 tools/build.py
       - name: Download and verify Godot 4.7.2
         env:
@@ -38,3 +77,4 @@ jobs:
           PY
       - run: python3 tools/smoke.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
       - run: python3 tools/test_pose_replay.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+      - run: python3 tools/test_walkthrough.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"

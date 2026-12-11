@@ -1,0 +1,20 @@
+{
+  "model_repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+  "bytes": 5993834848,
+  "runtime_release": "prism-b12128-d7b2896",
+  "runtime_archive_sha256": "7072bcece7b2ae5cc97db85b65f4a57d96a4f1b926555bc97cf48d6357b3e532",
+  "server_alias": "rithmatics-bonsai25-27b",
+  "server_bind": "127.0.0.1:8087",
+  "context_tokens": 4096,
+  "parallel_slots": 1,
+  "reasoning": "off",
+  "reasoning_max_tokens_floor": 0,
+  "min_p": 0,
+  "gpu_layers": "all",
+  "runtime_binary_sha256": "196c3b5844ecefbed5fb9062cb708e4910e826b18e74e2531e6aedf7ae16ca55",
+  "authorization": "Owner explicitly approved model and runtime download; files stored under /tmp/rithmatics-bonsai25, outside source control.",
+  "status": "Verified weights/runtime and loaded model; review-v2 measured7/9 binary corpus labels, semantic gate failed. No game-default promotion."
+}

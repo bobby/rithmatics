@@ -37,6 +37,7 @@ fn pinned_profile_and_accepted_model_effect_survive_checkpoint_full_audit_and_re
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version,
         model: "recorded-contract-fixture".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 1,
         output_tokens: 1,

@@ -167,6 +167,7 @@ fn profile_selects_the_matching_prompt_and_rejects_cross_profile_jobs() {
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version,
             model: "recorded-contract-fixture".into(),
+            review_judgments: None,
             response_hash: "a".repeat(64),
             input_tokens: 1,
             output_tokens: 1,

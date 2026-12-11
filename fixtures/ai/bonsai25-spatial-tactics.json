@@ -1,0 +1,3234 @@
+{
+  "scope": "Two local-only exploratory attempts,10 generation requests total,no paid calls. First8 requests were cancellation/queue-confounded and predate automatic tool provenance/proxy fixes. Corrected attempt stopped after2 requests when idle-status monitoring timed out; no further calls or model promotion. Neither run is a tactic-quality score or real-time demonstration.",
+  "runtime": {
+    "model_repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+    "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+    "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+    "bytes": 5993834848,
+    "runtime_release": "prism-b12128-d7b2896",
+    "runtime_archive_sha256": "7072bcece7b2ae5cc97db85b65f4a57d96a4f1b926555bc97cf48d6357b3e532",
+    "server_alias": "rithmatics-bonsai25-27b",
+    "server_bind": "127.0.0.1:8087",
+    "context_tokens": 4096,
+    "parallel_slots": 1,
+    "reasoning": "off",
+    "reasoning_max_tokens_floor": 0,
+    "min_p": 0,
+    "gpu_layers": "all",
+    "runtime_binary_sha256": "196c3b5844ecefbed5fb9062cb708e4910e826b18e74e2531e6aedf7ae16ca55",
+    "authorization": "Owner explicitly approved model and runtime download; files stored under /tmp/rithmatics-bonsai25, outside source control.",
+    "status": "Verified weights/runtime and loaded model; review-v2 measured7/9 binary corpus labels, semantic gate failed. No game-default promotion."
+  },
+  "runtime_overrides": {
+    "context_tokens": 8192,
+    "parallel_slots": 1,
+    "reasoning": "off",
+    "min_p": 0,
+    "gpu_layers": "all",
+    "bind": "127.0.0.1:8087"
+  },
+  "postrun_default_target_directory_matches": true,
+  "runs": [
+    {
+      "source_commit": "697b3e0f3a1fddc4716c452218f0453baffeab94",
+      "source_dirty": false,
+      "model_sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+      "server_model": "rithmatics-bonsai25-27b",
+      "requests_reserved": 8,
+      "max_generation_requests": 8,
+      "rows": [
+        {
+          "case": "plain",
+          "version": "v5",
+          "job": {
+            "id": 10,
+            "kind": "Tactic",
+            "prompt_version": "sera-v5",
+            "observation": {
+              "revision": 9,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1"
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"Observed player facts: 0 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. Only the supplied accepted facts are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling]. Encounter profile: CounterplayV1 (round probe / heavy saw pressure / moving scout). All statements above are observed facts; no hidden supplies or unobserved habits are known. Last accepted model tactic: not recorded. This is a recorded rival choice, not a belief about the player; baseline choices are not included.\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "accepted",
+          "http_seconds": 5.456835209000001,
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "{\n  \"tactic\": \"ProbeWeakArc\"\n}"
+                }
+              }
+            ],
+            "created": 1796978675,
+            "model": "rithmatics-bonsai25-27b",
+            "system_fingerprint": "b12128-d7b289683",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 15,
+              "prompt_tokens": 329,
+              "total_tokens": 344,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "id": "chatcmpl-dDLH5mBt9sCpUfn9JHTaX7GTVTTty88k",
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 329,
+              "prompt_ms": 4565.254,
+              "prompt_per_token_ms": 13.876151975683891,
+              "prompt_per_second": 72.06608876526914,
+              "predicted_n": 15,
+              "predicted_ms": 878.927,
+              "predicted_per_token_ms": 62.7805,
+              "predicted_per_second": 15.928512834399214
+            }
+          },
+          "response_sha256": "6039baf1d58cd48e95a91e4524593f5300313e9b71272a18d44a4701b656dbe2",
+          "result": {
+            "job_id": 10,
+            "context_revision": 9,
+            "prompt_version": "sera-v5",
+            "model": "rithmatics-bonsai25-27b",
+            "response_hash": "9b1b767912c03b824c8e9aaa0aa0fbc381fa0300fb7e691714cf73ac7ed6e0be",
+            "input_tokens": 329,
+            "output_tokens": 15,
+            "output": {
+              "Tactic": {
+                "tactic": "ProbeWeakArc"
+              }
+            }
+          },
+          "replay_matches": true,
+          "raw_response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"tactic\\\": \\\"ProbeWeakArc\\\"\\n}\"}}],\"created\":1796978675,\"model\":\"rithmatics-bonsai25-27b\",\"system_fingerprint\":\"b12128-d7b289683\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":15,\"prompt_tokens\":329,\"total_tokens\":344,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-dDLH5mBt9sCpUfn9JHTaX7GTVTTty88k\",\"timings\":{\"cache_n\":0,\"prompt_n\":329,\"prompt_ms\":4565.254,\"prompt_per_token_ms\":13.876151975683891,\"prompt_per_second\":72.06608876526914,\"predicted_n\":15,\"predicted_ms\":878.927,\"predicted_per_token_ms\":62.7805,\"predicted_per_second\":15.928512834399214}}"
+        },
+        {
+          "case": "plain",
+          "version": "v11",
+          "job": {
+            "id": 10,
+            "kind": "Tactic",
+            "prompt_version": "sera-v11",
+            "observation": {
+              "revision": 9,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "spatial": {
+                "player_circle": {
+                  "center": [
+                    -0.00357641,
+                    -0.7499999
+                  ],
+                  "radius": 0.31805456,
+                  "arcs": [
+                    {
+                      "index": 0,
+                      "point": [
+                        0.31379718,
+                        -0.7291981
+                      ],
+                      "quality": 0.7979306,
+                      "support": 0.0,
+                      "remaining": 10.1813755
+                    },
+                    {
+                      "index": 1,
+                      "point": [
+                        0.30836684,
+                        -0.6879505
+                      ],
+                      "quality": 0.8604734,
+                      "support": 0.0,
+                      "remaining": 10.744261
+                    },
+                    {
+                      "index": 2,
+                      "point": [
+                        0.29759905,
+                        -0.64776456
+                      ],
+                      "quality": 0.9535877,
+                      "support": 0.0,
+                      "remaining": 11.58229
+                    },
+                    {
+                      "index": 3,
+                      "point": [
+                        0.28167808,
+                        -0.6093279
+                      ],
+                      "quality": 0.9750821,
+                      "support": 0.0,
+                      "remaining": 11.775739
+                    },
+                    {
+                      "index": 4,
+                      "point": [
+                        0.2608763,
+                        -0.5732982
+                      ],
+                      "quality": 0.9403598,
+                      "support": 0.0,
+                      "remaining": 11.463238
+                    },
+                    {
+                      "index": 5,
+                      "point": [
+                        0.23554964,
+                        -0.5402919
+                      ],
+                      "quality": 0.9313011,
+                      "support": 0.0,
+                      "remaining": 11.38171
+                    },
+                    {
+                      "index": 6,
+                      "point": [
+                        0.20613152,
+                        -0.5108738
+                      ],
+                      "quality": 0.9333182,
+                      "support": 0.0,
+                      "remaining": 11.399864
+                    },
+                    {
+                      "index": 7,
+                      "point": [
+                        0.17312524,
+                        -0.48554718
+                      ],
+                      "quality": 0.93865687,
+                      "support": 0.0,
+                      "remaining": 11.447912
+                    },
+                    {
+                      "index": 8,
+                      "point": [
+                        0.13709551,
+                        -0.4647454
+                      ],
+                      "quality": 0.94495034,
+                      "support": 0.0,
+                      "remaining": 11.504553
+                    },
+                    {
+                      "index": 9,
+                      "point": [
+                        0.098658875,
+                        -0.44882444
+                      ],
+                      "quality": 0.9517106,
+                      "support": 0.0,
+                      "remaining": 11.565395
+                    },
+                    {
+                      "index": 10,
+                      "point": [
+                        0.058472928,
+                        -0.43805665
+                      ],
+                      "quality": 0.9587905,
+                      "support": 0.0,
+                      "remaining": 11.629114
+                    },
+                    {
+                      "index": 11,
+                      "point": [
+                        0.017225374,
+                        -0.4326263
+                      ],
+                      "quality": 0.96606845,
+                      "support": 0.0,
+                      "remaining": 11.694616
+                    },
+                    {
+                      "index": 12,
+                      "point": [
+                        -0.024378184,
+                        -0.4326263
+                      ],
+                      "quality": 0.9734206,
+                      "support": 0.0,
+                      "remaining": 11.760786
+                    },
+                    {
+                      "index": 13,
+                      "point": [
+                        -0.06562582,
+                        -0.43805665
+                      ],
+                      "quality": 0.9807202,
+                      "support": 0.0,
+                      "remaining": 11.826482
+                    },
+                    {
+                      "index": 14,
+                      "point": [
+                        -0.10581169,
+                        -0.44882444
+                      ],
+                      "quality": 0.98784333,
+                      "support": 0.0,
+                      "remaining": 11.89059
+                    },
+                    {
+                      "index": 15,
+                      "point": [
+                        -0.14424834,
+                        -0.4647454
+                      ],
+                      "quality": 0.99466604,
+                      "support": 0.0,
+                      "remaining": 11.951994
+                    },
+                    {
+                      "index": 16,
+                      "point": [
+                        -0.1802781,
+                        -0.4855472
+                      ],
+                      "quality": 0.99830186,
+                      "support": 0.0,
+                      "remaining": 11.984716
+                    },
+                    {
+                      "index": 17,
+                      "point": [
+                        -0.21328439,
+                        -0.51087385
+                      ],
+                      "quality": 0.9930559,
+                      "support": 0.0,
+                      "remaining": 11.937503
+                    },
+                    {
+                      "index": 18,
+                      "point": [
+                        -0.24270251,
+                        -0.54029197
+                      ],
+                      "quality": 0.98781466,
+                      "support": 0.0,
+                      "remaining": 11.890332
+                    },
+                    {
+                      "index": 19,
+                      "point": [
+                        -0.26802912,
+                        -0.5732982
+                      ],
+                      "quality": 0.98329824,
+                      "support": 0.0,
+                      "remaining": 11.849684
+                    },
+                    {
+                      "index": 20,
+                      "point": [
+                        -0.28883088,
+                        -0.609328
+                      ],
+                      "quality": 0.9795848,
+                      "support": 0.0,
+                      "remaining": 11.816263
+                    },
+                    {
+                      "index": 21,
+                      "point": [
+                        -0.30475184,
+                        -0.6477646
+                      ],
+                      "quality": 0.97674155,
+                      "support": 0.0,
+                      "remaining": 11.790674
+                    },
+                    {
+                      "index": 22,
+                      "point": [
+                        -0.31551963,
+                        -0.6879505
+                      ],
+                      "quality": 0.9748173,
+                      "support": 0.0,
+                      "remaining": 11.7733555
+                    },
+                    {
+                      "index": 23,
+                      "point": [
+                        -0.32094997,
+                        -0.7291982
+                      ],
+                      "quality": 0.97384673,
+                      "support": 0.0,
+                      "remaining": 11.764621
+                    },
+                    {
+                      "index": 24,
+                      "point": [
+                        -0.32094997,
+                        -0.7708017
+                      ],
+                      "quality": 0.9738466,
+                      "support": 0.0,
+                      "remaining": 11.76462
+                    },
+                    {
+                      "index": 25,
+                      "point": [
+                        -0.31551963,
+                        -0.81204927
+                      ],
+                      "quality": 0.97481805,
+                      "support": 0.0,
+                      "remaining": 11.773362
+                    },
+                    {
+                      "index": 26,
+                      "point": [
+                        -0.30475184,
+                        -0.85223514
+                      ],
+                      "quality": 0.9767425,
+                      "support": 0.0,
+                      "remaining": 11.790683
+                    },
+                    {
+                      "index": 27,
+                      "point": [
+                        -0.28883085,
+                        -0.89067185
+                      ],
+                      "quality": 0.97958636,
+                      "support": 0.0,
+                      "remaining": 11.8162775
+                    },
+                    {
+                      "index": 28,
+                      "point": [
+                        -0.26802906,
+                        -0.92670155
+                      ],
+                      "quality": 0.9833,
+                      "support": 0.0,
+                      "remaining": 11.8497
+                    },
+                    {
+                      "index": 29,
+                      "point": [
+                        -0.24270247,
+                        -0.95970786
+                      ],
+                      "quality": 0.9878171,
+                      "support": 0.0,
+                      "remaining": 11.890354
+                    },
+                    {
+                      "index": 30,
+                      "point": [
+                        -0.2132843,
+                        -0.989126
+                      ],
+                      "quality": 0.9930583,
+                      "support": 0.0,
+                      "remaining": 11.937525
+                    },
+                    {
+                      "index": 31,
+                      "point": [
+                        -0.18027799,
+                        -1.0144527
+                      ],
+                      "quality": 0.9983032,
+                      "support": 0.0,
+                      "remaining": 11.984729
+                    },
+                    {
+                      "index": 32,
+                      "point": [
+                        -0.14424835,
+                        -1.0352544
+                      ],
+                      "quality": 0.9946631,
+                      "support": 0.0,
+                      "remaining": 11.951968
+                    },
+                    {
+                      "index": 33,
+                      "point": [
+                        -0.10581163,
+                        -1.0511754
+                      ],
+                      "quality": 0.9878408,
+                      "support": 0.0,
+                      "remaining": 11.890567
+                    },
+                    {
+                      "index": 34,
+                      "point": [
+                        -0.065625794,
+                        -1.061943
+                      ],
+                      "quality": 0.98071694,
+                      "support": 0.0,
+                      "remaining": 11.826452
+                    },
+                    {
+                      "index": 35,
+                      "point": [
+                        -0.024378128,
+                        -1.0673735
+                      ],
+                      "quality": 0.9734166,
+                      "support": 0.0,
+                      "remaining": 11.76075
+                    },
+                    {
+                      "index": 36,
+                      "point": [
+                        0.017225467,
+                        -1.0673735
+                      ],
+                      "quality": 0.9660648,
+                      "support": 0.0,
+                      "remaining": 11.694583
+                    },
+                    {
+                      "index": 37,
+                      "point": [
+                        0.058472987,
+                        -1.061943
+                      ],
+                      "quality": 0.9587872,
+                      "support": 0.0,
+                      "remaining": 11.629085
+                    },
+                    {
+                      "index": 38,
+                      "point": [
+                        0.09865882,
+                        -1.0511754
+                      ],
+                      "quality": 0.9517074,
+                      "support": 0.0,
+                      "remaining": 11.565367
+                    },
+                    {
+                      "index": 39,
+                      "point": [
+                        0.13709553,
+                        -1.0352544
+                      ],
+                      "quality": 0.94494766,
+                      "support": 0.0,
+                      "remaining": 11.504529
+                    },
+                    {
+                      "index": 40,
+                      "point": [
+                        0.1731253,
+                        -1.0144526
+                      ],
+                      "quality": 0.9386536,
+                      "support": 0.0,
+                      "remaining": 11.447883
+                    },
+                    {
+                      "index": 41,
+                      "point": [
+                        0.20613152,
+                        -0.98912597
+                      ],
+                      "quality": 0.9333154,
+                      "support": 0.0,
+                      "remaining": 11.399838
+                    },
+                    {
+                      "index": 42,
+                      "point": [
+                        0.23554961,
+                        -0.9597079
+                      ],
+                      "quality": 0.9312987,
+                      "support": 0.0,
+                      "remaining": 11.381688
+                    },
+                    {
+                      "index": 43,
+                      "point": [
+                        0.26087636,
+                        -0.9267014
+                      ],
+                      "quality": 0.9403571,
+                      "support": 0.0,
+                      "remaining": 11.463214
+                    },
+                    {
+                      "index": 44,
+                      "point": [
+                        0.28167808,
+                        -0.8906718
+                      ],
+                      "quality": 0.97508043,
+                      "support": 0.0,
+                      "remaining": 11.775723
+                    },
+                    {
+                      "index": 45,
+                      "point": [
+                        0.29759908,
+                        -0.8522351
+                      ],
+                      "quality": 0.95358896,
+                      "support": 0.0,
+                      "remaining": 11.5823
+                    },
+                    {
+                      "index": 46,
+                      "point": [
+                        0.30836684,
+                        -0.8120492
+                      ],
+                      "quality": 0.86047363,
+                      "support": 0.0,
+                      "remaining": 10.744263
+                    },
+                    {
+                      "index": 47,
+                      "point": [
+                        0.31379718,
+                        -0.77080154
+                      ],
+                      "quality": 0.792747,
+                      "support": 0.0,
+                      "remaining": 10.134724
+                    }
+                  ]
+                },
+                "scouts": [],
+                "candidates": [
+                  {
+                    "tactic": "ProbeWeakArc",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "PressureBrace",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "SendChalkling",
+                    "from": [
+                      0.06042148,
+                      0.3903773
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  }
+                ]
+              }
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":9,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":0,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.002534500000001,
+          "error_type": "timeout"
+        },
+        {
+          "case": "braced-after-probe",
+          "version": "v5",
+          "job": {
+            "id": 34,
+            "kind": "Tactic",
+            "prompt_version": "sera-v5",
+            "observation": {
+              "revision": 33,
+              "encounter": 2,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 1,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 1,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "last_model_tactic": "ProbeWeakArc"
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"Observed player facts: 1 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 1; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. Only the supplied accepted facts are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling]. Encounter profile: CounterplayV1 (round probe / heavy saw pressure / moving scout). All statements above are observed facts; no hidden supplies or unobserved habits are known. Last accepted model tactic: ProbeWeakArc. This is a recorded rival choice, not a belief about the player; baseline choices are not included.\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.002652083000001,
+          "error_type": "timeout"
+        },
+        {
+          "case": "braced-after-probe",
+          "version": "v11",
+          "job": {
+            "id": 34,
+            "kind": "Tactic",
+            "prompt_version": "sera-v11",
+            "observation": {
+              "revision": 33,
+              "encounter": 2,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 1,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 1,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "last_model_tactic": "ProbeWeakArc",
+              "spatial": {
+                "player_circle": {
+                  "center": [
+                    -0.00357641,
+                    -0.7499999
+                  ],
+                  "radius": 0.31805456,
+                  "arcs": [
+                    {
+                      "index": 0,
+                      "point": [
+                        0.31379718,
+                        -0.7291981
+                      ],
+                      "quality": 0.7979306,
+                      "support": 0.0,
+                      "remaining": 10.1813755
+                    },
+                    {
+                      "index": 1,
+                      "point": [
+                        0.30836684,
+                        -0.6879505
+                      ],
+                      "quality": 0.8604734,
+                      "support": 0.0,
+                      "remaining": 10.744261
+                    },
+                    {
+                      "index": 2,
+                      "point": [
+                        0.29759905,
+                        -0.64776456
+                      ],
+                      "quality": 0.9535877,
+                      "support": 0.0,
+                      "remaining": 11.58229
+                    },
+                    {
+                      "index": 3,
+                      "point": [
+                        0.28167808,
+                        -0.6093279
+                      ],
+                      "quality": 0.9750821,
+                      "support": 0.0,
+                      "remaining": 11.775739
+                    },
+                    {
+                      "index": 4,
+                      "point": [
+                        0.2608763,
+                        -0.5732982
+                      ],
+                      "quality": 0.9403598,
+                      "support": 0.0,
+                      "remaining": 11.463238
+                    },
+                    {
+                      "index": 5,
+                      "point": [
+                        0.23554964,
+                        -0.5402919
+                      ],
+                      "quality": 0.9313011,
+                      "support": 0.0,
+                      "remaining": 11.38171
+                    },
+                    {
+                      "index": 6,
+                      "point": [
+                        0.20613152,
+                        -0.5108738
+                      ],
+                      "quality": 0.9333182,
+                      "support": 0.0,
+                      "remaining": 11.399864
+                    },
+                    {
+                      "index": 7,
+                      "point": [
+                        0.17312524,
+                        -0.48554718
+                      ],
+                      "quality": 0.93865687,
+                      "support": 0.0,
+                      "remaining": 11.447912
+                    },
+                    {
+                      "index": 8,
+                      "point": [
+                        0.13709551,
+                        -0.4647454
+                      ],
+                      "quality": 0.94495034,
+                      "support": 0.0,
+                      "remaining": 11.504553
+                    },
+                    {
+                      "index": 9,
+                      "point": [
+                        0.098658875,
+                        -0.44882444
+                      ],
+                      "quality": 0.9517106,
+                      "support": 0.0,
+                      "remaining": 11.565395
+                    },
+                    {
+                      "index": 10,
+                      "point": [
+                        0.058472928,
+                        -0.43805665
+                      ],
+                      "quality": 0.9587905,
+                      "support": 2.0,
+                      "remaining": 13.629114
+                    },
+                    {
+                      "index": 11,
+                      "point": [
+                        0.017225374,
+                        -0.4326263
+                      ],
+                      "quality": 0.96606845,
+                      "support": 2.0,
+                      "remaining": 13.694616
+                    },
+                    {
+                      "index": 12,
+                      "point": [
+                        -0.024378184,
+                        -0.4326263
+                      ],
+                      "quality": 0.9734206,
+                      "support": 2.0,
+                      "remaining": 13.760786
+                    },
+                    {
+                      "index": 13,
+                      "point": [
+                        -0.06562582,
+                        -0.43805665
+                      ],
+                      "quality": 0.9807202,
+                      "support": 0.0,
+                      "remaining": 11.826482
+                    },
+                    {
+                      "index": 14,
+                      "point": [
+                        -0.10581169,
+                        -0.44882444
+                      ],
+                      "quality": 0.98784333,
+                      "support": 0.0,
+                      "remaining": 11.89059
+                    },
+                    {
+                      "index": 15,
+                      "point": [
+                        -0.14424834,
+                        -0.4647454
+                      ],
+                      "quality": 0.99466604,
+                      "support": 0.0,
+                      "remaining": 11.951994
+                    },
+                    {
+                      "index": 16,
+                      "point": [
+                        -0.1802781,
+                        -0.4855472
+                      ],
+                      "quality": 0.99830186,
+                      "support": 0.0,
+                      "remaining": 11.984716
+                    },
+                    {
+                      "index": 17,
+                      "point": [
+                        -0.21328439,
+                        -0.51087385
+                      ],
+                      "quality": 0.9930559,
+                      "support": 0.0,
+                      "remaining": 11.937503
+                    },
+                    {
+                      "index": 18,
+                      "point": [
+                        -0.24270251,
+                        -0.54029197
+                      ],
+                      "quality": 0.98781466,
+                      "support": 0.0,
+                      "remaining": 11.890332
+                    },
+                    {
+                      "index": 19,
+                      "point": [
+                        -0.26802912,
+                        -0.5732982
+                      ],
+                      "quality": 0.98329824,
+                      "support": 0.0,
+                      "remaining": 11.849684
+                    },
+                    {
+                      "index": 20,
+                      "point": [
+                        -0.28883088,
+                        -0.609328
+                      ],
+                      "quality": 0.9795848,
+                      "support": 0.0,
+                      "remaining": 11.816263
+                    },
+                    {
+                      "index": 21,
+                      "point": [
+                        -0.30475184,
+                        -0.6477646
+                      ],
+                      "quality": 0.97674155,
+                      "support": 0.0,
+                      "remaining": 11.790674
+                    },
+                    {
+                      "index": 22,
+                      "point": [
+                        -0.31551963,
+                        -0.6879505
+                      ],
+                      "quality": 0.9748173,
+                      "support": 0.0,
+                      "remaining": 11.7733555
+                    },
+                    {
+                      "index": 23,
+                      "point": [
+                        -0.32094997,
+                        -0.7291982
+                      ],
+                      "quality": 0.97384673,
+                      "support": 0.0,
+                      "remaining": 11.764621
+                    },
+                    {
+                      "index": 24,
+                      "point": [
+                        -0.32094997,
+                        -0.7708017
+                      ],
+                      "quality": 0.9738466,
+                      "support": 0.0,
+                      "remaining": 11.76462
+                    },
+                    {
+                      "index": 25,
+                      "point": [
+                        -0.31551963,
+                        -0.81204927
+                      ],
+                      "quality": 0.97481805,
+                      "support": 0.0,
+                      "remaining": 11.773362
+                    },
+                    {
+                      "index": 26,
+                      "point": [
+                        -0.30475184,
+                        -0.85223514
+                      ],
+                      "quality": 0.9767425,
+                      "support": 0.0,
+                      "remaining": 11.790683
+                    },
+                    {
+                      "index": 27,
+                      "point": [
+                        -0.28883085,
+                        -0.89067185
+                      ],
+                      "quality": 0.97958636,
+                      "support": 0.0,
+                      "remaining": 11.8162775
+                    },
+                    {
+                      "index": 28,
+                      "point": [
+                        -0.26802906,
+                        -0.92670155
+                      ],
+                      "quality": 0.9833,
+                      "support": 0.0,
+                      "remaining": 11.8497
+                    },
+                    {
+                      "index": 29,
+                      "point": [
+                        -0.24270247,
+                        -0.95970786
+                      ],
+                      "quality": 0.9878171,
+                      "support": 0.0,
+                      "remaining": 11.890354
+                    },
+                    {
+                      "index": 30,
+                      "point": [
+                        -0.2132843,
+                        -0.989126
+                      ],
+                      "quality": 0.9930583,
+                      "support": 0.0,
+                      "remaining": 11.937525
+                    },
+                    {
+                      "index": 31,
+                      "point": [
+                        -0.18027799,
+                        -1.0144527
+                      ],
+                      "quality": 0.9983032,
+                      "support": 0.0,
+                      "remaining": 11.984729
+                    },
+                    {
+                      "index": 32,
+                      "point": [
+                        -0.14424835,
+                        -1.0352544
+                      ],
+                      "quality": 0.9946631,
+                      "support": 0.0,
+                      "remaining": 11.951968
+                    },
+                    {
+                      "index": 33,
+                      "point": [
+                        -0.10581163,
+                        -1.0511754
+                      ],
+                      "quality": 0.9878408,
+                      "support": 0.0,
+                      "remaining": 11.890567
+                    },
+                    {
+                      "index": 34,
+                      "point": [
+                        -0.065625794,
+                        -1.061943
+                      ],
+                      "quality": 0.98071694,
+                      "support": 0.0,
+                      "remaining": 11.826452
+                    },
+                    {
+                      "index": 35,
+                      "point": [
+                        -0.024378128,
+                        -1.0673735
+                      ],
+                      "quality": 0.9734166,
+                      "support": 2.0,
+                      "remaining": 13.76075
+                    },
+                    {
+                      "index": 36,
+                      "point": [
+                        0.017225467,
+                        -1.0673735
+                      ],
+                      "quality": 0.9660648,
+                      "support": 2.0,
+                      "remaining": 13.694583
+                    },
+                    {
+                      "index": 37,
+                      "point": [
+                        0.058472987,
+                        -1.061943
+                      ],
+                      "quality": 0.9587872,
+                      "support": 2.0,
+                      "remaining": 13.629085
+                    },
+                    {
+                      "index": 38,
+                      "point": [
+                        0.09865882,
+                        -1.0511754
+                      ],
+                      "quality": 0.9517074,
+                      "support": 0.0,
+                      "remaining": 11.565367
+                    },
+                    {
+                      "index": 39,
+                      "point": [
+                        0.13709553,
+                        -1.0352544
+                      ],
+                      "quality": 0.94494766,
+                      "support": 0.0,
+                      "remaining": 11.504529
+                    },
+                    {
+                      "index": 40,
+                      "point": [
+                        0.1731253,
+                        -1.0144526
+                      ],
+                      "quality": 0.9386536,
+                      "support": 0.0,
+                      "remaining": 11.447883
+                    },
+                    {
+                      "index": 41,
+                      "point": [
+                        0.20613152,
+                        -0.98912597
+                      ],
+                      "quality": 0.9333154,
+                      "support": 0.0,
+                      "remaining": 11.399838
+                    },
+                    {
+                      "index": 42,
+                      "point": [
+                        0.23554961,
+                        -0.9597079
+                      ],
+                      "quality": 0.9312987,
+                      "support": 0.0,
+                      "remaining": 11.381688
+                    },
+                    {
+                      "index": 43,
+                      "point": [
+                        0.26087636,
+                        -0.9267014
+                      ],
+                      "quality": 0.9403571,
+                      "support": 0.0,
+                      "remaining": 11.463214
+                    },
+                    {
+                      "index": 44,
+                      "point": [
+                        0.28167808,
+                        -0.8906718
+                      ],
+                      "quality": 0.97508043,
+                      "support": 0.0,
+                      "remaining": 11.775723
+                    },
+                    {
+                      "index": 45,
+                      "point": [
+                        0.29759908,
+                        -0.8522351
+                      ],
+                      "quality": 0.95358896,
+                      "support": 0.0,
+                      "remaining": 11.5823
+                    },
+                    {
+                      "index": 46,
+                      "point": [
+                        0.30836684,
+                        -0.8120492
+                      ],
+                      "quality": 0.86047363,
+                      "support": 0.0,
+                      "remaining": 10.744263
+                    },
+                    {
+                      "index": 47,
+                      "point": [
+                        0.31379718,
+                        -0.77080154
+                      ],
+                      "quality": 0.792747,
+                      "support": 0.0,
+                      "remaining": 10.134724
+                    }
+                  ]
+                },
+                "scouts": [],
+                "candidates": [
+                  {
+                    "tactic": "ProbeWeakArc",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "PressureBrace",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "SendChalkling",
+                    "from": [
+                      0.06042148,
+                      0.3903773
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  }
+                ]
+              }
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":33,\\\"encounter\\\":2,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":1,\\\"visible_player_scouts\\\":0,\\\"memory\\\":{\\\"encounters\\\":1,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"last_model_tactic\\\":\\\"ProbeWeakArc\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":2.0,\\\"remaining\\\":13.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":2.0,\\\"remaining\\\":13.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":2.0,\\\"remaining\\\":13.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":2.0,\\\"remaining\\\":13.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":2.0,\\\"remaining\\\":13.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":2.0,\\\"remaining\\\":13.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.002762000000004,
+          "error_type": "timeout"
+        },
+        {
+          "case": "scout-on-line",
+          "version": "v5",
+          "job": {
+            "id": 16,
+            "kind": "Tactic",
+            "prompt_version": "sera-v5",
+            "observation": {
+              "revision": 15,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 1,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1"
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"Observed player facts: 0 visible braces now, 1 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. Only the supplied accepted facts are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling]. Encounter profile: CounterplayV1 (round probe / heavy saw pressure / moving scout). All statements above are observed facts; no hidden supplies or unobserved habits are known. Last accepted model tactic: not recorded. This is a recorded rival choice, not a belief about the player; baseline choices are not included.\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "accepted",
+          "http_seconds": 6.731064249999996,
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "{\n  \"tactic\": \"ProbeWeakArc\"\n}"
+                }
+              }
+            ],
+            "created": 1796978706,
+            "model": "rithmatics-bonsai25-27b",
+            "system_fingerprint": "b12128-d7b289683",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 15,
+              "prompt_tokens": 329,
+              "total_tokens": 344,
+              "prompt_tokens_details": {
+                "cached_tokens": 169
+              }
+            },
+            "id": "chatcmpl-oD10QA8iaiz5Sn2hDySHZCdeHwfwweQ5",
+            "timings": {
+              "cache_n": 169,
+              "prompt_n": 160,
+              "prompt_ms": 2320.55,
+              "prompt_per_token_ms": 14.5034375,
+              "prompt_per_second": 68.94917153261079,
+              "predicted_n": 15,
+              "predicted_ms": 878.442,
+              "predicted_per_token_ms": 62.74585714285714,
+              "predicted_per_second": 15.937307187042514
+            }
+          },
+          "response_sha256": "188e2d483b5f8aa9e9f04035cf25d89827893f256f59b643e36f8ea3a93ba603",
+          "result": {
+            "job_id": 16,
+            "context_revision": 15,
+            "prompt_version": "sera-v5",
+            "model": "rithmatics-bonsai25-27b",
+            "response_hash": "dba6b1356c69cb29d9c12fcd94f12a77480c8553aff7468c0b580e72937d63e4",
+            "input_tokens": 329,
+            "output_tokens": 15,
+            "output": {
+              "Tactic": {
+                "tactic": "ProbeWeakArc"
+              }
+            }
+          },
+          "replay_matches": true,
+          "raw_response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"tactic\\\": \\\"ProbeWeakArc\\\"\\n}\"}}],\"created\":1796978706,\"model\":\"rithmatics-bonsai25-27b\",\"system_fingerprint\":\"b12128-d7b289683\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":15,\"prompt_tokens\":329,\"total_tokens\":344,\"prompt_tokens_details\":{\"cached_tokens\":169}},\"id\":\"chatcmpl-oD10QA8iaiz5Sn2hDySHZCdeHwfwweQ5\",\"timings\":{\"cache_n\":169,\"prompt_n\":160,\"prompt_ms\":2320.55,\"prompt_per_token_ms\":14.5034375,\"prompt_per_second\":68.94917153261079,\"predicted_n\":15,\"predicted_ms\":878.442,\"predicted_per_token_ms\":62.74585714285714,\"predicted_per_second\":15.937307187042514}}"
+        },
+        {
+          "case": "scout-on-line",
+          "version": "v11",
+          "job": {
+            "id": 16,
+            "kind": "Tactic",
+            "prompt_version": "sera-v11",
+            "observation": {
+              "revision": 15,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 1,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "spatial": {
+                "player_circle": {
+                  "center": [
+                    -0.00357641,
+                    -0.7499999
+                  ],
+                  "radius": 0.31805456,
+                  "arcs": [
+                    {
+                      "index": 0,
+                      "point": [
+                        0.31379718,
+                        -0.7291981
+                      ],
+                      "quality": 0.7979306,
+                      "support": 0.0,
+                      "remaining": 10.1813755
+                    },
+                    {
+                      "index": 1,
+                      "point": [
+                        0.30836684,
+                        -0.6879505
+                      ],
+                      "quality": 0.8604734,
+                      "support": 0.0,
+                      "remaining": 10.744261
+                    },
+                    {
+                      "index": 2,
+                      "point": [
+                        0.29759905,
+                        -0.64776456
+                      ],
+                      "quality": 0.9535877,
+                      "support": 0.0,
+                      "remaining": 11.58229
+                    },
+                    {
+                      "index": 3,
+                      "point": [
+                        0.28167808,
+                        -0.6093279
+                      ],
+                      "quality": 0.9750821,
+                      "support": 0.0,
+                      "remaining": 11.775739
+                    },
+                    {
+                      "index": 4,
+                      "point": [
+                        0.2608763,
+                        -0.5732982
+                      ],
+                      "quality": 0.9403598,
+                      "support": 0.0,
+                      "remaining": 11.463238
+                    },
+                    {
+                      "index": 5,
+                      "point": [
+                        0.23554964,
+                        -0.5402919
+                      ],
+                      "quality": 0.9313011,
+                      "support": 0.0,
+                      "remaining": 11.38171
+                    },
+                    {
+                      "index": 6,
+                      "point": [
+                        0.20613152,
+                        -0.5108738
+                      ],
+                      "quality": 0.9333182,
+                      "support": 0.0,
+                      "remaining": 11.399864
+                    },
+                    {
+                      "index": 7,
+                      "point": [
+                        0.17312524,
+                        -0.48554718
+                      ],
+                      "quality": 0.93865687,
+                      "support": 0.0,
+                      "remaining": 11.447912
+                    },
+                    {
+                      "index": 8,
+                      "point": [
+                        0.13709551,
+                        -0.4647454
+                      ],
+                      "quality": 0.94495034,
+                      "support": 0.0,
+                      "remaining": 11.504553
+                    },
+                    {
+                      "index": 9,
+                      "point": [
+                        0.098658875,
+                        -0.44882444
+                      ],
+                      "quality": 0.9517106,
+                      "support": 0.0,
+                      "remaining": 11.565395
+                    },
+                    {
+                      "index": 10,
+                      "point": [
+                        0.058472928,
+                        -0.43805665
+                      ],
+                      "quality": 0.9587905,
+                      "support": 0.0,
+                      "remaining": 11.629114
+                    },
+                    {
+                      "index": 11,
+                      "point": [
+                        0.017225374,
+                        -0.4326263
+                      ],
+                      "quality": 0.96606845,
+                      "support": 0.0,
+                      "remaining": 11.694616
+                    },
+                    {
+                      "index": 12,
+                      "point": [
+                        -0.024378184,
+                        -0.4326263
+                      ],
+                      "quality": 0.9734206,
+                      "support": 0.0,
+                      "remaining": 11.760786
+                    },
+                    {
+                      "index": 13,
+                      "point": [
+                        -0.06562582,
+                        -0.43805665
+                      ],
+                      "quality": 0.9807202,
+                      "support": 0.0,
+                      "remaining": 11.826482
+                    },
+                    {
+                      "index": 14,
+                      "point": [
+                        -0.10581169,
+                        -0.44882444
+                      ],
+                      "quality": 0.98784333,
+                      "support": 0.0,
+                      "remaining": 11.89059
+                    },
+                    {
+                      "index": 15,
+                      "point": [
+                        -0.14424834,
+                        -0.4647454
+                      ],
+                      "quality": 0.99466604,
+                      "support": 0.0,
+                      "remaining": 11.951994
+                    },
+                    {
+                      "index": 16,
+                      "point": [
+                        -0.1802781,
+                        -0.4855472
+                      ],
+                      "quality": 0.99830186,
+                      "support": 0.0,
+                      "remaining": 11.984716
+                    },
+                    {
+                      "index": 17,
+                      "point": [
+                        -0.21328439,
+                        -0.51087385
+                      ],
+                      "quality": 0.9930559,
+                      "support": 0.0,
+                      "remaining": 11.937503
+                    },
+                    {
+                      "index": 18,
+                      "point": [
+                        -0.24270251,
+                        -0.54029197
+                      ],
+                      "quality": 0.98781466,
+                      "support": 0.0,
+                      "remaining": 11.890332
+                    },
+                    {
+                      "index": 19,
+                      "point": [
+                        -0.26802912,
+                        -0.5732982
+                      ],
+                      "quality": 0.98329824,
+                      "support": 0.0,
+                      "remaining": 11.849684
+                    },
+                    {
+                      "index": 20,
+                      "point": [
+                        -0.28883088,
+                        -0.609328
+                      ],
+                      "quality": 0.9795848,
+                      "support": 0.0,
+                      "remaining": 11.816263
+                    },
+                    {
+                      "index": 21,
+                      "point": [
+                        -0.30475184,
+                        -0.6477646
+                      ],
+                      "quality": 0.97674155,
+                      "support": 0.0,
+                      "remaining": 11.790674
+                    },
+                    {
+                      "index": 22,
+                      "point": [
+                        -0.31551963,
+                        -0.6879505
+                      ],
+                      "quality": 0.9748173,
+                      "support": 0.0,
+                      "remaining": 11.7733555
+                    },
+                    {
+                      "index": 23,
+                      "point": [
+                        -0.32094997,
+                        -0.7291982
+                      ],
+                      "quality": 0.97384673,
+                      "support": 0.0,
+                      "remaining": 11.764621
+                    },
+                    {
+                      "index": 24,
+                      "point": [
+                        -0.32094997,
+                        -0.7708017
+                      ],
+                      "quality": 0.9738466,
+                      "support": 0.0,
+                      "remaining": 11.76462
+                    },
+                    {
+                      "index": 25,
+                      "point": [
+                        -0.31551963,
+                        -0.81204927
+                      ],
+                      "quality": 0.97481805,
+                      "support": 0.0,
+                      "remaining": 11.773362
+                    },
+                    {
+                      "index": 26,
+                      "point": [
+                        -0.30475184,
+                        -0.85223514
+                      ],
+                      "quality": 0.9767425,
+                      "support": 0.0,
+                      "remaining": 11.790683
+                    },
+                    {
+                      "index": 27,
+                      "point": [
+                        -0.28883085,
+                        -0.89067185
+                      ],
+                      "quality": 0.97958636,
+                      "support": 0.0,
+                      "remaining": 11.8162775
+                    },
+                    {
+                      "index": 28,
+                      "point": [
+                        -0.26802906,
+                        -0.92670155
+                      ],
+                      "quality": 0.9833,
+                      "support": 0.0,
+                      "remaining": 11.8497
+                    },
+                    {
+                      "index": 29,
+                      "point": [
+                        -0.24270247,
+                        -0.95970786
+                      ],
+                      "quality": 0.9878171,
+                      "support": 0.0,
+                      "remaining": 11.890354
+                    },
+                    {
+                      "index": 30,
+                      "point": [
+                        -0.2132843,
+                        -0.989126
+                      ],
+                      "quality": 0.9930583,
+                      "support": 0.0,
+                      "remaining": 11.937525
+                    },
+                    {
+                      "index": 31,
+                      "point": [
+                        -0.18027799,
+                        -1.0144527
+                      ],
+                      "quality": 0.9983032,
+                      "support": 0.0,
+                      "remaining": 11.984729
+                    },
+                    {
+                      "index": 32,
+                      "point": [
+                        -0.14424835,
+                        -1.0352544
+                      ],
+                      "quality": 0.9946631,
+                      "support": 0.0,
+                      "remaining": 11.951968
+                    },
+                    {
+                      "index": 33,
+                      "point": [
+                        -0.10581163,
+                        -1.0511754
+                      ],
+                      "quality": 0.9878408,
+                      "support": 0.0,
+                      "remaining": 11.890567
+                    },
+                    {
+                      "index": 34,
+                      "point": [
+                        -0.065625794,
+                        -1.061943
+                      ],
+                      "quality": 0.98071694,
+                      "support": 0.0,
+                      "remaining": 11.826452
+                    },
+                    {
+                      "index": 35,
+                      "point": [
+                        -0.024378128,
+                        -1.0673735
+                      ],
+                      "quality": 0.9734166,
+                      "support": 0.0,
+                      "remaining": 11.76075
+                    },
+                    {
+                      "index": 36,
+                      "point": [
+                        0.017225467,
+                        -1.0673735
+                      ],
+                      "quality": 0.9660648,
+                      "support": 0.0,
+                      "remaining": 11.694583
+                    },
+                    {
+                      "index": 37,
+                      "point": [
+                        0.058472987,
+                        -1.061943
+                      ],
+                      "quality": 0.9587872,
+                      "support": 0.0,
+                      "remaining": 11.629085
+                    },
+                    {
+                      "index": 38,
+                      "point": [
+                        0.09865882,
+                        -1.0511754
+                      ],
+                      "quality": 0.9517074,
+                      "support": 0.0,
+                      "remaining": 11.565367
+                    },
+                    {
+                      "index": 39,
+                      "point": [
+                        0.13709553,
+                        -1.0352544
+                      ],
+                      "quality": 0.94494766,
+                      "support": 0.0,
+                      "remaining": 11.504529
+                    },
+                    {
+                      "index": 40,
+                      "point": [
+                        0.1731253,
+                        -1.0144526
+                      ],
+                      "quality": 0.9386536,
+                      "support": 0.0,
+                      "remaining": 11.447883
+                    },
+                    {
+                      "index": 41,
+                      "point": [
+                        0.20613152,
+                        -0.98912597
+                      ],
+                      "quality": 0.9333154,
+                      "support": 0.0,
+                      "remaining": 11.399838
+                    },
+                    {
+                      "index": 42,
+                      "point": [
+                        0.23554961,
+                        -0.9597079
+                      ],
+                      "quality": 0.9312987,
+                      "support": 0.0,
+                      "remaining": 11.381688
+                    },
+                    {
+                      "index": 43,
+                      "point": [
+                        0.26087636,
+                        -0.9267014
+                      ],
+                      "quality": 0.9403571,
+                      "support": 0.0,
+                      "remaining": 11.463214
+                    },
+                    {
+                      "index": 44,
+                      "point": [
+                        0.28167808,
+                        -0.8906718
+                      ],
+                      "quality": 0.97508043,
+                      "support": 0.0,
+                      "remaining": 11.775723
+                    },
+                    {
+                      "index": 45,
+                      "point": [
+                        0.29759908,
+                        -0.8522351
+                      ],
+                      "quality": 0.95358896,
+                      "support": 0.0,
+                      "remaining": 11.5823
+                    },
+                    {
+                      "index": 46,
+                      "point": [
+                        0.30836684,
+                        -0.8120492
+                      ],
+                      "quality": 0.86047363,
+                      "support": 0.0,
+                      "remaining": 10.744263
+                    },
+                    {
+                      "index": 47,
+                      "point": [
+                        0.31379718,
+                        -0.77080154
+                      ],
+                      "quality": 0.792747,
+                      "support": 0.0,
+                      "remaining": 10.134724
+                    }
+                  ]
+                },
+                "scouts": [
+                  {
+                    "id": 1,
+                    "owner": "Player",
+                    "position": [
+                      0.22118261,
+                      -0.46159258
+                    ],
+                    "radius": 0.04000005
+                  }
+                ],
+                "candidates": [
+                  {
+                    "tactic": "ProbeWeakArc",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "PressureBrace",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "SendChalkling",
+                    "from": [
+                      0.06042148,
+                      0.3903773
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  }
+                ]
+              }
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":15,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[{\\\"id\\\":1,\\\"owner\\\":\\\"Player\\\",\\\"position\\\":[0.22118261,-0.46159258],\\\"radius\\\":0.04000005}],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.002481541999998,
+          "error_type": "timeout"
+        },
+        {
+          "case": "scout-off-line",
+          "version": "v5",
+          "job": {
+            "id": 16,
+            "kind": "Tactic",
+            "prompt_version": "sera-v5",
+            "observation": {
+              "revision": 15,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 1,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1"
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"Observed player facts: 0 visible braces now, 1 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. Only the supplied accepted facts are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling]. Encounter profile: CounterplayV1 (round probe / heavy saw pressure / moving scout). All statements above are observed facts; no hidden supplies or unobserved habits are known. Last accepted model tactic: not recorded. This is a recorded rival choice, not a belief about the player; baseline choices are not included.\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.00253275,
+          "error_type": "timeout"
+        },
+        {
+          "case": "scout-off-line",
+          "version": "v11",
+          "job": {
+            "id": 16,
+            "kind": "Tactic",
+            "prompt_version": "sera-v11",
+            "observation": {
+              "revision": 15,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 1,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "spatial": {
+                "player_circle": {
+                  "center": [
+                    -0.00357641,
+                    -0.7499999
+                  ],
+                  "radius": 0.31805456,
+                  "arcs": [
+                    {
+                      "index": 0,
+                      "point": [
+                        0.31379718,
+                        -0.7291981
+                      ],
+                      "quality": 0.7979306,
+                      "support": 0.0,
+                      "remaining": 10.1813755
+                    },
+                    {
+                      "index": 1,
+                      "point": [
+                        0.30836684,
+                        -0.6879505
+                      ],
+                      "quality": 0.8604734,
+                      "support": 0.0,
+                      "remaining": 10.744261
+                    },
+                    {
+                      "index": 2,
+                      "point": [
+                        0.29759905,
+                        -0.64776456
+                      ],
+                      "quality": 0.9535877,
+                      "support": 0.0,
+                      "remaining": 11.58229
+                    },
+                    {
+                      "index": 3,
+                      "point": [
+                        0.28167808,
+                        -0.6093279
+                      ],
+                      "quality": 0.9750821,
+                      "support": 0.0,
+                      "remaining": 11.775739
+                    },
+                    {
+                      "index": 4,
+                      "point": [
+                        0.2608763,
+                        -0.5732982
+                      ],
+                      "quality": 0.9403598,
+                      "support": 0.0,
+                      "remaining": 11.463238
+                    },
+                    {
+                      "index": 5,
+                      "point": [
+                        0.23554964,
+                        -0.5402919
+                      ],
+                      "quality": 0.9313011,
+                      "support": 0.0,
+                      "remaining": 11.38171
+                    },
+                    {
+                      "index": 6,
+                      "point": [
+                        0.20613152,
+                        -0.5108738
+                      ],
+                      "quality": 0.9333182,
+                      "support": 0.0,
+                      "remaining": 11.399864
+                    },
+                    {
+                      "index": 7,
+                      "point": [
+                        0.17312524,
+                        -0.48554718
+                      ],
+                      "quality": 0.93865687,
+                      "support": 0.0,
+                      "remaining": 11.447912
+                    },
+                    {
+                      "index": 8,
+                      "point": [
+                        0.13709551,
+                        -0.4647454
+                      ],
+                      "quality": 0.94495034,
+                      "support": 0.0,
+                      "remaining": 11.504553
+                    },
+                    {
+                      "index": 9,
+                      "point": [
+                        0.098658875,
+                        -0.44882444
+                      ],
+                      "quality": 0.9517106,
+                      "support": 0.0,
+                      "remaining": 11.565395
+                    },
+                    {
+                      "index": 10,
+                      "point": [
+                        0.058472928,
+                        -0.43805665
+                      ],
+                      "quality": 0.9587905,
+                      "support": 0.0,
+                      "remaining": 11.629114
+                    },
+                    {
+                      "index": 11,
+                      "point": [
+                        0.017225374,
+                        -0.4326263
+                      ],
+                      "quality": 0.96606845,
+                      "support": 0.0,
+                      "remaining": 11.694616
+                    },
+                    {
+                      "index": 12,
+                      "point": [
+                        -0.024378184,
+                        -0.4326263
+                      ],
+                      "quality": 0.9734206,
+                      "support": 0.0,
+                      "remaining": 11.760786
+                    },
+                    {
+                      "index": 13,
+                      "point": [
+                        -0.06562582,
+                        -0.43805665
+                      ],
+                      "quality": 0.9807202,
+                      "support": 0.0,
+                      "remaining": 11.826482
+                    },
+                    {
+                      "index": 14,
+                      "point": [
+                        -0.10581169,
+                        -0.44882444
+                      ],
+                      "quality": 0.98784333,
+                      "support": 0.0,
+                      "remaining": 11.89059
+                    },
+                    {
+                      "index": 15,
+                      "point": [
+                        -0.14424834,
+                        -0.4647454
+                      ],
+                      "quality": 0.99466604,
+                      "support": 0.0,
+                      "remaining": 11.951994
+                    },
+                    {
+                      "index": 16,
+                      "point": [
+                        -0.1802781,
+                        -0.4855472
+                      ],
+                      "quality": 0.99830186,
+                      "support": 0.0,
+                      "remaining": 11.984716
+                    },
+                    {
+                      "index": 17,
+                      "point": [
+                        -0.21328439,
+                        -0.51087385
+                      ],
+                      "quality": 0.9930559,
+                      "support": 0.0,
+                      "remaining": 11.937503
+                    },
+                    {
+                      "index": 18,
+                      "point": [
+                        -0.24270251,
+                        -0.54029197
+                      ],
+                      "quality": 0.98781466,
+                      "support": 0.0,
+                      "remaining": 11.890332
+                    },
+                    {
+                      "index": 19,
+                      "point": [
+                        -0.26802912,
+                        -0.5732982
+                      ],
+                      "quality": 0.98329824,
+                      "support": 0.0,
+                      "remaining": 11.849684
+                    },
+                    {
+                      "index": 20,
+                      "point": [
+                        -0.28883088,
+                        -0.609328
+                      ],
+                      "quality": 0.9795848,
+                      "support": 0.0,
+                      "remaining": 11.816263
+                    },
+                    {
+                      "index": 21,
+                      "point": [
+                        -0.30475184,
+                        -0.6477646
+                      ],
+                      "quality": 0.97674155,
+                      "support": 0.0,
+                      "remaining": 11.790674
+                    },
+                    {
+                      "index": 22,
+                      "point": [
+                        -0.31551963,
+                        -0.6879505
+                      ],
+                      "quality": 0.9748173,
+                      "support": 0.0,
+                      "remaining": 11.7733555
+                    },
+                    {
+                      "index": 23,
+                      "point": [
+                        -0.32094997,
+                        -0.7291982
+                      ],
+                      "quality": 0.97384673,
+                      "support": 0.0,
+                      "remaining": 11.764621
+                    },
+                    {
+                      "index": 24,
+                      "point": [
+                        -0.32094997,
+                        -0.7708017
+                      ],
+                      "quality": 0.9738466,
+                      "support": 0.0,
+                      "remaining": 11.76462
+                    },
+                    {
+                      "index": 25,
+                      "point": [
+                        -0.31551963,
+                        -0.81204927
+                      ],
+                      "quality": 0.97481805,
+                      "support": 0.0,
+                      "remaining": 11.773362
+                    },
+                    {
+                      "index": 26,
+                      "point": [
+                        -0.30475184,
+                        -0.85223514
+                      ],
+                      "quality": 0.9767425,
+                      "support": 0.0,
+                      "remaining": 11.790683
+                    },
+                    {
+                      "index": 27,
+                      "point": [
+                        -0.28883085,
+                        -0.89067185
+                      ],
+                      "quality": 0.97958636,
+                      "support": 0.0,
+                      "remaining": 11.8162775
+                    },
+                    {
+                      "index": 28,
+                      "point": [
+                        -0.26802906,
+                        -0.92670155
+                      ],
+                      "quality": 0.9833,
+                      "support": 0.0,
+                      "remaining": 11.8497
+                    },
+                    {
+                      "index": 29,
+                      "point": [
+                        -0.24270247,
+                        -0.95970786
+                      ],
+                      "quality": 0.9878171,
+                      "support": 0.0,
+                      "remaining": 11.890354
+                    },
+                    {
+                      "index": 30,
+                      "point": [
+                        -0.2132843,
+                        -0.989126
+                      ],
+                      "quality": 0.9930583,
+                      "support": 0.0,
+                      "remaining": 11.937525
+                    },
+                    {
+                      "index": 31,
+                      "point": [
+                        -0.18027799,
+                        -1.0144527
+                      ],
+                      "quality": 0.9983032,
+                      "support": 0.0,
+                      "remaining": 11.984729
+                    },
+                    {
+                      "index": 32,
+                      "point": [
+                        -0.14424835,
+                        -1.0352544
+                      ],
+                      "quality": 0.9946631,
+                      "support": 0.0,
+                      "remaining": 11.951968
+                    },
+                    {
+                      "index": 33,
+                      "point": [
+                        -0.10581163,
+                        -1.0511754
+                      ],
+                      "quality": 0.9878408,
+                      "support": 0.0,
+                      "remaining": 11.890567
+                    },
+                    {
+                      "index": 34,
+                      "point": [
+                        -0.065625794,
+                        -1.061943
+                      ],
+                      "quality": 0.98071694,
+                      "support": 0.0,
+                      "remaining": 11.826452
+                    },
+                    {
+                      "index": 35,
+                      "point": [
+                        -0.024378128,
+                        -1.0673735
+                      ],
+                      "quality": 0.9734166,
+                      "support": 0.0,
+                      "remaining": 11.76075
+                    },
+                    {
+                      "index": 36,
+                      "point": [
+                        0.017225467,
+                        -1.0673735
+                      ],
+                      "quality": 0.9660648,
+                      "support": 0.0,
+                      "remaining": 11.694583
+                    },
+                    {
+                      "index": 37,
+                      "point": [
+                        0.058472987,
+                        -1.061943
+                      ],
+                      "quality": 0.9587872,
+                      "support": 0.0,
+                      "remaining": 11.629085
+                    },
+                    {
+                      "index": 38,
+                      "point": [
+                        0.09865882,
+                        -1.0511754
+                      ],
+                      "quality": 0.9517074,
+                      "support": 0.0,
+                      "remaining": 11.565367
+                    },
+                    {
+                      "index": 39,
+                      "point": [
+                        0.13709553,
+                        -1.0352544
+                      ],
+                      "quality": 0.94494766,
+                      "support": 0.0,
+                      "remaining": 11.504529
+                    },
+                    {
+                      "index": 40,
+                      "point": [
+                        0.1731253,
+                        -1.0144526
+                      ],
+                      "quality": 0.9386536,
+                      "support": 0.0,
+                      "remaining": 11.447883
+                    },
+                    {
+                      "index": 41,
+                      "point": [
+                        0.20613152,
+                        -0.98912597
+                      ],
+                      "quality": 0.9333154,
+                      "support": 0.0,
+                      "remaining": 11.399838
+                    },
+                    {
+                      "index": 42,
+                      "point": [
+                        0.23554961,
+                        -0.9597079
+                      ],
+                      "quality": 0.9312987,
+                      "support": 0.0,
+                      "remaining": 11.381688
+                    },
+                    {
+                      "index": 43,
+                      "point": [
+                        0.26087636,
+                        -0.9267014
+                      ],
+                      "quality": 0.9403571,
+                      "support": 0.0,
+                      "remaining": 11.463214
+                    },
+                    {
+                      "index": 44,
+                      "point": [
+                        0.28167808,
+                        -0.8906718
+                      ],
+                      "quality": 0.97508043,
+                      "support": 0.0,
+                      "remaining": 11.775723
+                    },
+                    {
+                      "index": 45,
+                      "point": [
+                        0.29759908,
+                        -0.8522351
+                      ],
+                      "quality": 0.95358896,
+                      "support": 0.0,
+                      "remaining": 11.5823
+                    },
+                    {
+                      "index": 46,
+                      "point": [
+                        0.30836684,
+                        -0.8120492
+                      ],
+                      "quality": 0.86047363,
+                      "support": 0.0,
+                      "remaining": 10.744263
+                    },
+                    {
+                      "index": 47,
+                      "point": [
+                        0.31379718,
+                        -0.77080154
+                      ],
+                      "quality": 0.792747,
+                      "support": 0.0,
+                      "remaining": 10.134724
+                    }
+                  ]
+                },
+                "scouts": [
+                  {
+                    "id": 1,
+                    "owner": "Player",
+                    "position": [
+                      -0.39999983,
+                      -0.74999875
+                    ],
+                    "radius": 0.040001273
+                  }
+                ],
+                "candidates": [
+                  {
+                    "tactic": "ProbeWeakArc",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "PressureBrace",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "SendChalkling",
+                    "from": [
+                      0.06042148,
+                      0.3903773
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  }
+                ]
+              }
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":15,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[{\\\"id\\\":1,\\\"owner\\\":\\\"Player\\\",\\\"position\\\":[-0.39999983,-0.74999875],\\\"radius\\\":0.040001273}],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.008815500000004,
+          "error_type": "timeout"
+        }
+      ],
+      "scope": "local HTTP only;8-second timeout;no retries;alternating v5/v11 per case;shared warm cache;logical clock frozen;accepted replay is not realtime or tactical quality proof"
+    },
+    {
+      "source_commit": "3df04c772799dd38813d82ba33d8e2ddbaec3329",
+      "source_dirty": false,
+      "model_sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+      "server_model": "rithmatics-bonsai25-27b",
+      "executables_sha256": {
+        "tactic_choice_eval": "0b9354c8a157b379dbf7eca3af3e937985a2251352810aebf3ed87e4dfc8438e",
+        "request_fixture": "6b20840bf1a04cdf1414267cc9688b31b604b852968d49821b620e3c69cbd141",
+        "validate_choice": "20198b0ebdd616aa545133333a5ef15ef96be02b5183c5e46417db229b34d39a"
+      },
+      "context_tokens_reported": 8192,
+      "requests_reserved": 2,
+      "max_generation_requests": 8,
+      "rows": [
+        {
+          "case": "plain",
+          "version": "v5",
+          "job": {
+            "id": 10,
+            "kind": "Tactic",
+            "prompt_version": "sera-v5",
+            "observation": {
+              "revision": 9,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1"
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher testing whether your student adapts between duels. Choose a legal counter from observed construction and the last recorded model tactic. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks, preferring unsupported facing arcs. Both cost 600 chalk; guards can intercept both and the slower saw gives more reaction time. SendChalkling creates a moving biting scout that guards can intercept. A quick probe suits an unbraced opening. When the player introduces bracing after a probe, favor heavy pressure instead of repeating the same lesson; visible guards may justify another counter. Do not invent past tactics or habits. Return JSON: {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"Observed player facts: 0 visible braces now, 0 visible scouts now. Weakest visible circle arc: 5. Completed duels together: 0; player wins: 0; duels with player bracing: 0. Last observed breached arc: not observed. Only the supplied accepted facts are known. Legal next tactics: [ProbeWeakArc, PressureBrace, SendChalkling]. Encounter profile: CounterplayV1 (round probe / heavy saw pressure / moving scout). All statements above are observed facts; no hidden supplies or unobserved habits are known. Last accepted model tactic: not recorded. This is a recorded rival choice, not a belief about the player; baseline choices are not included.\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "accepted",
+          "http_seconds": 5.571171166999999,
+          "idle_wait_seconds": 0.0007643340000003107,
+          "response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "{\n  \"tactic\": \"ProbeWeakArc\"\n}"
+                }
+              }
+            ],
+            "created": 1796978953,
+            "model": "rithmatics-bonsai25-27b",
+            "system_fingerprint": "b12128-d7b289683",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 15,
+              "prompt_tokens": 329,
+              "total_tokens": 344,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "id": "chatcmpl-ArCv51Ou9RbhDvdiu90FtTOgNT9hBirT",
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 329,
+              "prompt_ms": 4634.134,
+              "prompt_per_token_ms": 14.08551367781155,
+              "prompt_per_second": 70.9949259128027,
+              "predicted_n": 15,
+              "predicted_ms": 929.871,
+              "predicted_per_token_ms": 66.41935714285714,
+              "predicted_per_second": 15.055851833211275
+            }
+          },
+          "response_sha256": "0b77343f59becfb572c6bb82e0747ebee5caafc8e1b38bc5b2cc8d24d277c231",
+          "result": {
+            "job_id": 10,
+            "context_revision": 9,
+            "prompt_version": "sera-v5",
+            "model": "rithmatics-bonsai25-27b",
+            "response_hash": "53b81631a4a9839aba978b56d34bc3832a4135c09b5fa558bfdba4e630feaeab",
+            "input_tokens": 329,
+            "output_tokens": 15,
+            "output": {
+              "Tactic": {
+                "tactic": "ProbeWeakArc"
+              }
+            }
+          },
+          "replay_matches": true,
+          "raw_response_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"tactic\\\": \\\"ProbeWeakArc\\\"\\n}\"}}],\"created\":1796978953,\"model\":\"rithmatics-bonsai25-27b\",\"system_fingerprint\":\"b12128-d7b289683\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":15,\"prompt_tokens\":329,\"total_tokens\":344,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-ArCv51Ou9RbhDvdiu90FtTOgNT9hBirT\",\"timings\":{\"cache_n\":0,\"prompt_n\":329,\"prompt_ms\":4634.134,\"prompt_per_token_ms\":14.08551367781155,\"prompt_per_second\":70.9949259128027,\"predicted_n\":15,\"predicted_ms\":929.871,\"predicted_per_token_ms\":66.41935714285714,\"predicted_per_second\":15.055851833211275}}"
+        },
+        {
+          "case": "plain",
+          "version": "v11",
+          "job": {
+            "id": 10,
+            "kind": "Tactic",
+            "prompt_version": "sera-v11",
+            "observation": {
+              "revision": 9,
+              "encounter": 1,
+              "tick": 180,
+              "player_weak_arc": 5,
+              "visible_braces": 0,
+              "visible_player_scouts": 0,
+              "memory": {
+                "encounters": 0,
+                "player_wins": 0,
+                "braced_encounters": 0,
+                "last_breached_arc": null
+              },
+              "legal_tactics": [
+                "ProbeWeakArc",
+                "PressureBrace",
+                "SendChalkling"
+              ],
+              "rival_profile": "CounterplayV1",
+              "spatial": {
+                "player_circle": {
+                  "center": [
+                    -0.00357641,
+                    -0.7499999
+                  ],
+                  "radius": 0.31805456,
+                  "arcs": [
+                    {
+                      "index": 0,
+                      "point": [
+                        0.31379718,
+                        -0.7291981
+                      ],
+                      "quality": 0.7979306,
+                      "support": 0.0,
+                      "remaining": 10.1813755
+                    },
+                    {
+                      "index": 1,
+                      "point": [
+                        0.30836684,
+                        -0.6879505
+                      ],
+                      "quality": 0.8604734,
+                      "support": 0.0,
+                      "remaining": 10.744261
+                    },
+                    {
+                      "index": 2,
+                      "point": [
+                        0.29759905,
+                        -0.64776456
+                      ],
+                      "quality": 0.9535877,
+                      "support": 0.0,
+                      "remaining": 11.58229
+                    },
+                    {
+                      "index": 3,
+                      "point": [
+                        0.28167808,
+                        -0.6093279
+                      ],
+                      "quality": 0.9750821,
+                      "support": 0.0,
+                      "remaining": 11.775739
+                    },
+                    {
+                      "index": 4,
+                      "point": [
+                        0.2608763,
+                        -0.5732982
+                      ],
+                      "quality": 0.9403598,
+                      "support": 0.0,
+                      "remaining": 11.463238
+                    },
+                    {
+                      "index": 5,
+                      "point": [
+                        0.23554964,
+                        -0.5402919
+                      ],
+                      "quality": 0.9313011,
+                      "support": 0.0,
+                      "remaining": 11.38171
+                    },
+                    {
+                      "index": 6,
+                      "point": [
+                        0.20613152,
+                        -0.5108738
+                      ],
+                      "quality": 0.9333182,
+                      "support": 0.0,
+                      "remaining": 11.399864
+                    },
+                    {
+                      "index": 7,
+                      "point": [
+                        0.17312524,
+                        -0.48554718
+                      ],
+                      "quality": 0.93865687,
+                      "support": 0.0,
+                      "remaining": 11.447912
+                    },
+                    {
+                      "index": 8,
+                      "point": [
+                        0.13709551,
+                        -0.4647454
+                      ],
+                      "quality": 0.94495034,
+                      "support": 0.0,
+                      "remaining": 11.504553
+                    },
+                    {
+                      "index": 9,
+                      "point": [
+                        0.098658875,
+                        -0.44882444
+                      ],
+                      "quality": 0.9517106,
+                      "support": 0.0,
+                      "remaining": 11.565395
+                    },
+                    {
+                      "index": 10,
+                      "point": [
+                        0.058472928,
+                        -0.43805665
+                      ],
+                      "quality": 0.9587905,
+                      "support": 0.0,
+                      "remaining": 11.629114
+                    },
+                    {
+                      "index": 11,
+                      "point": [
+                        0.017225374,
+                        -0.4326263
+                      ],
+                      "quality": 0.96606845,
+                      "support": 0.0,
+                      "remaining": 11.694616
+                    },
+                    {
+                      "index": 12,
+                      "point": [
+                        -0.024378184,
+                        -0.4326263
+                      ],
+                      "quality": 0.9734206,
+                      "support": 0.0,
+                      "remaining": 11.760786
+                    },
+                    {
+                      "index": 13,
+                      "point": [
+                        -0.06562582,
+                        -0.43805665
+                      ],
+                      "quality": 0.9807202,
+                      "support": 0.0,
+                      "remaining": 11.826482
+                    },
+                    {
+                      "index": 14,
+                      "point": [
+                        -0.10581169,
+                        -0.44882444
+                      ],
+                      "quality": 0.98784333,
+                      "support": 0.0,
+                      "remaining": 11.89059
+                    },
+                    {
+                      "index": 15,
+                      "point": [
+                        -0.14424834,
+                        -0.4647454
+                      ],
+                      "quality": 0.99466604,
+                      "support": 0.0,
+                      "remaining": 11.951994
+                    },
+                    {
+                      "index": 16,
+                      "point": [
+                        -0.1802781,
+                        -0.4855472
+                      ],
+                      "quality": 0.99830186,
+                      "support": 0.0,
+                      "remaining": 11.984716
+                    },
+                    {
+                      "index": 17,
+                      "point": [
+                        -0.21328439,
+                        -0.51087385
+                      ],
+                      "quality": 0.9930559,
+                      "support": 0.0,
+                      "remaining": 11.937503
+                    },
+                    {
+                      "index": 18,
+                      "point": [
+                        -0.24270251,
+                        -0.54029197
+                      ],
+                      "quality": 0.98781466,
+                      "support": 0.0,
+                      "remaining": 11.890332
+                    },
+                    {
+                      "index": 19,
+                      "point": [
+                        -0.26802912,
+                        -0.5732982
+                      ],
+                      "quality": 0.98329824,
+                      "support": 0.0,
+                      "remaining": 11.849684
+                    },
+                    {
+                      "index": 20,
+                      "point": [
+                        -0.28883088,
+                        -0.609328
+                      ],
+                      "quality": 0.9795848,
+                      "support": 0.0,
+                      "remaining": 11.816263
+                    },
+                    {
+                      "index": 21,
+                      "point": [
+                        -0.30475184,
+                        -0.6477646
+                      ],
+                      "quality": 0.97674155,
+                      "support": 0.0,
+                      "remaining": 11.790674
+                    },
+                    {
+                      "index": 22,
+                      "point": [
+                        -0.31551963,
+                        -0.6879505
+                      ],
+                      "quality": 0.9748173,
+                      "support": 0.0,
+                      "remaining": 11.7733555
+                    },
+                    {
+                      "index": 23,
+                      "point": [
+                        -0.32094997,
+                        -0.7291982
+                      ],
+                      "quality": 0.97384673,
+                      "support": 0.0,
+                      "remaining": 11.764621
+                    },
+                    {
+                      "index": 24,
+                      "point": [
+                        -0.32094997,
+                        -0.7708017
+                      ],
+                      "quality": 0.9738466,
+                      "support": 0.0,
+                      "remaining": 11.76462
+                    },
+                    {
+                      "index": 25,
+                      "point": [
+                        -0.31551963,
+                        -0.81204927
+                      ],
+                      "quality": 0.97481805,
+                      "support": 0.0,
+                      "remaining": 11.773362
+                    },
+                    {
+                      "index": 26,
+                      "point": [
+                        -0.30475184,
+                        -0.85223514
+                      ],
+                      "quality": 0.9767425,
+                      "support": 0.0,
+                      "remaining": 11.790683
+                    },
+                    {
+                      "index": 27,
+                      "point": [
+                        -0.28883085,
+                        -0.89067185
+                      ],
+                      "quality": 0.97958636,
+                      "support": 0.0,
+                      "remaining": 11.8162775
+                    },
+                    {
+                      "index": 28,
+                      "point": [
+                        -0.26802906,
+                        -0.92670155
+                      ],
+                      "quality": 0.9833,
+                      "support": 0.0,
+                      "remaining": 11.8497
+                    },
+                    {
+                      "index": 29,
+                      "point": [
+                        -0.24270247,
+                        -0.95970786
+                      ],
+                      "quality": 0.9878171,
+                      "support": 0.0,
+                      "remaining": 11.890354
+                    },
+                    {
+                      "index": 30,
+                      "point": [
+                        -0.2132843,
+                        -0.989126
+                      ],
+                      "quality": 0.9930583,
+                      "support": 0.0,
+                      "remaining": 11.937525
+                    },
+                    {
+                      "index": 31,
+                      "point": [
+                        -0.18027799,
+                        -1.0144527
+                      ],
+                      "quality": 0.9983032,
+                      "support": 0.0,
+                      "remaining": 11.984729
+                    },
+                    {
+                      "index": 32,
+                      "point": [
+                        -0.14424835,
+                        -1.0352544
+                      ],
+                      "quality": 0.9946631,
+                      "support": 0.0,
+                      "remaining": 11.951968
+                    },
+                    {
+                      "index": 33,
+                      "point": [
+                        -0.10581163,
+                        -1.0511754
+                      ],
+                      "quality": 0.9878408,
+                      "support": 0.0,
+                      "remaining": 11.890567
+                    },
+                    {
+                      "index": 34,
+                      "point": [
+                        -0.065625794,
+                        -1.061943
+                      ],
+                      "quality": 0.98071694,
+                      "support": 0.0,
+                      "remaining": 11.826452
+                    },
+                    {
+                      "index": 35,
+                      "point": [
+                        -0.024378128,
+                        -1.0673735
+                      ],
+                      "quality": 0.9734166,
+                      "support": 0.0,
+                      "remaining": 11.76075
+                    },
+                    {
+                      "index": 36,
+                      "point": [
+                        0.017225467,
+                        -1.0673735
+                      ],
+                      "quality": 0.9660648,
+                      "support": 0.0,
+                      "remaining": 11.694583
+                    },
+                    {
+                      "index": 37,
+                      "point": [
+                        0.058472987,
+                        -1.061943
+                      ],
+                      "quality": 0.9587872,
+                      "support": 0.0,
+                      "remaining": 11.629085
+                    },
+                    {
+                      "index": 38,
+                      "point": [
+                        0.09865882,
+                        -1.0511754
+                      ],
+                      "quality": 0.9517074,
+                      "support": 0.0,
+                      "remaining": 11.565367
+                    },
+                    {
+                      "index": 39,
+                      "point": [
+                        0.13709553,
+                        -1.0352544
+                      ],
+                      "quality": 0.94494766,
+                      "support": 0.0,
+                      "remaining": 11.504529
+                    },
+                    {
+                      "index": 40,
+                      "point": [
+                        0.1731253,
+                        -1.0144526
+                      ],
+                      "quality": 0.9386536,
+                      "support": 0.0,
+                      "remaining": 11.447883
+                    },
+                    {
+                      "index": 41,
+                      "point": [
+                        0.20613152,
+                        -0.98912597
+                      ],
+                      "quality": 0.9333154,
+                      "support": 0.0,
+                      "remaining": 11.399838
+                    },
+                    {
+                      "index": 42,
+                      "point": [
+                        0.23554961,
+                        -0.9597079
+                      ],
+                      "quality": 0.9312987,
+                      "support": 0.0,
+                      "remaining": 11.381688
+                    },
+                    {
+                      "index": 43,
+                      "point": [
+                        0.26087636,
+                        -0.9267014
+                      ],
+                      "quality": 0.9403571,
+                      "support": 0.0,
+                      "remaining": 11.463214
+                    },
+                    {
+                      "index": 44,
+                      "point": [
+                        0.28167808,
+                        -0.8906718
+                      ],
+                      "quality": 0.97508043,
+                      "support": 0.0,
+                      "remaining": 11.775723
+                    },
+                    {
+                      "index": 45,
+                      "point": [
+                        0.29759908,
+                        -0.8522351
+                      ],
+                      "quality": 0.95358896,
+                      "support": 0.0,
+                      "remaining": 11.5823
+                    },
+                    {
+                      "index": 46,
+                      "point": [
+                        0.30836684,
+                        -0.8120492
+                      ],
+                      "quality": 0.86047363,
+                      "support": 0.0,
+                      "remaining": 10.744263
+                    },
+                    {
+                      "index": 47,
+                      "point": [
+                        0.31379718,
+                        -0.77080154
+                      ],
+                      "quality": 0.792747,
+                      "support": 0.0,
+                      "remaining": 10.134724
+                    }
+                  ]
+                },
+                "scouts": [],
+                "candidates": [
+                  {
+                    "tactic": "ProbeWeakArc",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "PressureBrace",
+                    "from": [
+                      0.0,
+                      0.75
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  },
+                  {
+                    "tactic": "SendChalkling",
+                    "from": [
+                      0.06042148,
+                      0.3903773
+                    ],
+                    "to": [
+                      0.23554964,
+                      -0.5402919
+                    ],
+                    "target_arc": 5
+                  }
+                ]
+              }
+            }
+          },
+          "request_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":9,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":0,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"rithmatics-bonsai25-27b\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+          "status": "unavailable",
+          "http_seconds": 8.0023195,
+          "idle_wait_seconds": 0.0006893330000004028,
+          "error_type": "timeout"
+        }
+      ],
+      "scope": "proxy-disabled loopback HTTP;8-second socket timeout (not the worker total deadline);no retries;alternating v5/v11 per case;shared warm cache;wait for idle slot before each call;no cancellation queue carryover;logical clock frozen;accepted replay is not realtime or tactical quality proof"
+    }
+  ],
+  "stopped": {
+    "first": "completed8;processstopped",
+    "second": "idle-status request timed out after v11 timeout;stopped at2 reservations;processstopped"
+  },
+  "runtime_logs_sha256": {
+    "attempt-1": "73c0ae2d9e2c70382768e3209e80fd729d7f8207ce9a2776a0e7daae6808896b",
+    "attempt-2": "8da29fc33b8cacb01b4de712df16485ff3a83636f3883c92aa26b5ad81f7a978"
+  },
+  "runtime_logs": {
+    "attempt-1": "0.00.113.594 I srv  llama_server: initializing ...\n0.00.113.601 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.116.070 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.117.948 I srv    load_model: loading model '/tmp/rithmatics-bonsai25/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf'\n0.03.136.404 I cmn          init: llama threadpool init, n_threads = 6\n0.03.781.783 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'\n0.03.788.257 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.03.788.522 I srv  server_run_i: model loaded\n0.03.788.528 I srv  server_on_li: listening on http://127.0.0.1:8087\n1.17.724.639 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n1.17.725.450 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0\n1.23.169.686 I slot print_timing: id  0 | task 0 | prompt eval time =    4565.25 ms /   329 tokens (   13.88 ms per token,    72.07 tokens per second)\n1.23.169.688 I slot print_timing: id  0 | task 0 |        eval time =     878.93 ms /    15 tokens (   62.78 ms per token,    15.93 tokens per second)\n1.23.169.688 I slot print_timing: id  0 | task 0 |       total time =    5444.18 ms /   344 tokens\n1.23.169.689 I slot print_timing: id  0 | task 0 |    graphs reused =         14\n1.23.169.689 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.23.170.755 I slot      release: id  0 | task 0 | stop processing: n_tokens = 343, truncated = 0\n1.23.492.060 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 343, t_last = 1557562743673\n1.23.541.010 I slot launch_slot_: id  0 | task 18 | processing task, is_child = 0\n1.31.548.673 W srv          stop: cancel task, id_task = 18\n1.39.538.878 W srv          stop: cancel task, id_task = 21\n1.44.955.548 I slot      release: id  0 | task 18 | stop processing: n_tokens = 2329, truncated = 0\n1.44.955.559 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 2329, t_last = 1557584528466\n1.47.568.451 W srv          stop: cancel task, id_task = 23\n1.51.020.485 I slot launch_slot_: id  0 | task 23 | processing task, is_child = 0\n1.51.020.491 I slot      release: id  0 | task 23 | stop processing: n_tokens = 2329, truncated = 0\n1.51.020.496 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 2329, t_last = 1557590593408\n1.51.046.948 I slot launch_slot_: id  0 | task 25 | processing task, is_child = 0\n1.54.245.992 I slot print_timing: id  0 | task 25 | prompt eval time =    2320.55 ms /   160 tokens (   14.50 ms per token,    68.95 tokens per second)\n1.54.245.994 I slot print_timing: id  0 | task 25 |        eval time =     878.44 ms /    15 tokens (   62.75 ms per token,    15.94 tokens per second)\n1.54.245.994 I slot print_timing: id  0 | task 25 |       total time =    3198.99 ms /   175 tokens\n1.54.245.995 I slot print_timing: id  0 | task 25 |    graphs reused =         27\n1.54.245.995 I slot print_timing: id  0 | task 25 |   graph reallocs =          0    /     0        (same size) / (changed size)\n1.54.246.022 I slot      release: id  0 | task 25 | stop processing: n_tokens = 343, truncated = 0\n1.54.320.125 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 343, t_last = 1557593818939\n1.54.343.011 I slot launch_slot_: id  0 | task 43 | processing task, is_child = 0\n2.02.376.349 W srv          stop: cancel task, id_task = 43\n2.10.388.833 W srv          stop: cancel task, id_task = 46\n2.15.781.614 I slot      release: id  0 | task 43 | stop processing: n_tokens = 2329, truncated = 0\n2.15.781.653 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.679 (> 0.100 thold), f_keep = 1.000\n2.15.782.092 I slot launch_slot_: id  0 | task 48 | processing task, is_child = 0\n2.18.389.746 W srv          stop: cancel task, id_task = 48\n2.27.965.571 I slot      release: id  0 | task 48 | stop processing: n_tokens = 2915, truncated = 0\n2.35.441.137 I srv    operator(): operator(): cleaning up before exit...\n",
+    "attempt-2": "0.00.137.155 I srv  llama_server: initializing ...\n0.00.137.161 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.138.807 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.140.641 I srv    load_model: loading model '/tmp/rithmatics-bonsai25/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf'\n0.01.906.530 I cmn          init: llama threadpool init, n_threads = 6\n0.02.532.198 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'\n0.02.539.498 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)\n0.02.539.622 I srv  server_run_i: model loaded\n0.02.539.628 I srv  server_on_li: listening on http://127.0.0.1:8087\n0.17.952.937 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1\n0.17.953.428 I slot launch_slot_: id  0 | task 2 | processing task, is_child = 0\n0.23.517.633 I slot print_timing: id  0 | task 2 | prompt eval time =    4634.13 ms /   329 tokens (   14.09 ms per token,    70.99 tokens per second)\n0.23.517.635 I slot print_timing: id  0 | task 2 |        eval time =     929.87 ms /    15 tokens (   66.42 ms per token,    15.06 tokens per second)\n0.23.517.636 I slot print_timing: id  0 | task 2 |       total time =    5564.01 ms /   344 tokens\n0.23.517.637 I slot print_timing: id  0 | task 2 |    graphs reused =         14\n0.23.517.637 I slot print_timing: id  0 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)\n0.23.517.908 I slot      release: id  0 | task 2 | stop processing: n_tokens = 343, truncated = 0\n0.23.891.085 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 343, t_last = 1557840930407\n0.23.934.110 I slot launch_slot_: id  0 | task 21 | processing task, is_child = 0\n0.31.960.719 W srv          stop: cancel task, id_task = 21\n0.45.341.889 I slot      release: id  0 | task 21 | stop processing: n_tokens = 2329, truncated = 0\n0.48.471.584 W srv          stop: cancel task, id_task = 151\n1.56.225.508 I srv    operator(): operator(): cleaning up before exit...\n"
+  }
+}

@@ -44,6 +44,7 @@ fn result(job: &AiJob, output: ModelOutput) -> ModelResult {
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version.clone(),
         model: "recorded-fixture-v1".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 20,
         output_tokens: 10,

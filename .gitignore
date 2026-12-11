@@ -13,3 +13,10 @@ godot/export_credentials.cfg
 build/
 .DS_Store
 *.pending
+
+# Private worker credentials
+/.env.typesafe.local
+/.env
+
+# Generated Python helper caches
+__pycache__/

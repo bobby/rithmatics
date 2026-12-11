@@ -24,6 +24,7 @@ impl Provider for Success {
             context_revision: job.observation.revision,
             prompt_version: job.prompt_version.clone(),
             model: "fixture".into(),
+            review_judgments: None,
             response_hash: "a".repeat(64),
             input_tokens: 1,
             output_tokens: 1,
@@ -46,6 +47,8 @@ fn queue(path: &Path, id: u64) {
         kind: JobKind::Dialogue,
         prompt_version: PROMPT_VERSION.into(),
         scheduled_tick: None,
+        proposal: None,
+        revision: None,
         observation: State::default().rival_observation(),
     };
     fs::write(
@@ -53,6 +56,41 @@ fn queue(path: &Path, id: u64) {
         serde_json::to_vec(&job).unwrap(),
     )
     .unwrap();
+}
+
+#[test]
+fn ready_tactics_precede_dialogue_and_review_in_the_same_pass() {
+    struct Order(std::cell::RefCell<Vec<u64>>);
+    impl Provider for Order {
+        fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
+            self.0.borrow_mut().push(job.id);
+            Err(WorkerError::Transport)
+        }
+    }
+    let dir = directory("priority");
+    for (id, kind) in [
+        (1, JobKind::Dialogue),
+        (2, JobKind::DialogueReview),
+        (100, JobKind::Tactic),
+    ] {
+        queue(&dir, id);
+        let path = dir.join(format!("{id}.request.json"));
+        let mut job: AiJob = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        job.kind = kind;
+        fs::write(path, serde_json::to_vec(&job).unwrap()).unwrap();
+    }
+    let provider = Order(std::cell::RefCell::new(Vec::new()));
+    let mut spool = Spool::open(&dir, Limits::default()).unwrap();
+    spool.run_pass(&provider).unwrap();
+    assert_eq!(*provider.0.borrow(), vec![100, 1, 2]);
+    let budget: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("budget.json")).unwrap()).unwrap();
+    assert_eq!(
+        budget["calls"], 3,
+        "each actual provider invocation has a prior durable reservation"
+    );
+    drop(spool);
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

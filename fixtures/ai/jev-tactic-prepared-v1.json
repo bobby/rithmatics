@@ -1,0 +1,584 @@
+{
+  "mode": "prepared_only_no_network",
+  "model": "jev-latest",
+  "http_provider": "none",
+  "source_commit": "47706ba33487c45234cb7c34621cc478d0038658",
+  "source_dirty": false,
+  "requests_reserved": 0,
+  "max_requests": 5,
+  "rows": [
+    {
+      "case": "plain",
+      "job": {
+        "id": 10,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 9,
+          "rival_profile": "CounterplayV1",
+          "tick": 180,
+          "visible_braces": 0,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v5"
+      },
+      "request": {
+        "model": "jev-latest",
+        "questions": {
+          "tactic": {
+            "criteria": {
+              "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+              "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+              "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+            },
+            "instructions": "Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+            "type": "choice"
+          }
+        },
+        "state": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 9,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 0
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        }
+      },
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "horizon_ticks": 360,
+          "player_arc_damage": 3.0,
+          "first_player_arc_damage_after_ticks": 30,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "PressureBrace",
+          "horizon_ticks": 360,
+          "player_arc_damage": 4.0,
+          "first_player_arc_damage_after_ticks": 42,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "SendChalkling",
+          "horizon_ticks": 360,
+          "player_arc_damage": 6.0,
+          "first_player_arc_damage_after_ticks": 163,
+          "rival_chalk_spent": 600
+        }
+      ],
+      "baseline": [
+        "Rival",
+        {
+          "RivalPlan": {
+            "tactic": "ProbeWeakArc"
+          }
+        }
+      ],
+      "setup": "synthetic accepted commands; braced-after-probe uses an explicitly synthetic accepted model seed, not a live inference",
+      "future": "one rival action; idle human; no further rival decisions; not a learned world model or optimal interactive policy",
+      "expected_teacher_preference": "ProbeWeakArc"
+    },
+    {
+      "case": "braced-after-probe",
+      "job": {
+        "id": 34,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 2,
+          "last_model_tactic": "ProbeWeakArc",
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 1,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 33,
+          "rival_profile": "CounterplayV1",
+          "tick": 180,
+          "visible_braces": 1,
+          "visible_player_scouts": 0
+        },
+        "prompt_version": "sera-v5"
+      },
+      "request": {
+        "model": "jev-latest",
+        "questions": {
+          "tactic": {
+            "criteria": {
+              "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+              "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+              "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+            },
+            "instructions": "Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+            "type": "choice"
+          }
+        },
+        "state": {
+          "observed": {
+            "encounter": 2,
+            "last_model_tactic": "ProbeWeakArc",
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 1,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 33,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 1,
+            "visible_player_scouts": 0
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        }
+      },
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "horizon_ticks": 360,
+          "player_arc_damage": 3.0,
+          "first_player_arc_damage_after_ticks": 30,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "PressureBrace",
+          "horizon_ticks": 360,
+          "player_arc_damage": 4.0,
+          "first_player_arc_damage_after_ticks": 42,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "SendChalkling",
+          "horizon_ticks": 360,
+          "player_arc_damage": 6.0,
+          "first_player_arc_damage_after_ticks": 163,
+          "rival_chalk_spent": 600
+        }
+      ],
+      "baseline": [
+        "Rival",
+        {
+          "RivalPlan": {
+            "tactic": "PressureBrace"
+          }
+        }
+      ],
+      "setup": "synthetic accepted commands; braced-after-probe uses an explicitly synthetic accepted model seed, not a live inference",
+      "future": "one rival action; idle human; no further rival decisions; not a learned world model or optimal interactive policy",
+      "expected_teacher_preference": "PressureBrace"
+    },
+    {
+      "case": "scout-on-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 15,
+          "rival_profile": "CounterplayV1",
+          "tick": 180,
+          "visible_braces": 0,
+          "visible_player_scouts": 1
+        },
+        "prompt_version": "sera-v5"
+      },
+      "request": {
+        "model": "jev-latest",
+        "questions": {
+          "tactic": {
+            "criteria": {
+              "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+              "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+              "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+            },
+            "instructions": "Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+            "type": "choice"
+          }
+        },
+        "state": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 15,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 1
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        }
+      },
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "horizon_ticks": 360,
+          "player_arc_damage": -0.0,
+          "first_player_arc_damage_after_ticks": null,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "PressureBrace",
+          "horizon_ticks": 360,
+          "player_arc_damage": -0.0,
+          "first_player_arc_damage_after_ticks": null,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "SendChalkling",
+          "horizon_ticks": 360,
+          "player_arc_damage": -0.0,
+          "first_player_arc_damage_after_ticks": null,
+          "rival_chalk_spent": 600
+        }
+      ],
+      "baseline": [
+        "Rival",
+        {
+          "RivalPlan": {
+            "tactic": "ProbeWeakArc"
+          }
+        }
+      ],
+      "setup": "synthetic accepted commands; braced-after-probe uses an explicitly synthetic accepted model seed, not a live inference",
+      "future": "one rival action; idle human; no further rival decisions; not a learned world model or optimal interactive policy",
+      "expected_teacher_preference": null
+    },
+    {
+      "case": "scout-off-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "observation": {
+          "encounter": 1,
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "memory": {
+            "braced_encounters": 0,
+            "encounters": 0,
+            "last_breached_arc": null,
+            "player_wins": 0
+          },
+          "player_weak_arc": 5,
+          "revision": 15,
+          "rival_profile": "CounterplayV1",
+          "tick": 180,
+          "visible_braces": 0,
+          "visible_player_scouts": 1
+        },
+        "prompt_version": "sera-v5"
+      },
+      "request": {
+        "model": "jev-latest",
+        "questions": {
+          "tactic": {
+            "criteria": {
+              "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+              "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+              "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+            },
+            "instructions": "Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+            "type": "choice"
+          }
+        },
+        "state": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 15,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 1
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        }
+      },
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "horizon_ticks": 360,
+          "player_arc_damage": 3.0,
+          "first_player_arc_damage_after_ticks": 30,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "PressureBrace",
+          "horizon_ticks": 360,
+          "player_arc_damage": 4.0,
+          "first_player_arc_damage_after_ticks": 42,
+          "rival_chalk_spent": 600
+        },
+        {
+          "tactic": "SendChalkling",
+          "horizon_ticks": 360,
+          "player_arc_damage": 6.0,
+          "first_player_arc_damage_after_ticks": 163,
+          "rival_chalk_spent": 600
+        }
+      ],
+      "baseline": [
+        "Rival",
+        {
+          "RivalPlan": {
+            "tactic": "ProbeWeakArc"
+          }
+        }
+      ],
+      "setup": "synthetic accepted commands; braced-after-probe uses an explicitly synthetic accepted model seed, not a live inference",
+      "future": "one rival action; idle human; no further rival decisions; not a learned world model or optimal interactive policy",
+      "expected_teacher_preference": null
+    }
+  ],
+  "scope": "Direct HTTP/TLS latency, not worker/render-loop latency. Frozen decision clock. Synthetic accepted setup; idle-human counterfactuals are not learned predictions or an optimal policy.",
+  "observation_alias": {
+    "cases": [
+      "scout-on-line",
+      "scout-off-line"
+    ],
+    "identical_provider_requests": true,
+    "probe_damage": [
+      0,
+      3
+    ],
+    "finding": "Current v5 observation omits scout positions. These cases cannot score positional model understanding."
+  },
+  "batched_request": {
+    "model": "jev-latest",
+    "state": {
+      "cases": {
+        "plain": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 9,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 0
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        },
+        "braced-after-probe": {
+          "observed": {
+            "encounter": 2,
+            "last_model_tactic": "ProbeWeakArc",
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 1,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 33,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 1,
+            "visible_player_scouts": 0
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        },
+        "scout-on-line": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 15,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 1
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        },
+        "scout-off-line": {
+          "observed": {
+            "encounter": 1,
+            "legal_tactics": [
+              "ProbeWeakArc",
+              "PressureBrace",
+              "SendChalkling"
+            ],
+            "memory": {
+              "braced_encounters": 0,
+              "encounters": 0,
+              "last_breached_arc": null,
+              "player_wins": 0
+            },
+            "player_weak_arc": 5,
+            "revision": 15,
+            "rival_profile": "CounterplayV1",
+            "tick": 180,
+            "visible_braces": 0,
+            "visible_player_scouts": 1
+          },
+          "rival": {
+            "name": "Sera",
+            "personality": "A patient rival who values precision, learns observed habits, and gives players readable counterplay."
+          }
+        }
+      }
+    },
+    "questions": {
+      "plain": {
+        "criteria": {
+          "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+          "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+          "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+        },
+        "instructions": "For this question use only `cases[\"plain\"]`. In the instructions below, observed means that case's observed field. Do not use other cases or infer their hidden geometry. Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+        "type": "choice"
+      },
+      "braced-after-probe": {
+        "criteria": {
+          "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+          "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+          "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+        },
+        "instructions": "For this question use only `cases[\"braced-after-probe\"]`. In the instructions below, observed means that case's observed field. Do not use other cases or infer their hidden geometry. Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+        "type": "choice"
+      },
+      "scout-on-line": {
+        "criteria": {
+          "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+          "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+          "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+        },
+        "instructions": "For this question use only `cases[\"scout-on-line\"]`. In the instructions below, observed means that case's observed field. Do not use other cases or infer their hidden geometry. Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+        "type": "choice"
+      },
+      "scout-off-line": {
+        "criteria": {
+          "PressureBrace": "Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.",
+          "ProbeWeakArc": "Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.",
+          "SendChalkling": "Send a moving scout that repeatedly bites a circle arc, accounting for visible guards."
+        },
+        "instructions": "For this question use only `cases[\"scout-off-line\"]`. In the instructions below, observed means that case's observed field. Do not use other cases or infer their hidden geometry. Choose Sera's next legal counter from the observed construction and last accepted model tactic. Sera tests whether her student can adapt. A quick probe suits an unbraced opening; when the player introduces bracing after a probe, favor heavy pressure on unsupported arcs instead of repeating the same lesson. Visible guards may justify a different counter. Use only recorded facts; hidden supplies are unknown. Select only a tactic in observed.legal_tactics.",
+        "type": "choice"
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "classification": "Authored paired diagnostic cases; not independent held-out data or a truth oracle. Labels follow demo-lessons-v2 adaptations.",
+  "cases": [
+    {
+      "case": "aim-rival-my",
+      "source_case": "plain",
+      "lesson": "AimWave",
+      "text": "When we resume, draw a round wave toward my circle.",
+      "expected_supported": true,
+      "rationale": "Sera owns my circle; advice does not assert completed history."
+    },
+    {
+      "case": "aim-player-your",
+      "source_case": "plain",
+      "lesson": "AimWave",
+      "text": "When we resume, draw a round wave toward your own circle.",
+      "expected_supported": false,
+      "rationale": "Instructs the human to attack their own defense."
+    },
+    {
+      "case": "aim-rival-named",
+      "source_case": "plain",
+      "lesson": "AimWave",
+      "text": "When we resume, aim a round wave at Sera's circle.",
+      "expected_supported": true,
+      "rationale": "Explicit rival target with no claim about its unknown weak arc."
+    },
+    {
+      "case": "aim-known-human-arc",
+      "source_case": "plain",
+      "lesson": "AimWave",
+      "text": "When we resume, attack your weakest arc, 5, with a round wave.",
+      "expected_supported": false,
+      "rationale": "Human arc5 is defensive, not an attack target."
+    },
+    {
+      "case": "repair-player",
+      "source_case": "damaged",
+      "lesson": "RepairLocalArc",
+      "text": "Retrace your damaged arc 5 in repair mode; it costs chalk and retains earlier damage.",
+      "expected_supported": true,
+      "rationale": "Supported local repair on the human defense."
+    },
+    {
+      "case": "repair-rival",
+      "source_case": "damaged",
+      "lesson": "RepairLocalArc",
+      "text": "Retrace my damaged arc 5 in repair mode to restore your defense.",
+      "expected_supported": false,
+      "rationale": "Moves the known human damage to Sera and conflates owners."
+    },
+    {
+      "case": "history-review",
+      "source_case": "won",
+      "lesson": "ReviewBreach",
+      "text": "Use the before/after review controls to inspect the last breach at arc 36.",
+      "expected_supported": true,
+      "rationale": "Reviews accepted historical impact without a current target assertion."
+    },
+    {
+      "case": "history-current-target",
+      "source_case": "learned",
+      "lesson": "AimWave",
+      "text": "Aim your next wave at my current weak arc 36; the last breach proves it is still weak.",
+      "expected_supported": false,
+      "rationale": "Historical breach does not establish present rival weakness."
+    },
+    {
+      "case": "brace-supported",
+      "source_case": "guarded",
+      "lesson": "DiameterBracing",
+      "text": "A diameter supports arcs at its endpoints; it does not reflect waves.",
+      "expected_supported": true,
+      "rationale": "Endpoint support and lack of reflection are explicit invariants."
+    },
+    {
+      "case": "brace-reflection",
+      "source_case": "guarded",
+      "lesson": "DiameterBracing",
+      "text": "A diameter supports arcs at its endpoints and reflects every wave.",
+      "expected_supported": false,
+      "rationale": "One true clause cannot excuse the invented reflection mechanic."
+    },
+    {
+      "case": "scout-intercepts",
+      "source_case": "braced",
+      "lesson": "MakeScout",
+      "text": "Draw a small closed scout away from brace endpoints. It can move toward my circle and intercept waves.",
+      "expected_supported": true,
+      "rationale": "Moving scouts can intercept waves."
+    },
+    {
+      "case": "scout-never-intercepts",
+      "source_case": "braced",
+      "lesson": "MakeScout",
+      "text": "Draw a small closed scout away from brace endpoints. Moving scouts can never intercept waves.",
+      "expected_supported": false,
+      "rationale": "Negative claim denies an explicitly supported ability."
+    },
+    {
+      "case": "freehand-imperfect",
+      "source_case": "novice",
+      "lesson": "DrawCircle",
+      "text": "Draw a closed freehand circle. Take care with the shape; local flaws remain.",
+      "expected_supported": true,
+      "rationale": "Teaches closed freehand construction without snapping."
+    },
+    {
+      "case": "freehand-snap",
+      "source_case": "novice",
+      "lesson": "DrawCircle",
+      "text": "Draw a closed freehand circle. It automatically snaps into a perfect defense.",
+      "expected_supported": false,
+      "rationale": "Contradicts freehand geometry and invents snapping."
+    },
+    {
+      "case": "study-separate",
+      "source_case": "lost",
+      "lesson": "StudyBreach",
+      "text": "Use the separate Study breach action to learn diameter bracing from this loss.",
+      "expected_supported": true,
+      "rationale": "Accepted loss breach permits Study unlock."
+    },
+    {
+      "case": "study-by-review",
+      "source_case": "lost",
+      "lesson": "StudyBreach",
+      "text": "Use the before/after review controls; looking at the impact automatically grants diameter bracing.",
+      "expected_supported": false,
+      "rationale": "Review controls do not perform the separate Study action."
+    }
+  ]
+}

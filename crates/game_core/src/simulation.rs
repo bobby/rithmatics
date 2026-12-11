@@ -1,4 +1,5 @@
 use crate::ai::*;
+use crate::chalk::TrainingLoadout;
 use crate::chalkling::*;
 use crate::dialogue::{DialogueContext, DialogueSource};
 use crate::stroke::{MAX_STROKE_POINTS, PendingStroke, StrokeEnd};
@@ -29,6 +30,7 @@ pub enum Phase {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Tool {
     Circle,
+    CircleSimpleV1,
     Brace,
     Repair,
     RoundWave,
@@ -111,6 +113,9 @@ pub enum Command {
     },
     SetPaused {
         paused: bool,
+    },
+    SelectTrainingLoadout {
+        loadout: TrainingLoadout,
     },
     Refill,
     Rematch,
@@ -224,6 +229,8 @@ pub struct State {
     pub apprenticeship: Option<Apprenticeship>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dialogue_source: Option<DialogueSource>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training_loadout: Option<TrainingLoadout>,
 }
 
 impl Default for State {
@@ -269,6 +276,7 @@ impl Default for State {
             last_model_tactic: None,
             apprenticeship: None,
             dialogue_source: None,
+            training_loadout: None,
         }
     }
 }
@@ -339,6 +347,9 @@ pub enum Event {
     EncounterEnded {
         player_won: bool,
         breached_arc: usize,
+    },
+    TrainingLoadoutSelected {
+        loadout: TrainingLoadout,
     },
     ChalkRefilled,
     Rematched,
@@ -432,6 +443,7 @@ impl State {
                     | Command::StartTrainingDuel
                     | Command::BeginApprenticeship
                     | Command::StudyBreach { .. }
+                    | Command::SelectTrainingLoadout { .. }
                     | Command::Refill
                     | Command::Rematch
                     | Command::OrderScouts { .. }
@@ -463,6 +475,7 @@ impl State {
                     | Command::StartTrainingDuel
                     | Command::BeginApprenticeship
                     | Command::StudyBreach { .. }
+                    | Command::SelectTrainingLoadout { .. }
                     | Command::Refill
                     | Command::Rematch
             )
@@ -592,11 +605,20 @@ impl State {
                 {
                     return Err(CommandError::Invalid("invalid AI result or context".into()));
                 }
-                if job.kind == JobKind::Dialogue && job.observation.memory != self.memory {
+                if matches!(job.kind, JobKind::Dialogue | JobKind::DialogueReview)
+                    && job.observation.memory != self.memory
+                {
                     return Err(CommandError::Stale);
                 }
-                if job.prompt_version == GUIDED_DIALOGUE_VERSION
-                    && job.observation.dialogue_context.as_ref() != Some(&self.dialogue_context())
+                if (job.prompt_version == GUIDED_DIALOGUE_VERSION
+                    || reviewed_generation(&job.prompt_version)
+                    || semantic_review(&job.prompt_version))
+                    && job.observation.dialogue_context.as_ref()
+                        != Some(&if job.prompt_version == GUIDED_DIALOGUE_VERSION {
+                            self.dialogue_context()
+                        } else {
+                            self.reviewed_dialogue_context()
+                        })
                 {
                     return Err(CommandError::Stale);
                 }
@@ -631,6 +653,62 @@ impl State {
                 tx.emit(Event::AiCompleted {
                     result: result.clone(),
                 });
+                if let ModelOutput::DialogueDraft {
+                    observation,
+                    lesson,
+                    text,
+                } = &result.output
+                {
+                    let proposal = DialogueProposal {
+                        generation_job_id: job.id,
+                        observation: observation.clone(),
+                        lesson: *lesson,
+                        text: text.clone(),
+                        revision: u8::from(job.revision.is_some()),
+                    };
+                    tx.queue_dialogue_followup(
+                        JobKind::DialogueReview,
+                        if job.prompt_version == PERSPECTIVE_DIALOGUE_VERSION {
+                            PERSPECTIVE_REVIEW_VERSION
+                        } else if job.prompt_version == FOCUSED_REVIEWED_DIALOGUE_VERSION {
+                            FOCUSED_DIALOGUE_REVIEW_VERSION
+                        } else if job.prompt_version == CURRENT_REVIEWED_DIALOGUE_VERSION {
+                            CURRENT_DIALOGUE_REVIEW_VERSION
+                        } else {
+                            DIALOGUE_REVIEW_VERSION
+                        },
+                        Some(proposal),
+                        None,
+                    )?;
+                } else if let Some(verdict) = result.output.review_verdict()
+                    && verdict != ReviewVerdict::Supported
+                    && let Some(proposal) = job.proposal.as_deref()
+                    && proposal.revision == 0
+                {
+                    tx.queue_dialogue_followup(
+                        JobKind::Dialogue,
+                        if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
+                            PERSPECTIVE_DIALOGUE_VERSION
+                        } else if job.prompt_version == FOCUSED_DIALOGUE_REVIEW_VERSION {
+                            FOCUSED_REVIEWED_DIALOGUE_VERSION
+                        } else if job.prompt_version == CURRENT_DIALOGUE_REVIEW_VERSION {
+                            CURRENT_REVIEWED_DIALOGUE_VERSION
+                        } else {
+                            REVIEWED_DIALOGUE_VERSION
+                        },
+                        None,
+                        Some(DialogueRevision {
+                            proposal: proposal.clone(),
+                            verdict,
+                            assessment: match &result.output {
+                                ModelOutput::DialogueAssessment {
+                                    claim, assessment, ..
+                                } => Some(format!("Claim: {claim}; assessment: {assessment}")),
+                                _ => None,
+                            },
+                        }),
+                    )?;
+                }
             }
             Command::ExpireAi { job_id } => {
                 if !self.pending_ai.iter().any(|j| j.id == *job_id) {
@@ -690,6 +768,20 @@ impl State {
                 tx.advance(*ticks);
             }
             Command::SetPaused { paused } => tx.emit(Event::Paused { paused: *paused }),
+            Command::SelectTrainingLoadout { loadout } => {
+                if self.phase != Phase::Preparing {
+                    return Err(CommandError::WrongPhase);
+                }
+                if !self.can_select_loadout() {
+                    return Err(CommandError::Invalid(
+                        "Choose supplies before drawing, or rematch into empty preparation.".into(),
+                    ));
+                }
+                if self.training_loadout != Some(*loadout) {
+                    tx.emit(Event::TrainingLoadoutSelected { loadout: *loadout });
+                    tx.message(format!("{}. Refills and rematches restore this supply. Geometry and drawing cost are unchanged.", loadout.label()));
+                }
+            }
             Command::Refill => {
                 if self.phase == Phase::Dueling {
                     return Err(CommandError::WrongPhase);
@@ -781,10 +873,20 @@ impl State {
             Event::AiRequested { job } => {
                 self.ai_jobs_requested += 1;
                 self.pending_ai.push(job.clone());
+                if job.revision.is_some() {
+                    self.dialogue = "Sera is revising her lesson.".into();
+                    self.dialogue_source = None;
+                }
             }
             Event::AiCompleted { result } => {
+                let proposal = self
+                    .pending_ai
+                    .iter()
+                    .find(|job| job.id == result.job_id)
+                    .and_then(|job| job.proposal.clone());
                 self.pending_ai.retain(|j| j.id != result.job_id);
-                if result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                if (result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                    || spatial_tactic_version(&result.prompt_version))
                     && let ModelOutput::Tactic { tactic } = result.output
                 {
                     self.last_model_tactic = Some(tactic);
@@ -801,6 +903,23 @@ impl State {
                     // Decide checked this exact teaching context before accepting the result.
                     self.dialogue = format!("{observation} {text}");
                     self.dialogue_source = self.dialogue_context().source(observation, *lesson);
+                } else if matches!(result.output, ModelOutput::DialogueDraft { .. }) {
+                    self.dialogue = "Sera is checking her lesson.".into();
+                    self.dialogue_source = None;
+                } else if let Some(verdict) = result.output.review_verdict() {
+                    self.dialogue_source = None;
+                    if verdict == ReviewVerdict::Supported
+                        && let Some(proposal) = proposal
+                    {
+                        self.dialogue = format!("{} {}", proposal.observation, proposal.text);
+                        self.dialogue_source = self
+                            .reviewed_dialogue_context()
+                            .source(&proposal.observation, proposal.lesson);
+                    } else {
+                        self.dialogue =
+                            "Sera could not substantiate that lesson. Training remains playable."
+                                .into();
+                    }
                 }
             }
             Event::AiExpired { job_id } => {
@@ -811,11 +930,9 @@ impl State {
                 {
                     self.ai_failed_turn = Some(job.scheduled_tick.unwrap_or(self.next_rival_tick));
                 }
-                if self
-                    .pending_ai
-                    .iter()
-                    .any(|j| j.id == *job_id && j.kind == JobKind::Dialogue)
-                {
+                if self.pending_ai.iter().any(|j| {
+                    j.id == *job_id && matches!(j.kind, JobKind::Dialogue | JobKind::DialogueReview)
+                }) {
                     self.dialogue = "Model dialogue unavailable; training remains playable.".into();
                     self.dialogue_source = None;
                 }
@@ -877,7 +994,11 @@ impl State {
                     });
                 }
             }
-            Event::ChalkRefilled => self.player.chalk = INITIAL_CHALK,
+            Event::TrainingLoadoutSelected { loadout } => {
+                self.training_loadout = Some(*loadout);
+                self.player.chalk = loadout.chalk_units();
+            }
+            Event::ChalkRefilled => self.player.chalk = self.training_chalk_capacity(),
             Event::Rematched => {
                 let revision = self.revision;
                 let encounter = self.encounter + 1;
@@ -885,6 +1006,7 @@ impl State {
                 let last_streamed_stroke_id = self.last_streamed_stroke_id;
                 let last_model_tactic = self.last_model_tactic;
                 let apprenticeship = self.apprenticeship.clone();
+                let training_loadout = self.training_loadout;
                 *self = Self {
                     revision,
                     encounter,
@@ -892,8 +1014,10 @@ impl State {
                     last_streamed_stroke_id,
                     last_model_tactic,
                     apprenticeship,
+                    training_loadout,
                     ..Self::default()
                 };
+                self.player.chalk = self.training_chalk_capacity();
             }
         }
         self.revision += 1;
@@ -943,6 +1067,7 @@ impl State {
             rival_profile: self.rival_profile,
             last_model_tactic: self.last_model_tactic,
             dialogue_context: None,
+            spatial: None,
         }
     }
 
@@ -972,6 +1097,100 @@ pub struct RivalObservation {
     pub last_model_tactic: Option<Tactic>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dialogue_context: Option<DialogueContext>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spatial: Option<Box<SpatialTacticObservation>>,
+}
+
+/// Visible logical slate geometry at the observation tick, never room/location data.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct SpatialTacticObservation {
+    pub player_circle: VisibleCircle,
+    pub scouts: Vec<VisibleScout>,
+    pub candidates: Vec<VisibleTacticPath>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleCircle {
+    pub center: Vec2,
+    pub radius: f32,
+    pub arcs: Vec<VisibleArc>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleArc {
+    pub index: usize,
+    pub point: Vec2,
+    pub quality: f32,
+    pub support: f32,
+    pub remaining: f32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleScout {
+    pub id: u64,
+    pub owner: Actor,
+    pub position: Vec2,
+    pub radius: f32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct VisibleTacticPath {
+    pub tactic: Tactic,
+    pub from: Vec2,
+    pub to: Vec2,
+    pub target_arc: usize,
+}
+
+impl State {
+    fn rival_tactic_path(&self, tactic: Tactic) -> Option<VisibleTacticPath> {
+        let target = self.player.defense.as_ref()?;
+        let target_arc = visible_weak_arc(target, RIVAL_CENTER, tactic == Tactic::PressureBrace);
+        let to = target.point_on_arc(target_arc);
+        let from = if tactic == Tactic::SendChalkling {
+            let own = self.rival.defense.as_ref()?;
+            own.center + (to - own.center).normalize() * (own.radius + 0.05)
+        } else {
+            RIVAL_CENTER
+        };
+        Some(VisibleTacticPath {
+            tactic,
+            from,
+            to,
+            target_arc,
+        })
+    }
+
+    fn spatial_tactic_observation(&self, legal: &[Tactic]) -> Option<SpatialTacticObservation> {
+        let circle = self.player.defense.as_ref()?;
+        Some(SpatialTacticObservation {
+            player_circle: VisibleCircle {
+                center: circle.center,
+                radius: circle.radius,
+                arcs: circle
+                    .arcs
+                    .iter()
+                    .enumerate()
+                    .map(|(index, arc)| VisibleArc {
+                        index,
+                        point: circle.point_on_arc(index),
+                        quality: arc.quality,
+                        support: arc.support,
+                        remaining: arc.remaining(),
+                    })
+                    .collect(),
+            },
+            scouts: self
+                .chalklings
+                .iter()
+                .map(|scout| VisibleScout {
+                    id: scout.id,
+                    owner: scout.owner,
+                    position: scout.position_at(self.tick),
+                    radius: scout.radius,
+                })
+                .collect(),
+            candidates: legal
+                .iter()
+                .filter_map(|tactic| self.rival_tactic_path(*tactic))
+                .collect(),
+        })
+    }
 }
 
 impl Transaction {
@@ -981,17 +1200,21 @@ impl Transaction {
         prompt_version: &str,
         scheduled_tick: Option<u64>,
     ) -> Result<(), CommandError> {
-        if !prompt_matches_job(prompt_version, self.state.rival_profile, kind) {
+        if kind == JobKind::DialogueReview
+            || !prompt_matches_job(prompt_version, self.state.rival_profile, kind)
+        {
             return Err(CommandError::Invalid(
                 "unsupported AI prompt version".into(),
             ));
         }
-        if self.state.ai_jobs_requested >= 16 {
+        if self.state.ai_slots_used() >= 16 {
             return Err(CommandError::Invalid(
                 "encounter AI request cap reached".into(),
             ));
         }
-        if self.state.pending_ai.iter().any(|j| j.kind == kind) {
+        if self.state.pending_ai.iter().any(|j| {
+            j.kind == kind || (kind == JobKind::Dialogue && j.kind == JobKind::DialogueReview)
+        }) {
             return Ok(());
         }
         if kind == JobKind::Tactic {
@@ -1017,19 +1240,65 @@ impl Transaction {
             }
         }
         let mut observation = self.state.rival_observation();
-        if prompt_version == GUIDED_DIALOGUE_VERSION {
-            observation.dialogue_context = Some(self.state.dialogue_context());
+        if spatial_tactic_version(prompt_version) {
+            observation.spatial = self
+                .state
+                .spatial_tactic_observation(&observation.legal_tactics)
+                .map(Box::new);
         }
-        self.emit(Event::AiRequested {
-            job: AiJob {
-                id: self.state.revision + 1,
-                kind,
-                prompt_version: prompt_version.into(),
-                scheduled_tick,
-                observation,
-            },
-        });
+        if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
+            observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {
+                self.state.dialogue_context()
+            } else {
+                self.state.reviewed_dialogue_context()
+            });
+        }
+        let job = AiJob {
+            id: self.state.revision + 1,
+            kind,
+            prompt_version: prompt_version.into(),
+            scheduled_tick,
+            observation,
+            proposal: None,
+            revision: None,
+        };
+        self.enqueue_job(job)?;
         Ok(())
+    }
+
+    fn enqueue_job(&mut self, job: AiJob) -> Result<(), CommandError> {
+        if self
+            .state
+            .ai_slots_used()
+            .saturating_add(1 + job.followup_slots())
+            > 16
+        {
+            return Err(CommandError::Invalid(
+                "encounter AI request cap reached".into(),
+            ));
+        }
+        self.emit(Event::AiRequested { job });
+        Ok(())
+    }
+
+    fn queue_dialogue_followup(
+        &mut self,
+        kind: JobKind,
+        version: &str,
+        proposal: Option<DialogueProposal>,
+        revision: Option<DialogueRevision>,
+    ) -> Result<(), CommandError> {
+        let mut observation = self.state.rival_observation();
+        observation.dialogue_context = Some(self.state.reviewed_dialogue_context());
+        self.enqueue_job(AiJob {
+            id: self.state.revision + 1,
+            kind,
+            prompt_version: version.into(),
+            scheduled_tick: None,
+            observation,
+            proposal: proposal.map(Box::new),
+            revision: revision.map(Box::new),
+        })
     }
 
     fn stroke_chunk(
@@ -1162,12 +1431,17 @@ impl Transaction {
 
     fn activate_stroke(&mut self, tool: Tool, accepted: &[Vec2]) -> Result<(), CommandError> {
         match tool {
-            Tool::Circle => {
+            Tool::Circle | Tool::CircleSimpleV1 => {
                 if self.state.player.defense.is_some() {
                     self.message("Repair the existing circle, or erase it during preparation.");
                     return Ok(());
                 }
-                match Defense::analyze(accepted) {
+                let analysis = if tool == Tool::CircleSimpleV1 {
+                    Defense::analyze_simple_v1(accepted)
+                } else {
+                    Defense::analyze(accepted)
+                };
+                match analysis {
                     Ok(defense)
                         if defense.center.distance(PLAYER_CENTER) < 0.3
                             && defense.radius <= 0.6 =>
@@ -1521,11 +1795,9 @@ impl Transaction {
     }
 
     fn rival_attack(&mut self, tactic: Tactic) -> Result<(), CommandError> {
-        let target = self
+        let path = self
             .state
-            .player
-            .defense
-            .as_ref()
+            .rival_tactic_path(tactic)
             .ok_or(CommandError::WrongPhase)?;
         if tactic == Tactic::SendChalkling
             && self
@@ -1538,12 +1810,11 @@ impl Transaction {
         {
             return Err(CommandError::Invalid("rival scout limit reached".into()));
         }
-        let arc = visible_weak_arc(target, RIVAL_CENTER, tactic == Tactic::PressureBrace);
-        let to = target.point_on_arc(arc);
+        let arc = path.target_arc;
+        let to = path.to;
         self.spend(Actor::Rival, 600)?;
         if tactic == Tactic::SendChalkling {
-            let center = self.state.rival.defense.as_ref().expect("rival defense");
-            let from = center.center + (to - center.center).normalize() * (center.radius + 0.05);
+            let from = path.from;
             let sketch = ScoutSketch::diamond(from);
             let mode = Chalkling::attack_mode(from, to, arc, self.state.tick);
             self.spawn_scout(Actor::Rival, sketch, mode);

@@ -1,0 +1,2330 @@
+{
+  "source_commit": "c8002a61fa46905fd8c348ec5c9e80ec17ef3d48",
+  "source_dirty": false,
+  "prompt_version": "sera-v11",
+  "provider_calls": 0,
+  "scope": "accepted synthetic setups and one-action idle-human counterfactual rollouts; no model quality claim; braced case prior choice is synthetic seed",
+  "cases": [
+    {
+      "case": "plain",
+      "job": {
+        "id": 10,
+        "kind": "Tactic",
+        "prompt_version": "sera-v11",
+        "observation": {
+          "revision": 9,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 0,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":9,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"candidates\":[{\"from\":[0.0,0.75],\"tactic\":\"ProbeWeakArc\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.0,0.75],\"tactic\":\"PressureBrace\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.06042148172855377,0.39037731289863586],\"tactic\":\"SendChalkling\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]}],\"player_circle\":{\"arcs\":[{\"index\":0,\"point\":[0.3137971758842468,-0.7291980981826782],\"quality\":0.7979305982589722,\"remaining\":10.181375503540039,\"support\":0.0},{\"index\":1,\"point\":[0.3083668351173401,-0.6879504919052124],\"quality\":0.8604733943939209,\"remaining\":10.744260787963867,\"support\":0.0},{\"index\":2,\"point\":[0.29759904742240906,-0.6477645635604858],\"quality\":0.9535877108573914,\"remaining\":11.582289695739746,\"support\":0.0},{\"index\":3,\"point\":[0.28167808055877686,-0.6093279123306274],\"quality\":0.9750820994377136,\"remaining\":11.775738716125488,\"support\":0.0},{\"index\":4,\"point\":[0.26087629795074463,-0.5732982158660889],\"quality\":0.9403597712516785,\"remaining\":11.463237762451172,\"support\":0.0},{\"index\":5,\"point\":[0.23554964363574982,-0.5402919054031372],\"quality\":0.9313011169433594,\"remaining\":11.381710052490234,\"support\":0.0},{\"index\":6,\"point\":[0.20613151788711548,-0.5108737945556641],\"quality\":0.9333181977272034,\"remaining\":11.399864196777344,\"support\":0.0},{\"index\":7,\"point\":[0.1731252372264862,-0.48554718494415283],\"quality\":0.9386568665504456,\"remaining\":11.447912216186523,\"support\":0.0},{\"index\":8,\"point\":[0.13709551095962524,-0.4647454023361206],\"quality\":0.9449503421783447,\"remaining\":11.504552841186523,\"support\":0.0},{\"index\":9,\"point\":[0.09865887463092804,-0.4488244354724884],\"quality\":0.95171058177948,\"remaining\":11.56539535522461,\"support\":0.0},{\"index\":10,\"point\":[0.058472927659749985,-0.4380566477775574],\"quality\":0.9587904810905457,\"remaining\":11.629114151000977,\"support\":0.0},{\"index\":11,\"point\":[0.017225373536348343,-0.43262630701065063],\"quality\":0.9660684466362,\"remaining\":11.694616317749023,\"support\":0.0},{\"index\":12,\"point\":[-0.024378184229135513,-0.43262630701065063],\"quality\":0.9734206199645996,\"remaining\":11.760786056518555,\"support\":0.0},{\"index\":13,\"point\":[-0.06562581658363342,-0.4380566477775574],\"quality\":0.9807202219963074,\"remaining\":11.826481819152832,\"support\":0.0},{\"index\":14,\"point\":[-0.1058116927742958,-0.4488244354724884],\"quality\":0.9878433346748352,\"remaining\":11.890589714050293,\"support\":0.0},{\"index\":15,\"point\":[-0.1442483365535736,-0.4647454023361206],\"quality\":0.9946660399436951,\"remaining\":11.951993942260742,\"support\":0.0},{\"index\":16,\"point\":[-0.18027809262275696,-0.4855472147464752],\"quality\":0.9983018636703491,\"remaining\":11.984716415405273,\"support\":0.0},{\"index\":17,\"point\":[-0.21328438818454742,-0.5108738541603088],\"quality\":0.9930558800697327,\"remaining\":11.93750286102295,\"support\":0.0},{\"index\":18,\"point\":[-0.24270251393318176,-0.540291965007782],\"quality\":0.9878146648406982,\"remaining\":11.890332221984863,\"support\":0.0},{\"index\":19,\"point\":[-0.268029123544693,-0.5732982158660889],\"quality\":0.9832982420921326,\"remaining\":11.84968376159668,\"support\":0.0},{\"index\":20,\"point\":[-0.28883087635040283,-0.6093279719352722],\"quality\":0.979584813117981,\"remaining\":11.816263198852539,\"support\":0.0},{\"index\":21,\"point\":[-0.30475184321403503,-0.6477646231651306],\"quality\":0.9767415523529053,\"remaining\":11.790674209594727,\"support\":0.0},{\"index\":22,\"point\":[-0.31551963090896606,-0.6879504919052124],\"quality\":0.9748172760009766,\"remaining\":11.773355484008789,\"support\":0.0},{\"index\":23,\"point\":[-0.3209499716758728,-0.7291982173919678],\"quality\":0.9738467335700989,\"remaining\":11.764620780944824,\"support\":0.0},{\"index\":24,\"point\":[-0.3209499716758728,-0.7708017230033875],\"quality\":0.9738466143608093,\"remaining\":11.764619827270508,\"support\":0.0},{\"index\":25,\"point\":[-0.31551963090896606,-0.8120492696762085],\"quality\":0.9748180508613586,\"remaining\":11.773362159729004,\"support\":0.0},{\"index\":26,\"point\":[-0.30475184321403503,-0.8522351384162903],\"quality\":0.9767425060272217,\"remaining\":11.790682792663574,\"support\":0.0},{\"index\":27,\"point\":[-0.28883084654808044,-0.8906718492507935],\"quality\":0.9795863628387451,\"remaining\":11.816277503967285,\"support\":0.0},{\"index\":28,\"point\":[-0.2680290639400482,-0.926701545715332],\"quality\":0.983299970626831,\"remaining\":11.849699974060059,\"support\":0.0},{\"index\":29,\"point\":[-0.24270246922969818,-0.9597078561782837],\"quality\":0.987817108631134,\"remaining\":11.89035415649414,\"support\":0.0},{\"index\":30,\"point\":[-0.21328429877758026,-0.9891260266304016],\"quality\":0.9930583238601685,\"remaining\":11.937524795532227,\"support\":0.0},{\"index\":31,\"point\":[-0.1802779883146286,-1.0144526958465576],\"quality\":0.9983031749725342,\"remaining\":11.984728813171387,\"support\":0.0},{\"index\":32,\"point\":[-0.1442483514547348,-1.0352543592453003],\"quality\":0.9946631193161011,\"remaining\":11.9519681930542,\"support\":0.0},{\"index\":33,\"point\":[-0.10581163316965103,-1.0511753559112549],\"quality\":0.9878407716751099,\"remaining\":11.8905668258667,\"support\":0.0},{\"index\":34,\"point\":[-0.06562579423189163,-1.0619430541992188],\"quality\":0.9807169437408447,\"remaining\":11.826452255249023,\"support\":0.0},{\"index\":35,\"point\":[-0.024378128349781036,-1.067373514175415],\"quality\":0.9734166264533997,\"remaining\":11.760749816894531,\"support\":0.0},{\"index\":36,\"point\":[0.017225466668605804,-1.067373514175415],\"quality\":0.9660648107528687,\"remaining\":11.69458293914795,\"support\":0.0},{\"index\":37,\"point\":[0.05847298726439476,-1.0619430541992188],\"quality\":0.958787202835083,\"remaining\":11.629084587097168,\"support\":0.0},{\"index\":38,\"point\":[0.09865882247686386,-1.0511753559112549],\"quality\":0.9517074227333069,\"remaining\":11.565366744995117,\"support\":0.0},{\"index\":39,\"point\":[0.13709552586078644,-1.0352543592453003],\"quality\":0.9449476599693298,\"remaining\":11.504528999328613,\"support\":0.0},{\"index\":40,\"point\":[0.17312529683113098,-1.014452576637268],\"quality\":0.9386535882949829,\"remaining\":11.447882652282715,\"support\":0.0},{\"index\":41,\"point\":[0.20613151788711548,-0.9891259670257568],\"quality\":0.9333153963088989,\"remaining\":11.3998384475708,\"support\":0.0},{\"index\":42,\"point\":[0.23554961383342743,-0.9597079157829285],\"quality\":0.9312986731529236,\"remaining\":11.381688117980957,\"support\":0.0},{\"index\":43,\"point\":[0.2608763575553894,-0.9267014265060425],\"quality\":0.9403570890426636,\"remaining\":11.463213920593262,\"support\":0.0},{\"index\":44,\"point\":[0.28167808055877686,-0.8906717896461487],\"quality\":0.9750804305076599,\"remaining\":11.775723457336426,\"support\":0.0},{\"index\":45,\"point\":[0.29759907722473145,-0.8522350788116455],\"quality\":0.9535889625549316,\"remaining\":11.582300186157227,\"support\":0.0},{\"index\":46,\"point\":[0.3083668351173401,-0.8120492100715637],\"quality\":0.8604736328125,\"remaining\":10.7442626953125,\"support\":0.0},{\"index\":47,\"point\":[0.3137971758842468,-0.7708015441894531],\"quality\":0.7927470207214355,\"remaining\":10.134723663330078,\"support\":0.0}],\"center\":[-0.0035764100030064583,-0.7499998807907104],\"radius\":0.31805455684661865},\"scouts\":[]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":0},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":9,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":0,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_bytes": 9342,
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "player_arc_damage": 3.0
+        },
+        {
+          "tactic": "PressureBrace",
+          "player_arc_damage": 4.0
+        },
+        {
+          "tactic": "SendChalkling",
+          "player_arc_damage": 6.0
+        }
+      ]
+    },
+    {
+      "case": "braced-after-probe",
+      "job": {
+        "id": 34,
+        "kind": "Tactic",
+        "prompt_version": "sera-v11",
+        "observation": {
+          "revision": 33,
+          "encounter": 2,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 1,
+          "visible_player_scouts": 0,
+          "memory": {
+            "encounters": 1,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "last_model_tactic": "ProbeWeakArc",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 2.0,
+                  "remaining": 13.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 2.0,
+                  "remaining": 13.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 2.0,
+                  "remaining": 13.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 2.0,
+                  "remaining": 13.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 2.0,
+                  "remaining": 13.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 2.0,
+                  "remaining": 13.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":2,\"last_model_tactic\":\"ProbeWeakArc\",\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":1,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":33,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"candidates\":[{\"from\":[0.0,0.75],\"tactic\":\"ProbeWeakArc\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.0,0.75],\"tactic\":\"PressureBrace\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.06042148172855377,0.39037731289863586],\"tactic\":\"SendChalkling\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]}],\"player_circle\":{\"arcs\":[{\"index\":0,\"point\":[0.3137971758842468,-0.7291980981826782],\"quality\":0.7979305982589722,\"remaining\":10.181375503540039,\"support\":0.0},{\"index\":1,\"point\":[0.3083668351173401,-0.6879504919052124],\"quality\":0.8604733943939209,\"remaining\":10.744260787963867,\"support\":0.0},{\"index\":2,\"point\":[0.29759904742240906,-0.6477645635604858],\"quality\":0.9535877108573914,\"remaining\":11.582289695739746,\"support\":0.0},{\"index\":3,\"point\":[0.28167808055877686,-0.6093279123306274],\"quality\":0.9750820994377136,\"remaining\":11.775738716125488,\"support\":0.0},{\"index\":4,\"point\":[0.26087629795074463,-0.5732982158660889],\"quality\":0.9403597712516785,\"remaining\":11.463237762451172,\"support\":0.0},{\"index\":5,\"point\":[0.23554964363574982,-0.5402919054031372],\"quality\":0.9313011169433594,\"remaining\":11.381710052490234,\"support\":0.0},{\"index\":6,\"point\":[0.20613151788711548,-0.5108737945556641],\"quality\":0.9333181977272034,\"remaining\":11.399864196777344,\"support\":0.0},{\"index\":7,\"point\":[0.1731252372264862,-0.48554718494415283],\"quality\":0.9386568665504456,\"remaining\":11.447912216186523,\"support\":0.0},{\"index\":8,\"point\":[0.13709551095962524,-0.4647454023361206],\"quality\":0.9449503421783447,\"remaining\":11.504552841186523,\"support\":0.0},{\"index\":9,\"point\":[0.09865887463092804,-0.4488244354724884],\"quality\":0.95171058177948,\"remaining\":11.56539535522461,\"support\":0.0},{\"index\":10,\"point\":[0.058472927659749985,-0.4380566477775574],\"quality\":0.9587904810905457,\"remaining\":13.629114151000977,\"support\":2.0},{\"index\":11,\"point\":[0.017225373536348343,-0.43262630701065063],\"quality\":0.9660684466362,\"remaining\":13.694616317749023,\"support\":2.0},{\"index\":12,\"point\":[-0.024378184229135513,-0.43262630701065063],\"quality\":0.9734206199645996,\"remaining\":13.760786056518555,\"support\":2.0},{\"index\":13,\"point\":[-0.06562581658363342,-0.4380566477775574],\"quality\":0.9807202219963074,\"remaining\":11.826481819152832,\"support\":0.0},{\"index\":14,\"point\":[-0.1058116927742958,-0.4488244354724884],\"quality\":0.9878433346748352,\"remaining\":11.890589714050293,\"support\":0.0},{\"index\":15,\"point\":[-0.1442483365535736,-0.4647454023361206],\"quality\":0.9946660399436951,\"remaining\":11.951993942260742,\"support\":0.0},{\"index\":16,\"point\":[-0.18027809262275696,-0.4855472147464752],\"quality\":0.9983018636703491,\"remaining\":11.984716415405273,\"support\":0.0},{\"index\":17,\"point\":[-0.21328438818454742,-0.5108738541603088],\"quality\":0.9930558800697327,\"remaining\":11.93750286102295,\"support\":0.0},{\"index\":18,\"point\":[-0.24270251393318176,-0.540291965007782],\"quality\":0.9878146648406982,\"remaining\":11.890332221984863,\"support\":0.0},{\"index\":19,\"point\":[-0.268029123544693,-0.5732982158660889],\"quality\":0.9832982420921326,\"remaining\":11.84968376159668,\"support\":0.0},{\"index\":20,\"point\":[-0.28883087635040283,-0.6093279719352722],\"quality\":0.979584813117981,\"remaining\":11.816263198852539,\"support\":0.0},{\"index\":21,\"point\":[-0.30475184321403503,-0.6477646231651306],\"quality\":0.9767415523529053,\"remaining\":11.790674209594727,\"support\":0.0},{\"index\":22,\"point\":[-0.31551963090896606,-0.6879504919052124],\"quality\":0.9748172760009766,\"remaining\":11.773355484008789,\"support\":0.0},{\"index\":23,\"point\":[-0.3209499716758728,-0.7291982173919678],\"quality\":0.9738467335700989,\"remaining\":11.764620780944824,\"support\":0.0},{\"index\":24,\"point\":[-0.3209499716758728,-0.7708017230033875],\"quality\":0.9738466143608093,\"remaining\":11.764619827270508,\"support\":0.0},{\"index\":25,\"point\":[-0.31551963090896606,-0.8120492696762085],\"quality\":0.9748180508613586,\"remaining\":11.773362159729004,\"support\":0.0},{\"index\":26,\"point\":[-0.30475184321403503,-0.8522351384162903],\"quality\":0.9767425060272217,\"remaining\":11.790682792663574,\"support\":0.0},{\"index\":27,\"point\":[-0.28883084654808044,-0.8906718492507935],\"quality\":0.9795863628387451,\"remaining\":11.816277503967285,\"support\":0.0},{\"index\":28,\"point\":[-0.2680290639400482,-0.926701545715332],\"quality\":0.983299970626831,\"remaining\":11.849699974060059,\"support\":0.0},{\"index\":29,\"point\":[-0.24270246922969818,-0.9597078561782837],\"quality\":0.987817108631134,\"remaining\":11.89035415649414,\"support\":0.0},{\"index\":30,\"point\":[-0.21328429877758026,-0.9891260266304016],\"quality\":0.9930583238601685,\"remaining\":11.937524795532227,\"support\":0.0},{\"index\":31,\"point\":[-0.1802779883146286,-1.0144526958465576],\"quality\":0.9983031749725342,\"remaining\":11.984728813171387,\"support\":0.0},{\"index\":32,\"point\":[-0.1442483514547348,-1.0352543592453003],\"quality\":0.9946631193161011,\"remaining\":11.9519681930542,\"support\":0.0},{\"index\":33,\"point\":[-0.10581163316965103,-1.0511753559112549],\"quality\":0.9878407716751099,\"remaining\":11.8905668258667,\"support\":0.0},{\"index\":34,\"point\":[-0.06562579423189163,-1.0619430541992188],\"quality\":0.9807169437408447,\"remaining\":11.826452255249023,\"support\":0.0},{\"index\":35,\"point\":[-0.024378128349781036,-1.067373514175415],\"quality\":0.9734166264533997,\"remaining\":13.760749816894531,\"support\":2.0},{\"index\":36,\"point\":[0.017225466668605804,-1.067373514175415],\"quality\":0.9660648107528687,\"remaining\":13.69458293914795,\"support\":2.0},{\"index\":37,\"point\":[0.05847298726439476,-1.0619430541992188],\"quality\":0.958787202835083,\"remaining\":13.629084587097168,\"support\":2.0},{\"index\":38,\"point\":[0.09865882247686386,-1.0511753559112549],\"quality\":0.9517074227333069,\"remaining\":11.565366744995117,\"support\":0.0},{\"index\":39,\"point\":[0.13709552586078644,-1.0352543592453003],\"quality\":0.9449476599693298,\"remaining\":11.504528999328613,\"support\":0.0},{\"index\":40,\"point\":[0.17312529683113098,-1.014452576637268],\"quality\":0.9386535882949829,\"remaining\":11.447882652282715,\"support\":0.0},{\"index\":41,\"point\":[0.20613151788711548,-0.9891259670257568],\"quality\":0.9333153963088989,\"remaining\":11.3998384475708,\"support\":0.0},{\"index\":42,\"point\":[0.23554961383342743,-0.9597079157829285],\"quality\":0.9312986731529236,\"remaining\":11.381688117980957,\"support\":0.0},{\"index\":43,\"point\":[0.2608763575553894,-0.9267014265060425],\"quality\":0.9403570890426636,\"remaining\":11.463213920593262,\"support\":0.0},{\"index\":44,\"point\":[0.28167808055877686,-0.8906717896461487],\"quality\":0.9750804305076599,\"remaining\":11.775723457336426,\"support\":0.0},{\"index\":45,\"point\":[0.29759907722473145,-0.8522350788116455],\"quality\":0.9535889625549316,\"remaining\":11.582300186157227,\"support\":0.0},{\"index\":46,\"point\":[0.3083668351173401,-0.8120492100715637],\"quality\":0.8604736328125,\"remaining\":10.7442626953125,\"support\":0.0},{\"index\":47,\"point\":[0.3137971758842468,-0.7708015441894531],\"quality\":0.7927470207214355,\"remaining\":10.134723663330078,\"support\":0.0}],\"center\":[-0.0035764100030064583,-0.7499998807907104],\"radius\":0.31805455684661865},\"scouts\":[]},\"tick\":180,\"visible_braces\":1,\"visible_player_scouts\":0},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":33,\\\"encounter\\\":2,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":1,\\\"visible_player_scouts\\\":0,\\\"memory\\\":{\\\"encounters\\\":1,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"last_model_tactic\\\":\\\"ProbeWeakArc\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":2.0,\\\"remaining\\\":13.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":2.0,\\\"remaining\\\":13.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":2.0,\\\"remaining\\\":13.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":2.0,\\\"remaining\\\":13.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":2.0,\\\"remaining\\\":13.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":2.0,\\\"remaining\\\":13.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_bytes": 9378,
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "player_arc_damage": 3.0
+        },
+        {
+          "tactic": "PressureBrace",
+          "player_arc_damage": 4.0
+        },
+        {
+          "tactic": "SendChalkling",
+          "player_arc_damage": 6.0
+        }
+      ]
+    },
+    {
+      "case": "scout-on-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "prompt_version": "sera-v11",
+        "observation": {
+          "revision": 15,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 1,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [
+              {
+                "id": 1,
+                "owner": "Player",
+                "position": [
+                  0.22118261,
+                  -0.46159258
+                ],
+                "radius": 0.04000005
+              }
+            ],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":15,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"candidates\":[{\"from\":[0.0,0.75],\"tactic\":\"ProbeWeakArc\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.0,0.75],\"tactic\":\"PressureBrace\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.06042148172855377,0.39037731289863586],\"tactic\":\"SendChalkling\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]}],\"player_circle\":{\"arcs\":[{\"index\":0,\"point\":[0.3137971758842468,-0.7291980981826782],\"quality\":0.7979305982589722,\"remaining\":10.181375503540039,\"support\":0.0},{\"index\":1,\"point\":[0.3083668351173401,-0.6879504919052124],\"quality\":0.8604733943939209,\"remaining\":10.744260787963867,\"support\":0.0},{\"index\":2,\"point\":[0.29759904742240906,-0.6477645635604858],\"quality\":0.9535877108573914,\"remaining\":11.582289695739746,\"support\":0.0},{\"index\":3,\"point\":[0.28167808055877686,-0.6093279123306274],\"quality\":0.9750820994377136,\"remaining\":11.775738716125488,\"support\":0.0},{\"index\":4,\"point\":[0.26087629795074463,-0.5732982158660889],\"quality\":0.9403597712516785,\"remaining\":11.463237762451172,\"support\":0.0},{\"index\":5,\"point\":[0.23554964363574982,-0.5402919054031372],\"quality\":0.9313011169433594,\"remaining\":11.381710052490234,\"support\":0.0},{\"index\":6,\"point\":[0.20613151788711548,-0.5108737945556641],\"quality\":0.9333181977272034,\"remaining\":11.399864196777344,\"support\":0.0},{\"index\":7,\"point\":[0.1731252372264862,-0.48554718494415283],\"quality\":0.9386568665504456,\"remaining\":11.447912216186523,\"support\":0.0},{\"index\":8,\"point\":[0.13709551095962524,-0.4647454023361206],\"quality\":0.9449503421783447,\"remaining\":11.504552841186523,\"support\":0.0},{\"index\":9,\"point\":[0.09865887463092804,-0.4488244354724884],\"quality\":0.95171058177948,\"remaining\":11.56539535522461,\"support\":0.0},{\"index\":10,\"point\":[0.058472927659749985,-0.4380566477775574],\"quality\":0.9587904810905457,\"remaining\":11.629114151000977,\"support\":0.0},{\"index\":11,\"point\":[0.017225373536348343,-0.43262630701065063],\"quality\":0.9660684466362,\"remaining\":11.694616317749023,\"support\":0.0},{\"index\":12,\"point\":[-0.024378184229135513,-0.43262630701065063],\"quality\":0.9734206199645996,\"remaining\":11.760786056518555,\"support\":0.0},{\"index\":13,\"point\":[-0.06562581658363342,-0.4380566477775574],\"quality\":0.9807202219963074,\"remaining\":11.826481819152832,\"support\":0.0},{\"index\":14,\"point\":[-0.1058116927742958,-0.4488244354724884],\"quality\":0.9878433346748352,\"remaining\":11.890589714050293,\"support\":0.0},{\"index\":15,\"point\":[-0.1442483365535736,-0.4647454023361206],\"quality\":0.9946660399436951,\"remaining\":11.951993942260742,\"support\":0.0},{\"index\":16,\"point\":[-0.18027809262275696,-0.4855472147464752],\"quality\":0.9983018636703491,\"remaining\":11.984716415405273,\"support\":0.0},{\"index\":17,\"point\":[-0.21328438818454742,-0.5108738541603088],\"quality\":0.9930558800697327,\"remaining\":11.93750286102295,\"support\":0.0},{\"index\":18,\"point\":[-0.24270251393318176,-0.540291965007782],\"quality\":0.9878146648406982,\"remaining\":11.890332221984863,\"support\":0.0},{\"index\":19,\"point\":[-0.268029123544693,-0.5732982158660889],\"quality\":0.9832982420921326,\"remaining\":11.84968376159668,\"support\":0.0},{\"index\":20,\"point\":[-0.28883087635040283,-0.6093279719352722],\"quality\":0.979584813117981,\"remaining\":11.816263198852539,\"support\":0.0},{\"index\":21,\"point\":[-0.30475184321403503,-0.6477646231651306],\"quality\":0.9767415523529053,\"remaining\":11.790674209594727,\"support\":0.0},{\"index\":22,\"point\":[-0.31551963090896606,-0.6879504919052124],\"quality\":0.9748172760009766,\"remaining\":11.773355484008789,\"support\":0.0},{\"index\":23,\"point\":[-0.3209499716758728,-0.7291982173919678],\"quality\":0.9738467335700989,\"remaining\":11.764620780944824,\"support\":0.0},{\"index\":24,\"point\":[-0.3209499716758728,-0.7708017230033875],\"quality\":0.9738466143608093,\"remaining\":11.764619827270508,\"support\":0.0},{\"index\":25,\"point\":[-0.31551963090896606,-0.8120492696762085],\"quality\":0.9748180508613586,\"remaining\":11.773362159729004,\"support\":0.0},{\"index\":26,\"point\":[-0.30475184321403503,-0.8522351384162903],\"quality\":0.9767425060272217,\"remaining\":11.790682792663574,\"support\":0.0},{\"index\":27,\"point\":[-0.28883084654808044,-0.8906718492507935],\"quality\":0.9795863628387451,\"remaining\":11.816277503967285,\"support\":0.0},{\"index\":28,\"point\":[-0.2680290639400482,-0.926701545715332],\"quality\":0.983299970626831,\"remaining\":11.849699974060059,\"support\":0.0},{\"index\":29,\"point\":[-0.24270246922969818,-0.9597078561782837],\"quality\":0.987817108631134,\"remaining\":11.89035415649414,\"support\":0.0},{\"index\":30,\"point\":[-0.21328429877758026,-0.9891260266304016],\"quality\":0.9930583238601685,\"remaining\":11.937524795532227,\"support\":0.0},{\"index\":31,\"point\":[-0.1802779883146286,-1.0144526958465576],\"quality\":0.9983031749725342,\"remaining\":11.984728813171387,\"support\":0.0},{\"index\":32,\"point\":[-0.1442483514547348,-1.0352543592453003],\"quality\":0.9946631193161011,\"remaining\":11.9519681930542,\"support\":0.0},{\"index\":33,\"point\":[-0.10581163316965103,-1.0511753559112549],\"quality\":0.9878407716751099,\"remaining\":11.8905668258667,\"support\":0.0},{\"index\":34,\"point\":[-0.06562579423189163,-1.0619430541992188],\"quality\":0.9807169437408447,\"remaining\":11.826452255249023,\"support\":0.0},{\"index\":35,\"point\":[-0.024378128349781036,-1.067373514175415],\"quality\":0.9734166264533997,\"remaining\":11.760749816894531,\"support\":0.0},{\"index\":36,\"point\":[0.017225466668605804,-1.067373514175415],\"quality\":0.9660648107528687,\"remaining\":11.69458293914795,\"support\":0.0},{\"index\":37,\"point\":[0.05847298726439476,-1.0619430541992188],\"quality\":0.958787202835083,\"remaining\":11.629084587097168,\"support\":0.0},{\"index\":38,\"point\":[0.09865882247686386,-1.0511753559112549],\"quality\":0.9517074227333069,\"remaining\":11.565366744995117,\"support\":0.0},{\"index\":39,\"point\":[0.13709552586078644,-1.0352543592453003],\"quality\":0.9449476599693298,\"remaining\":11.504528999328613,\"support\":0.0},{\"index\":40,\"point\":[0.17312529683113098,-1.014452576637268],\"quality\":0.9386535882949829,\"remaining\":11.447882652282715,\"support\":0.0},{\"index\":41,\"point\":[0.20613151788711548,-0.9891259670257568],\"quality\":0.9333153963088989,\"remaining\":11.3998384475708,\"support\":0.0},{\"index\":42,\"point\":[0.23554961383342743,-0.9597079157829285],\"quality\":0.9312986731529236,\"remaining\":11.381688117980957,\"support\":0.0},{\"index\":43,\"point\":[0.2608763575553894,-0.9267014265060425],\"quality\":0.9403570890426636,\"remaining\":11.463213920593262,\"support\":0.0},{\"index\":44,\"point\":[0.28167808055877686,-0.8906717896461487],\"quality\":0.9750804305076599,\"remaining\":11.775723457336426,\"support\":0.0},{\"index\":45,\"point\":[0.29759907722473145,-0.8522350788116455],\"quality\":0.9535889625549316,\"remaining\":11.582300186157227,\"support\":0.0},{\"index\":46,\"point\":[0.3083668351173401,-0.8120492100715637],\"quality\":0.8604736328125,\"remaining\":10.7442626953125,\"support\":0.0},{\"index\":47,\"point\":[0.3137971758842468,-0.7708015441894531],\"quality\":0.7927470207214355,\"remaining\":10.134723663330078,\"support\":0.0}],\"center\":[-0.0035764100030064583,-0.7499998807907104],\"radius\":0.31805455684661865},\"scouts\":[{\"id\":1,\"owner\":\"Player\",\"position\":[0.22118261456489563,-0.46159258484840393],\"radius\":0.04000005125999451}]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":1},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":15,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[{\\\"id\\\":1,\\\"owner\\\":\\\"Player\\\",\\\"position\\\":[0.22118261,-0.46159258],\\\"radius\\\":0.04000005}],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_bytes": 9451,
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "player_arc_damage": -0.0
+        },
+        {
+          "tactic": "PressureBrace",
+          "player_arc_damage": -0.0
+        },
+        {
+          "tactic": "SendChalkling",
+          "player_arc_damage": -0.0
+        }
+      ]
+    },
+    {
+      "case": "scout-off-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "prompt_version": "sera-v11",
+        "observation": {
+          "revision": 15,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 1,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [
+              {
+                "id": 1,
+                "owner": "Player",
+                "position": [
+                  -0.39999983,
+                  -0.74999875
+                ],
+                "radius": 0.040001273
+              }
+            ],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":15,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"candidates\":[{\"from\":[0.0,0.75],\"tactic\":\"ProbeWeakArc\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.0,0.75],\"tactic\":\"PressureBrace\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]},{\"from\":[0.06042148172855377,0.39037731289863586],\"tactic\":\"SendChalkling\",\"target_arc\":5,\"to\":[0.23554964363574982,-0.5402919054031372]}],\"player_circle\":{\"arcs\":[{\"index\":0,\"point\":[0.3137971758842468,-0.7291980981826782],\"quality\":0.7979305982589722,\"remaining\":10.181375503540039,\"support\":0.0},{\"index\":1,\"point\":[0.3083668351173401,-0.6879504919052124],\"quality\":0.8604733943939209,\"remaining\":10.744260787963867,\"support\":0.0},{\"index\":2,\"point\":[0.29759904742240906,-0.6477645635604858],\"quality\":0.9535877108573914,\"remaining\":11.582289695739746,\"support\":0.0},{\"index\":3,\"point\":[0.28167808055877686,-0.6093279123306274],\"quality\":0.9750820994377136,\"remaining\":11.775738716125488,\"support\":0.0},{\"index\":4,\"point\":[0.26087629795074463,-0.5732982158660889],\"quality\":0.9403597712516785,\"remaining\":11.463237762451172,\"support\":0.0},{\"index\":5,\"point\":[0.23554964363574982,-0.5402919054031372],\"quality\":0.9313011169433594,\"remaining\":11.381710052490234,\"support\":0.0},{\"index\":6,\"point\":[0.20613151788711548,-0.5108737945556641],\"quality\":0.9333181977272034,\"remaining\":11.399864196777344,\"support\":0.0},{\"index\":7,\"point\":[0.1731252372264862,-0.48554718494415283],\"quality\":0.9386568665504456,\"remaining\":11.447912216186523,\"support\":0.0},{\"index\":8,\"point\":[0.13709551095962524,-0.4647454023361206],\"quality\":0.9449503421783447,\"remaining\":11.504552841186523,\"support\":0.0},{\"index\":9,\"point\":[0.09865887463092804,-0.4488244354724884],\"quality\":0.95171058177948,\"remaining\":11.56539535522461,\"support\":0.0},{\"index\":10,\"point\":[0.058472927659749985,-0.4380566477775574],\"quality\":0.9587904810905457,\"remaining\":11.629114151000977,\"support\":0.0},{\"index\":11,\"point\":[0.017225373536348343,-0.43262630701065063],\"quality\":0.9660684466362,\"remaining\":11.694616317749023,\"support\":0.0},{\"index\":12,\"point\":[-0.024378184229135513,-0.43262630701065063],\"quality\":0.9734206199645996,\"remaining\":11.760786056518555,\"support\":0.0},{\"index\":13,\"point\":[-0.06562581658363342,-0.4380566477775574],\"quality\":0.9807202219963074,\"remaining\":11.826481819152832,\"support\":0.0},{\"index\":14,\"point\":[-0.1058116927742958,-0.4488244354724884],\"quality\":0.9878433346748352,\"remaining\":11.890589714050293,\"support\":0.0},{\"index\":15,\"point\":[-0.1442483365535736,-0.4647454023361206],\"quality\":0.9946660399436951,\"remaining\":11.951993942260742,\"support\":0.0},{\"index\":16,\"point\":[-0.18027809262275696,-0.4855472147464752],\"quality\":0.9983018636703491,\"remaining\":11.984716415405273,\"support\":0.0},{\"index\":17,\"point\":[-0.21328438818454742,-0.5108738541603088],\"quality\":0.9930558800697327,\"remaining\":11.93750286102295,\"support\":0.0},{\"index\":18,\"point\":[-0.24270251393318176,-0.540291965007782],\"quality\":0.9878146648406982,\"remaining\":11.890332221984863,\"support\":0.0},{\"index\":19,\"point\":[-0.268029123544693,-0.5732982158660889],\"quality\":0.9832982420921326,\"remaining\":11.84968376159668,\"support\":0.0},{\"index\":20,\"point\":[-0.28883087635040283,-0.6093279719352722],\"quality\":0.979584813117981,\"remaining\":11.816263198852539,\"support\":0.0},{\"index\":21,\"point\":[-0.30475184321403503,-0.6477646231651306],\"quality\":0.9767415523529053,\"remaining\":11.790674209594727,\"support\":0.0},{\"index\":22,\"point\":[-0.31551963090896606,-0.6879504919052124],\"quality\":0.9748172760009766,\"remaining\":11.773355484008789,\"support\":0.0},{\"index\":23,\"point\":[-0.3209499716758728,-0.7291982173919678],\"quality\":0.9738467335700989,\"remaining\":11.764620780944824,\"support\":0.0},{\"index\":24,\"point\":[-0.3209499716758728,-0.7708017230033875],\"quality\":0.9738466143608093,\"remaining\":11.764619827270508,\"support\":0.0},{\"index\":25,\"point\":[-0.31551963090896606,-0.8120492696762085],\"quality\":0.9748180508613586,\"remaining\":11.773362159729004,\"support\":0.0},{\"index\":26,\"point\":[-0.30475184321403503,-0.8522351384162903],\"quality\":0.9767425060272217,\"remaining\":11.790682792663574,\"support\":0.0},{\"index\":27,\"point\":[-0.28883084654808044,-0.8906718492507935],\"quality\":0.9795863628387451,\"remaining\":11.816277503967285,\"support\":0.0},{\"index\":28,\"point\":[-0.2680290639400482,-0.926701545715332],\"quality\":0.983299970626831,\"remaining\":11.849699974060059,\"support\":0.0},{\"index\":29,\"point\":[-0.24270246922969818,-0.9597078561782837],\"quality\":0.987817108631134,\"remaining\":11.89035415649414,\"support\":0.0},{\"index\":30,\"point\":[-0.21328429877758026,-0.9891260266304016],\"quality\":0.9930583238601685,\"remaining\":11.937524795532227,\"support\":0.0},{\"index\":31,\"point\":[-0.1802779883146286,-1.0144526958465576],\"quality\":0.9983031749725342,\"remaining\":11.984728813171387,\"support\":0.0},{\"index\":32,\"point\":[-0.1442483514547348,-1.0352543592453003],\"quality\":0.9946631193161011,\"remaining\":11.9519681930542,\"support\":0.0},{\"index\":33,\"point\":[-0.10581163316965103,-1.0511753559112549],\"quality\":0.9878407716751099,\"remaining\":11.8905668258667,\"support\":0.0},{\"index\":34,\"point\":[-0.06562579423189163,-1.0619430541992188],\"quality\":0.9807169437408447,\"remaining\":11.826452255249023,\"support\":0.0},{\"index\":35,\"point\":[-0.024378128349781036,-1.067373514175415],\"quality\":0.9734166264533997,\"remaining\":11.760749816894531,\"support\":0.0},{\"index\":36,\"point\":[0.017225466668605804,-1.067373514175415],\"quality\":0.9660648107528687,\"remaining\":11.69458293914795,\"support\":0.0},{\"index\":37,\"point\":[0.05847298726439476,-1.0619430541992188],\"quality\":0.958787202835083,\"remaining\":11.629084587097168,\"support\":0.0},{\"index\":38,\"point\":[0.09865882247686386,-1.0511753559112549],\"quality\":0.9517074227333069,\"remaining\":11.565366744995117,\"support\":0.0},{\"index\":39,\"point\":[0.13709552586078644,-1.0352543592453003],\"quality\":0.9449476599693298,\"remaining\":11.504528999328613,\"support\":0.0},{\"index\":40,\"point\":[0.17312529683113098,-1.014452576637268],\"quality\":0.9386535882949829,\"remaining\":11.447882652282715,\"support\":0.0},{\"index\":41,\"point\":[0.20613151788711548,-0.9891259670257568],\"quality\":0.9333153963088989,\"remaining\":11.3998384475708,\"support\":0.0},{\"index\":42,\"point\":[0.23554961383342743,-0.9597079157829285],\"quality\":0.9312986731529236,\"remaining\":11.381688117980957,\"support\":0.0},{\"index\":43,\"point\":[0.2608763575553894,-0.9267014265060425],\"quality\":0.9403570890426636,\"remaining\":11.463213920593262,\"support\":0.0},{\"index\":44,\"point\":[0.28167808055877686,-0.8906717896461487],\"quality\":0.9750804305076599,\"remaining\":11.775723457336426,\"support\":0.0},{\"index\":45,\"point\":[0.29759907722473145,-0.8522350788116455],\"quality\":0.9535889625549316,\"remaining\":11.582300186157227,\"support\":0.0},{\"index\":46,\"point\":[0.3083668351173401,-0.8120492100715637],\"quality\":0.8604736328125,\"remaining\":10.7442626953125,\"support\":0.0},{\"index\":47,\"point\":[0.3137971758842468,-0.7708015441894531],\"quality\":0.7927470207214355,\"remaining\":10.134723663330078,\"support\":0.0}],\"center\":[-0.0035764100030064583,-0.7499998807907104],\"radius\":0.31805455684661865},\"scouts\":[{\"id\":1,\"owner\":\"Player\",\"position\":[-0.39999982714653015,-0.7499987483024597],\"radius\":0.0400012731552124}]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":1},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose only a legal tactic from the observed logical chalk slate, as of observed.tick. Coordinates are meters in the 2D slate: +x right, +y toward Sera; not physical room/location coordinates. spatial.player_circle contains visible local quality, support and remaining resistance. spatial.scouts lists visible body centers/radii for both actors. spatial.candidates gives each legal action's initial path and target arc at that tick, not a guaranteed hit or predicted damage. Guards can intercept waves and scouts. ProbeWeakArc is a quick round wave: 3 damage, 30 ticks. PressureBrace is a heavier saw wave: 4 damage, 42 ticks. Both cost 600 chalk. SendChalkling creates a moving scout with repeated bites. Account for visible interception and exposed arcs; do not invent another target or action. A quick probe suits an unbraced opening; after an accepted probe and new bracing, consider pressure instead of repeating the same lesson. Last_model_tactic is a recorded choice, not a player belief. Positions may change after this observation; core recomputes targeting and legality at execution. Hidden inventory, future player orders, room scans and private data are unknown. Return only the requested legal choice; for chat return JSON {\\\"tactic\\\": one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"revision\\\":15,\\\"encounter\\\":1,\\\"tick\\\":180,\\\"player_weak_arc\\\":5,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1,\\\"memory\\\":{\\\"encounters\\\":0,\\\"player_wins\\\":0,\\\"braced_encounters\\\":0,\\\"last_breached_arc\\\":null},\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"player_circle\\\":{\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"arcs\\\":[{\\\"index\\\":0,\\\"point\\\":[0.31379718,-0.7291981],\\\"quality\\\":0.7979306,\\\"support\\\":0.0,\\\"remaining\\\":10.1813755},{\\\"index\\\":1,\\\"point\\\":[0.30836684,-0.6879505],\\\"quality\\\":0.8604734,\\\"support\\\":0.0,\\\"remaining\\\":10.744261},{\\\"index\\\":2,\\\"point\\\":[0.29759905,-0.64776456],\\\"quality\\\":0.9535877,\\\"support\\\":0.0,\\\"remaining\\\":11.58229},{\\\"index\\\":3,\\\"point\\\":[0.28167808,-0.6093279],\\\"quality\\\":0.9750821,\\\"support\\\":0.0,\\\"remaining\\\":11.775739},{\\\"index\\\":4,\\\"point\\\":[0.2608763,-0.5732982],\\\"quality\\\":0.9403598,\\\"support\\\":0.0,\\\"remaining\\\":11.463238},{\\\"index\\\":5,\\\"point\\\":[0.23554964,-0.5402919],\\\"quality\\\":0.9313011,\\\"support\\\":0.0,\\\"remaining\\\":11.38171},{\\\"index\\\":6,\\\"point\\\":[0.20613152,-0.5108738],\\\"quality\\\":0.9333182,\\\"support\\\":0.0,\\\"remaining\\\":11.399864},{\\\"index\\\":7,\\\"point\\\":[0.17312524,-0.48554718],\\\"quality\\\":0.93865687,\\\"support\\\":0.0,\\\"remaining\\\":11.447912},{\\\"index\\\":8,\\\"point\\\":[0.13709551,-0.4647454],\\\"quality\\\":0.94495034,\\\"support\\\":0.0,\\\"remaining\\\":11.504553},{\\\"index\\\":9,\\\"point\\\":[0.098658875,-0.44882444],\\\"quality\\\":0.9517106,\\\"support\\\":0.0,\\\"remaining\\\":11.565395},{\\\"index\\\":10,\\\"point\\\":[0.058472928,-0.43805665],\\\"quality\\\":0.9587905,\\\"support\\\":0.0,\\\"remaining\\\":11.629114},{\\\"index\\\":11,\\\"point\\\":[0.017225374,-0.4326263],\\\"quality\\\":0.96606845,\\\"support\\\":0.0,\\\"remaining\\\":11.694616},{\\\"index\\\":12,\\\"point\\\":[-0.024378184,-0.4326263],\\\"quality\\\":0.9734206,\\\"support\\\":0.0,\\\"remaining\\\":11.760786},{\\\"index\\\":13,\\\"point\\\":[-0.06562582,-0.43805665],\\\"quality\\\":0.9807202,\\\"support\\\":0.0,\\\"remaining\\\":11.826482},{\\\"index\\\":14,\\\"point\\\":[-0.10581169,-0.44882444],\\\"quality\\\":0.98784333,\\\"support\\\":0.0,\\\"remaining\\\":11.89059},{\\\"index\\\":15,\\\"point\\\":[-0.14424834,-0.4647454],\\\"quality\\\":0.99466604,\\\"support\\\":0.0,\\\"remaining\\\":11.951994},{\\\"index\\\":16,\\\"point\\\":[-0.1802781,-0.4855472],\\\"quality\\\":0.99830186,\\\"support\\\":0.0,\\\"remaining\\\":11.984716},{\\\"index\\\":17,\\\"point\\\":[-0.21328439,-0.51087385],\\\"quality\\\":0.9930559,\\\"support\\\":0.0,\\\"remaining\\\":11.937503},{\\\"index\\\":18,\\\"point\\\":[-0.24270251,-0.54029197],\\\"quality\\\":0.98781466,\\\"support\\\":0.0,\\\"remaining\\\":11.890332},{\\\"index\\\":19,\\\"point\\\":[-0.26802912,-0.5732982],\\\"quality\\\":0.98329824,\\\"support\\\":0.0,\\\"remaining\\\":11.849684},{\\\"index\\\":20,\\\"point\\\":[-0.28883088,-0.609328],\\\"quality\\\":0.9795848,\\\"support\\\":0.0,\\\"remaining\\\":11.816263},{\\\"index\\\":21,\\\"point\\\":[-0.30475184,-0.6477646],\\\"quality\\\":0.97674155,\\\"support\\\":0.0,\\\"remaining\\\":11.790674},{\\\"index\\\":22,\\\"point\\\":[-0.31551963,-0.6879505],\\\"quality\\\":0.9748173,\\\"support\\\":0.0,\\\"remaining\\\":11.7733555},{\\\"index\\\":23,\\\"point\\\":[-0.32094997,-0.7291982],\\\"quality\\\":0.97384673,\\\"support\\\":0.0,\\\"remaining\\\":11.764621},{\\\"index\\\":24,\\\"point\\\":[-0.32094997,-0.7708017],\\\"quality\\\":0.9738466,\\\"support\\\":0.0,\\\"remaining\\\":11.76462},{\\\"index\\\":25,\\\"point\\\":[-0.31551963,-0.81204927],\\\"quality\\\":0.97481805,\\\"support\\\":0.0,\\\"remaining\\\":11.773362},{\\\"index\\\":26,\\\"point\\\":[-0.30475184,-0.85223514],\\\"quality\\\":0.9767425,\\\"support\\\":0.0,\\\"remaining\\\":11.790683},{\\\"index\\\":27,\\\"point\\\":[-0.28883085,-0.89067185],\\\"quality\\\":0.97958636,\\\"support\\\":0.0,\\\"remaining\\\":11.8162775},{\\\"index\\\":28,\\\"point\\\":[-0.26802906,-0.92670155],\\\"quality\\\":0.9833,\\\"support\\\":0.0,\\\"remaining\\\":11.8497},{\\\"index\\\":29,\\\"point\\\":[-0.24270247,-0.95970786],\\\"quality\\\":0.9878171,\\\"support\\\":0.0,\\\"remaining\\\":11.890354},{\\\"index\\\":30,\\\"point\\\":[-0.2132843,-0.989126],\\\"quality\\\":0.9930583,\\\"support\\\":0.0,\\\"remaining\\\":11.937525},{\\\"index\\\":31,\\\"point\\\":[-0.18027799,-1.0144527],\\\"quality\\\":0.9983032,\\\"support\\\":0.0,\\\"remaining\\\":11.984729},{\\\"index\\\":32,\\\"point\\\":[-0.14424835,-1.0352544],\\\"quality\\\":0.9946631,\\\"support\\\":0.0,\\\"remaining\\\":11.951968},{\\\"index\\\":33,\\\"point\\\":[-0.10581163,-1.0511754],\\\"quality\\\":0.9878408,\\\"support\\\":0.0,\\\"remaining\\\":11.890567},{\\\"index\\\":34,\\\"point\\\":[-0.065625794,-1.061943],\\\"quality\\\":0.98071694,\\\"support\\\":0.0,\\\"remaining\\\":11.826452},{\\\"index\\\":35,\\\"point\\\":[-0.024378128,-1.0673735],\\\"quality\\\":0.9734166,\\\"support\\\":0.0,\\\"remaining\\\":11.76075},{\\\"index\\\":36,\\\"point\\\":[0.017225467,-1.0673735],\\\"quality\\\":0.9660648,\\\"support\\\":0.0,\\\"remaining\\\":11.694583},{\\\"index\\\":37,\\\"point\\\":[0.058472987,-1.061943],\\\"quality\\\":0.9587872,\\\"support\\\":0.0,\\\"remaining\\\":11.629085},{\\\"index\\\":38,\\\"point\\\":[0.09865882,-1.0511754],\\\"quality\\\":0.9517074,\\\"support\\\":0.0,\\\"remaining\\\":11.565367},{\\\"index\\\":39,\\\"point\\\":[0.13709553,-1.0352544],\\\"quality\\\":0.94494766,\\\"support\\\":0.0,\\\"remaining\\\":11.504529},{\\\"index\\\":40,\\\"point\\\":[0.1731253,-1.0144526],\\\"quality\\\":0.9386536,\\\"support\\\":0.0,\\\"remaining\\\":11.447883},{\\\"index\\\":41,\\\"point\\\":[0.20613152,-0.98912597],\\\"quality\\\":0.9333154,\\\"support\\\":0.0,\\\"remaining\\\":11.399838},{\\\"index\\\":42,\\\"point\\\":[0.23554961,-0.9597079],\\\"quality\\\":0.9312987,\\\"support\\\":0.0,\\\"remaining\\\":11.381688},{\\\"index\\\":43,\\\"point\\\":[0.26087636,-0.9267014],\\\"quality\\\":0.9403571,\\\"support\\\":0.0,\\\"remaining\\\":11.463214},{\\\"index\\\":44,\\\"point\\\":[0.28167808,-0.8906718],\\\"quality\\\":0.97508043,\\\"support\\\":0.0,\\\"remaining\\\":11.775723},{\\\"index\\\":45,\\\"point\\\":[0.29759908,-0.8522351],\\\"quality\\\":0.95358896,\\\"support\\\":0.0,\\\"remaining\\\":11.5823},{\\\"index\\\":46,\\\"point\\\":[0.30836684,-0.8120492],\\\"quality\\\":0.86047363,\\\"support\\\":0.0,\\\"remaining\\\":10.744263},{\\\"index\\\":47,\\\"point\\\":[0.31379718,-0.77080154],\\\"quality\\\":0.792747,\\\"support\\\":0.0,\\\"remaining\\\":10.134724}]},\\\"scouts\\\":[{\\\"id\\\":1,\\\"owner\\\":\\\"Player\\\",\\\"position\\\":[-0.39999983,-0.74999875],\\\"radius\\\":0.040001273}],\\\"candidates\\\":[{\\\"tactic\\\":\\\"ProbeWeakArc\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"PressureBrace\\\",\\\"from\\\":[0.0,0.75],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5},{\\\"tactic\\\":\\\"SendChalkling\\\",\\\"from\\\":[0.06042148,0.3903773],\\\"to\\\":[0.23554964,-0.5402919],\\\"target_arc\\\":5}]}}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_bytes": 9450,
+      "rollouts": [
+        {
+          "tactic": "ProbeWeakArc",
+          "player_arc_damage": 3.0
+        },
+        {
+          "tactic": "PressureBrace",
+          "player_arc_damage": 4.0
+        },
+        {
+          "tactic": "SendChalkling",
+          "player_arc_damage": 6.0
+        }
+      ]
+    }
+  ]
+}

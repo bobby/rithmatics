@@ -195,6 +195,7 @@ fn pending_stroke_and_model_job_can_resume_from_snapshot_without_respending() {
         context_revision: job.observation.revision,
         prompt_version: job.prompt_version,
         model: "fixture".into(),
+        review_judgments: None,
         response_hash: "a".repeat(64),
         input_tokens: 1,
         output_tokens: 1,

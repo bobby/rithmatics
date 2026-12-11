@@ -13,10 +13,19 @@ pub(crate) enum TacticSource {
     Chat,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum ReviewSource {
+    Chat,
+    Typesafe,
+}
+
 pub(crate) struct Config {
     pub chat: Option<Endpoint>,
     pub choice: Option<Endpoint>,
     pub tactics: TacticSource,
+    pub review_model: Option<String>,
+    pub json_prompt: bool,
+    pub review: ReviewSource,
 }
 
 impl Config {
@@ -82,10 +91,30 @@ impl Config {
         if chat.is_none() && choice.is_none() {
             return Err(WorkerError::Missing("RITHMATICS_LLM_URL or TYPESAFE_MODEL"));
         }
+        let json_prompt = match get("RITHMATICS_LLM_JSON_MODE")
+            .as_deref()
+            .unwrap_or("schema")
+        {
+            "schema" => false,
+            "prompt" => true,
+            _ => return Err(WorkerError::Invalid),
+        };
+        let review = match get("RITHMATICS_REVIEW_PROVIDER")
+            .as_deref()
+            .unwrap_or("chat")
+        {
+            "chat" => ReviewSource::Chat,
+            "typesafe" if choice.is_some() => ReviewSource::Typesafe,
+            "typesafe" => return Err(WorkerError::Missing("TYPESAFE_MODEL")),
+            _ => return Err(WorkerError::Invalid),
+        };
         Ok(Self {
+            review,
+            json_prompt,
             chat,
             choice,
             tactics,
+            review_model: get("RITHMATICS_REVIEW_MODEL").filter(|model| !model.trim().is_empty()),
         })
     }
 }
@@ -128,6 +157,46 @@ mod tests {
             config.choice.unwrap().url,
             "https://api.typesafe.ai/v1/systemone"
         );
+    }
+
+    #[test]
+    fn json_transport_mode_is_explicit_and_defaults_to_schema() {
+        let pairs = [
+            ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_API_KEY", "fixture"),
+        ];
+        assert!(!read(&pairs).unwrap().json_prompt);
+        for (mode, expected) in [
+            ("schema", Some(false)),
+            ("prompt", Some(true)),
+            ("typo", None),
+        ] {
+            let mut configured = pairs.to_vec();
+            configured.push(("RITHMATICS_LLM_JSON_MODE", mode));
+            assert_eq!(
+                read(&configured).ok().map(|config| config.json_prompt),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn atomic_review_provider_is_explicit_and_needs_its_own_endpoint_configuration() {
+        let pairs = [
+            ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_API_KEY", "fixture"),
+        ];
+        assert!(matches!(read(&pairs).unwrap().review, ReviewSource::Chat));
+        let mut configured = pairs.to_vec();
+        configured.push(("RITHMATICS_REVIEW_PROVIDER", "typesafe"));
+        assert!(matches!(
+            read(&configured).unwrap().review,
+            ReviewSource::Typesafe
+        ));
+        assert!(read(&[("RITHMATICS_REVIEW_PROVIDER", "typesafe")]).is_err());
+        configured.pop();
+        configured.push(("RITHMATICS_REVIEW_PROVIDER", "typo"));
+        assert!(read(&configured).is_err());
     }
 
     #[test]

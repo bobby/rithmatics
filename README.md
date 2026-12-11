@@ -8,6 +8,7 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 - [DESIGN.md](DESIGN.md) is the authoritative game and technical design. It distinguishes decisions, proposals, and unresolved questions.
 - [AGENTS.md](AGENTS.md) gives instructions for agent development sessions.
+- [Demo rules](docs/DEMO_RULES.md) separates checked source concepts from implemented adaptations and remaining canon questions.
 
 ## Core ideas
 
@@ -28,7 +29,7 @@ Godot 4 with [godot-rust](https://godot-rust.github.io/) (`gdext`), organized in
 | Pure Rust game core | Geometry, `glam` math, `rapier3d` physics, rules, state transitions, AI/plugin contracts |
 | State and multiplayer | Local/remote authority, persistence, events, synchronization, external workers |
 
-The core has zero engine or backend SDK dependencies. SpacetimeDB is a candidate remote backend. Domain events support replay and persistent relationships; CRDTs support collaborative planning/editing where appropriate. WASM plugins are planned for user and model-generated extensibility; runtime selection remains open.
+The core has zero engine or backend SDK dependencies. SpacetimeDB remains a candidate remote backend; the [local feasibility evaluation](docs/SPACETIMEDB_FEASIBILITY.md) defers adoption for the first demo. Domain events support replay and persistent relationships; CRDTs support collaborative planning/editing where appropriate. WASM plugins are planned for user and model-generated extensibility; runtime selection remains open.
 
 Targets, in order:
 
@@ -40,7 +41,7 @@ Platform APIs differ. OpenXR support alone does not guarantee hand joints, plane
 
 ## Development
 
-Use Rust **1.99.0** (pinned in `rust-toolchain.toml`), Python 3, and Godot **4.7.2** (the Homebrew installation). gdext is pinned to **0.5.6**, targeting API **4.6**. Native smoke tests pass with both Godot 4.7.2 and 4.6.3 on macOS ARM64; Android and visionOS exports are not verified. Do not use the old Makefile.
+Use Rust **1.99.0** (pinned in `rust-toolchain.toml`), Python 3, and Godot **4.7.2** (the Homebrew installation). gdext is pinned to **0.5.6**, targeting API **4.6**. Native smoke tests pass with both Godot 4.7.2 and 4.6.3 on macOS ARM64; Android debug packages pass local inspection; device launch and visionOS exports are not verified. Do not use the old Makefile.
 
 ```sh
 cargo test --workspace --locked
@@ -62,19 +63,31 @@ godot --path godot -- --capture=/tmp/rithmatics-demo.png
 
 For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/bin/godot` (adjust the executable path on other systems).
 
-The smoke test must print `RITHMATICS_SMOKE_OK`. Godot can return zero despite script errors, so inspect output as well as exit status.
+The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` / `RITHMATICS_SPATIAL_MENU_OK` / `RITHMATICS_TRACKING_PAUSE_OK` / `RITHMATICS_ARC_INSPECTION_OK` / `RITHMATICS_SLATE_PLACEMENT_OK` / `RITHMATICS_DIALOGUE_RECOVERY_OK` / `RITHMATICS_ENGAGEMENT_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
 
 Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
 
+Enable **Inspect circle arcs (no chalk)** to read local quality, material, support, capacity, damage and remaining resistance by hovering a circle edge. It also works in before/after breach review. Switch off to draw; combat continues unless paused. See [arc inspection](docs/ARC_INSPECTION.md).
+
 The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
+
+Before drawing, choose ordinary chalk with a 20 m, 10 m or 5 m training supply. Refills and rematches restore your choice; geometry and per-meter cost stay the same. Selection locks after drawing, including cancelled or unrecognized marks; Rematch clears preparation. Existing saves keep 20 m unless you choose a loadout. See [training supplies](docs/TRAINING_LOADOUT.md).
 
 New saves start as [apprentices](docs/PROGRESSION.md): diameter bracing is locked until you finish a breach duel and press **Study duel N's breach**. A loss can teach the technique; conceding does not qualify. The unlock persists across rematches/restarts and bracing still costs chalk. Existing saves retain their tools; **Start apprenticeship** explicitly opts into this progression during empty preparation. Other drawing tools remain available from the start.
 
 New native-client duels pin [CounterplayV1](docs/RIVAL_COUNTERPLAY.md): a quick round probe does 3 local damage after 30 ticks, while brace pressure uses a heavier saw wave doing 4 after 42 ticks. Both cost Sera 600 chalk and can be intercepted by scouts. The help panel discloses the profile before combat. Resuming a legacy duel retains its original behavior; its model jobs remain versioned separately.
 
-Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. These timings have not been measured on a headset.
+New circle input uses [simple-boundary validation](docs/SIMPLE_BOUNDARY.md): crossing, touching or retracing a boundary leaves a paid mark without activating a defense. Flawed simple circles keep their local quality; historical Circle strokes retain their old interpretation.
+
+Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. Local training now pauses on application focus loss or unavailable XR input; recover input and choose Resume explicitly. See [tracking recovery](docs/TRACKING_RECOVERY.md). These timings have not been measured on a headset.
 
 ## Saves and model worker
+
+An opt-in [compact spatial tactic format](docs/COMPACT_SPATIAL_TACTICS.md) retains every v11 visible geometry value while reducing the four measured request bodies by roughly 36–45%. The first local v12 request timed out and no result was accepted; native tactics remain v5. Smaller inputs alone do not establish faster or better model decisions.
+
+The [short-output local review diagnostic](docs/LOCAL_BOOLEAN_REVIEW.md) uses the existing Bonsai model and four boolean judgments. Its clean nine-request run still falsely approved three unsupported replies; it is research only and does not change native dialogue or review defaults.
+
+New **Ask Sera** requests use [reviewed dialogue](docs/REVIEWED_DIALOGUE.md): generation and semantic review are separate durable model jobs, and only an approved lesson is displayed. One rejected draft can be revised and reviewed again. `RITHMATICS_REVIEW_MODEL` optionally selects another chat model at the same endpoint; the default is the generation model. Model review is fallible; the current local reviewers fail the recorded semantic corpus, so this path remains experimental. Use `--review-corpus` or `--reviewed-dialogue` with the local evaluation helper for the new benchmark paths.
 
 **Ask Sera** now uses [guided dialogue](docs/GUIDED_DIALOGUE.md): the model writes fresh prose grounded in an accepted observation and an applicable training-rule ID. The referenced rule appears under the response. New teaching contexts exclude locked bracing and unavailable study actions; generated prose still needs semantic evaluation. Historical jobs and tactical prompts retain their versions. Use `python3 tools/evaluate_local_rival.py --dialogue-only --output /tmp/rithmatics-guided-dialogue` for the separate nine-context local-model evaluation.
 
@@ -86,6 +99,8 @@ After closing the game, audit a save by re-deciding its full history without mod
 cargo run --locked -p state_local --example journal_audit -- '/absolute/path/to/demo-history-v2.json'
 # Add --checkpoint to commit a checkpoint, reopen it and verify restoration.
 ```
+
+For Android debug builds, an [ADB development bridge](docs/ANDROID_AI_BRIDGE.md) transfers scoped jobs/results to the host while keeping provider credentials off the device. It requires authorized debugging and does not run a provider or supply untethered transport.
 
 The Rust `ai_worker` is a separate local process. It can use a chat-completions endpoint for dialogue and typed tactics, or TypeSafe's System One endpoint for tactics. Configure either provider independently. Credentials are never read by the Godot extension. Set these environment variables **only in the worker terminal**:
 
@@ -126,7 +141,7 @@ Add `--counterplay` to evaluate the new profile with sera-v5. Its report records
 
 For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
 
-The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and Android export presets are pending. Display-only glasses are not assumed to supply positional or hand tracking.
+The scene includes an unverified OpenXR fingertip path and manually placed virtual table. A fingertip-operated spatial sidebar and isolated desktop preview now exist; see [spatial controls](docs/SPATIAL_CONTROLS.md). Session-local [manual virtual-slate placement](docs/SLATE_PLACEMENT.md) provides view-relative placement and height/distance/yaw nudges. Automatic plane/anchor providers, physical UI usability, runtime recenter/suspend behavior, vendor integration and device validation are pending. Checked-in ordinary/generic OpenXR and [Android XR Gradle](docs/ANDROID_XR_EXPORT.md) presets and a strict local APK exporter now exist; see [Android packaging and target blockers](docs/ANDROID_EXPORT.md). Display-only glasses are not assumed to supply positional or hand tracking.
 
 For the Android native library, install `cargo-ndk`, the Android NDK and Rust `aarch64-linux-android` target, set `ANDROID_NDK_HOME`, then run:
 
@@ -134,7 +149,7 @@ For the Android native library, install `cargo-ndk`, the Android NDK and Rust `a
 python3 tools/build.py --android
 ```
 
-This helper builds/copies an ARM64 library; it does **not** produce a tested APK or prove Quest/Aura support.
+This helper builds/copies an ARM64 library with 16 KiB ELF segment alignment. To produce and inspect a debug APK, use [the export helper](docs/ANDROID_EXPORT.md). Package checks do **not** prove Quest/Aura runtime support.
 
 Develop headless geometry and state transitions independently of headset availability. Use recorded pose traces and canonical stroke fixtures. Keep Godot and backend concerns in their adapters. Validate localized breaches, chalk accounting, replay, and failure behavior before expanding content.
 
@@ -143,3 +158,33 @@ When contributing, update DESIGN.md for consequential design changes and keep th
 ## Project and source material
 
 This repository does not claim an official affiliation or permission to distribute the book's protected material. Canon verification, original game adaptations, generated extensions, and release planning are tracked separately in DESIGN.md. A repository/software license has not been selected for the new implementation.
+
+Local reviewer evaluation also accepts an already installed MLX model directory or GGUF file through a loopback OpenAI-compatible server; see [commands and measured quality failures](docs/REVIEWED_DIALOGUE.md). The current rival dialogue remains experimental.
+
+An opt-in [atomic semantic review experiment](docs/ATOMIC_REVIEW.md) prepares a Jev benchmark without API calls. Native defaults remain unchanged; live paid evaluation requires owner approval.
+
+A separate [native/WASM replay probe](docs/WASM_REPLAY.md) executes four combat traces through the shared Rust core in native and installed Node WebAssembly runtimes. It does not establish SpacetimeDB compatibility.
+
+An opt-in explicit speaker/addressee dialogue experiment and authored paired diagnostics are documented in [reviewed dialogue](docs/REVIEWED_DIALOGUE.md#explicit-speech-perspective-experiment). Native defaults remain unchanged; semantic quality is still incomplete.
+
+A separate [Jev tactical-choice benchmark](docs/JEV_TACTICAL_EVALUATION.md) prepares four accepted synthetic states and a parallel request without credentials or calls. It exposes a scout-position observation gap; no new hosted tactical quality or latency is claimed.
+
+Opt-in [spatial tactical context](docs/SPATIAL_TACTICS.md) adds visible slate geometry, scout positions and legal action paths through sera-v11. Offline `prepare-spatial` fixtures distinguish the previously aliased scout placements. Native scheduling stays v5; no new hosted inference or tactical-quality improvement is claimed.
+
+The [local spatial-tactics experiment](docs/LOCAL_SPATIAL_TACTICS.md) retained two bounded Bonsai attempts: three v5 choices accepted/replayed, no validated v11 response, and timeout/queue-monitor failures. This does not justify promotion to realtime tactics or a positional-quality claim.
+
+Pending Ask Sera requests can be cancelled with the same button. Native dialogue chains expire after a provisional 120-second session wait; review/revision does not restart it. Reopening a save grants recovered work a fresh wait. Existing call caps still apply to retries. See [outage recovery](docs/REVIEWED_DIALOGUE.md#client-outage-recovery).
+
+A [Quest3/3S debug export experiment](docs/QUEST_EXPORT.md) adds required-hand declarations and an immersive launcher using Godot's existing OpenXR path, without staging the Meta SDK/addon. Packaging and hardware evidence are reported separately; no Quest runtime support is assumed.
+
+The XR chalk selector offers provisional surface contact and an opt-in surface-plus-left-pinch experiment. Both use the same freehand geometry and spending rules. See [engagement comparison](docs/HARDWARE_FREE_VALIDATION.md#chalk-engagement-comparison); device comfort/latency comparison remains unrun.
+
+A reproducible [synthetic desktop walkthrough](docs/DESKTOP_WALKTHROUGH.md) records drawing, local damage/repair, breach study and a learned rematch with the scripted rival. It is isolated from player saves and model workers; headset/live-AI/restart validation remains separate.
+
+A bounded [combat prediction benchmark](docs/WORLD_MODEL_EVALUATION.md) replays recorded model decisions, compares legal action branches and tests local transition proxies without changing live combat. Run `python3 tools/evaluate_world_model.py --output /tmp/rithmatics-world-model` for the offline path.
+
+The [construction source audit](docs/DEMO_RULES.md#construction-illustration-audit) verifies Basic Easton's open internal polygon and distinguishes instructional guides from combat lines. Exact bind-point placement remains unresolved; current diameter support/binding is an adaptation.
+
+The [Jev execution preflight](docs/ATOMIC_REVIEW.md#bounded-execution-preflight) verifies all25 frozen requests offline and provides a single-use durable allowance for a separately approved live run. Local mock tests exercise its call cap and failures; additional paid evaluation remains unapproved.
+
+The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH; database feasibility testing remains incomplete.

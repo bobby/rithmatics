@@ -6,6 +6,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 
 pub const LESSON_CATALOG_VERSION: &str = "demo-lessons-v1";
+pub const REVIEWED_LESSON_CATALOG_VERSION: &str = "demo-lessons-v2";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum LessonId {
@@ -32,6 +33,8 @@ pub struct DialogueContext {
     pub catalog_version: String,
     pub facts: Vec<String>,
     pub lessons: Vec<LessonOption>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub review_invariants: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -43,7 +46,8 @@ pub struct DialogueSource {
 
 impl DialogueContext {
     pub fn source(&self, observation: &str, lesson: LessonId) -> Option<DialogueSource> {
-        if self.catalog_version != LESSON_CATALOG_VERSION
+        if ![LESSON_CATALOG_VERSION, REVIEWED_LESSON_CATALOG_VERSION]
+            .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
         {
             return None;
@@ -201,6 +205,85 @@ impl State {
             catalog_version: LESSON_CATALOG_VERSION.into(),
             facts,
             lessons,
+            review_invariants: Vec::new(),
+        }
+    }
+
+    pub fn reviewed_dialogue_context(&self) -> DialogueContext {
+        self.dialogue_context().with_review_rules()
+    }
+}
+
+impl DialogueContext {
+    pub fn with_review_rules(self) -> Self {
+        let mut context = self;
+        context.catalog_version = REVIEWED_LESSON_CATALOG_VERSION.into();
+        context.review_invariants = [
+            "Circles are drawn freehand. There is no perfect-circle snapping. Imperfect geometry retains its local flaws.",
+            "A diameter brace supports endpoint arcs. It does not reflect waves, block scouts or protect every arc.",
+            "Scout bodies can intercept waves and fight opposing scouts whether bound, held or moving. A guard is a bound scout, not a brace.",
+            "The player's weak arc belongs to the human's circle. Attacking the rival requires aiming at the rival's circle. A past breach does not establish the rival's current weak arc.",
+            "ReviewBreach means using before/after impact review controls. StudyBreach means the separate Study action that unlocks a technique from a qualifying recorded breach. Sera's words cannot grant rewards.",
+            "Only the supplied facts establish history. Advice may be encouraging and original, but must clearly express its selected lesson without adding abilities, injuries, hidden supplies or promises.",
+        ].into_iter().map(str::to_owned).collect();
+        context
+    }
+}
+
+/// A retrieved view of the pinned catalogue, not a second rules catalogue.
+/// Keeps all invariants so an off-topic claim cannot escape review by lesson selection.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct FocusedReviewSources {
+    pub catalog_version: String,
+    pub accepted_facts: Vec<String>,
+    pub selected_lesson: LessonOption,
+    pub invariants: Vec<String>,
+    pub human_defensive_weak_arc: Option<usize>,
+    pub previous_breach_arc: Option<usize>,
+    pub current_rival_weak_arc: Option<usize>,
+}
+
+impl DialogueContext {
+    pub fn focused_review_sources(
+        &self,
+        proposal: &crate::ai::DialogueProposal,
+        observation: &RivalObservation,
+    ) -> Option<FocusedReviewSources> {
+        if self.catalog_version != REVIEWED_LESSON_CATALOG_VERSION {
+            return None;
+        }
+        let source = self.source(&proposal.observation, proposal.lesson)?;
+        Some(FocusedReviewSources {
+            catalog_version: self.catalog_version.clone(),
+            accepted_facts: self.facts.clone(),
+            selected_lesson: source.lesson,
+            invariants: self.review_invariants.clone(),
+            human_defensive_weak_arc: observation.player_weak_arc,
+            previous_breach_arc: observation.memory.last_breached_arc,
+            // The rival's current weak arc is deliberately absent from this observation.
+            current_rival_weak_arc: None,
+        })
+    }
+}
+
+/// Explicit speech ownership for the opt-in v10/v4 experiment, outside old catalogues.
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct DialoguePerspective {
+    pub speaker: Actor,
+    pub speaker_name: &'static str,
+    pub addressee: Actor,
+    pub first_person: Actor,
+    pub second_person: Actor,
+}
+
+impl DialoguePerspective {
+    pub fn sera_to_player() -> Self {
+        Self {
+            speaker: Actor::Rival,
+            speaker_name: "Sera",
+            addressee: Actor::Player,
+            first_person: Actor::Rival,
+            second_person: Actor::Player,
         }
     }
 }

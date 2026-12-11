@@ -1,6 +1,6 @@
 # Guided rival dialogue
 
-Sera's v5 braced lesson implied that a brace directly counters scouts, which the demo does not implement. The earlier failure remains recorded. New native dialogue jobs use **sera-v6** and **demo-lessons-v1** to provide explicit teaching sources while retaining generated character prose. Tactical jobs keep their existing versions and behavior.
+Sera's v5 braced lesson implied that a brace directly counters scouts, which the demo does not implement. The earlier failure remains recorded. Source-checked dialogue jobs use **sera-v6** and **demo-lessons-v1** to provide explicit teaching sources while retaining generated character prose. Tactical jobs keep their existing versions and behavior. The current native experimental path uses the later [reviewed workflow](REVIEWED_DIALOGUE.md); v6 remains available for replay and comparison.
 
 ## Contract and presentation
 

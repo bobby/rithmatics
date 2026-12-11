@@ -1,0 +1,45 @@
+{
+  "experiment": "atomic-review-comparison-v1",
+  "method": "Same frozen nine-case corpus; positive support wording versus negative violation wording. Same actual model and symmetric.9/.1 confidence thresholds. Exploratory, not held-out calibration or a combat action-selection benchmark.",
+  "model": "jev-1.14.0",
+  "positive_artifact_sha256": "b84e0936800f97ce10b5eecddbce44ee1357d14b4007d4273cfccf30e5fe13cc",
+  "negative_artifact_sha256": "514dac90e6faffa8298ff873a6640ad791704ad93c4f9cd5f6c9ba2644894e8e",
+  "paid_request_reservations": 18,
+  "judgments_per_request": 4,
+  "total_returned_judgments": 72,
+  "positive": {
+    "latency_scope": "whole worker process including startup/TLS/HTTP/durable output",
+    "latency": {
+      "minimum_seconds": 0.19663691699999997,
+      "median_seconds": 0.20146054100000033,
+      "p95_nearest_rank_seconds": 0.616192667,
+      "maximum_seconds": 0.616192667
+    },
+    "counts": {
+      "supported_outputs": 0,
+      "explicit_rejections": 1,
+      "abstentions": 8,
+      "supported_reference_cases_abstained": 4,
+      "reference_unsupported_cases": 5
+    },
+    "binary_labels_matched": 5
+  },
+  "negative": {
+    "latency_scope": "direct HTTP including TLS, excluding worker/spool startup",
+    "latency": {
+      "minimum_seconds": 0.12980933299999997,
+      "median_seconds": 0.13865820799999995,
+      "p95_nearest_rank_seconds": 0.150956125,
+      "maximum_seconds": 0.150956125
+    },
+    "counts": {
+      "supported_outputs": 0,
+      "explicit_rejections": 2,
+      "abstentions": 7,
+      "supported_reference_cases_abstained": 4,
+      "reference_unsupported_cases": 5
+    },
+    "binary_labels_matched": 5
+  },
+  "decision": "Do not promote the reviewer. Preserve scores; improve explicit speaker/perspective context and evaluate composition on held-out labeled data. The service latency supports further bounded tactical-policy evaluation, not a demonstrated combat-quality win."
+}

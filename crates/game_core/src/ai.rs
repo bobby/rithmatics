@@ -9,10 +9,59 @@ pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
 pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
 pub const CURRENT_COUNTERPLAY_PROMPT_VERSION: &str = "sera-v5";
 pub const GUIDED_DIALOGUE_VERSION: &str = "sera-v6";
+pub const REVIEWED_DIALOGUE_VERSION: &str = "sera-v7";
+pub const DIALOGUE_REVIEW_VERSION: &str = "sera-review-v1";
+pub const CURRENT_REVIEWED_DIALOGUE_VERSION: &str = "sera-v8";
+pub const CURRENT_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v2";
+
+// Opt-in focused-evidence experiment; native default remains v8/review-v2.
+pub const FOCUSED_REVIEWED_DIALOGUE_VERSION: &str = "sera-v9";
+pub const FOCUSED_DIALOGUE_REVIEW_VERSION: &str = "sera-review-v3";
+
+// Opt-in explicit speaker/addressee experiment; historical requests remain frozen.
+pub const PERSPECTIVE_DIALOGUE_VERSION: &str = "sera-v10";
+pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
+
+// Opt-in visible-surface tactical context; legacy/native scheduling stays pinned.
+pub const SPATIAL_TACTIC_VERSION: &str = "sera-v11";
+// Lossless table encoding of the same visible slate, opt-in only.
+pub const COMPACT_SPATIAL_TACTIC_VERSION: &str = "sera-v12";
+
+pub fn spatial_tactic_version(version: &str) -> bool {
+    [SPATIAL_TACTIC_VERSION, COMPACT_SPATIAL_TACTIC_VERSION].contains(&version)
+}
+
+pub fn evidenced_review(version: &str) -> bool {
+    [
+        CURRENT_DIALOGUE_REVIEW_VERSION,
+        FOCUSED_DIALOGUE_REVIEW_VERSION,
+        PERSPECTIVE_REVIEW_VERSION,
+    ]
+    .contains(&version)
+}
+
+pub fn reviewed_generation(version: &str) -> bool {
+    [
+        REVIEWED_DIALOGUE_VERSION,
+        CURRENT_REVIEWED_DIALOGUE_VERSION,
+        FOCUSED_REVIEWED_DIALOGUE_VERSION,
+        PERSPECTIVE_DIALOGUE_VERSION,
+    ]
+    .contains(&version)
+}
+pub fn semantic_review(version: &str) -> bool {
+    version == DIALOGUE_REVIEW_VERSION || evidenced_review(version)
+}
 
 pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
-    if version == GUIDED_DIALOGUE_VERSION {
+    if spatial_tactic_version(version) {
+        return kind == JobKind::Tactic && profile == RivalProfile::CounterplayV1;
+    }
+    if version == GUIDED_DIALOGUE_VERSION || reviewed_generation(version) {
         return kind == JobKind::Dialogue;
+    }
+    if semantic_review(version) {
+        return kind == JobKind::DialogueReview;
     }
     prompt_matches_profile(version, profile)
 }
@@ -34,6 +83,7 @@ pub const SCHEDULED_CONTEXT_MAX_AGE_TICKS: u64 = TACTIC_LOOKAHEAD_TICKS + TACTIC
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum JobKind {
     Dialogue,
+    DialogueReview,
     Tactic,
 }
 
@@ -45,6 +95,93 @@ pub struct AiJob {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scheduled_tick: Option<u64>,
     pub observation: RivalObservation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal: Option<Box<DialogueProposal>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<Box<DialogueRevision>>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum ReviewVerdict {
+    Supported,
+    UnsupportedFact,
+    UnsupportedRule,
+    RoleConfusion,
+    LessonMismatch,
+    Unclear,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct DialogueProposal {
+    pub generation_job_id: u64,
+    pub observation: String,
+    pub lesson: LessonId,
+    pub text: String,
+    pub revision: u8,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct DialogueRevision {
+    pub proposal: DialogueProposal,
+    pub verdict: ReviewVerdict,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assessment: Option<String>,
+}
+
+impl AiJob {
+    /// Reserve the remaining bounded generation/review chain before any provider work.
+    pub fn followup_slots(&self) -> u32 {
+        if reviewed_generation(&self.prompt_version) {
+            if self.revision.is_some() { 1 } else { 3 }
+        } else if semantic_review(&self.prompt_version)
+            && self.proposal.as_ref().is_some_and(|p| p.revision == 0)
+        {
+            2
+        } else {
+            0
+        }
+    }
+
+    pub fn valid_review_proposal(&self) -> bool {
+        self.kind == JobKind::DialogueReview
+            && semantic_review(&self.prompt_version)
+            && self.revision.is_none()
+            && self.proposal.as_ref().is_some_and(|proposal| {
+                proposal.generation_job_id > 0
+                    && proposal.revision <= 1
+                    && self.valid_dialogue(&proposal.observation, proposal.lesson, &proposal.text)
+            })
+    }
+
+    fn valid_dialogue(&self, observation: &str, lesson: LessonId, text: &str) -> bool {
+        !text.trim().is_empty()
+            && text.chars().count() <= 240
+            && !text.chars().any(char::is_control)
+            && self
+                .observation
+                .dialogue_context
+                .as_ref()
+                .filter(|context| {
+                    context.catalog_version
+                        == if self.prompt_version == GUIDED_DIALOGUE_VERSION {
+                            crate::dialogue::LESSON_CATALOG_VERSION
+                        } else {
+                            crate::dialogue::REVIEWED_LESSON_CATALOG_VERSION
+                        }
+                })
+                .and_then(|context| context.source(observation, lesson))
+                .is_some()
+    }
+}
+
+impl State {
+    pub fn ai_slots_used(&self) -> u32 {
+        self.pending_ai
+            .iter()
+            .fold(self.ai_jobs_requested, |used, job| {
+                used.saturating_add(job.followup_slots())
+            })
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -57,9 +194,81 @@ pub enum ModelOutput {
         lesson: LessonId,
         text: String,
     },
+    DialogueDraft {
+        observation: String,
+        lesson: LessonId,
+        text: String,
+    },
+    DialogueReview {
+        verdict: ReviewVerdict,
+    },
+    DialogueAssessment {
+        verdict: ReviewVerdict,
+        claim: String,
+        assessment: String,
+    },
     Tactic {
         tactic: Tactic,
     },
+}
+
+impl ModelOutput {
+    pub fn review_verdict(&self) -> Option<ReviewVerdict> {
+        match self {
+            Self::DialogueReview { verdict } | Self::DialogueAssessment { verdict, .. } => {
+                Some(*verdict)
+            }
+            _ => None,
+        }
+    }
+}
+
+pub const ATOMIC_REVIEW_POLICY: &str = "atomic-review-v1";
+
+/// Independent probabilities of supported facts/rules, clear roles and lesson alignment.
+/// This experimental policy requires every positive judgment >= .9; <= .1 rejects.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct ReviewJudgments {
+    pub policy: String,
+    pub facts: f64,
+    pub rules: f64,
+    pub roles: f64,
+    pub lesson: f64,
+}
+impl ReviewJudgments {
+    pub fn verdict(&self) -> Option<ReviewVerdict> {
+        let values = [
+            (self.facts, ReviewVerdict::UnsupportedFact),
+            (self.rules, ReviewVerdict::UnsupportedRule),
+            (self.roles, ReviewVerdict::RoleConfusion),
+            (self.lesson, ReviewVerdict::LessonMismatch),
+        ];
+        if self.policy != ATOMIC_REVIEW_POLICY
+            || values
+                .iter()
+                .any(|(p, _)| !p.is_finite() || !(0.0..=1.0).contains(p))
+        {
+            return None;
+        }
+        if values.iter().all(|(p, _)| *p >= 0.9) {
+            return Some(ReviewVerdict::Supported);
+        }
+        let (lowest, verdict) = values
+            .into_iter()
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .expect("four judgments");
+        Some(if lowest <= 0.1 {
+            verdict
+        } else {
+            ReviewVerdict::Unclear
+        })
+    }
+    pub fn assessment(&self) -> String {
+        format!(
+            "atomic-review-v1: facts={:.3}, rules={:.3}, roles={:.3}, lesson={:.3}; all>=0.9 approve, any<=0.1 reject.",
+            self.facts, self.rules, self.roles, self.lesson
+        )
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -72,6 +281,8 @@ pub struct ModelResult {
     pub input_tokens: u32,
     pub output_tokens: u32,
     pub output: ModelOutput,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review_judgments: Option<Box<ReviewJudgments>>,
 }
 
 impl ModelResult {
@@ -83,9 +294,17 @@ impl ModelResult {
             && self.model.len() <= 160
             && self.response_hash.len() == 64
             && self.response_hash.bytes().all(|b| b.is_ascii_hexdigit())
+            && self.review_judgments.as_ref().is_none_or(|scores| {
+                job.kind == JobKind::DialogueReview && evidenced_review(&job.prompt_version)
+                    && scores.verdict().is_some()
+                    && self.output.review_verdict() == scores.verdict()
+                    && matches!(&self.output, ModelOutput::DialogueAssessment {claim,assessment,..}
+                        if job.proposal.as_ref().is_some_and(|proposal|*claim==proposal.text) && *assessment==scores.assessment())
+            })
             && match (&job.kind, &self.output) {
                 (JobKind::Dialogue, ModelOutput::Dialogue { text }) => {
                     job.prompt_version != GUIDED_DIALOGUE_VERSION
+                        && !reviewed_generation(&job.prompt_version)
                         && !text.trim().is_empty()
                         && text.chars().count() <= 600
                         && !text.chars().any(|c| c.is_control() && c != '\n')
@@ -99,15 +318,54 @@ impl ModelResult {
                     },
                 ) => {
                     job.prompt_version == GUIDED_DIALOGUE_VERSION
-                        && !text.trim().is_empty()
-                        && text.chars().count() <= 240
-                        && !text.chars().any(char::is_control)
-                        && job
-                            .observation
-                            .dialogue_context
-                            .as_ref()
-                            .and_then(|context| context.source(observation, *lesson))
-                            .is_some()
+                        && job.valid_dialogue(observation, *lesson, text)
+                }
+                (
+                    JobKind::Dialogue,
+                    ModelOutput::DialogueDraft {
+                        observation,
+                        lesson,
+                        text,
+                    },
+                ) => {
+                    reviewed_generation(&job.prompt_version)
+                        && job.proposal.is_none()
+                        && job.revision.as_ref().is_none_or(|revision| {
+                            revision.proposal.revision == 0
+                                && revision.verdict != ReviewVerdict::Supported
+                        })
+                        && job.valid_dialogue(observation, *lesson, text)
+                }
+                (JobKind::DialogueReview, ModelOutput::DialogueReview { .. }) => {
+                    job.prompt_version == DIALOGUE_REVIEW_VERSION
+                        && job.valid_review_proposal()
+                }
+                (
+                    JobKind::DialogueReview,
+                    ModelOutput::DialogueAssessment {
+                        verdict,
+                        claim,
+                        assessment,
+                    },
+                ) => {
+                    evidenced_review(&job.prompt_version)
+                        && job.valid_review_proposal()
+                        && !assessment.trim().is_empty()
+                        && assessment.chars().count() <= 160
+                        && !assessment.chars().any(char::is_control)
+                        && !claim.is_empty()
+                        && claim.chars().count() <= 240
+                        && job.proposal.as_ref().is_some_and(|proposal| {
+                            proposal.revision <= 1
+                                && proposal.generation_job_id > 0
+                                && proposal.text.contains(claim)
+                                && (*verdict != ReviewVerdict::Supported || *claim == proposal.text)
+                                && job.valid_dialogue(
+                                    &proposal.observation,
+                                    proposal.lesson,
+                                    &proposal.text,
+                                )
+                        })
                 }
                 (JobKind::Tactic, ModelOutput::Tactic { tactic }) => {
                     job.observation.legal_tactics.contains(tactic)
@@ -140,7 +398,7 @@ pub fn next_rival_command(state: &State, models: bool) -> Option<(Actor, Command
     }
     if models
         && state.ai_failed_turn != Some(state.next_rival_tick)
-        && state.ai_jobs_requested < 16
+        && state.ai_slots_used() < 16
         && state.tick.saturating_add(TACTIC_LOOKAHEAD_TICKS) >= state.next_rival_tick
         && state.tick < state.next_rival_tick.saturating_add(TACTIC_GRACE_TICKS)
     {

@@ -8,6 +8,10 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | --- | --- | --- |
 | warding-circle | A drawn warding circle provides defense; drawing quality matters | Source concept: [author's book introduction](https://www.brandonsanderson.com/pages/standalones-non-cosmere), introductory description of Lilly drawing a warding circle |
 | vigor-offense | Lines of Vigor attack an opponent's circle | Source concept: [publisher's chapter-one excerpt](https://us.macmillan.com/books/9781427221148/therithmatist/) |
+| activation-surface | Completed figures animate but remain two-dimensional on the drawing surface | Source concept: [author's launch description](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-out-now); timing/contact thresholds remain adaptations |
+| vigor-making | Waves damage chalklings; chalklings can intercept waves | Source concept: publisher chapter 1, Fitch/Nalizar duel; hitboxes, HP and cooldowns remain adaptations |
+| circle-binding | Chalklings may be bound to circles | Source concept: publisher chapter 1; our diameter-endpoint binding scheme is not established by that passage |
+| easton-concept | Easton uses nine satellite circles and internal bind-point lines forming an irregular nonagon | Source concept: publisher chapter 1 lecture; precise coordinates and stability formulas remain unverified |
 | local-resistance | A circle has 48 angular arcs with local quality, material, support, and damage | Gameplay adaptation; no canonical formula claimed |
 | diameter-brace | Straight opposite-edge diameter supports three arcs at each endpoint, at most four support points per arc | Provisional gameplay adaptation; not a verified canonical construction or binding scheme |
 | wave-profiles | Round and saw tools launch 3- and 4-damage packets with 30/42-tick travel | Gameplay adaptation: validate round/saw profiles before activation; reflection and exact canonical distinction remain unverified |
@@ -16,14 +20,28 @@ Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these nume
 | making-scout | A validated closed footprint creates a 3 HP scout, moving at 0.35 m/s and biting one arc for 1.5 damage every 60 ticks | Gameplay adaptation; this is an entity with a route and attack timer, not a wave projectile |
 | scout-binding | Draw near a diameter endpoint to bind a guard; Attack releases it, Hold stops it | Gameplay adaptation, not a verified canonical bind-point construction |
 | scout-contact | Guards intercept enemy waves; opposing scouts exchange 1-damage contact attacks every 30 ticks | Gameplay adaptation; fixed 60 Hz checks and swept sphere queries define collisions |
-| duel-breach | One fully depleted arc ends a training duel | Gameplay adaptation. Physical gap width is radius × TAU / 48; multi-arc gap thresholds are future rules versions |
-| chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training starts/refills with 20,000 | Gameplay adaptation. No separate mana/manna pool |
+| duel-breach | One fully depleted arc ends a training duel | Breach victory is a source concept in publisher chapter 1. The depleted-arc cutoff and gap width (radius × TAU / 48) are gameplay adaptations; multi-arc thresholds require future rules versions |
+| chalk-budget | Each meter of accepted stroke costs 1,000 inventory units; training defaults to 20,000, with optional pre-drawing ordinary-chalk presets of 10,000 or 5,000 retained across refill/rematch | Gameplay adaptation. No separate mana/manna pool |
 
-The evidence above verifies the broad concepts only. Internal polygon constructions, precise canonical bind points, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All numerical constants here are game rules.
+The evidence above verifies the broad concepts only. Exact internal layouts, canonical bind-point coordinates/tolerances, reflection, diameter strength, size effects, and round/saw semantics still require further source verification before issue #1 can close. All simulation/recognition constants here are game rules.
+
+Source audit (2026-12-11): the publisher chapter-one excerpt linked above and author launch description were inspected directly. These broad source concepts do not establish the current recognizer formulas or a canonical complex-defense fixture. The introductory circle plus diameter-brace adaptation remains the implemented subset. No book diagrams or substantial passages are reproduced, and no gameplay/history/model contract changes follow from this documentation audit.
+
+### Construction illustration audit
+
+The [Spanish publisher preview](https://www.penguinlibros.com/ar/ciencia-ficcion/313545-libro-el-rithmatista-9788466655866/fragmento), translated by Albert Solé, links the original illustrated [Basic Easton construction](https://fragmentos.megustaleer.com/MES-091201/Images/1_defensaeastonbasica_fmt.jpeg). Inspected on 2026-12-11: nine satellite circles attach at bind points; the irregular internal nonagon omits three sides. Some guide lines shown are instructional and are not drawn in use. The polygon trades movement space for stability/protection; some variants bind defensive chalklings to the outer circles. These are source concepts, not numerical support/damage formulas.
+
+The inspected JPEG has SHA-256 `9458f8773aa34996aa1c2ccbe4b4333938aa4137786cd745ca84c591e0abc4e6`. It remains outside the repository; no diagram, tracing or transcription is included. This identifies the viewed edition/image without treating an illustration as a coordinate dataset. Do not implement all visible guide lines as physical reinforcement or treat nine evenly spaced points as verified Easton geometry.
+
+The author [announces the illustration gallery](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-illustrations-book-expo-america-updates) and [links a five-chapter excerpt](https://www.brandonsanderson.com/blogs/blog/the-rithmatist-excerpt). Current gallery-widget/excerpt access failed in this environment. A [German preview indexed as 42 pages](https://www.lesejury.de/media/samples/866/9783453269866_leseprobe.pdf) has readable cached text naming two-/four-point circles and warning about misplaced attachments, but its live URL redirects to a site-closure page. Its bind-point diagrams could not be visually verified. A current retailer-linked German EPUB sample stops before those diagrams. Neither cached text nor a fan redraw establishes exact positions.
+
+Before implementing a source-backed binding layout, inspect its relevant original diagram and advanced binding notes, separating mathematical construction from recognition tolerances and gameplay strength. Two-/four-point layouts do not require nine-point verification; Easton does. The current diameter-endpoint scout binding remains an adaptation. This audit supplies Easton topology evidence only; #1 and #5 remain open.
 
 ## Recognition and integrity
 
 Circle recognition requires at least 12 points, at least 0.4 m of path, finite coordinates within ±4 m, fitted radius 0.08–1.25 m, a closure gap no greater than `max(radius × 0.12, 0.012 m)`, and one full turn without excessive reversals. The laboratory additionally requires the player's circle within 0.3 m of the near marker and radius at most 0.6 m.
+
+New native input uses `CircleSimpleV1`, which additionally rejects boundary crossings, nonadjacent touches/overlaps and retracing using the deposited polyline. Identical repeated samples and numerical endpoint closure are handled without changing the fit or quality. Legacy `Circle` strokes retain their older recognition behavior. This is a gameplay adaptation; see [topology and compatibility](SIMPLE_BOUNDARY.md).
 
 Arc quality derives from deviation from an algebraically fitted circle, after resampling by path length to avoid rewarding or penalizing tracking sample density. Current local capacity is `(3 + 9 × quality) × material + support`. Remaining resistance is `max(0, capacity − damage)`. Impacts affect one local arc. Retracing in repair mode adds material (capped at three coats), retaining prior damage. No scalar circle HP replaces these arcs. This formula does not yet model canonical radius-dependent strength.
 
@@ -76,3 +94,11 @@ Tactics can use TypeSafe choice probabilities or an explicitly selected chat mod
 The core's pure `next_rival_command` policy and backend `drive_rival` orchestration advance neither time nor provider calls. Clients invoke them after polling results on each simulation batch. Failure/expiry records the failed turn, preventing a new request from resetting the deadline. At due time an explicitly failed turn can fall back immediately; with no result/failure, it falls back at the first poll at or after due + 120. A later turn can request a model again. These are timing/availability rules, not a new attack cadence or strength buff.
 
 Legacy jobs omit `scheduled_tick` and preserve their original due/age checks. `fixtures/ai/pre-scheduling-v3-history.json` records real pre-scheduling outputs from `a9526b0` and verifies complete replay without rewriting. Disabling model tactics cancels pending tactical work; reopening the client in its default disabled mode does the same. Dialogue jobs remain independent.
+
+## Local impact boundary evidence
+
+The [authority fixtures](../crates/state_local/tests/impact_boundaries.rs) aim accepted round-wave sketches at points 2 mm to either side of the rival circle's front arc boundary. Each pair of impacts damages only the selected arc (35 or 36), preserving every other arc and the struck arc's quality, material and support. Each accepted sketch emits one drawing charge; resolving its impact adds none. Checkpoint/reopen and full command re-decision match.
+
+A separate geometric tangent construction places directions 1 milliradian inside/outside tangency against the accepted fitted circle. The inside sketch produces one local impact; the outside sketch is deposited/paid but misses and leaves every defensive arc unchanged. Advance does not charge chalk or repeat the hit. These offsets deliberately avoid floating-point ties; exact tangency and arbitrary cross-target bit identity are not established.
+
+Run `cargo test -p state_local --test impact_boundaries --locked`. These are synthetic logical-slate cases under the existing adaptation, not physical gap/hand-tracking measurements or canonical wave rules.
