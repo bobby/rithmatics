@@ -1,0 +1,55 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "source_commit": "2c47b16b61686439646c05c3916486a2f4094987",
+  "source_dirty": false,
+  "preset": "Generic OpenXR ARM64 experimental",
+  "gradle_template": null,
+  "vendor_plugin": null,
+  "androidxr_checks": null,
+  "quest_checks": null,
+  "apk_bytes": 32195895,
+  "apk_sha256": "ad2abe96c93bf7054f215c93e182de56f4f441d301c00a6d3347e3f396ee7aff",
+  "template_sha256": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d",
+  "native_profile": "release in debug APK",
+  "debug_key_reused": false,
+  "package": "org.rithmatics.openxrlab",
+  "sdk_versions": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 36
+  },
+  "permissions": [],
+  "java_version": "openjdk version \"17.0.15\" 2025-04-15\nOpenJDK Runtime Environment Homebrew (build 17.0.15+0)\nOpenJDK 64-Bit Server VM Homebrew (build 17.0.15+0, mixed mode, sharing)",
+  "ndk": "Pkg.Desc = Android NDK\nPkg.Revision = 27.0.12077973\nPkg.BaseRevision = 27.0.12077973\nPkg.ReleaseName = r27",
+  "cargo_ndk": "cargo-ndk 4.1.2",
+  "verification_build_tools": "35.0.0",
+  "native_libraries": [
+    {
+      "file": "lib/arm64-v8a/libc++_shared.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgodot_android.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libengine_adapter.so",
+      "load_alignment": [
+        16384,
+        16384,
+        16384,
+        16384
+      ]
+    }
+  ],
+  "signature_verified": true,
+  "zipalign_16k_verified": true,
+  "device_tests": "unrun; packaging checks do not prove Android or XR runtime support"
+}

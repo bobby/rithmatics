@@ -30,6 +30,8 @@ The [ADB AI bridge](ANDROID_AI_BRIDGE.md) accepts the explicit Quest package. It
 
 ## Evidence and remaining checks
 
-Synthetic package tests cover required hands, wrong device metadata, wrong/misplaced categories, unexported launchers and accidental vendor inclusion. Clean build and regression evidence is pending.
+The clean `7f1d9cd` [Quest package report](../fixtures/platforms/quest-openxr-arm64.json) records the debug APK at `/tmp/rithmatics-quest-clean-4/rithmatics.apk`. All package checks pass with exact direct-child metadata and exact category/action matching; the prior clean Quest debug signer is reused. Four Quest regressions cover required hands, wrong/misplaced metadata, wrong/misplaced/lookalike categories/actions, unexported launchers and accidental vendor inclusion.
+
+Clean `2c47b16` [Android XR regression](../fixtures/platforms/quest-androidxr-regression-arm64.json) and [generic OpenXR regression](../fixtures/platforms/quest-generic-regression-arm64.json) pass. The former has only its original AndroidXR hands/OpenXR permissions; the latter has no requested permissions. Neither receives Quest declarations. All ten packaging regressions and three bridge regressions pass. Rebuilt eleven-marker Godot smoke and seven pose scenarios at fast/30/144 FPS plus16 negative cases pass. Independent reviews approved after correcting misplaced/lookalike declaration checks. ADB currently reports zero attached devices; runtime/hardware tests are unrun.
 
 A headset test must still establish authorized install/launch, Godot/Khronos runtime discovery, permission handling, tracked joint coordinates and dropouts, slate/menu usability, focus/recenter/pause recovery, frame pacing/comfort and bridge behavior. If the installed Quest runtime needs a vendor loader or SDK, record that concrete blocker before changing dependencies. Do not treat a successful export as a playable demo or assume older Oculus devices support these declarations.
