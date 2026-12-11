@@ -10,6 +10,56 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 - [AGENTS.md](AGENTS.md) gives instructions for agent development sessions.
 - [Demo rules](docs/DEMO_RULES.md) separates checked source concepts from implemented adaptations and remaining canon questions.
 
+## Play on macOS
+
+### Launch on this MacBook Pro
+
+Use the installed Homebrew Godot **4.7.2**, Rust **1.99.0** (selected by `rust-toolchain.toml`) and Python 3. In Terminal:
+
+```sh
+cd /Users/bobby/code/github/bobby/rithmatics
+python3 tools/build.py
+godot --headless --path godot --editor --import --quit
+godot --path godot --xr-mode off
+```
+
+Close the game before rebuilding its extension. If `godot` is not on your shell's path, use `/opt/homebrew/bin/godot`. Launching alone needs no model service or credentials: Sera initially uses a **scripted opponent**. Ordinary play saves progress automatically; reopening resumes it. To restart an unfinished duel, choose **Concede**, then **Rematch**. See [saves and optional live models](#saves-and-model-worker) for storage and the separate worker. Live-model dialogue remains experimental.
+
+### Draw, duel, learn, rematch
+
+1. In empty preparation, choose a **chalk supply** and **Circle rules**. The default is the diameter-brace training adaptation; choose **2-, 4- or 6-point bindings** for the source-backed tether layouts. These choices lock after drawing; **Rematch** resets preparation.
+2. Select **Circle**, then **hold the left mouse button and drag** a closed circle around the near cross. On a trackpad, hold a physical click while dragging. Release to finish; read the sidebar's recognition/quality feedback. Scroll the sidebar to reach lower controls.
+3. Click **Begin duel** or press **Space**. Use **Round wave** for smooth alternating curves or **Saw wave** for zigzags, drawn from your circle toward Sera's far circle; straight strokes do not launch attacks. Use **Repair** to retrace damaged parts of your circle.
+4. Toggle **Inspect circle arcs (no chalk)** and hover an edge to see its quality, capacity and local damage. Turn inspection off to draw. Combat continues unless you click **Pause**.
+5. A local breach ends the duel. Use **Review: before hit / After breach**, then **Return**. Click **Study duel N's breach** when offered to unlock diameter bracing for the training profile; a win or loss can teach it. **Rematch** refills your chosen supply and keeps learned progress. **Refill chalk** works outside combat; **Concede** ends a duel early but grants no study reward.
+
+| Control | Action |
+| --- | --- |
+| **1–8** or tool dropdown | Circle, Brace, Repair, Round wave, Saw wave, Chalkling, Erase, Binding tether |
+| **2 · Brace** | Once unlocked in the training profile, draw a straight diameter through the center between opposite circle edges. |
+| **6 · Chalkling** | Draw a small closed diamond near your circle. In the training profile, a brace endpoint binds it as a guard. |
+| **7 · Erase** | During preparation, draw a short stroke to erase the whole defense; spent chalk is not refunded. |
+| **8 · Binding tether** | In a binding profile, connect a circle point to a scout's outline. First valid tether fixes rotation; blue guides add no chalk/support. |
+| **A / H** or sidebar buttons | Release scouts to attack / hold position; Hold also releases bindings. |
+| **Esc** | Cancel unfinished drawing; already deposited chalk stays spent. |
+
+Bracing starts locked for new apprentices and is unavailable in binding profiles. **Erase** is a preparation tool. Invalid drawn geometry still costs deposited chalk. Focus loss cancels a stroke and pauses an active duel; click **Resume** after returning. If a save/storage error stops play, close and reopen rather than deleting the save.
+
+### Try the XR-style interface without a headset
+
+Run **one command at a time**, after the build/import above; close its window before trying another:
+
+```sh
+# Interactive world-space sidebar/slate; mouse operates the controls:
+godot --path godot --xr-mode off -- --spatial-menu-preview
+# Watch a recorded synthetic fingertip draw a circle; controls are disabled:
+godot --path godot --xr-mode off -- --pose-replay="$PWD/fixtures/poses/circle.json"
+# Watch the complete scripted practice loop, including breach/study/rematch:
+godot --path godot --xr-mode off --fixed-fps 30 -- --walkthrough
+```
+
+These modes use isolated temporary state, leave your ordinary save untouched and make no model calls. They exercise presentation and input interpretation, not physical hand tracking. Details: [spatial controls](docs/SPATIAL_CONTROLS.md), [pose replay](docs/HARDWARE_FREE_VALIDATION.md), [walkthrough](docs/DESKTOP_WALKTHROUGH.md).
+
 ## Core ideas
 
 - Circle integrity comes from geometric analysis and damage to specific parts of the defense.
@@ -65,23 +115,7 @@ For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/b
 
 The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` / `RITHMATICS_SPATIAL_MENU_OK` / `RITHMATICS_TRACKING_PAUSE_OK` / `RITHMATICS_ARC_INSPECTION_OK` / `RITHMATICS_SLATE_PLACEMENT_OK` / `RITHMATICS_DIALOGUE_RECOVERY_OK` / `RITHMATICS_ENGAGEMENT_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
 
-Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
-
-Enable **Inspect circle arcs (no chalk)** to read local quality, material, support, capacity, damage and remaining resistance by hovering a circle edge. It also works in before/after breach review. Switch off to draw; combat continues unless paused. See [arc inspection](docs/ARC_INSPECTION.md).
-
-In empty preparation, the [circle-rules selector](docs/SOURCE_BINDINGS.md) also offers source-backed two-/four-/six-point bindings. Draw scouts, then use **8 · Binding tether** from a circle point to a scout's current outline. First tether sets rotation; blue point guides are not chalk or reinforcement. Off-point tether junctions halve local capacity while retaining damage. The default diameter-brace training adaptation stays separate.
-
-The default opponent is a labeled scripted baseline. Completed duels/bracing persist across rematches. Real models require the separate worker below.
-
-Before drawing, choose ordinary chalk with a 20 m, 10 m or 5 m training supply. Refills and rematches restore your choice; geometry and per-meter cost stay the same. Selection locks after drawing, including cancelled or unrecognized marks; Rematch clears preparation. Existing saves keep 20 m unless you choose a loadout. See [training supplies](docs/TRAINING_LOADOUT.md).
-
-New saves start as [apprentices](docs/PROGRESSION.md): diameter bracing is locked until you finish a breach duel and press **Study duel N's breach**. A loss can teach the technique; conceding does not qualify. The unlock persists across rematches/restarts and bracing still costs chalk. Existing saves retain their tools; **Start apprenticeship** explicitly opts into this progression during empty preparation. Other drawing tools remain available from the start.
-
-New native-client duels pin [CounterplayV1](docs/RIVAL_COUNTERPLAY.md): a quick round probe does 3 local damage after 30 ticks, while brace pressure uses a heavier saw wave doing 4 after 42 ticks. Both cost Sera 600 chalk and can be intercepted by scouts. The help panel discloses the profile before combat. Resuming a legacy duel retains its original behavior; its model jobs remain versioned separately.
-
-New circle input uses [simple-boundary validation](docs/SIMPLE_BOUNDARY.md): crossing, touching or retracing a boundary leaves a paid mark without activating a defense. Flawed simple circles keep their local quality; historical Circle strokes retain their old interpretation.
-
-Drawing now deposits paid chunks during contact (up to 64 points, normally flushed every 50 ms), with a maximum of 4,096 points per stroke. Completion activates valid geometry; **Esc**, focus loss and tracking discontinuities cancel unfinished magic while retaining spent chalk and the last deposited mark. Ordinary fingertip lift completes a stroke. Exhaustion/point limits require a new contact; technical rejection does not charge rejected points. Local preview remains provisional until the chunk is accepted. Local training now pauses on application focus loss or unavailable XR input; recover input and choose Resume explicitly. See [tracking recovery](docs/TRACKING_RECOVERY.md). These timings have not been measured on a headset.
+The [play guide](#play-on-macos) covers the laboratory controls. Detailed contracts: [circle bindings](docs/SOURCE_BINDINGS.md), [arc inspection](docs/ARC_INSPECTION.md), [progression](docs/PROGRESSION.md), [chalk supplies](docs/TRAINING_LOADOUT.md), [wave/scout combat](docs/DEMO_RULES.md), [rival counterplay](docs/RIVAL_COUNTERPLAY.md), [boundary validation](docs/SIMPLE_BOUNDARY.md), and [tracking recovery](docs/TRACKING_RECOVERY.md). Recognition thresholds and combat formulas are explicit demo adaptations; device tracking remains unmeasured.
 
 ## Saves and model worker
 
