@@ -885,7 +885,8 @@ impl State {
                     .find(|job| job.id == result.job_id)
                     .and_then(|job| job.proposal.clone());
                 self.pending_ai.retain(|j| j.id != result.job_id);
-                if result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                if [CURRENT_COUNTERPLAY_PROMPT_VERSION, SPATIAL_TACTIC_VERSION]
+                    .contains(&result.prompt_version.as_str())
                     && let ModelOutput::Tactic { tactic } = result.output
                 {
                     self.last_model_tactic = Some(tactic);
@@ -1097,7 +1098,7 @@ pub struct RivalObservation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dialogue_context: Option<DialogueContext>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub spatial: Option<SpatialTacticObservation>,
+    pub spatial: Option<Box<SpatialTacticObservation>>,
 }
 
 /// Visible logical slate geometry at the observation tick, never room/location data.
@@ -1242,7 +1243,8 @@ impl Transaction {
         if prompt_version == SPATIAL_TACTIC_VERSION {
             observation.spatial = self
                 .state
-                .spatial_tactic_observation(&observation.legal_tactics);
+                .spatial_tactic_observation(&observation.legal_tactics)
+                .map(Box::new);
         }
         if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
             observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {

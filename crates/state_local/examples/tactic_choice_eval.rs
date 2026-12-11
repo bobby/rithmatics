@@ -397,6 +397,14 @@ mod tests {
         a.command(Actor::System, Command::CompleteAi { result })
             .unwrap();
         assert!(a.state().pending_ai.is_empty());
+        assert_eq!(a.state().last_model_tactic, Some(Tactic::ProbeWeakArc));
+        command(&mut a, Command::Concede);
+        command(&mut a, Command::Rematch);
+        setup_version(&mut a, "plain", SPATIAL_TACTIC_VERSION);
+        assert_eq!(
+            a.state().pending_ai[0].observation.last_model_tactic,
+            Some(Tactic::ProbeWeakArc)
+        );
         a.checkpoint().unwrap();
         a.verify_history().unwrap();
         let expected = a.state().clone();
