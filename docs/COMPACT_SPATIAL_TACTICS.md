@@ -37,7 +37,9 @@ this transport does not introduce stronger freshness guarantees.
 
 ## Size and software checks
 
-Four original synthetic fixtures produce these provider-body byte sizes with
+The clean e49d87c [prepared artifact](../fixtures/ai/compact-spatial-tactic-prepared-v1.json)
+contains four accepted synthetic jobs and exact provider bodies, with zero calls.
+They produce these byte sizes with
 the same model aliases as the retained v11 preparation:
 
 | Fixture | v11 Choice → v12 Choice | v11 chat → v12 chat |

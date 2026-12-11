@@ -616,30 +616,38 @@ fn spatial_tactic_context_reaches_both_providers_and_results_stay_typed() {
 
 #[test]
 fn prepared_spatial_requests_remain_exact_for_both_provider_paths() {
-    let prepared: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../fixtures/ai/spatial-tactic-prepared-v1.json"
-    ))
-    .unwrap();
-    assert_eq!(prepared["provider_calls"], 0);
-    let cases = prepared["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 4);
-    for case in cases {
-        let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
-        assert_eq!(job.prompt_version, SPATIAL_TACTIC_VERSION);
-        assert_eq!(
-            serde_json::to_string(&choice_request(&job, "jev-latest")).unwrap(),
-            case["choice_body"].as_str().unwrap()
-        );
-        assert_eq!(
-            serde_json::to_string(&ai_worker::chat_tactic_request(
-                &job,
-                "local-spatial-fixture"
-            ))
-            .unwrap(),
-            case["chat_body"].as_str().unwrap()
-        );
+    for (raw, version) in [
+        (
+            include_str!("../../../fixtures/ai/spatial-tactic-prepared-v1.json"),
+            SPATIAL_TACTIC_VERSION,
+        ),
+        (
+            include_str!("../../../fixtures/ai/compact-spatial-tactic-prepared-v1.json"),
+            COMPACT_SPATIAL_TACTIC_VERSION,
+        ),
+    ] {
+        let prepared: serde_json::Value = serde_json::from_str(raw).unwrap();
+        assert_eq!(prepared["provider_calls"], 0);
+        let cases = prepared["cases"].as_array().unwrap();
+        assert_eq!(cases.len(), 4);
+        for case in cases {
+            let job: AiJob = serde_json::from_value(case["job"].clone()).unwrap();
+            assert_eq!(job.prompt_version, version);
+            assert_eq!(
+                serde_json::to_string(&choice_request(&job, "jev-latest")).unwrap(),
+                case["choice_body"].as_str().unwrap()
+            );
+            assert_eq!(
+                serde_json::to_string(&ai_worker::chat_tactic_request(
+                    &job,
+                    "local-spatial-fixture"
+                ))
+                .unwrap(),
+                case["chat_body"].as_str().unwrap()
+            );
+        }
+        assert_ne!(cases[2]["choice_body"], cases[3]["choice_body"]);
     }
-    assert_ne!(cases[2]["choice_body"], cases[3]["choice_body"]);
 }
 
 #[test]

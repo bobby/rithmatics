@@ -1,0 +1,2306 @@
+{
+  "source_commit": "e49d87cb34ffd7fd3c788bb6fac492c3995a2400",
+  "source_dirty": false,
+  "provider_calls": 0,
+  "executables": {
+    "tactic_choice_eval": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/tactic_choice_eval",
+      "sha256": "114f20e09bb4f45671ce2b855a29ce21d6a68a6ae620b2bfe613e5417e0bf19d"
+    },
+    "request_fixture": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/request_fixture",
+      "sha256": "e9cf0cc487fbd7e0410e9211e9959b0986f50f50459029dd120d6bda043acfd6"
+    },
+    "validate_choice": {
+      "path": "/Users/bobby/code/github/bobby/rithmatics/target/aarch64-apple-darwin/debug/examples/validate_choice",
+      "sha256": "4da0fa4d5de6962ce9962d27aa4ffeb2547a1ff14cb983ff4583433bc563649b"
+    }
+  },
+  "cases": [
+    {
+      "case": "plain",
+      "job": {
+        "id": 10,
+        "kind": "Tactic",
+        "prompt_version": "sera-v12",
+        "observation": {
+          "revision": 9,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 0,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":9,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"arc_columns\":[\"index\",\"point_xy_m\",\"quality\",\"support\",\"remaining\"],\"arcs\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\"candidate_columns\":[\"tactic\",\"from_xy_m\",\"to_xy_m\",\"target_arc\"],\"candidates\":[[\"ProbeWeakArc\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"PressureBrace\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"SendChalkling\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\"center\":[-0.00357641,-0.7499999],\"radius\":0.31805456,\"scout_columns\":[\"id\",\"owner\",\"position_xy_m\",\"radius_m\"],\"scouts\":[]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":0},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"encounter\\\":1,\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"memory\\\":{\\\"braced_encounters\\\":0,\\\"encounters\\\":0,\\\"last_breached_arc\\\":null,\\\"player_wins\\\":0},\\\"player_weak_arc\\\":5,\\\"revision\\\":9,\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"arc_columns\\\":[\\\"index\\\",\\\"point_xy_m\\\",\\\"quality\\\",\\\"support\\\",\\\"remaining\\\"],\\\"arcs\\\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\\\"candidate_columns\\\":[\\\"tactic\\\",\\\"from_xy_m\\\",\\\"to_xy_m\\\",\\\"target_arc\\\"],\\\"candidates\\\":[[\\\"ProbeWeakArc\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"PressureBrace\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"SendChalkling\\\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"scout_columns\\\":[\\\"id\\\",\\\"owner\\\",\\\"position_xy_m\\\",\\\"radius_m\\\"],\\\"scouts\\\":[]},\\\"tick\\\":180,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":0}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_sha256": "cb088dd1ba346f5fb3253ce62161fbba905c7cc73df66807d7f5b62ffd3203d1",
+      "chat_sha256": "6d7c977c5f13963cbcf85b8a4197bffeab3f4ea1f32dee6f8ad6d39c5d79d21b",
+      "choice_bytes": 5172,
+      "chat_bytes": 4976,
+      "v11_choice_bytes": 9342,
+      "v11_chat_bytes": 7849
+    },
+    {
+      "case": "braced-after-probe",
+      "job": {
+        "id": 34,
+        "kind": "Tactic",
+        "prompt_version": "sera-v12",
+        "observation": {
+          "revision": 33,
+          "encounter": 2,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 1,
+          "visible_player_scouts": 0,
+          "memory": {
+            "encounters": 1,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "last_model_tactic": "ProbeWeakArc",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 2.0,
+                  "remaining": 13.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 2.0,
+                  "remaining": 13.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 2.0,
+                  "remaining": 13.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 2.0,
+                  "remaining": 13.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 2.0,
+                  "remaining": 13.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 2.0,
+                  "remaining": 13.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":2,\"last_model_tactic\":\"ProbeWeakArc\",\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":1,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":33,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"arc_columns\":[\"index\",\"point_xy_m\",\"quality\",\"support\",\"remaining\"],\"arcs\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,2.0,13.629114],[11,[0.017225374,-0.4326263],0.96606845,2.0,13.694616],[12,[-0.024378184,-0.4326263],0.9734206,2.0,13.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,2.0,13.76075],[36,[0.017225467,-1.0673735],0.9660648,2.0,13.694583],[37,[0.058472987,-1.061943],0.9587872,2.0,13.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\"candidate_columns\":[\"tactic\",\"from_xy_m\",\"to_xy_m\",\"target_arc\"],\"candidates\":[[\"ProbeWeakArc\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"PressureBrace\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"SendChalkling\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\"center\":[-0.00357641,-0.7499999],\"radius\":0.31805456,\"scout_columns\":[\"id\",\"owner\",\"position_xy_m\",\"radius_m\"],\"scouts\":[]},\"tick\":180,\"visible_braces\":1,\"visible_player_scouts\":0},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"encounter\\\":2,\\\"last_model_tactic\\\":\\\"ProbeWeakArc\\\",\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"memory\\\":{\\\"braced_encounters\\\":0,\\\"encounters\\\":1,\\\"last_breached_arc\\\":null,\\\"player_wins\\\":0},\\\"player_weak_arc\\\":5,\\\"revision\\\":33,\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"arc_columns\\\":[\\\"index\\\",\\\"point_xy_m\\\",\\\"quality\\\",\\\"support\\\",\\\"remaining\\\"],\\\"arcs\\\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,2.0,13.629114],[11,[0.017225374,-0.4326263],0.96606845,2.0,13.694616],[12,[-0.024378184,-0.4326263],0.9734206,2.0,13.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,2.0,13.76075],[36,[0.017225467,-1.0673735],0.9660648,2.0,13.694583],[37,[0.058472987,-1.061943],0.9587872,2.0,13.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\\\"candidate_columns\\\":[\\\"tactic\\\",\\\"from_xy_m\\\",\\\"to_xy_m\\\",\\\"target_arc\\\"],\\\"candidates\\\":[[\\\"ProbeWeakArc\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"PressureBrace\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"SendChalkling\\\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"scout_columns\\\":[\\\"id\\\",\\\"owner\\\",\\\"position_xy_m\\\",\\\"radius_m\\\"],\\\"scouts\\\":[]},\\\"tick\\\":180,\\\"visible_braces\\\":1,\\\"visible_player_scouts\\\":0}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_sha256": "0b018320ad9ae94ad5209aa893a4427924065a6330f1f89cf88df7f75cdef47a",
+      "chat_sha256": "a7614eee31af7ff7b144bdf00384bbe294b6050b9b1cecdc5c2d9df6a096d6e8",
+      "choice_bytes": 5208,
+      "chat_bytes": 5016,
+      "v11_choice_bytes": 9378,
+      "v11_chat_bytes": 7889
+    },
+    {
+      "case": "scout-on-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "prompt_version": "sera-v12",
+        "observation": {
+          "revision": 15,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 1,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [
+              {
+                "id": 1,
+                "owner": "Player",
+                "position": [
+                  0.22118261,
+                  -0.46159258
+                ],
+                "radius": 0.04000005
+              }
+            ],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":15,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"arc_columns\":[\"index\",\"point_xy_m\",\"quality\",\"support\",\"remaining\"],\"arcs\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\"candidate_columns\":[\"tactic\",\"from_xy_m\",\"to_xy_m\",\"target_arc\"],\"candidates\":[[\"ProbeWeakArc\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"PressureBrace\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"SendChalkling\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\"center\":[-0.00357641,-0.7499999],\"radius\":0.31805456,\"scout_columns\":[\"id\",\"owner\",\"position_xy_m\",\"radius_m\"],\"scouts\":[[1,\"Player\",[0.22118261,-0.46159258],0.04000005]]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":1},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"encounter\\\":1,\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"memory\\\":{\\\"braced_encounters\\\":0,\\\"encounters\\\":0,\\\"last_breached_arc\\\":null,\\\"player_wins\\\":0},\\\"player_weak_arc\\\":5,\\\"revision\\\":15,\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"arc_columns\\\":[\\\"index\\\",\\\"point_xy_m\\\",\\\"quality\\\",\\\"support\\\",\\\"remaining\\\"],\\\"arcs\\\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\\\"candidate_columns\\\":[\\\"tactic\\\",\\\"from_xy_m\\\",\\\"to_xy_m\\\",\\\"target_arc\\\"],\\\"candidates\\\":[[\\\"ProbeWeakArc\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"PressureBrace\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"SendChalkling\\\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"scout_columns\\\":[\\\"id\\\",\\\"owner\\\",\\\"position_xy_m\\\",\\\"radius_m\\\"],\\\"scouts\\\":[[1,\\\"Player\\\",[0.22118261,-0.46159258],0.04000005]]},\\\"tick\\\":180,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_sha256": "db79ffc3d70ad6032f3bff070bec2502f5ee21100b05e60c695007940f5058b1",
+      "chat_sha256": "a24ffc808bf8a90532f33b1ab7f9ae9b9874faa021f0e0007ca516b5d952d461",
+      "choice_bytes": 5221,
+      "chat_bytes": 5027,
+      "v11_choice_bytes": 9451,
+      "v11_chat_bytes": 7941
+    },
+    {
+      "case": "scout-off-line",
+      "job": {
+        "id": 16,
+        "kind": "Tactic",
+        "prompt_version": "sera-v12",
+        "observation": {
+          "revision": 15,
+          "encounter": 1,
+          "tick": 180,
+          "player_weak_arc": 5,
+          "visible_braces": 0,
+          "visible_player_scouts": 1,
+          "memory": {
+            "encounters": 0,
+            "player_wins": 0,
+            "braced_encounters": 0,
+            "last_breached_arc": null
+          },
+          "legal_tactics": [
+            "ProbeWeakArc",
+            "PressureBrace",
+            "SendChalkling"
+          ],
+          "rival_profile": "CounterplayV1",
+          "spatial": {
+            "player_circle": {
+              "center": [
+                -0.00357641,
+                -0.7499999
+              ],
+              "radius": 0.31805456,
+              "arcs": [
+                {
+                  "index": 0,
+                  "point": [
+                    0.31379718,
+                    -0.7291981
+                  ],
+                  "quality": 0.7979306,
+                  "support": 0.0,
+                  "remaining": 10.1813755
+                },
+                {
+                  "index": 1,
+                  "point": [
+                    0.30836684,
+                    -0.6879505
+                  ],
+                  "quality": 0.8604734,
+                  "support": 0.0,
+                  "remaining": 10.744261
+                },
+                {
+                  "index": 2,
+                  "point": [
+                    0.29759905,
+                    -0.64776456
+                  ],
+                  "quality": 0.9535877,
+                  "support": 0.0,
+                  "remaining": 11.58229
+                },
+                {
+                  "index": 3,
+                  "point": [
+                    0.28167808,
+                    -0.6093279
+                  ],
+                  "quality": 0.9750821,
+                  "support": 0.0,
+                  "remaining": 11.775739
+                },
+                {
+                  "index": 4,
+                  "point": [
+                    0.2608763,
+                    -0.5732982
+                  ],
+                  "quality": 0.9403598,
+                  "support": 0.0,
+                  "remaining": 11.463238
+                },
+                {
+                  "index": 5,
+                  "point": [
+                    0.23554964,
+                    -0.5402919
+                  ],
+                  "quality": 0.9313011,
+                  "support": 0.0,
+                  "remaining": 11.38171
+                },
+                {
+                  "index": 6,
+                  "point": [
+                    0.20613152,
+                    -0.5108738
+                  ],
+                  "quality": 0.9333182,
+                  "support": 0.0,
+                  "remaining": 11.399864
+                },
+                {
+                  "index": 7,
+                  "point": [
+                    0.17312524,
+                    -0.48554718
+                  ],
+                  "quality": 0.93865687,
+                  "support": 0.0,
+                  "remaining": 11.447912
+                },
+                {
+                  "index": 8,
+                  "point": [
+                    0.13709551,
+                    -0.4647454
+                  ],
+                  "quality": 0.94495034,
+                  "support": 0.0,
+                  "remaining": 11.504553
+                },
+                {
+                  "index": 9,
+                  "point": [
+                    0.098658875,
+                    -0.44882444
+                  ],
+                  "quality": 0.9517106,
+                  "support": 0.0,
+                  "remaining": 11.565395
+                },
+                {
+                  "index": 10,
+                  "point": [
+                    0.058472928,
+                    -0.43805665
+                  ],
+                  "quality": 0.9587905,
+                  "support": 0.0,
+                  "remaining": 11.629114
+                },
+                {
+                  "index": 11,
+                  "point": [
+                    0.017225374,
+                    -0.4326263
+                  ],
+                  "quality": 0.96606845,
+                  "support": 0.0,
+                  "remaining": 11.694616
+                },
+                {
+                  "index": 12,
+                  "point": [
+                    -0.024378184,
+                    -0.4326263
+                  ],
+                  "quality": 0.9734206,
+                  "support": 0.0,
+                  "remaining": 11.760786
+                },
+                {
+                  "index": 13,
+                  "point": [
+                    -0.06562582,
+                    -0.43805665
+                  ],
+                  "quality": 0.9807202,
+                  "support": 0.0,
+                  "remaining": 11.826482
+                },
+                {
+                  "index": 14,
+                  "point": [
+                    -0.10581169,
+                    -0.44882444
+                  ],
+                  "quality": 0.98784333,
+                  "support": 0.0,
+                  "remaining": 11.89059
+                },
+                {
+                  "index": 15,
+                  "point": [
+                    -0.14424834,
+                    -0.4647454
+                  ],
+                  "quality": 0.99466604,
+                  "support": 0.0,
+                  "remaining": 11.951994
+                },
+                {
+                  "index": 16,
+                  "point": [
+                    -0.1802781,
+                    -0.4855472
+                  ],
+                  "quality": 0.99830186,
+                  "support": 0.0,
+                  "remaining": 11.984716
+                },
+                {
+                  "index": 17,
+                  "point": [
+                    -0.21328439,
+                    -0.51087385
+                  ],
+                  "quality": 0.9930559,
+                  "support": 0.0,
+                  "remaining": 11.937503
+                },
+                {
+                  "index": 18,
+                  "point": [
+                    -0.24270251,
+                    -0.54029197
+                  ],
+                  "quality": 0.98781466,
+                  "support": 0.0,
+                  "remaining": 11.890332
+                },
+                {
+                  "index": 19,
+                  "point": [
+                    -0.26802912,
+                    -0.5732982
+                  ],
+                  "quality": 0.98329824,
+                  "support": 0.0,
+                  "remaining": 11.849684
+                },
+                {
+                  "index": 20,
+                  "point": [
+                    -0.28883088,
+                    -0.609328
+                  ],
+                  "quality": 0.9795848,
+                  "support": 0.0,
+                  "remaining": 11.816263
+                },
+                {
+                  "index": 21,
+                  "point": [
+                    -0.30475184,
+                    -0.6477646
+                  ],
+                  "quality": 0.97674155,
+                  "support": 0.0,
+                  "remaining": 11.790674
+                },
+                {
+                  "index": 22,
+                  "point": [
+                    -0.31551963,
+                    -0.6879505
+                  ],
+                  "quality": 0.9748173,
+                  "support": 0.0,
+                  "remaining": 11.7733555
+                },
+                {
+                  "index": 23,
+                  "point": [
+                    -0.32094997,
+                    -0.7291982
+                  ],
+                  "quality": 0.97384673,
+                  "support": 0.0,
+                  "remaining": 11.764621
+                },
+                {
+                  "index": 24,
+                  "point": [
+                    -0.32094997,
+                    -0.7708017
+                  ],
+                  "quality": 0.9738466,
+                  "support": 0.0,
+                  "remaining": 11.76462
+                },
+                {
+                  "index": 25,
+                  "point": [
+                    -0.31551963,
+                    -0.81204927
+                  ],
+                  "quality": 0.97481805,
+                  "support": 0.0,
+                  "remaining": 11.773362
+                },
+                {
+                  "index": 26,
+                  "point": [
+                    -0.30475184,
+                    -0.85223514
+                  ],
+                  "quality": 0.9767425,
+                  "support": 0.0,
+                  "remaining": 11.790683
+                },
+                {
+                  "index": 27,
+                  "point": [
+                    -0.28883085,
+                    -0.89067185
+                  ],
+                  "quality": 0.97958636,
+                  "support": 0.0,
+                  "remaining": 11.8162775
+                },
+                {
+                  "index": 28,
+                  "point": [
+                    -0.26802906,
+                    -0.92670155
+                  ],
+                  "quality": 0.9833,
+                  "support": 0.0,
+                  "remaining": 11.8497
+                },
+                {
+                  "index": 29,
+                  "point": [
+                    -0.24270247,
+                    -0.95970786
+                  ],
+                  "quality": 0.9878171,
+                  "support": 0.0,
+                  "remaining": 11.890354
+                },
+                {
+                  "index": 30,
+                  "point": [
+                    -0.2132843,
+                    -0.989126
+                  ],
+                  "quality": 0.9930583,
+                  "support": 0.0,
+                  "remaining": 11.937525
+                },
+                {
+                  "index": 31,
+                  "point": [
+                    -0.18027799,
+                    -1.0144527
+                  ],
+                  "quality": 0.9983032,
+                  "support": 0.0,
+                  "remaining": 11.984729
+                },
+                {
+                  "index": 32,
+                  "point": [
+                    -0.14424835,
+                    -1.0352544
+                  ],
+                  "quality": 0.9946631,
+                  "support": 0.0,
+                  "remaining": 11.951968
+                },
+                {
+                  "index": 33,
+                  "point": [
+                    -0.10581163,
+                    -1.0511754
+                  ],
+                  "quality": 0.9878408,
+                  "support": 0.0,
+                  "remaining": 11.890567
+                },
+                {
+                  "index": 34,
+                  "point": [
+                    -0.065625794,
+                    -1.061943
+                  ],
+                  "quality": 0.98071694,
+                  "support": 0.0,
+                  "remaining": 11.826452
+                },
+                {
+                  "index": 35,
+                  "point": [
+                    -0.024378128,
+                    -1.0673735
+                  ],
+                  "quality": 0.9734166,
+                  "support": 0.0,
+                  "remaining": 11.76075
+                },
+                {
+                  "index": 36,
+                  "point": [
+                    0.017225467,
+                    -1.0673735
+                  ],
+                  "quality": 0.9660648,
+                  "support": 0.0,
+                  "remaining": 11.694583
+                },
+                {
+                  "index": 37,
+                  "point": [
+                    0.058472987,
+                    -1.061943
+                  ],
+                  "quality": 0.9587872,
+                  "support": 0.0,
+                  "remaining": 11.629085
+                },
+                {
+                  "index": 38,
+                  "point": [
+                    0.09865882,
+                    -1.0511754
+                  ],
+                  "quality": 0.9517074,
+                  "support": 0.0,
+                  "remaining": 11.565367
+                },
+                {
+                  "index": 39,
+                  "point": [
+                    0.13709553,
+                    -1.0352544
+                  ],
+                  "quality": 0.94494766,
+                  "support": 0.0,
+                  "remaining": 11.504529
+                },
+                {
+                  "index": 40,
+                  "point": [
+                    0.1731253,
+                    -1.0144526
+                  ],
+                  "quality": 0.9386536,
+                  "support": 0.0,
+                  "remaining": 11.447883
+                },
+                {
+                  "index": 41,
+                  "point": [
+                    0.20613152,
+                    -0.98912597
+                  ],
+                  "quality": 0.9333154,
+                  "support": 0.0,
+                  "remaining": 11.399838
+                },
+                {
+                  "index": 42,
+                  "point": [
+                    0.23554961,
+                    -0.9597079
+                  ],
+                  "quality": 0.9312987,
+                  "support": 0.0,
+                  "remaining": 11.381688
+                },
+                {
+                  "index": 43,
+                  "point": [
+                    0.26087636,
+                    -0.9267014
+                  ],
+                  "quality": 0.9403571,
+                  "support": 0.0,
+                  "remaining": 11.463214
+                },
+                {
+                  "index": 44,
+                  "point": [
+                    0.28167808,
+                    -0.8906718
+                  ],
+                  "quality": 0.97508043,
+                  "support": 0.0,
+                  "remaining": 11.775723
+                },
+                {
+                  "index": 45,
+                  "point": [
+                    0.29759908,
+                    -0.8522351
+                  ],
+                  "quality": 0.95358896,
+                  "support": 0.0,
+                  "remaining": 11.5823
+                },
+                {
+                  "index": 46,
+                  "point": [
+                    0.30836684,
+                    -0.8120492
+                  ],
+                  "quality": 0.86047363,
+                  "support": 0.0,
+                  "remaining": 10.744263
+                },
+                {
+                  "index": 47,
+                  "point": [
+                    0.31379718,
+                    -0.77080154
+                  ],
+                  "quality": 0.792747,
+                  "support": 0.0,
+                  "remaining": 10.134724
+                }
+              ]
+            },
+            "scouts": [
+              {
+                "id": 1,
+                "owner": "Player",
+                "position": [
+                  -0.39999983,
+                  -0.74999875
+                ],
+                "radius": 0.040001273
+              }
+            ],
+            "candidates": [
+              {
+                "tactic": "ProbeWeakArc",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "PressureBrace",
+                "from": [
+                  0.0,
+                  0.75
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              },
+              {
+                "tactic": "SendChalkling",
+                "from": [
+                  0.06042148,
+                  0.3903773
+                ],
+                "to": [
+                  0.23554964,
+                  -0.5402919
+                ],
+                "target_arc": 5
+              }
+            ]
+          }
+        }
+      },
+      "choice_body": "{\"model\":\"jev-latest\",\"questions\":{\"tactic\":{\"criteria\":{\"PressureBrace\":\"Pressure a braced defense's weakest facing unsupported arc with a heavier saw wave: 4 damage, 42 ticks of travel, 600 chalk. Guards can intercept it; the slower travel gives more reaction time.\",\"ProbeWeakArc\":\"Probe the weakest facing arc with a quick round wave: 3 damage, 30 ticks of travel, 600 chalk.\",\"SendChalkling\":\"Send a moving scout that repeatedly bites a circle arc, accounting for visible guards.\"},\"instructions\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"type\":\"choice\"}},\"state\":{\"observed\":{\"encounter\":1,\"legal_tactics\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"memory\":{\"braced_encounters\":0,\"encounters\":0,\"last_breached_arc\":null,\"player_wins\":0},\"player_weak_arc\":5,\"revision\":15,\"rival_profile\":\"CounterplayV1\",\"spatial\":{\"arc_columns\":[\"index\",\"point_xy_m\",\"quality\",\"support\",\"remaining\"],\"arcs\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\"candidate_columns\":[\"tactic\",\"from_xy_m\",\"to_xy_m\",\"target_arc\"],\"candidates\":[[\"ProbeWeakArc\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"PressureBrace\",[0.0,0.75],[0.23554964,-0.5402919],5],[\"SendChalkling\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\"center\":[-0.00357641,-0.7499999],\"radius\":0.31805456,\"scout_columns\":[\"id\",\"owner\",\"position_xy_m\",\"radius_m\"],\"scouts\":[[1,\"Player\",[-0.39999983,-0.74999875],0.040001273]]},\"tick\":180,\"visible_braces\":0,\"visible_player_scouts\":1},\"rival\":{\"name\":\"Sera\",\"personality\":\"A patient rival who values precision, learns observed habits, and gives players readable counterplay.\"}}}",
+      "chat_body": "{\"max_tokens\":32,\"messages\":[{\"content\":\"You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\\\"tactic\\\":one legal tactic}.\",\"role\":\"system\"},{\"content\":\"{\\\"encounter\\\":1,\\\"legal_tactics\\\":[\\\"ProbeWeakArc\\\",\\\"PressureBrace\\\",\\\"SendChalkling\\\"],\\\"memory\\\":{\\\"braced_encounters\\\":0,\\\"encounters\\\":0,\\\"last_breached_arc\\\":null,\\\"player_wins\\\":0},\\\"player_weak_arc\\\":5,\\\"revision\\\":15,\\\"rival_profile\\\":\\\"CounterplayV1\\\",\\\"spatial\\\":{\\\"arc_columns\\\":[\\\"index\\\",\\\"point_xy_m\\\",\\\"quality\\\",\\\"support\\\",\\\"remaining\\\"],\\\"arcs\\\":[[0,[0.31379718,-0.7291981],0.7979306,0.0,10.1813755],[1,[0.30836684,-0.6879505],0.8604734,0.0,10.744261],[2,[0.29759905,-0.64776456],0.9535877,0.0,11.58229],[3,[0.28167808,-0.6093279],0.9750821,0.0,11.775739],[4,[0.2608763,-0.5732982],0.9403598,0.0,11.463238],[5,[0.23554964,-0.5402919],0.9313011,0.0,11.38171],[6,[0.20613152,-0.5108738],0.9333182,0.0,11.399864],[7,[0.17312524,-0.48554718],0.93865687,0.0,11.447912],[8,[0.13709551,-0.4647454],0.94495034,0.0,11.504553],[9,[0.098658875,-0.44882444],0.9517106,0.0,11.565395],[10,[0.058472928,-0.43805665],0.9587905,0.0,11.629114],[11,[0.017225374,-0.4326263],0.96606845,0.0,11.694616],[12,[-0.024378184,-0.4326263],0.9734206,0.0,11.760786],[13,[-0.06562582,-0.43805665],0.9807202,0.0,11.826482],[14,[-0.10581169,-0.44882444],0.98784333,0.0,11.89059],[15,[-0.14424834,-0.4647454],0.99466604,0.0,11.951994],[16,[-0.1802781,-0.4855472],0.99830186,0.0,11.984716],[17,[-0.21328439,-0.51087385],0.9930559,0.0,11.937503],[18,[-0.24270251,-0.54029197],0.98781466,0.0,11.890332],[19,[-0.26802912,-0.5732982],0.98329824,0.0,11.849684],[20,[-0.28883088,-0.609328],0.9795848,0.0,11.816263],[21,[-0.30475184,-0.6477646],0.97674155,0.0,11.790674],[22,[-0.31551963,-0.6879505],0.9748173,0.0,11.7733555],[23,[-0.32094997,-0.7291982],0.97384673,0.0,11.764621],[24,[-0.32094997,-0.7708017],0.9738466,0.0,11.76462],[25,[-0.31551963,-0.81204927],0.97481805,0.0,11.773362],[26,[-0.30475184,-0.85223514],0.9767425,0.0,11.790683],[27,[-0.28883085,-0.89067185],0.97958636,0.0,11.8162775],[28,[-0.26802906,-0.92670155],0.9833,0.0,11.8497],[29,[-0.24270247,-0.95970786],0.9878171,0.0,11.890354],[30,[-0.2132843,-0.989126],0.9930583,0.0,11.937525],[31,[-0.18027799,-1.0144527],0.9983032,0.0,11.984729],[32,[-0.14424835,-1.0352544],0.9946631,0.0,11.951968],[33,[-0.10581163,-1.0511754],0.9878408,0.0,11.890567],[34,[-0.065625794,-1.061943],0.98071694,0.0,11.826452],[35,[-0.024378128,-1.0673735],0.9734166,0.0,11.76075],[36,[0.017225467,-1.0673735],0.9660648,0.0,11.694583],[37,[0.058472987,-1.061943],0.9587872,0.0,11.629085],[38,[0.09865882,-1.0511754],0.9517074,0.0,11.565367],[39,[0.13709553,-1.0352544],0.94494766,0.0,11.504529],[40,[0.1731253,-1.0144526],0.9386536,0.0,11.447883],[41,[0.20613152,-0.98912597],0.9333154,0.0,11.399838],[42,[0.23554961,-0.9597079],0.9312987,0.0,11.381688],[43,[0.26087636,-0.9267014],0.9403571,0.0,11.463214],[44,[0.28167808,-0.8906718],0.97508043,0.0,11.775723],[45,[0.29759908,-0.8522351],0.95358896,0.0,11.5823],[46,[0.30836684,-0.8120492],0.86047363,0.0,10.744263],[47,[0.31379718,-0.77080154],0.792747,0.0,10.134724]],\\\"candidate_columns\\\":[\\\"tactic\\\",\\\"from_xy_m\\\",\\\"to_xy_m\\\",\\\"target_arc\\\"],\\\"candidates\\\":[[\\\"ProbeWeakArc\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"PressureBrace\\\",[0.0,0.75],[0.23554964,-0.5402919],5],[\\\"SendChalkling\\\",[0.06042148,0.3903773],[0.23554964,-0.5402919],5]],\\\"center\\\":[-0.00357641,-0.7499999],\\\"radius\\\":0.31805456,\\\"scout_columns\\\":[\\\"id\\\",\\\"owner\\\",\\\"position_xy_m\\\",\\\"radius_m\\\"],\\\"scouts\\\":[[1,\\\"Player\\\",[-0.39999983,-0.74999875],0.040001273]]},\\\"tick\\\":180,\\\"visible_braces\\\":0,\\\"visible_player_scouts\\\":1}\",\"role\":\"user\"}],\"model\":\"local-spatial-fixture\",\"response_format\":{\"json_schema\":{\"name\":\"rival_tactic\",\"schema\":{\"additionalProperties\":false,\"properties\":{\"tactic\":{\"enum\":[\"ProbeWeakArc\",\"PressureBrace\",\"SendChalkling\"],\"type\":\"string\"}},\"required\":[\"tactic\"],\"type\":\"object\"},\"strict\":true},\"type\":\"json_schema\"},\"temperature\":0}",
+      "choice_sha256": "080e67a141691eae77160d5cf79dedcbada2bba5160d784be3b5b25c9e84206a",
+      "chat_sha256": "ba427934e162c491e79eed5a545f0a0ffbd3f0f00b5a5abccafd7a0fa3a08592",
+      "choice_bytes": 5223,
+      "chat_bytes": 5029,
+      "v11_choice_bytes": 9450,
+      "v11_chat_bytes": 7943
+    }
+  ]
+}
