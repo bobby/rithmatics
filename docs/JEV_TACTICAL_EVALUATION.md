@@ -4,7 +4,7 @@ This contributes to issues #11, #12 and #14. It evaluates the existing sera-v5 C
 
 ## Fixtures and observability
 
-The preparation driver creates four synthetic encounters through accepted commands: plain defense, bracing after a recorded probe, and held scouts on/off the probe's path. The bracing setup uses an explicitly labeled `synthetic-fixture-not-live` accepted model seed to establish the prior probe. That seed is not a real inference or evidence of learning. Setups and outcomes are checkpoint/replay inputs, not fabricated claims about a real player.
+The preparation driver creates four synthetic encounters through accepted commands: plain defense, bracing after a recorded probe, and held scouts on/off the probe's path. The bracing setup uses an explicitly labeled `synthetic-fixture-not-live` accepted model seed to establish the prior probe. That seed is not a real inference or evidence of learning. Setups are durable command histories; rollout events are declared counterfactuals, not fabricated claims about a real player.
 
 Each fixture runs all three legal actions once, then advances six seconds with an idle human and no further rival decisions. Damage, first-damage timing, spending and raw events are retained locally. This is a counterfactual comparison under a declared future; it does not establish an optimal interactive policy. The plain/braced teaching preferences come from the existing prompt's declared teaching policy, not a damage-maximizing oracle.
 
@@ -34,3 +34,5 @@ Real single-case responses use the existing worker parser and accepted CompleteA
 Latency covers direct HTTP/TLS and response read, excluding worker startup, validation subprocesses, persistence and rendering. The logical clock is frozen at the decision tick. This does not prove a two-second realtime integration deadline. One batch sample cannot establish a latency distribution or isolate batching speed from changed context/cold-start effects. There is no dollar-cost estimate without actual usage/pricing evidence.
 
 No new hosted Jev result is claimed. Before richer tactical quality claims, provide the missing visible spatial evidence through a new versioned observation and use broader, adjudicated scenarios. This benchmark alone cannot resolve dialogue semantics or complete #12.
+
+Clean `47706ba` [prepared inputs and rollout summaries](../fixtures/ai/jev-tactic-prepared-v1.json) contain four single requests, one four-question batch and zero reserved calls. All 142 workspace tests passed before adding the exact prepared-body regression; targeted body checks and four Python budget/endpoint/privacy/loopback tests pass. Independent core and host-tool reviews approved. This remains preparation evidence, not hosted Jev performance.

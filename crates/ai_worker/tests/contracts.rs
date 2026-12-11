@@ -524,3 +524,28 @@ fn perspective_prompts_resolve_speaker_and_preserve_paired_case_contracts() {
         }
     }
 }
+
+#[test]
+fn prepared_tactical_bodies_remain_pinned_and_guard_alias_is_explicit() {
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../fixtures/ai/jev-tactic-prepared-v1.json"
+    ))
+    .unwrap();
+    assert_eq!(report["mode"], "prepared_only_no_network");
+    assert_eq!(report["requests_reserved"], 0);
+    let rows = report["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    for row in rows {
+        let job: AiJob = serde_json::from_value(row["job"].clone()).unwrap();
+        assert_eq!(job.kind, JobKind::Tactic);
+        assert_eq!(
+            choice_request(&job, report["model"].as_str().unwrap()),
+            row["request"]
+        );
+    }
+    assert_eq!(rows[2]["request"], rows[3]["request"]);
+    assert_ne!(
+        rows[2]["rollouts"][0]["player_arc_damage"],
+        rows[3]["rollouts"][0]["player_arc_damage"]
+    );
+}
