@@ -22,9 +22,18 @@ if output.exists():
     parser.error('Use a fresh output directory; no evaluation is overwritten')
 source_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 source_dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root))
-subprocess.run(['cargo', 'build', '-p', 'state_local', '--example', 'combat_prediction_eval', '--locked', '--offline'], cwd=root, check=True)
+host = next(line.split(': ', 1)[1] for line in subprocess.check_output(['rustc', '-vV'], cwd=root, text=True).splitlines() if line.startswith('host: '))
+build = subprocess.check_output(['cargo', 'build', '-p', 'state_local', '--example', 'combat_prediction_eval',
+    '--locked', '--offline', '--target', host, '--target-dir', str(root / 'target'), '--message-format=json'], cwd=root, text=True)
+artifacts = [row for row in (json.loads(line) for line in build.splitlines())
+             if row.get('reason') == 'compiler-artifact' and row.get('target', {}).get('name') == 'combat_prediction_eval'
+             and row.get('target', {}).get('kind') == ['example'] and row.get('executable')]
+if len(artifacts) != 1:
+    raise RuntimeError('Cargo did not report exactly one benchmark executable')
+executable = Path(artifacts[0]['executable']).resolve(strict=True)
+executable_sha256 = hashlib.sha256(executable.read_bytes()).hexdigest()
 started = time.monotonic()
-subprocess.run([str(root / 'target/debug/examples/combat_prediction_eval'), str(output), str(source)], cwd=root, check=True)
+subprocess.run([str(executable), str(output), str(source)], cwd=root, check=True)
 elapsed = time.monotonic() - started
 dataset = json.loads((output / 'transitions.json').read_text())
 recorded = json.loads(recorded_path.read_text())
@@ -60,7 +69,7 @@ timings = dataset.pop('timings')
 canonical = json.dumps(dataset, sort_keys=True, separators=(',', ':')).encode()
 (output / 'dataset.json').write_bytes(canonical + b'\n')
 repeat = output / 'repeat'
-subprocess.run([str(root / 'target/debug/examples/combat_prediction_eval'), str(repeat), str(source)], cwd=root, check=True)
+subprocess.run([str(executable), str(repeat), str(source)], cwd=root, check=True)
 repeated = json.loads((repeat / 'transitions.json').read_text())
 repeated.pop('timings')
 assert repeated == dataset, 'Same-host repetition changed the replay dataset'
@@ -162,6 +171,8 @@ if args.llm_proxy_model:
     (output / 'llm-proxy.json').write_text(json.dumps(proxy,indent=2)+'\n')
 report = {
     'benchmark_version':dataset['benchmark_version'], 'source_commit':source_commit, 'source_dirty':source_dirty,
+    'host_target':host, 'evaluator_sha256':executable_sha256,
+    'driver_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     'source_history_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
     'recorded_model_artifact_sha256':hashlib.sha256(recorded_path.read_bytes()).hexdigest(),
     'dataset_sha256':hashlib.sha256(canonical + b'\n').hexdigest(),
