@@ -7,7 +7,7 @@ Two checked-in presets use the same scene and pure Rust rules:
 - **Android ARM64 laboratory:** ordinary Android window/pointer experiment, package `org.rithmatics.laboratory`.
 - **Generic OpenXR ARM64 experimental:** OpenXR export/startup mode, package `org.rithmatics.openxrlab`. This is a generic engine-package experiment, not a vendor-specific Quest or Android XR preset. The project reuses Godot's existing XR session if initialized; it never opens a competing raw session.
 
-The OpenXR feature override enables startup initialization only in the experimental export. Desktop exports retain their normal default. Spatial menu interaction, platform permissions and vendor integration are not implemented by these presets. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
+The OpenXR feature override enables startup initialization only in the experimental export. Desktop exports retain their normal default. The current client includes [spatial menu interaction](SPATIAL_CONTROLS.md); platform permissions and vendor integration are not implemented by these presets. Android does not yet have transport to the separate desktop model worker; the packaged laboratory uses the scripted baseline and existing unavailable-worker fallback.
 
 ## Existing tool setup
 
@@ -52,7 +52,7 @@ Godot 4.6+ can export generic OpenXR APKs without the vendors plugin on many dev
 
 For Android XR, Google's current instructions require Godot 4.6.2+, OpenXR Vendors 5.1+, a Gradle export with the AndroidXR plugin enabled, and min SDK 34 ([Android XR Godot integration](https://developer.android.com/develop/xr/godot/add-support)). Those settings/dependencies are not present in the generic preset, so Aura/Android XR remains unverified and requires a separate platform integration. Google's [OpenXR guide](https://developer.android.com/develop/xr/openxr) also states that the Android XR emulator does not support OpenXR apps. It cannot substitute for the missing headset tests.
 
-No platform issue or release criterion is closed merely because these APKs package successfully. Full model-driven rivalry, spatial UI/input and physical-device evidence remain required.
+No platform issue or release criterion is closed merely because these APKs package successfully. Full model-driven rivalry, physical spatial-UI/input validation and device evidence remain required.
 
 
 ## Recorded local package evidence

@@ -79,6 +79,8 @@ Proposed input: index fingertip near the drawing plane engages chalk; leaving a 
 
 Filtering removes sensor noise without turning an irregular circle into a perfect circle. Show the interpreted stroke immediately. Tracking loss visibly lifts chalk, breaks the sample sequence, and requires reacquisition; never connect distant samples across a dropout. Local feedback is immediate while authoritative acceptance may lag.
 
+The laboratory presents its existing controls on a world-space sidebar when XR is enabled. Fingertip contact maps to the same Godot controls; menu capture cancels unfinished chalk before dispatching actions. Tracking interruption cancels presses and requires a lift before retouch. An isolated desktop preview exercises this path without a runtime. Panel dimensions, placement and thresholds are provisional until device reach, readability and comfort are tested. See [spatial controls](docs/SPATIAL_CONTROLS.md).
+
 ### Coordinates and surfaces
 
 Use meters and seconds. Define a versioned right-handed core coordinate convention: +Y up, -Z forward, +X right. A combat surface has an origin, orthonormal tangent basis `(u, v)`, normal, stable ID, boundary, and revision. Its two-dimensional coordinates express chalk geometry independently of the rendered room.

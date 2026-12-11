@@ -40,7 +40,7 @@ Platform APIs differ. OpenXR support alone does not guarantee hand joints, plane
 
 ## Development
 
-Use Rust **1.99.0** (pinned in `rust-toolchain.toml`), Python 3, and Godot **4.7.2** (the Homebrew installation). gdext is pinned to **0.5.6**, targeting API **4.6**. Native smoke tests pass with both Godot 4.7.2 and 4.6.3 on macOS ARM64; Android and visionOS exports are not verified. Do not use the old Makefile.
+Use Rust **1.99.0** (pinned in `rust-toolchain.toml`), Python 3, and Godot **4.7.2** (the Homebrew installation). gdext is pinned to **0.5.6**, targeting API **4.6**. Native smoke tests pass with both Godot 4.7.2 and 4.6.3 on macOS ARM64; Android debug packages pass local inspection; device launch and visionOS exports are not verified. Do not use the old Makefile.
 
 ```sh
 cargo test --workspace --locked
@@ -62,7 +62,7 @@ godot --path godot -- --capture=/tmp/rithmatics-demo.png
 
 For a strict import-and-smoke check, run `python3 tools/smoke.py /opt/homebrew/bin/godot` (adjust the executable path on other systems).
 
-The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
+The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `RITHMATICS_SIMPLE_BOUNDARY_OK` / `RITHMATICS_SPATIAL_MENU_OK` (the strict helper also requires the progression and dialogue markers). Godot can return zero despite script errors, so inspect output as well as exit status.
 
 Hold left mouse to draw around the near marker. Keys **1–7** select Circle, Brace, Repair, Round wave, Saw wave, Chalkling, and Erase. Draw a roughly 0.32 m circle, then click **Begin duel** or press Space. Draw attacks from your circle toward Sera's far circle; trace damaged arcs in Repair mode. A localized breach ends the duel; rematch/refill to practice again. Draw smooth alternating curves with the Round wave tool, or angular alternating crests with the Saw wave tool; straight lines do not activate attacks. Draw a small closed scout outline with tool 6: near a brace endpoint it binds as a guard, elsewhere it advances toward Sera. Press **A** to release/order scouts to attack or **H** to hold position. Guards intercept waves and fight enemy scouts; attacking scouts repeatedly bite one circle arc. Use **Review: before hit / After breach** after a duel to inspect its decisive damage. **Concede** permits recovery even while paused. Diameter bracing, scout binding/strength and wave-profile thresholds are explicit demo adaptations; exact canonical interactions remain under review.
 
@@ -132,7 +132,7 @@ Add `--counterplay` to evaluate the new profile with sera-v5. Its report records
 
 For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
 
-The scene includes an unverified OpenXR fingertip path and manually placed virtual table. Automatic plane/anchor providers, spatial UI, recenter/suspend behavior, vendor integration and device validation are pending. Checked-in Android presets and a strict local APK exporter now exist; see [Android packaging and target blockers](docs/ANDROID_EXPORT.md). Display-only glasses are not assumed to supply positional or hand tracking.
+The scene includes an unverified OpenXR fingertip path and manually placed virtual table. A fingertip-operated spatial sidebar and isolated desktop preview now exist; see [spatial controls](docs/SPATIAL_CONTROLS.md). Automatic plane/anchor providers, physical UI usability, recenter/suspend behavior, vendor integration and device validation are pending. Checked-in Android presets and a strict local APK exporter now exist; see [Android packaging and target blockers](docs/ANDROID_EXPORT.md). Display-only glasses are not assumed to supply positional or hand tracking.
 
 For the Android native library, install `cargo-ndk`, the Android NDK and Rust `aarch64-linux-android` target, set `ANDROID_NDK_HOME`, then run:
 

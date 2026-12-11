@@ -1,6 +1,12 @@
 extends Node3D
 ## Input/presentation only. Geometry, resources and combat resolve in the Rust authority.
 
+const SpatialMenu = preload("res://scripts/spatial_menu.gd")
+var spatial_menu: SpatialMenu
+var ui_panel: PanelContainer
+var spatial_preview_requested := false
+var preview_mouse_down := false
+
 var game: RithmaticsGame
 var camera: Camera3D
 var arena := Node3D.new()
@@ -38,6 +44,7 @@ var study_button: Button
 var enroll_button: Button
 
 func _ready() -> void:
+	spatial_preview_requested = "--spatial-menu-preview" in OS.get_cmdline_user_args()
 	game = RithmaticsGame.new()
 	add_child(game)
 	var replay_path := ""
@@ -49,7 +56,7 @@ func _ready() -> void:
 	# Incomplete replay arguments must also stay isolated from the player's journal.
 	pose_replay_requested = pose_replay_requested or pose_replay_fast or "--pose-replay-exit" in OS.get_cmdline_user_args()
 	# Smoke tests deliberately use an isolated in-memory authority.
-	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested:
+	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
 		if not error.is_empty():
@@ -63,6 +70,8 @@ func _ready() -> void:
 	_refresh()
 	if OS.has_feature("rithmatics_openxr") and not pose_replay_requested:
 		_enable_xr()
+	if spatial_preview_requested:
+		_enable_spatial_menu()
 	if pose_replay_requested:
 		pose_replay = preload("res://scripts/pose_replay.gd").new()
 		var error: String = pose_replay.load_trace(replay_path)
@@ -110,6 +119,7 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
+	ui_panel = panel
 	panel.position = Vector2(24, 20)
 	panel.custom_minimum_size = Vector2(580, 0)
 	layer.add_child(panel)
@@ -337,6 +347,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_finish_stroke(true)
 	if xr_active:
 		return
+	if spatial_menu != null and not xr_active and _route_menu_mouse(event):
+		get_viewport().set_input_as_handled()
+		return
 	if review_active:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -352,8 +365,10 @@ func _update_help() -> void:
 	if pose_replay_requested:
 		return
 	var controls := "Hold mouse to draw · 1–7 tools · Space begin · Esc cancel\n6: closed scout outline · brace endpoint binds a guard\nA releases scouts to attack · H holds their position"
+	if spatial_preview_requested:
+		controls = "SPATIAL PREVIEW · mouse picks sidebar; draw on slate.\nIsolated training; no player save or model worker."
 	if xr_active:
-		controls = "XR: right index fingertip touches the virtual slate to draw.\nManual table at 0.75 m; automatic planes/anchors pending."
+		controls = "XR: right index touches slate to draw; touch the sidebar for controls.\nLift and retouch the menu after tracking loss.\nManual table at 0.75 m; automatic planes/anchors pending."
 	var profile: String = "Next duel: CounterplayV1" if state.phase == "Preparing" else "Pinned profile: " + state.get("rival_profile", "LegacyV2")
 	var moves := "Probe: round 3 damage / 0.5 s · pressure: saw 4 / 0.7 s"
 	if state.phase != "Preparing" and state.get("rival_profile", "LegacyV2") == "LegacyV2":
@@ -487,6 +502,8 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(message) and not pose_replay_requested:
+		if spatial_menu != null:
+			spatial_menu.cancel()
 		_finish_stroke(true)
 
 func _action(action: String) -> void:
@@ -516,10 +533,12 @@ func _process(delta: float) -> void:
 		if pose_replay != null:
 			pose_replay.advance(self, delta, pose_replay_fast)
 		return
-	if state.is_empty() or not persistence_ok or review_active:
+	if state.is_empty() or not persistence_ok:
 		return
 	if xr_active:
 		_update_hand()
+	if review_active:
+		return
 	if drawing and tool != 6:
 		chunk_elapsed += delta
 		if chunk_elapsed >= 0.05 and not stroke.is_empty():
@@ -547,8 +566,18 @@ func _process(delta: float) -> void:
 			if not rival_error.is_empty():
 				message.text = rival_error
 
+func _prepare_xr_transition() -> bool:
+	if not _finish_stroke(true, true):
+		return false
+	frame_id += 1
+	if spatial_menu != null:
+		spatial_menu.cancel()
+	return true
+
 func _enable_xr() -> void:
 	if pose_replay_requested or xr_active:
+		return
+	if not _prepare_xr_transition():
 		return
 	var interface := XRServer.find_interface("OpenXR")
 	if interface == null or (not interface.is_initialized() and not interface.initialize()):
@@ -564,7 +593,54 @@ func _enable_xr() -> void:
 	# Manual table placement is explicit until plane/anchor providers are integrated.
 	board_height = 0.75
 	arena.position = Vector3(0, board_height, -1.0)
+	_enable_spatial_menu()
 	_update_help()
+
+func _enable_spatial_menu() -> void:
+	if spatial_menu != null or pose_replay_requested:
+		return
+	spatial_menu = SpatialMenu.new()
+	arena.add_child(spatial_menu)
+	spatial_menu.position = Vector3(-0.6, 0.6, 0.45)
+	spatial_menu.configure(ui_panel)
+	if spatial_preview_requested:
+		camera.position = Vector3(0.6, 1.1, 1.65)
+		camera.look_at(arena.global_position + Vector3(-0.3, 0.35, 0.3))
+
+func _consume_tracked_hand(world_position: Vector3, time_us: int, input_frame: int, tracked: bool, engaged: bool = true) -> bool:
+	if spatial_menu != null:
+		var packet := spatial_menu.sample(world_position, time_us, input_frame, tracked, engaged)
+		if packet.capture:
+			# Interrupt the chalk tracker and cancel local/persisted contact before a GUI action.
+			if not _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, false, false)):
+				return false
+			if (drawing or state.get("pending_stroke") != null) and not _finish_stroke(true, true):
+				return false
+		spatial_menu.dispatch(packet)
+		if packet.capture:
+			return true
+	if review_active:
+		return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, false, false))
+	return _consume_hand_update(game.finger_sample(arena.to_local(world_position), time_us, input_frame, tracked, engaged))
+
+func _route_menu_mouse(event: InputEvent) -> bool:
+	if not event is InputEventMouseMotion and not event is InputEventMouseButton:
+		return false
+	if event is InputEventMouseButton:
+		if event.button_index != MOUSE_BUTTON_LEFT:
+			return false
+		preview_mouse_down = event.pressed
+	var origin := camera.project_ray_origin(event.position)
+	var direction := camera.project_ray_normal(event.position)
+	var plane := Plane(spatial_menu.global_transform.basis.z, spatial_menu.global_position)
+	var hit = plane.intersects_ray(origin, direction)
+	var point: Vector3 = hit if hit != null else Vector3.ZERO
+	var packet := spatial_menu.sample(point, Time.get_ticks_usec(), frame_id, hit != null, preview_mouse_down, false)
+	if packet.capture:
+		if not _finish_stroke(true, true):
+			return true
+	spatial_menu.dispatch(packet)
+	return packet.capture
 
 func _update_hand() -> void:
 	var hand := XRServer.get_tracker("/user/hand_tracker/right") as XRHandTracker
@@ -575,8 +651,8 @@ func _update_hand() -> void:
 		tracked = (flags & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED) != 0
 		if tracked:
 			var joint := hand.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP)
-			position = arena.to_local(xr_origin.global_transform * joint.origin)
-	_consume_hand_update(game.finger_sample(position, Time.get_ticks_usec(), frame_id, tracked, true))
+			position = xr_origin.global_transform * joint.origin
+	_consume_tracked_hand(position, Time.get_ticks_usec(), frame_id, tracked)
 
 func _consume_hand_update(update: Dictionary) -> bool:
 	if update.get("lifted", false):
@@ -610,6 +686,14 @@ func _smoke() -> void:
 	_finish_stroke(dropout.cancelled, true)
 	assert(state.pending_stroke == null and state.player.defense == null)
 	assert(state.player.chalk == paid_chalk and state.last_stroke.size() == 2)
+	# Switching from pointer to XR must cancel recovered/pending contact before poses move.
+	assert(game.append_stroke(0, PackedVector2Array([Vector2(0, -0.75), Vector2(0.01, -0.75)]), false).is_empty())
+	_refresh()
+	var transition_paid: int = state.player.chalk
+	var old_frame := frame_id
+	assert(_prepare_xr_transition())
+	assert(frame_id == old_frame + 1 and state.pending_stroke == null)
+	assert(state.player.chalk == transition_paid and state.player.defense == null)
 	assert(game.action("refill").is_empty())
 	_refresh()
 	# Reach the real point limit while the hand tracker still reports continuous contact.
@@ -708,11 +792,171 @@ func _smoke() -> void:
 	_refresh()
 	assert(state.player.defense == null and state.player.chalk < chalk_before)
 	assert(marks.get_child_count() > marks_before, "Unrecognized deposited chalk must stay visible")
+	await _smoke_spatial_menu()
 	_smoke_simple_boundary()
 	_smoke_loadout()
 	_smoke_progression()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
+
+func _find_menu_button(text: String, node: Node = ui_panel) -> Button:
+	if node is Button and node.text == text:
+		return node
+	for child in node.get_children():
+		var found := _find_menu_button(text, child)
+		if found != null:
+			return found
+	return null
+
+func _spatial_test_sample(pixel: Vector2, depth: float, clock: int, tracked: bool = true, input_frame: int = 1) -> void:
+	assert(_consume_tracked_hand(spatial_menu.pixel_to_world(pixel, depth), clock, input_frame, tracked))
+
+func _smoke_spatial_menu() -> void:
+	set_process(false)
+	var laboratory := game
+	game = RithmaticsGame.new()
+	add_child(game)
+	var parent := ui_panel.get_parent()
+	var old_position := ui_panel.position
+	var old_flags := ui_panel.size_flags_horizontal
+	_refresh()
+	_enable_spatial_menu()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var clock := 10000
+	# Select real loadout dropdown, including its embedded popup.
+	var pixel := loadout_picker.get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock)
+	_spatial_test_sample(pixel, 0.06, clock + 10000)
+	await get_tree().process_frame
+	assert(loadout_picker.get_popup().visible)
+	var popup := loadout_picker.get_popup()
+	var popup_pixel := Vector2(popup.position) + Vector2(30, popup.size.y * 5.0 / 6.0)
+	_spatial_test_sample(popup_pixel, 0.01, clock + 20000)
+	_spatial_test_sample(popup_pixel, 0.06, clock + 30000)
+	await get_tree().process_frame
+	assert(state.player.chalk == 5000 and loadout_picker.selected == 2)
+	clock += 40000
+	# Real begin/pause/resume/concede/rematch buttons use the normal command path.
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	_refresh()
+	await get_tree().process_frame
+	for text in ["Begin duel", "Pause", "Resume"]:
+		pixel = _find_menu_button(text).get_global_rect().get_center()
+		_spatial_test_sample(pixel, 0.01, clock)
+		_spatial_test_sample(pixel, 0.06, clock + 10000)
+		clock += 20000
+		await get_tree().process_frame
+		if text == "Begin duel": assert(state.phase == "Dueling")
+		if text == "Pause": assert(state.paused)
+		if text == "Resume": assert(not state.paused)
+	# A dropped held press cannot concede or rearm until the finger lifts.
+	pixel = _find_menu_button("Concede").get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock)
+	_spatial_test_sample(pixel, 0.01, clock + 10000, false)
+	_spatial_test_sample(pixel, 0.01, clock + 20000)
+	_spatial_test_sample(pixel, 0.06, clock + 30000)
+	assert(state.phase == "Dueling")
+	clock += 40000
+	# Finite fresh contact after lift can intentionally concede.
+	_spatial_test_sample(pixel, 0.01, clock)
+	_spatial_test_sample(pixel, 0.06, clock + 10000)
+	assert(state.phase == "Lost")
+	clock += 20000
+	pixel = _find_menu_button("Rematch").get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock)
+	_spatial_test_sample(pixel, 0.06, clock + 10000)
+	await get_tree().process_frame
+	assert(state.phase == "Preparing" and state.player.chalk == 5000)
+	clock += 20000
+	# Start chalk through the tracked path; a menu press interrupts, never completes it.
+	var board_tip := arena.to_global(Vector3(0, 0, 0.75))
+	assert(_consume_tracked_hand(board_tip, clock, 1, true))
+	assert(_consume_tracked_hand(board_tip + Vector3(0.02, 0, 0), clock + 10000, 1, true))
+	assert(_flush_stroke(false))
+	var paid: int = state.player.chalk
+	assert(paid < 5000 and state.pending_stroke != null)
+	pixel = _find_menu_button("Pause").get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock + 20000)
+	assert(state.pending_stroke == null and state.player.defense == null and state.player.chalk == paid)
+	_spatial_test_sample(pixel, 0.06, clock + 30000)
+	assert(state.paused)
+	# Frame changes and focus loss cancel held controls without changing the domain.
+	pixel = _find_menu_button("Resume").get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock + 40000)
+	_spatial_test_sample(pixel, 0.01, clock + 50000, true, 2)
+	_spatial_test_sample(pixel, 0.06, clock + 60000, true, 2)
+	assert(state.paused)
+	_spatial_test_sample(pixel, 0.01, clock + 70000, true, 2)
+	_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert(state.paused)
+	# Stale, out-of-order, nonfinite and jumping tracked contacts never release-click.
+	clock += 80000
+	for failure in ["gap", "stale", "nan", "jump", "back"]:
+		_spatial_test_sample(pixel, 0.06, clock, true, 2)
+		_spatial_test_sample(pixel, 0.01, clock + 10000, true, 2)
+		if failure == "gap":
+			_spatial_test_sample(pixel, 0.01, clock + 200000, true, 2)
+		elif failure == "stale":
+			_spatial_test_sample(pixel, 0.01, clock + 10000, true, 2)
+		elif failure == "nan":
+			assert(_consume_tracked_hand(Vector3(NAN, 0, 0), clock + 20000, 2, true))
+		elif failure == "jump":
+			_spatial_test_sample(pixel + Vector2(-300, 0), 0.01, clock + 20000, true, 2)
+		else:
+			_spatial_test_sample(pixel, -0.06, clock + 20000, true, 2)
+		clock += 210000 if failure == "gap" else 30000
+		_spatial_test_sample(pixel, 0.06, clock, true, 2)
+		assert(state.paused)
+		clock += 10000
+	# Open popups also dismiss on interrupted tracking, without selecting an item.
+	_action("rematch")
+	await get_tree().process_frame
+	pixel = loadout_picker.get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock, true, 2)
+	await get_tree().process_frame
+	assert(loadout_picker.get_popup().visible)
+	_spatial_test_sample(pixel, 0.01, clock + 10000, false, 2)
+	assert(not loadout_picker.get_popup().visible and state.player.chalk == 5000)
+	_spatial_test_sample(pixel, 0.06, clock + 20000, true, 2)
+	clock += 30000
+	# Review controls remain operable, while slate contact cannot edit a replay.
+	game.queue_free()
+	game = laboratory
+	_action("review_before")
+	assert(review_active)
+	await get_tree().process_frame
+	var live_before: String = game.snapshot_json()
+	assert(_consume_tracked_hand(arena.to_global(Vector3(0, 0, 0.75)), clock, 2, true))
+	assert(game.snapshot_json() == live_before)
+	pixel = _find_menu_button("Return").get_global_rect().get_center()
+	_spatial_test_sample(pixel, 0.01, clock + 10000, true, 2)
+	_spatial_test_sample(pixel, 0.06, clock + 20000, true, 2)
+	assert(not review_active and game.snapshot_json() == live_before)
+	# The desktop preview maps camera rays to the same GUI without tracking-time rules.
+	_action("pause")
+	await get_tree().process_frame
+	var resume := _find_menu_button("Resume")
+	var pointer := InputEventMouseButton.new()
+	pointer.position = camera.unproject_position(spatial_menu.pixel_to_world(resume.get_global_rect().get_center()))
+	pointer.button_index = MOUSE_BUTTON_LEFT
+	pointer.pressed = true
+	assert(_route_menu_mouse(pointer))
+	pointer.pressed = false
+	assert(_route_menu_mouse(pointer))
+	assert(not state.paused)
+	ui_panel.reparent(parent)
+	ui_panel.position = old_position
+	ui_panel.size_flags_horizontal = old_flags
+	spatial_menu.queue_free()
+	spatial_menu = null
+	_refresh()
+	set_process(true)
+	print("RITHMATICS_SPATIAL_MENU_OK")
 
 func _smoke_simple_boundary() -> void:
 	var laboratory := game
