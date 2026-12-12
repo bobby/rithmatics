@@ -169,7 +169,29 @@ impl Provider for HttpProvider {
             body
         };
         let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
-        if chat && self.config.chat_profile == ChatProfile::ExperimentalSavant {
+        validate_profile_response(self.config.chat_profile, chat, &endpoint.model, &response)?;
+        let mut result = if atomic {
+            parse_atomic_review_response(job, response)
+        } else {
+            parse_with_format(job, response, chat)
+        }?;
+        // The worker configuration, not untrusted response JSON, owns this label.
+        result.provider_id = Some(endpoint.provider_id.clone());
+        Ok(result)
+    }
+}
+
+fn validate_profile_response(
+    profile: ChatProfile,
+    chat: bool,
+    expected_model: &str,
+    response: &Value,
+) -> Result<(), WorkerError> {
+    if profile == ChatProfile::ExperimentalSavant {
+        if response["model"] != expected_model {
+            return Err(WorkerError::Invalid);
+        }
+        if chat {
             let choice = &response["choices"][0];
             if choice["finish_reason"] != "stop"
                 || choice["message"]
@@ -179,20 +201,8 @@ impl Provider for HttpProvider {
                 return Err(WorkerError::Invalid);
             }
         }
-        let mut result = if atomic {
-            parse_atomic_review_response(job, response)
-        } else {
-            parse_with_format(job, response, chat)
-        }?;
-        if self.config.chat_profile == ChatProfile::ExperimentalSavant
-            && result.model != endpoint.model
-        {
-            return Err(WorkerError::Invalid);
-        }
-        // The worker configuration, not untrusted response JSON, owns this label.
-        result.provider_id = Some(endpoint.provider_id.clone());
-        Ok(result)
     }
+    Ok(())
 }
 
 /// Explicit best-effort transport for local servers without constrained JSON decoding.
@@ -865,6 +875,48 @@ mod campaign_transport_tests {
         );
         assert_eq!(bodies[1]["questions"].as_object().unwrap().len(), 4);
     }
+    #[test]
+    fn profile_rejects_valid_json_when_truncated_refused_or_model_identity_changes() {
+        let good = json!({"model":"subq-savant-1.4","choices":[{"finish_reason":"stop","message":{"content":"{\"reply\":\"complete JSON\"}"}}]});
+        assert!(
+            validate_profile_response(
+                ChatProfile::ExperimentalSavant,
+                true,
+                "subq-savant-1.4",
+                &good
+            )
+            .is_ok()
+        );
+        let mut length = good.clone();
+        length["choices"][0]["finish_reason"] = json!("length");
+        let mut refused = good.clone();
+        refused["choices"][0]["message"]["refusal"] = json!("declined");
+        let mut drift = good.clone();
+        drift["model"] = json!("different-model");
+        for response in [length.clone(), refused, drift] {
+            assert!(
+                validate_profile_response(
+                    ChatProfile::ExperimentalSavant,
+                    true,
+                    "subq-savant-1.4",
+                    &response
+                )
+                .is_err()
+            );
+        }
+        assert!(
+            validate_profile_response(
+                ChatProfile::ExperimentalSavant,
+                false,
+                "subq-snap-1.3",
+                &json!({"model":"different-snap"})
+            )
+            .is_err()
+        );
+        // Generic transport retains its existing contract rather than receiving new profile rules.
+        assert!(validate_profile_response(ChatProfile::Generic, true, "alias", &length).is_ok());
+    }
+
     #[test]
     fn profile_rejects_unpinned_or_incomplete_configuration_and_preserves_generic_default() {
         let pairs = BTreeMap::from([

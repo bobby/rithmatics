@@ -1039,13 +1039,10 @@ impl State {
                         && let Some(proposal) = proposal
                     {
                         self.dialogue = format!("{} {}", proposal.observation, proposal.text);
-                        self.dialogue_source = self
-                            .dialogue_context_for(&result.prompt_version)
-                            .source(&proposal.observation, proposal.lesson);
-                        if let Some(context) = campaign_context {
-                            self.dialogue_source =
-                                context.source(&proposal.observation, proposal.lesson);
-                        }
+                        let context = campaign_context
+                            .unwrap_or_else(|| self.dialogue_context_for(&result.prompt_version));
+                        self.dialogue_source =
+                            context.source(&proposal.observation, proposal.lesson);
                     } else {
                         self.dialogue =
                             "Sera could not substantiate that lesson. Training remains playable."
