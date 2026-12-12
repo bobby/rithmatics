@@ -131,6 +131,7 @@ impl Config {
             "generic" => ChatProfile::Generic,
             "experimental-subq-v1"
                 if chat.as_ref().is_some_and(|e| e.model == "subq-savant-1.4")
+                    && get("TYPESAFE_ENDPOINT").is_some_and(|url| !url.trim().is_empty())
                     && choice.as_ref().is_some_and(|e| e.model == "subq-snap-1.3")
                     && matches!(review, ReviewSource::Typesafe)
                     && matches!(tactics, TacticSource::Typesafe)
@@ -320,6 +321,11 @@ mod experimental_profile_tests {
                 .unwrap()
                 .chat_profile
                 == ChatProfile::ExperimentalSavant
+        );
+        let mut omitted_endpoint = base.clone();
+        omitted_endpoint.remove("TYPESAFE_ENDPOINT");
+        assert!(
+            Config::read(|key| omitted_endpoint.get(key).map(|value| value.to_string())).is_err()
         );
         for (key, value) in [
             ("RITHMATICS_LLM_MODEL", "alias"),

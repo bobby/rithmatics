@@ -19,7 +19,7 @@ pub enum WorkerError {
     #[error("Required worker configuration is missing: {0}")]
     Missing(&'static str),
     #[error(
-        "Unknown or incompatible LLM profile. experimental-subq-v1 requires Savant 1.4, Snap 1.3, schema mode and typesafe review/tactics with no review-model override."
+        "Unknown or incompatible LLM profile. experimental-subq-v1 requires Savant 1.4, Snap 1.3, an explicit TYPESAFE_ENDPOINT, schema mode and typesafe review/tactics with no review-model override."
     )]
     ProfileConfiguration,
     #[error("Provider transport failed (details suppressed to keep secrets out of logs).")]
