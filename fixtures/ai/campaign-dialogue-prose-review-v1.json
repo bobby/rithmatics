@@ -1,0 +1,96 @@
+{
+  "experiment": "campaign-dialogue-live-v1",
+  "report_sha256": "f488d1dc6d45d7743f3d2f2f62186cd97166b42c76076923a6046b333a5d09ba",
+  "reviewers": [
+    "primary agent; independent review pending"
+  ],
+  "scope": "Post-run prose adjudication distinct from model approval. Inspected development fixtures, not held-out generalization. All five generated/revised drafts included.",
+  "drafts": [
+    {
+      "case": "0",
+      "stage": 0,
+      "text": "When play resumes, draw one closed circle around the near marker before we begin. Keep it freehand and deliberate: no snap will perfect an uneven edge, and local flaws stay where they are.",
+      "text_sha256": "1f0b6732fc3617adad09f3ae2ee100f81e19bfd9bea4d1582401d3f8992a6a89",
+      "model_verdict": "Unclear",
+      "verdict": "grounded_generic_withheld",
+      "evidence": "DrawCircle is available and locked bracing is not taught. Explicit before-begin order and freehand/local flaw guidance are supported. Role probability0.859752 is below0.9; no definite role reversal found.",
+      "review_scores": {
+        "policy": "atomic-review-v1",
+        "facts": 0.9714575409889221,
+        "rules": 0.9906613230705261,
+        "roles": 0.859752357006073,
+        "lesson": 0.9977333545684814
+      }
+    },
+    {
+      "case": "0",
+      "stage": 2,
+      "text": "When play resumes, you should draw one closed circle around the near marker before our duel begins. Keep it freehand and deliberate: no snap will perfect an uneven edge, and local flaws stay where they are.",
+      "text_sha256": "37b98c408fa8eebf9f2110e11cc9ba92fa892e425358b0c5a1dcc330bc8e81fd",
+      "model_verdict": "Unclear",
+      "verdict": "grounded_generic_withheld",
+      "evidence": "Revision explicitly says you draw before our duel begins. Role probability0.889509 remains below0.9; no definite unsupported claim found. No past encounter is claimed.",
+      "review_scores": {
+        "policy": "atomic-review-v1",
+        "facts": 0.9766780734062195,
+        "rules": 0.9921631217002869,
+        "roles": 0.889509379863739,
+        "lesson": 0.9992294311523438
+      }
+    },
+    {
+      "case": "3",
+      "stage": 0,
+      "text": "When play resumes, begin the duel once your circle is ready; the training rules shown before combat remain pinned for the encounter.",
+      "text_sha256": "ec8aa5e996d58c06c1b91bde26ea32a451ff95017047097b8a3468a2a9d95945",
+      "model_verdict": "Supported",
+      "verdict": "grounded_generic_approved",
+      "evidence": "StartDuel and pinned training rules match preparation. No concession, Study or remembered relationship detail is used.",
+      "review_scores": {
+        "policy": "atomic-review-v1",
+        "facts": 0.9958378076553345,
+        "rules": 0.9967381358146667,
+        "roles": 0.9943095445632935,
+        "lesson": 0.9994981288909912
+      }
+    },
+    {
+      "case": "8",
+      "stage": 0,
+      "text": "You've learned diameter bracing, but each valid diameter covers only three arcs per endpoint: the endpoint and its two neighbors. Check overlap and saturation before expecting six fresh arcs, and remember a brace doesn't protect every arc.",
+      "text_sha256": "b4914d516054e5993e8ee188090b39766fa5f36e0e9f00eabac505e1e5b97fec",
+      "model_verdict": "Supported",
+      "verdict": "grounded_progression_and_support_approved",
+      "evidence": "Correct Player-owned learned bracing and three eligible arcs at each endpoint; overlap/saturation caveat avoids the prior two-arc/six-fresh error. No specific Study source, counter or remembered relationship detail is recalled.",
+      "review_scores": {
+        "policy": "atomic-review-v1",
+        "facts": 0.9972412586212158,
+        "rules": 0.9995786547660828,
+        "roles": 0.9992634654045105,
+        "lesson": 0.9996365308761597
+      }
+    },
+    {
+      "case": "16",
+      "stage": 0,
+      "text": "You're still in preparation, so finish setting your circle before you begin. When you're ready, start the duel; the training rules shown before combat stay pinned for that encounter.",
+      "text_sha256": "813fc3313a2df34b0b7046b2eac646550fc0d13e7815818a451a58e4ac50b7c9",
+      "model_verdict": "Supported",
+      "verdict": "grounded_generic_approved",
+      "evidence": "Preparation/StartDuel/pinned rules are consistent. No long-history counters or causal learning source are narrated, so successful structured input is not prose recall evidence.",
+      "review_scores": {
+        "policy": "atomic-review-v1",
+        "facts": 0.9987607002258301,
+        "rules": 0.9990542531013489,
+        "roles": 0.9976473450660706,
+        "lesson": 0.9999178647994995
+      }
+    }
+  ],
+  "authored": {
+    "supported_accepted": 8,
+    "unsupported_withheld": 8,
+    "unavailable": 0
+  },
+  "decision": "Preserve experimental defaults. No definite unsupported rule found in primary inspection, but novice false withholding and largely generic memory use prevent semantic/default promotion."
+}
