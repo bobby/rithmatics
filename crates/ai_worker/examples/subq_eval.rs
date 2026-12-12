@@ -87,7 +87,7 @@ fn truth(a: &LocalAuthority) -> Value {
         "diameter_bracing_learned":state.apprenticeship.as_ref().is_some_and(|p|p.diameter_bracing.is_some()),
         "current_encounter":state.encounter})
 }
-fn memory(root: &Path, owned: bool) -> Result<(), Box<dyn std::error::Error>> {
+fn memory(root: &Path, owned: bool, grounded: bool) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir(root)?;
     let path = root.join("history.json");
     let mut a = LocalAuthority::open(&path)?;
@@ -99,16 +99,21 @@ fn memory(root: &Path, owned: bool) -> Result<(), Box<dyn std::error::Error>> {
         }
         act(&mut a, Actor::Player, Command::Rematch);
         if [7, 15].contains(&index) {
-            let (summary, events) = if owned {
-                owned_memory(&a)
+            let payload = if grounded {
+                json!({"summary":a.rival_memory_summary(),"scope":"Accepted synthetic history; bounded public evidence; no player data or live models."})
             } else {
-                (truth(&a), public_history(&a))
+                let (summary, events) = if owned {
+                    owned_memory(&a)
+                } else {
+                    (truth(&a), public_history(&a))
+                };
+                let mut payload = json!({"truth":summary,"visible_events":events,
+                    "scope":"Synthetic accepted duels; public event projection; no player data or live models."});
+                if owned {
+                    payload["projection_version"] = json!("player-owned-memory-v2");
+                }
+                payload
             };
-            let mut payload = json!({"truth":summary,"visible_events":events,
-                "scope":"Synthetic accepted duels; public event projection; no player data or live models."});
-            if owned {
-                payload["projection_version"] = json!("player-owned-memory-v2");
-            }
             std::fs::write(
                 root.join(format!("memory-{}.json", index + 1)),
                 serde_json::to_vec_pretty(&payload)?,
@@ -145,8 +150,20 @@ fn owned_memory(a: &LocalAuthority) -> (Value, Vec<Value>) {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() == 2 && ["memory", "memory-owned-v2"].contains(&args[0].as_str()) {
-        return memory(Path::new(&args[1]), args[0] == "memory-owned-v2");
+    if args.len() == 2
+        && ["memory", "memory-owned-v2", "memory-grounded-v3"].contains(&args[0].as_str())
+    {
+        return memory(
+            Path::new(&args[1]),
+            args[0] == "memory-owned-v2",
+            args[0] == "memory-grounded-v3",
+        );
+    }
+    if args.len() == 3 && args[0] == "memory-request" {
+        let payload: Value = serde_json::from_slice(&std::fs::read(&args[1])?)?;
+        let summary = serde_json::from_value(payload["summary"].clone())?;
+        println!("{}", ai_worker::memory::memory_request(&summary, &args[2]));
+        return Ok(());
     }
     if args.len() != 4 || !["chat", "choice", "atomic"].contains(&args[0].as_str()) {
         return Err(

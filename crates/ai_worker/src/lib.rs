@@ -2,6 +2,7 @@
 mod atomic_review;
 mod compact_tactic;
 mod config;
+pub mod memory;
 pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
 use config::{Config, ReviewSource, TacticSource};
@@ -334,6 +335,13 @@ fn dialogue_facts(job: &AiJob) -> Vec<String> {
 }
 
 pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == GROUNDED_DIALOGUE_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = EVIDENCE_DIALOGUE_VERSION.into();
+        let mut body = dialogue_request(&previous, model);
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use evidence.diameter_brace_rule for FUTURE valid training diameters, and player_circle.supported_arc_ids for CURRENT support. Each endpoint's own arc plus both neighbors are eligible: three per endpoint, six total, wrapping around the arc indices. This does not guarantee six newly supported arcs on repeated/overlapping/saturated constructions. Respect current profile/tool restrictions. Do not reduce the footprint to only two endpoint arcs."}));
+        return body;
+    }
     if job.prompt_version == EVIDENCE_DIALOGUE_VERSION {
         let mut previous = job.clone();
         previous.prompt_version = PERSPECTIVE_DIALOGUE_VERSION.into();
@@ -406,6 +414,19 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
 
 /// Public for recorded-fixture tests; accepts only bounded typed output, never tool calls.
 pub fn review_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == GROUNDED_REVIEW_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = EVIDENCE_REVIEW_VERSION.into();
+        let mut body = review_request(&previous, model);
+        let system = body["messages"][0]["content"]
+            .as_str()
+            .expect("review system")
+            .to_owned();
+        body["messages"][0]["content"] = json!(format!(
+            "{system} Use evidence.diameter_brace_rule for future constructions. There are three eligible arcs per endpoint, six per diameter, not only two. Already supported or saturated arcs need not gain new support. Current IDs and future rule footprints are different evidence; source-binding profiles do not allow physical braces."
+        ));
+        return body;
+    }
     if job.prompt_version == EVIDENCE_REVIEW_VERSION {
         let mut previous = job.clone();
         previous.prompt_version = PERSPECTIVE_REVIEW_VERSION.into();

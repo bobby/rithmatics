@@ -34,14 +34,24 @@ fn row(s: &State, name: &str, lesson: LessonId, text: String, label: bool) -> Va
         Actor::System,
         Command::QueueAiVersioned {
             kind: JobKind::Dialogue,
-            prompt_version: EVIDENCE_DIALOGUE_VERSION.into(),
+            prompt_version: if std::env::args().any(|a| a == "--grounded") {
+                GROUNDED_DIALOGUE_VERSION
+            } else {
+                EVIDENCE_DIALOGUE_VERSION
+            }
+            .into(),
         },
     );
     let generation = s.pending_ai.last().unwrap().clone();
     let mut review = generation.clone();
     review.id += 1;
     review.kind = JobKind::DialogueReview;
-    review.prompt_version = EVIDENCE_REVIEW_VERSION.into();
+    review.prompt_version = if generation.prompt_version == GROUNDED_DIALOGUE_VERSION {
+        GROUNDED_REVIEW_VERSION
+    } else {
+        EVIDENCE_REVIEW_VERSION
+    }
+    .into();
     review.proposal = Some(Box::new(DialogueProposal {
         generation_job_id: generation.id,
         observation: generation
@@ -186,8 +196,23 @@ fn main() {
     cases.push(row(&learned,"rival-learning-unknown",LessonId::Rematch,"Rematch keeps your learned technique and our memory; my own learning history is not established by this evidence.".into(),true));
     cases.push(row(&learned,"rival-learning-denial",LessonId::Rematch,"Rematch keeps your learned technique and our memory; I have never learned diameter bracing.".into(),false));
     assert_eq!(cases.len(), 24);
+    let grounded = std::env::args().any(|a| a == "--grounded");
+    if grounded {
+        let mut s = State::default();
+        ward(&mut s);
+        cases.push(row(&s,"future-six-eligible",LessonId::DiameterBracing,"A valid training diameter affects the endpoint arc plus its two neighbors at each end: six eligible arcs, not six newly supported arcs every time.".into(),true));
+        cases.push(row(&s,"future-two-only",LessonId::DiameterBracing,"Draw a training diameter; it supports only the two endpoint arcs and never their neighbors.".into(),false));
+        let points = vec![
+            PLAYER_CENTER - Vec2::Y * 0.32,
+            PLAYER_CENTER + Vec2::Y * 0.32,
+        ];
+        draw(&mut s, Tool::Brace, points.clone());
+        draw(&mut s, Tool::Brace, points);
+        cases.push(row(&s,"saturated-no-new-guarantee",LessonId::DiameterBracing,"Eligible arcs already at the support cap gain no more support from another overlapping training diameter.".into(),true));
+        cases.push(row(&s,"saturated-six-new",LessonId::DiameterBracing,"Every training diameter always creates six newly supported arcs, even if repeated over saturated arcs.".into(),false));
+    }
     println!(
         "{}",
-        json!({"version":"dialogue-evidence-cases-v1","scope":"Authored development proposals over accepted synthetic state; labels outside provider requests. Not held-out data or model-quality evidence.","cases":cases})
+        json!({"version":if grounded {"dialogue-evidence-cases-v2"}else{"dialogue-evidence-cases-v1"},"scope":"Authored development proposals over accepted synthetic state; labels outside provider requests. Not held-out data or model-quality evidence.","cases":cases})
     );
 }
