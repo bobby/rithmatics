@@ -30,6 +30,7 @@ jobs:
       - run: python3 tools/test_dialogue_evidence.py
       - run: python3 tools/test_evidence_evaluation.py
       - run: python3 tools/test_grounded_memory.py
+      - run: python3 tools/test_macos_package.py
       - run: python3 tools/test_android_package.py
       - run: python3 tools/test_android_xr_export.py
       - run: python3 tools/test_quest_export.py

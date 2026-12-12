@@ -12,6 +12,8 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 ## Play on macOS
 
+A self-contained Apple Silicon local package is also available through the [macOS packaging path](docs/MACOS_EXPORT.md): extract its ZIP and open Rithmatics.app. It includes a separate worker, needs no installed Godot/Rust to run, and keeps its save profile separate from development. It is an ad-hoc signed development build; XR and live-model quality gates remain open.
+
 ### Launch on this MacBook Pro
 
 Use the installed Homebrew Godot **4.7.2**, Rust **1.99.0** (selected by `rust-toolchain.toml`) and Python 3. In Terminal:
