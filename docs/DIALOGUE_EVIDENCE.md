@@ -42,3 +42,20 @@ There is **no live mode or new allowance**. The old SubQ allowances remain consu
 New context/source/focused-source fields are optional and omitted when absent. Historical v2–v12 generations, review-v1–v4, binding catalogues, default native prompts and accepted history decisions retain their old construction paths. No new engine/backend/provider I/O enters core. New executables can replay old histories; older executables cannot handle new prompt versions.
 
 Headless tests cover actual rotated support, erasure/redrawing, guide-only binding wards, real breach/Study/rematch ownership, rejection/revision/approval, changed-context rejection, worker request/parse plumbing, checkpoint/full audit/reopen and duplicate result receipts. Hardware remains unrun; model quality and cross-platform bit identity are unproven. Clean `e46c346` offline preparation records 24 development cases and four memory requests with zero provider calls. The [compact preparation receipt](../fixtures/ai/dialogue-evidence-prepared-v1.json) pins tool/driver and job/request hashes; complete bodies are reproducible with the command above. Hashes describe macOS ARM64 preparation, not cross-platform float identity. All 192 workspace Rust tests, all-target Clippy, the new offline diagnostic, 11 existing SubQ mocks and the 25-body frozen Jev preflight pass. The rebuilt strict Godot smoke passes, including historical rule-only and new approval-evidence readouts and fresh-process recovery. Independent review and CI status are recorded on PR #76.
+
+## Authorized fresh inference evaluation
+
+The owner authorized a separate, at-most **46-call** evaluation: 24 Snap authored reviews, nine unique Savant generations with at most one Snap review each, and four player-owned memory probes. No revisions, retries or warmups. A new single-use `build/evaluations/dialogue-evidence-v1-allowance/` ledger leaves both prior SubQ allowances intact. A $20 conservative local reservation guard uses the prior assumed $10/M input and $50/M output rates; these are not vendor prices or an attested invoice cap.
+
+```sh
+# Fresh directories; preparation makes zero provider calls:
+python3 tools/evaluate_dialogue_evidence.py --output /tmp/rithmatics-evidence-prepared
+python3 tools/test_evidence_evaluation.py
+# Live requires exact clean prepared source and SUBQ_API_KEY in host environment:
+python3 tools/evaluate_dialogue_evidence.py --live \
+  --prepared /tmp/rithmatics-evidence-prepared --output /tmp/rithmatics-evidence-live
+```
+
+Preparation checks all static jobs/requests against the retained compact receipt, copies hashed host tools privately, and reconstructs the nine generation jobs through local accepted commands. Successful actual results must pass ordinary authoritative validation, full history re-decision, checkpoint/reopen and duplicate receipt checks. Snap rejection may queue a revision, but this allowance never executes it. Thus a pending revision is not terminal success.
+
+Execution uses the previously reviewed one-attempt HTTP transport, official fixed endpoints, pinned model IDs and the same 45-second socket timeout. Every attempt is synced to the new ledger before HTTP. Timeout/429/5xx outcomes remain unavailable while distinct cases may proceed; authentication/credit, malformed transport/model metadata and local integrity failures stop the run. Consumed allowances cannot be reset or resumed. Authored labels are outside requests. Fresh generated prose and memory replies require independent inspection; structural acceptance is not semantic correctness. Actual results will be recorded here after execution.
