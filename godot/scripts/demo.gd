@@ -453,7 +453,7 @@ func _refresh() -> void:
 	var source = state.get("dialogue_source")
 	dialogue_rule.visible = source != null
 	if source != null:
-		dialogue_rule.text = "Referenced training rule: " + source.lesson.guidance
+		dialogue_rule.text = _dialogue_source_text(source)
 	if review_active:
 		var impact := Vector2(breach_review.impact_point[0], breach_review.impact_point[1])
 		_add_line(marks, [impact + Vector2(-0.035, 0), impact + Vector2(0.035, 0)], Color("f6c274"))
@@ -463,6 +463,22 @@ func _refresh() -> void:
 		message.text = "%s decisive %s · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · %s %.2f" % ["After" if review_after else "Before", "junction" if junction else "impact", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, "Capacity lost" if junction else "Incoming damage", breach_review.damage]
 	_render_inspection()
 	_update_placement_ui()
+
+# Evidence is the approved snapshot, not the ward's later state.
+func _dialogue_source_text(source: Dictionary) -> String:
+	var text := "Referenced training rule: " + str(source.lesson.guidance)
+	var evidence = source.get("evidence")
+	if evidence == null:
+		return text
+	var circle = evidence.get("player_circle")
+	var support := "no ward"
+	if circle != null:
+		support = str(circle.supported_arc_ids)
+	var access = evidence.player_progression.diameter_bracing
+	var learning := "Learned by Player"
+	if access is String:
+		learning = "legacy access; no Study recorded" if access == "UnrestrictedLegacy" else str(access)
+	return text + "\nAt approval · Player supported arcs: " + support + " · Player bracing: " + learning
 
 func _select_loadout(index: int) -> void:
 	if not persistence_ok or pose_replay_requested or review_active or drawing:
@@ -2055,6 +2071,12 @@ func _smoke_progression() -> void:
 		_refresh()
 		assert(state.get("dialogue_source") != null and dialogue_rule.visible)
 		assert(dialogue_rule.text.contains(context.lessons[0].guidance))
+		var evidence_source: Dictionary = state.dialogue_source.duplicate(true)
+		evidence_source.evidence = {"player_circle": {"supported_arc_ids": [1, 2]}, "player_progression": {"diameter_bracing": {"Learned": {}}}}
+		assert(_dialogue_source_text(evidence_source).contains("At approval · Player supported arcs: [1, 2] · Player bracing: Learned by Player"))
+		evidence_source.evidence.player_circle = null
+		evidence_source.evidence.player_progression.diameter_bracing = "Locked"
+		assert(_dialogue_source_text(evidence_source).contains("no ward · Player bracing: Locked"))
 		print("RITHMATICS_GUIDED_DIALOGUE_OK")
 		print("RITHMATICS_REVIEWED_DIALOGUE_OK")
 		# Exercise the actual request/cancel control against a durable outbox.

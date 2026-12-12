@@ -9,6 +9,38 @@ pub const LESSON_CATALOG_VERSION: &str = "demo-lessons-v1";
 pub const REVIEWED_LESSON_CATALOG_VERSION: &str = "demo-lessons-v2";
 pub const BINDING_LESSON_CATALOG_VERSION: &str = "binding-lessons-v1";
 pub const BINDING_REVIEW_CATALOG_VERSION: &str = "binding-review-v1";
+pub const EVIDENCE_CATALOG_VERSION: &str = "dialogue-evidence-v1";
+
+/// Explicit accepted Player progression; unrestricted legacy access is not a learned reward.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum BracingAccess {
+    UnrestrictedLegacy,
+    Locked,
+    Learned(BreachLesson),
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlayerProgressionEvidence {
+    pub owner: Actor,
+    pub diameter_bracing: BracingAccess,
+    /// Knowledge/access does not override the selected geometry profile's tool restrictions.
+    pub diameter_bracing_tool_available: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CircleSupportEvidence {
+    pub owner: Actor,
+    pub arc_count: usize,
+    /// Construction support, not total resistance, material, a guard or a visual guide.
+    pub supported_arc_ids: Vec<usize>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DialogueEvidence {
+    /// None means no active ward, rather than an active ward with no supported arcs.
+    pub player_circle: Option<CircleSupportEvidence>,
+    pub player_progression: PlayerProgressionEvidence,
+}
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum LessonId {
@@ -38,6 +70,8 @@ pub struct DialogueContext {
     pub lessons: Vec<LessonOption>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub review_invariants: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<DialogueEvidence>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -45,6 +79,8 @@ pub struct DialogueSource {
     pub catalog_version: String,
     pub observation: String,
     pub lesson: LessonOption,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<DialogueEvidence>,
 }
 
 impl DialogueContext {
@@ -54,6 +90,7 @@ impl DialogueContext {
             REVIEWED_LESSON_CATALOG_VERSION,
             BINDING_LESSON_CATALOG_VERSION,
             BINDING_REVIEW_CATALOG_VERSION,
+            EVIDENCE_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
@@ -69,6 +106,7 @@ impl DialogueContext {
             catalog_version: self.catalog_version.clone(),
             observation: observation.into(),
             lesson,
+            evidence: self.evidence.clone(),
         })
     }
 }
@@ -273,17 +311,81 @@ impl State {
             facts,
             lessons,
             review_invariants: Vec::new(),
+            evidence: None,
         }
     }
 
     pub fn reviewed_dialogue_context(&self) -> DialogueContext {
         self.dialogue_context().with_review_rules()
     }
+
+    /// V13/v5 opt-in only. Historical context construction and request bytes stay pinned.
+    pub fn dialogue_context_for(&self, version: &str) -> DialogueContext {
+        use crate::ai::{
+            EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION, GUIDED_DIALOGUE_VERSION,
+        };
+        if version == GUIDED_DIALOGUE_VERSION {
+            return self.dialogue_context();
+        }
+        let mut context = self.reviewed_dialogue_context();
+        if ![EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION].contains(&version) {
+            return context;
+        }
+        let player_circle = self
+            .player
+            .defense
+            .as_ref()
+            .map(|defense| CircleSupportEvidence {
+                owner: Actor::Player,
+                arc_count: defense.arcs.len(),
+                supported_arc_ids: defense
+                    .arcs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, arc)| arc.support > 0.0)
+                    .map(|(id, _)| id)
+                    .collect(),
+            });
+        let diameter_bracing = match &self.apprenticeship {
+            None => BracingAccess::UnrestrictedLegacy,
+            Some(progress) => progress
+                .diameter_bracing
+                .clone()
+                .map_or(BracingAccess::Locked, BracingAccess::Learned),
+        };
+        if let Some(circle) = &player_circle {
+            context.facts.push(format!(
+                "Your current circle has construction support at exactly arcs {:?}.",
+                circle.supported_arc_ids
+            ));
+        }
+        context.facts.push(match &diameter_bracing {
+            BracingAccess::UnrestrictedLegacy => "In the separate diameter-brace training profile you have unrestricted legacy access, without a recorded Study learning event.".into(),
+            BracingAccess::Locked => "Your diameter-brace training technique is locked for you (Player); no accepted Study unlock has taught it to you.".into(),
+            BracingAccess::Learned(source) => format!("You (Player) learned diameter bracing by studying duel {}'s accepted breach at arc {}.",source.encounter,source.breached_arc),
+        });
+        context.review_invariants.push("The evidence describes Player, not Sera. I/me/my refers to Sera (Rival); you/your refers to Player. Player's Study unlock does not establish Sera learning a technique; Sera's progression is unknown.".into());
+        context.review_invariants.push("Player technique knowledge/access is separate from current tool availability. diameter_bracing_tool_available accounts for both progression and the selected circle profile; a learned training technique does not permit physical diameter bracing in source-binding profiles.".into());
+        context.review_invariants.push("Construction support is present exactly at player_circle.supported_arc_ids. An active circle with an empty list has no construction-supported arcs; null means no active circle. Do not infer supported arc IDs from brace count, weak-arc rank, guard position or visual guides. The IDs do not quantify support strength. Damage/repair and total resistance are separate; supported arcs can still take damage and breach.".into());
+        context.catalog_version = EVIDENCE_CATALOG_VERSION.into();
+        context.evidence = Some(DialogueEvidence {
+            player_circle,
+            player_progression: PlayerProgressionEvidence {
+                owner: Actor::Player,
+                diameter_bracing,
+                diameter_bracing_tool_available: self.can_use_tool(Tool::Brace),
+            },
+        });
+        context
+    }
 }
 
 impl DialogueContext {
     pub fn with_review_rules(self) -> Self {
         let mut context = self;
+        if context.catalog_version == EVIDENCE_CATALOG_VERSION {
+            return context;
+        }
         let binding = [
             BINDING_LESSON_CATALOG_VERSION,
             BINDING_REVIEW_CATALOG_VERSION,
@@ -322,6 +424,8 @@ pub struct FocusedReviewSources {
     pub human_defensive_weak_arc: Option<usize>,
     pub previous_breach_arc: Option<usize>,
     pub current_rival_weak_arc: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<DialogueEvidence>,
 }
 
 impl DialogueContext {
@@ -333,6 +437,7 @@ impl DialogueContext {
         if ![
             REVIEWED_LESSON_CATALOG_VERSION,
             BINDING_REVIEW_CATALOG_VERSION,
+            EVIDENCE_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
         {
@@ -348,6 +453,7 @@ impl DialogueContext {
             previous_breach_arc: observation.memory.last_breached_arc,
             // The rival's current weak arc is deliberately absent from this observation.
             current_rival_weak_arc: None,
+            evidence: self.evidence.clone(),
         })
     }
 }

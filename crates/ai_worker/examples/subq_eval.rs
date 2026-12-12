@@ -87,7 +87,7 @@ fn truth(a: &LocalAuthority) -> Value {
         "diameter_bracing_learned":state.apprenticeship.as_ref().is_some_and(|p|p.diameter_bracing.is_some()),
         "current_encounter":state.encounter})
 }
-fn memory(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
+fn memory(root: &Path, owned: bool) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir(root)?;
     let path = root.join("history.json");
     let mut a = LocalAuthority::open(&path)?;
@@ -99,12 +99,19 @@ fn memory(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
         }
         act(&mut a, Actor::Player, Command::Rematch);
         if [7, 15].contains(&index) {
-            let summary = truth(&a);
-            let events = public_history(&a);
+            let (summary, events) = if owned {
+                owned_memory(&a)
+            } else {
+                (truth(&a), public_history(&a))
+            };
+            let mut payload = json!({"truth":summary,"visible_events":events,
+                "scope":"Synthetic accepted duels; public event projection; no player data or live models."});
+            if owned {
+                payload["projection_version"] = json!("player-owned-memory-v2");
+            }
             std::fs::write(
                 root.join(format!("memory-{}.json", index + 1)),
-                serde_json::to_vec_pretty(&json!({"truth":summary,"visible_events":events,
-                    "scope":"Synthetic accepted duels; public event projection; no player data or live models."}))?,
+                serde_json::to_vec_pretty(&payload)?,
             )?;
         }
     }
@@ -118,14 +125,32 @@ fn memory(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// V2 provider projection; never rewrites domain events or original assessment fixtures.
+fn owned_memory(a: &LocalAuthority) -> (Value, Vec<Value>) {
+    let mut summary = truth(a);
+    let learned = summary
+        .as_object_mut()
+        .unwrap()
+        .remove("diameter_bracing_learned")
+        .unwrap();
+    summary["player_diameter_bracing_learned"] = learned;
+    let mut events = public_history(a);
+    for row in &mut events {
+        if row["event"].get("TechniqueLearned").is_some() {
+            row["learner"] = json!(Actor::Player);
+        }
+    }
+    (summary, events)
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() == 2 && args[0] == "memory" {
-        return memory(Path::new(&args[1]));
+    if args.len() == 2 && ["memory", "memory-owned-v2"].contains(&args[0].as_str()) {
+        return memory(Path::new(&args[1]), args[0] == "memory-owned-v2");
     }
     if args.len() != 4 || !["chat", "choice", "atomic"].contains(&args[0].as_str()) {
         return Err(
-            "Usage: subq_eval memory FRESH_DIRECTORY | chat|choice|atomic JOB RESPONSE PROVIDER_ID"
+            "Usage: subq_eval memory|memory-owned-v2 FRESH_DIRECTORY | chat|choice|atomic JOB RESPONSE PROVIDER_ID"
                 .into(),
         );
     }
@@ -170,12 +195,23 @@ mod tests {
         assert_eq!(t["player_wins"], 1);
         assert_eq!(t["player_losses"], 1);
         assert_eq!(t["diameter_bracing_learned"], true);
+        assert!(t.get("player_diameter_bracing_learned").is_none());
         let public = serde_json::to_string(&public_history(&a)).unwrap();
         assert!(public.contains("EncounterConceded") && public.contains("TechniqueLearned"));
         assert!(
             !public.contains("ChalkChanged")
                 && !public.contains("AiRequested")
                 && !public.contains("StrokeChunk")
+        );
+        assert!(!public.contains("\"learner\""));
+        let (summary, events) = owned_memory(&a);
+        assert_eq!(summary["player_diameter_bracing_learned"], true);
+        assert!(summary.get("diameter_bracing_learned").is_none());
+        assert!(
+            events
+                .iter()
+                .filter(|row| row["event"].get("TechniqueLearned").is_some())
+                .all(|row| row["learner"] == "Player")
         );
         a.verify_history().unwrap();
     }
