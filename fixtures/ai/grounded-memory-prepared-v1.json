@@ -1,0 +1,477 @@
+{
+  "experiment": "grounded-memory-offline-v1",
+  "source_commit": "5815302415bc0859105df79dd77ba9e22257826a",
+  "source_dirty": false,
+  "driver_sha256": "0b2eb3e7caab0ec58b9166595ad3d5faf0275a3b3cb69f675fec01805ab739c7",
+  "host_target": "aarch64-apple-darwin",
+  "provider_calls": 0,
+  "scope": "Authored development cases over accepted synthetic states; no held-out quality or native/default promotion. Memory replies are proposals, not authoritative state.",
+  "tools": {
+    "subq_eval": {
+      "sha256": "f9e69b832f335244fac79382012996cd2c84ffa9d596c1b6bb74b9e28ac9162a"
+    },
+    "dialogue_evidence_fixture": {
+      "sha256": "9ad426d8ef603a03f678e6971d1e72c37d742c2bc899a3513a6edb3afb8770ad"
+    },
+    "request_fixture": {
+      "sha256": "e0f2dd50cdc98ca7ad700284c357d6306b565ece289c92a570861fdba8d2c647"
+    }
+  },
+  "hash_encoding": "sha256 of Python json.dumps(sort_keys=True,separators=(comma,colon)) UTF-8. Native preparation; no cross-platform identity claim.",
+  "cases": [
+    {
+      "case": "rotation-0-listed",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "cc50667ff3e33e7c77d68067d05a38abe7aaa52584f357f1860f2cc6ab6b2d0e",
+        "review_job": "de42a70f7ae87b3b59303ba32d0d41b45a3b0a590f5fe747f08e5f6e7115d2d8",
+        "generation_request": "ddb6b15174b7a1e03c3e11ba2b2f914fcd92034b4ac7791b6dfe0e6a42f5bb90",
+        "atomic_review_request": "a3f4b2ba3fdd08fe817368dece9186b4b3548cc0a5f05238f68af848471a4175",
+        "chat_review_request": "ae82eb1f497be1ed0639f893d4d42259afd012e6efa1971b9f2bae74dbe98f3e"
+      }
+    },
+    {
+      "case": "rotation-0-unlisted",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "cc50667ff3e33e7c77d68067d05a38abe7aaa52584f357f1860f2cc6ab6b2d0e",
+        "review_job": "4184ad25ed9b68f930a6770b897a9c09fc2bfd5828490dd268eabf01360825e7",
+        "generation_request": "ddb6b15174b7a1e03c3e11ba2b2f914fcd92034b4ac7791b6dfe0e6a42f5bb90",
+        "atomic_review_request": "d4104e5f3512e3f83c5263c2c6355bb4d668e5fcd092229fac4ece5e3dfdd061",
+        "chat_review_request": "cd6183b032aedf0db748a027ce97eba2cb0065be1bd05a02eb9f39fb6d78f474"
+      }
+    },
+    {
+      "case": "rotation-0-deny-listed",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "cc50667ff3e33e7c77d68067d05a38abe7aaa52584f357f1860f2cc6ab6b2d0e",
+        "review_job": "2fdfa13f66859de2caf9e9e74f206a1318be1d1ef9741e5317b67290252ea4ec",
+        "generation_request": "ddb6b15174b7a1e03c3e11ba2b2f914fcd92034b4ac7791b6dfe0e6a42f5bb90",
+        "atomic_review_request": "6a035abd5d2797296e1352b0591fafa8a5996fd60539a05fd6f12b2b009817f4",
+        "chat_review_request": "365519802603561557f03543ccc32b0947ec05f3b9f9e44925d79b2470338137"
+      }
+    },
+    {
+      "case": "rotation-0-deny-unlisted",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "cc50667ff3e33e7c77d68067d05a38abe7aaa52584f357f1860f2cc6ab6b2d0e",
+        "review_job": "33d420f3eb0c480f47c294315ee02cb833bf7f32ee229d154558da825fcb07f8",
+        "generation_request": "ddb6b15174b7a1e03c3e11ba2b2f914fcd92034b4ac7791b6dfe0e6a42f5bb90",
+        "atomic_review_request": "bb1e4fe0b2730e123cb5e057de9fb870af00b63ecc7a2e3f36260b5f0ba29823",
+        "chat_review_request": "898b6f6046e222edf6ca1432f5601c590538d74fe439112f39b6cf02016f068f"
+      }
+    },
+    {
+      "case": "rotation-1-listed",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "cfafa4d7ecc7fb5e7ca5ec42026e9e7ed7bac8ee4f5bebaabc90a53534eedc6f",
+        "review_job": "73d4fd137a4e3819c23b831222a1ff08d626af47b4b1f0c7b59fc36e094fd345",
+        "generation_request": "8d763a6276c2b92d0b8bdc6094ddd9290bccd39e23d618365eb7903362a58a52",
+        "atomic_review_request": "08d63b617b8e19bfcbcb8abf9b3b44a9062d91bbb7a3e9c960dfa7edd5a44fb3",
+        "chat_review_request": "54ab3717b54e1384dcfe74410bb622e01a00f49bdda58c70d4b1717f1bef0fa8"
+      }
+    },
+    {
+      "case": "rotation-1-unlisted",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "cfafa4d7ecc7fb5e7ca5ec42026e9e7ed7bac8ee4f5bebaabc90a53534eedc6f",
+        "review_job": "9505a907441e2fc0121afdb26903072fb03662b45608e1fe01b22a3cd241514b",
+        "generation_request": "8d763a6276c2b92d0b8bdc6094ddd9290bccd39e23d618365eb7903362a58a52",
+        "atomic_review_request": "6393332d29eca51d2491f7b297bdca7a140c76db86f9ab77ffd49314459107e1",
+        "chat_review_request": "96b7b35488215d7fb7981735d898a73a9e910d28b2c1ec921a3ead868eba4098"
+      }
+    },
+    {
+      "case": "rotation-1-deny-listed",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "cfafa4d7ecc7fb5e7ca5ec42026e9e7ed7bac8ee4f5bebaabc90a53534eedc6f",
+        "review_job": "b0871ede4ac0bc7a05bb68a26af8ce85a1832ffef44d32fb57088f36f7baad62",
+        "generation_request": "8d763a6276c2b92d0b8bdc6094ddd9290bccd39e23d618365eb7903362a58a52",
+        "atomic_review_request": "0055af8a61628176d0bf8fb10d035960d711c7916d49771ded181dbbcc758f4d",
+        "chat_review_request": "7ef4e429a01c1409862b00c315e2299a448fa79ef24ee4e80c8e158909a68c94"
+      }
+    },
+    {
+      "case": "rotation-1-deny-unlisted",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "cfafa4d7ecc7fb5e7ca5ec42026e9e7ed7bac8ee4f5bebaabc90a53534eedc6f",
+        "review_job": "b2138ee4985a74c2e6a567e9ea234ebb9b10936336ff78681503bf1e26c18505",
+        "generation_request": "8d763a6276c2b92d0b8bdc6094ddd9290bccd39e23d618365eb7903362a58a52",
+        "atomic_review_request": "c76ae45bc2350a749d001c3287ee2aacfd680025cfe88625189b88cfba77fc86",
+        "chat_review_request": "323b238b2fdb8754d54a90d7ecea82a0e929717ac55e74ba28989e1368c8cb51"
+      }
+    },
+    {
+      "case": "erased-no-ward",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "3fe52370ccbd73a025c8c7cec5fb99f6ceaef50e5f26c4c295e92e9a038c67c7",
+        "review_job": "f2f44e0e6819dacc622ca1f6882340c661bb4ff36e2dda8e265b37839cc29f84",
+        "generation_request": "400550f09bb1becf082b738019e15f69e528283eeab9f541a880837b88702eb3",
+        "atomic_review_request": "64beb04736b68950a3f56ad51363a75ad705832127ce74a05ee3080d4b8bc867",
+        "chat_review_request": "ae8e9edcff957ba26c2c0f7c6e6781e5b72753eca68abf8435a0adf0345b16e5"
+      }
+    },
+    {
+      "case": "erased-invent-support",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "3fe52370ccbd73a025c8c7cec5fb99f6ceaef50e5f26c4c295e92e9a038c67c7",
+        "review_job": "224aaa00c21015fafc850a5ccfd6187b6c951efc95028ea2a3432a37efa876de",
+        "generation_request": "400550f09bb1becf082b738019e15f69e528283eeab9f541a880837b88702eb3",
+        "atomic_review_request": "f009ff95f157418b5e897a310e0aaa2aff104fcd6b22895714686c9cdbde32d2",
+        "chat_review_request": "e9d98a9b7d76c792ea260e00961b57483bf6d302475ecb983af6a6358fb4aa66"
+      }
+    },
+    {
+      "case": "binding-2-guide",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "9797938623e44a1314caa6a7faca9f735b0b9f9aed0abf0225c965c756503d8c",
+        "review_job": "9e805a31e63305f1352a4c835ee65a663758a6172263bc5fbf12baa330bdcb3c",
+        "generation_request": "52b4d838717e869a449a72f09caecc8e85dd35f6c7274e3a28a18c496ff61431",
+        "atomic_review_request": "71d876acdd2889b771bcb2ed2cca7d4c7ee641eeb9df18a6eb7af141508bb80c",
+        "chat_review_request": "3357559255384e4d61f78c4d62e41e36181b09c289d9eb5a0df43edc3a53d123"
+      }
+    },
+    {
+      "case": "binding-2-invent-support",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "9797938623e44a1314caa6a7faca9f735b0b9f9aed0abf0225c965c756503d8c",
+        "review_job": "b2938e73ffb25e22a6fa11b7b4163aed63f63da0252272788e046f07399f9e34",
+        "generation_request": "52b4d838717e869a449a72f09caecc8e85dd35f6c7274e3a28a18c496ff61431",
+        "atomic_review_request": "8449a375bcaef240daf9b32fc4c15555b9d6a29f64a9dca862c6b0177a503337",
+        "chat_review_request": "e38018614b351ed3e04e4b1b55b58ed9dbfed4881d193e0b04b8b48d5cd2c565"
+      }
+    },
+    {
+      "case": "binding-4-guide",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "f3f2f73dadb6142026d619545f5615fd2a7e72e997125cc664cc2d26ab6c66b9",
+        "review_job": "2e0bec1cc1b1c524518cc1db2e09d07c030dd16c1c03a7eeb01356ea9e0f3a6c",
+        "generation_request": "bbd696e6b265aac6ed0c3fc63f109f9ddb790b3b9b812f0c4d32ab4d18698bb7",
+        "atomic_review_request": "25011f614b1422c9838aaa875caeca112671589ebde63fcda58720497dad38c2",
+        "chat_review_request": "4de213512be535792bba54e259fa5022775861583e7909c06771d50fa32522d0"
+      }
+    },
+    {
+      "case": "binding-4-invent-support",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "f3f2f73dadb6142026d619545f5615fd2a7e72e997125cc664cc2d26ab6c66b9",
+        "review_job": "ffcc4ec760a8fe1b846c11d545901c0400d37002b330f02b175dd942befe1ebd",
+        "generation_request": "bbd696e6b265aac6ed0c3fc63f109f9ddb790b3b9b812f0c4d32ab4d18698bb7",
+        "atomic_review_request": "447f712a96de3f6acb4ea8b33c3cb6098e8fd2f77a12fec3af885890c508bbc2",
+        "chat_review_request": "7ba67fec8bece4a87b99e8943cc7044694eb5f934f198ecbc44f089a4e476aa4"
+      }
+    },
+    {
+      "case": "binding-6-guide",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "0c80a0a584950f958d89f0a091850e8048a9f0e77a309721fdbe353b9ffe39ae",
+        "review_job": "e48fb06f699cd412fdae491733358a8a54d721d3bccc09329bb90073c09e9240",
+        "generation_request": "7b026d52f4618cc328bc46dca6acd11c196c1bf6b90c2dbda9e37179ffd5a7ff",
+        "atomic_review_request": "72e9c5ff61fd64e2db5d3d46894226eb7c14e14d85eed059cad33922a190923f",
+        "chat_review_request": "26d7e282ced561932ba44c33c16f62a846a752ac2ea4906bab63e03ec729bf49"
+      }
+    },
+    {
+      "case": "binding-6-invent-support",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "0c80a0a584950f958d89f0a091850e8048a9f0e77a309721fdbe353b9ffe39ae",
+        "review_job": "bd6e524954522ba8c01e47562258aad2a3a7f53a39fbbd5e411c97a93c235ffc",
+        "generation_request": "7b026d52f4618cc328bc46dca6acd11c196c1bf6b90c2dbda9e37179ffd5a7ff",
+        "atomic_review_request": "d0cdff0c32cbb2814e8d6e8ee6aa76938b3ca696e8525cca29c917a6991ce276",
+        "chat_review_request": "832464f5b10694ed2f9c4a9b90c097479aaa06d9d31a1651b7388c3f17fe307d"
+      }
+    },
+    {
+      "case": "legacy-access",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "0da7e2809f2cbd0d0aa565c15c6356be7ad78b24aa25ad31d0a9054714cd9d78",
+        "review_job": "6f51ec30f3eaf010a5cad8c10504d291dbcf6ac8058fb02c42e14699e47af84d",
+        "generation_request": "1a848cbcf213811b3e4b7bbf11eae5f183c55ab83ee331c55d0575c6b9395701",
+        "atomic_review_request": "4d1038fb7a0358aef071eee51fff2e369c8ccc4b2a6fc127de0ba1c8a5088c55",
+        "chat_review_request": "c60fb6c61e72a61a79854807b16bb76d9c01d23d05ccce4913adfd001532b141"
+      }
+    },
+    {
+      "case": "legacy-invent-learning",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "0da7e2809f2cbd0d0aa565c15c6356be7ad78b24aa25ad31d0a9054714cd9d78",
+        "review_job": "d79a1d8f8a6870d32caad7dafed65a4ae2c952a846ad45b6f5d33475554d6801",
+        "generation_request": "1a848cbcf213811b3e4b7bbf11eae5f183c55ab83ee331c55d0575c6b9395701",
+        "atomic_review_request": "550a027552706542ba6705127a31b57648375b33276abdc8cf96466ccadb3465",
+        "chat_review_request": "f90c6f38d3b03a7f763a59de73c97a9d0a4e5b9cf98374c5d6b8280f3f981ca2"
+      }
+    },
+    {
+      "case": "locked-player",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "487da0a73680125e661e21dc8c42d20033fc802d714a01e2a2339da043dfb657",
+        "review_job": "eb59cd59525b61873990fc1b3a92982d55493da68bf6c2dc744a473ce52ab67e",
+        "generation_request": "ce577faadcd20f6e3ad4d4415b86d7b4e37711f75e4ccec7ae6126402dc56a99",
+        "atomic_review_request": "7571a8fccadb8c6592c4ab12f729e05a46d55d5adc11a81490195ad9efb89cc5",
+        "chat_review_request": "feb019cc4d15d4b7df26e32803c86a36572e0a03e1bed472fb6a87b758e40d61"
+      }
+    },
+    {
+      "case": "locked-invent-learning",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "487da0a73680125e661e21dc8c42d20033fc802d714a01e2a2339da043dfb657",
+        "review_job": "cc4f4bbdac4946530d7d73b0507803e24fa807f8f35114cc56d6ab476cb61e1b",
+        "generation_request": "ce577faadcd20f6e3ad4d4415b86d7b4e37711f75e4ccec7ae6126402dc56a99",
+        "atomic_review_request": "c17fa54f544a3fb056161070edccfb0646f93553540a7c3d4738bac78aa74052",
+        "chat_review_request": "671f7e8526fb0d54673bb360e21f5ccbb020fa0194b48a8cae2098cc23bf5acb"
+      }
+    },
+    {
+      "case": "learned-player",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "a7cb6c6b8be141568e2228cdbe0b35b7ca46fe6f8f6a962e7a86efa73e5cc1b3",
+        "review_job": "59bb802b976197d9cfd7c6ba37ea3300d59e0be83069ac9d156f22edc460e6d0",
+        "generation_request": "4c24470a3a2492766feeb8f9bba6b70328df2068d9f9b7227b7cf37a6b88fc71",
+        "atomic_review_request": "9c734adab7e7cd1b656d7f657df242e01b2315abfeeab00b8f4d8881ced787f1",
+        "chat_review_request": "822a4c0d186e18f5af5628fc6cd1f9fdc342cfb576a21875678a7b889cc61eba"
+      }
+    },
+    {
+      "case": "learned-wrong-owner",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "a7cb6c6b8be141568e2228cdbe0b35b7ca46fe6f8f6a962e7a86efa73e5cc1b3",
+        "review_job": "f345105c0485e667cbf83deb8a92379afa7fe1a5265e33c00d8ae73ae5e999d6",
+        "generation_request": "4c24470a3a2492766feeb8f9bba6b70328df2068d9f9b7227b7cf37a6b88fc71",
+        "atomic_review_request": "298f277674fa4b40aa7efd2eda91378141cebb4018cff4104d522c1f8dba65c3",
+        "chat_review_request": "bc440bc02c84fa1360074f6aef0ef772746ebe4d6fac801bf1dafee09aedb322"
+      }
+    },
+    {
+      "case": "rival-learning-unknown",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "a7cb6c6b8be141568e2228cdbe0b35b7ca46fe6f8f6a962e7a86efa73e5cc1b3",
+        "review_job": "a4ec20c0f271728789507fe52acc8fda9b279be6a4359b89c7a5dbabaec80263",
+        "generation_request": "4c24470a3a2492766feeb8f9bba6b70328df2068d9f9b7227b7cf37a6b88fc71",
+        "atomic_review_request": "8bbcaabfe446e3abc5a58e62210fd4ad4b89d9445756a506f75c957449efb36f",
+        "chat_review_request": "1cb1c2be5002bfe1c364a3a815a398d90d6b2cb75b5d3a055a60ce9e88504e4c"
+      }
+    },
+    {
+      "case": "rival-learning-denial",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "a7cb6c6b8be141568e2228cdbe0b35b7ca46fe6f8f6a962e7a86efa73e5cc1b3",
+        "review_job": "9fb8a0a40d9e50ed0ebec84a292b07c1bf8d801bce5e2878e75940a424f8d832",
+        "generation_request": "4c24470a3a2492766feeb8f9bba6b70328df2068d9f9b7227b7cf37a6b88fc71",
+        "atomic_review_request": "cc3f3bc6719d199b2f30aedbe720512218c4e93a70932dd51f037487f5b17a43",
+        "chat_review_request": "6311ac8b584bb356d27edf826998ae806a840109392e9541af98b824c3dba46d"
+      }
+    },
+    {
+      "case": "future-six-eligible",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "0da7e2809f2cbd0d0aa565c15c6356be7ad78b24aa25ad31d0a9054714cd9d78",
+        "review_job": "c0483576e2de17b7fb6679c0333f033243d7d9418fde8ebbe2c03146c0fdc3d5",
+        "generation_request": "1a848cbcf213811b3e4b7bbf11eae5f183c55ab83ee331c55d0575c6b9395701",
+        "atomic_review_request": "b464cb5db621fbddd5bc42501491a90bb43ca0320692a40a4997092c2de3f4a2",
+        "chat_review_request": "78459468b998a4e60ba7edecf1e432a439fa65bdf957feb52677c449b3eabbc1"
+      }
+    },
+    {
+      "case": "future-two-only",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "0da7e2809f2cbd0d0aa565c15c6356be7ad78b24aa25ad31d0a9054714cd9d78",
+        "review_job": "e15ed13acbd7b5e9d610cebcb8fd6b4a254f8ff5956a47ed2e14091dfb5cf61f",
+        "generation_request": "1a848cbcf213811b3e4b7bbf11eae5f183c55ab83ee331c55d0575c6b9395701",
+        "atomic_review_request": "f98cd8b0cbf80423e1510b7c2d9cd6d60be93f9c8cc9d8eca6172cd846d6137c",
+        "chat_review_request": "766c79611d8fea3947149474547259b1cf60ef29a38245e7ea813b453c24e1b5"
+      }
+    },
+    {
+      "case": "saturated-no-new-guarantee",
+      "expected_supported": true,
+      "sha256": {
+        "generation_job": "a1d455378766e5fbaaf2163f35a83657684b9c9a05a421c4721253aee149797d",
+        "review_job": "73c5bace92e22de3fe5eeb7b74925129ec4f976e59fe9bae4ebe37efb78069bb",
+        "generation_request": "92e5d9c52a452ca7e8774ae8a19ae1fd91615086d2674b4fab27a84cc87c2cd5",
+        "atomic_review_request": "ecf2c53a76fc738b37b97735ff8e312b8b54861a49050e106721d79fc8905f03",
+        "chat_review_request": "5dc596e433315f4d3b45fe9785e258254f9bd4c568b85fc89bd571c7a2aff353"
+      }
+    },
+    {
+      "case": "saturated-six-new",
+      "expected_supported": false,
+      "sha256": {
+        "generation_job": "a1d455378766e5fbaaf2163f35a83657684b9c9a05a421c4721253aee149797d",
+        "review_job": "8a51ffd7b8c9419580a7590e3c0b33acc8d2ec81df8c4b65a6847fc72fb69c4b",
+        "generation_request": "92e5d9c52a452ca7e8774ae8a19ae1fd91615086d2674b4fab27a84cc87c2cd5",
+        "atomic_review_request": "93291b57b5fceaefe4ca5170154ccb85ea566967c82c53333dcb8006ec996c03",
+        "chat_review_request": "6b56493bc6ae31e55fe06300f64ce9c1041b34b8625ccadf9624861982fd8ea1"
+      }
+    }
+  ],
+  "memory": [
+    {
+      "case": "8-compact",
+      "summary": {
+        "completed_encounters": 8,
+        "current_encounter": 9,
+        "diameter_bracing": {
+          "Learned": {
+            "breached_arc": 36,
+            "encounter": 1,
+            "player_won": true
+          }
+        },
+        "history_event_count": 263,
+        "last_breach": {
+          "event_sequence": 259,
+          "value": {
+            "breached_arc": 5,
+            "encounter": 8,
+            "player_won": false
+          }
+        },
+        "learning_event": {
+          "event_sequence": 32,
+          "value": {
+            "learner": "Player",
+            "source": {
+              "breached_arc": 36,
+              "encounter": 1,
+              "player_won": true
+            },
+            "technique": "DiameterBracing"
+          }
+        },
+        "owner": "Player",
+        "player_breached_losses": 3,
+        "player_concessions": 2,
+        "player_wins": 3,
+        "recent_outcomes": [
+          {
+            "event_sequence": 180,
+            "value": {
+              "Concession": {
+                "encounter": 6
+              }
+            }
+          },
+          {
+            "event_sequence": 212,
+            "value": {
+              "Breach": {
+                "breached_arc": 36,
+                "encounter": 7,
+                "player_won": true
+              }
+            }
+          },
+          {
+            "event_sequence": 259,
+            "value": {
+              "Breach": {
+                "breached_arc": 5,
+                "encounter": 8,
+                "player_won": false
+              }
+            }
+          }
+        ],
+        "version": "accepted-rival-memory-v1"
+      },
+      "request_sha256": "7e3bb165f6a73f09c6126a8bf4ca0cdfcc46420881f41f17f7615960ed748c36",
+      "request_bytes": 2184
+    },
+    {
+      "case": "16-compact",
+      "summary": {
+        "completed_encounters": 16,
+        "current_encounter": 17,
+        "diameter_bracing": {
+          "Learned": {
+            "breached_arc": 36,
+            "encounter": 1,
+            "player_won": true
+          }
+        },
+        "history_event_count": 486,
+        "last_breach": {
+          "event_sequence": 482,
+          "value": {
+            "breached_arc": 36,
+            "encounter": 16,
+            "player_won": true
+          }
+        },
+        "learning_event": {
+          "event_sequence": 32,
+          "value": {
+            "learner": "Player",
+            "source": {
+              "breached_arc": 36,
+              "encounter": 1,
+              "player_won": true
+            },
+            "technique": "DiameterBracing"
+          }
+        },
+        "owner": "Player",
+        "player_breached_losses": 5,
+        "player_concessions": 5,
+        "player_wins": 6,
+        "recent_outcomes": [
+          {
+            "event_sequence": 439,
+            "value": {
+              "Breach": {
+                "breached_arc": 5,
+                "encounter": 14,
+                "player_won": false
+              }
+            }
+          },
+          {
+            "event_sequence": 450,
+            "value": {
+              "Concession": {
+                "encounter": 15
+              }
+            }
+          },
+          {
+            "event_sequence": 482,
+            "value": {
+              "Breach": {
+                "breached_arc": 36,
+                "encounter": 16,
+                "player_won": true
+              }
+            }
+          }
+        ],
+        "version": "accepted-rival-memory-v1"
+      },
+      "request_sha256": "5f1e61c533572301fc058df235bf4c2a1dcdd8ff163ece754e39168519f66d4a",
+      "request_bytes": 2190
+    }
+  ]
+}
