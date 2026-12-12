@@ -639,11 +639,7 @@ impl State {
                     || reviewed_generation(&job.prompt_version)
                     || semantic_review(&job.prompt_version))
                     && job.observation.dialogue_context.as_ref()
-                        != Some(&if job.prompt_version == GUIDED_DIALOGUE_VERSION {
-                            self.dialogue_context()
-                        } else {
-                            self.reviewed_dialogue_context()
-                        })
+                        != Some(&self.dialogue_context_for(&job.prompt_version))
                 {
                     return Err(CommandError::Stale);
                 }
@@ -693,7 +689,9 @@ impl State {
                     };
                     tx.queue_dialogue_followup(
                         JobKind::DialogueReview,
-                        if job.prompt_version == PERSPECTIVE_DIALOGUE_VERSION {
+                        if job.prompt_version == EVIDENCE_DIALOGUE_VERSION {
+                            EVIDENCE_REVIEW_VERSION
+                        } else if job.prompt_version == PERSPECTIVE_DIALOGUE_VERSION {
                             PERSPECTIVE_REVIEW_VERSION
                         } else if job.prompt_version == FOCUSED_REVIEWED_DIALOGUE_VERSION {
                             FOCUSED_DIALOGUE_REVIEW_VERSION
@@ -712,7 +710,9 @@ impl State {
                 {
                     tx.queue_dialogue_followup(
                         JobKind::Dialogue,
-                        if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
+                        if job.prompt_version == EVIDENCE_REVIEW_VERSION {
+                            EVIDENCE_DIALOGUE_VERSION
+                        } else if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
                             PERSPECTIVE_DIALOGUE_VERSION
                         } else if job.prompt_version == FOCUSED_DIALOGUE_REVIEW_VERSION {
                             FOCUSED_REVIEWED_DIALOGUE_VERSION
@@ -948,7 +948,9 @@ impl State {
                 {
                     // Decide checked this exact teaching context before accepting the result.
                     self.dialogue = format!("{observation} {text}");
-                    self.dialogue_source = self.dialogue_context().source(observation, *lesson);
+                    self.dialogue_source = self
+                        .dialogue_context_for(&result.prompt_version)
+                        .source(observation, *lesson);
                 } else if matches!(result.output, ModelOutput::DialogueDraft { .. }) {
                     self.dialogue = "Sera is checking her lesson.".into();
                     self.dialogue_source = None;
@@ -959,7 +961,7 @@ impl State {
                     {
                         self.dialogue = format!("{} {}", proposal.observation, proposal.text);
                         self.dialogue_source = self
-                            .reviewed_dialogue_context()
+                            .dialogue_context_for(&result.prompt_version)
                             .source(&proposal.observation, proposal.lesson);
                     } else {
                         self.dialogue =
@@ -1315,11 +1317,7 @@ impl Transaction {
                 .map(Box::new);
         }
         if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
-            observation.dialogue_context = Some(if prompt_version == GUIDED_DIALOGUE_VERSION {
-                self.state.dialogue_context()
-            } else {
-                self.state.reviewed_dialogue_context()
-            });
+            observation.dialogue_context = Some(self.state.dialogue_context_for(prompt_version));
         }
         let job = AiJob {
             id: self.state.revision + 1,
@@ -1357,7 +1355,7 @@ impl Transaction {
         revision: Option<DialogueRevision>,
     ) -> Result<(), CommandError> {
         let mut observation = self.state.rival_observation();
-        observation.dialogue_context = Some(self.state.reviewed_dialogue_context());
+        observation.dialogue_context = Some(self.state.dialogue_context_for(version));
         self.enqueue_job(AiJob {
             id: self.state.revision + 1,
             kind,

@@ -27,6 +27,7 @@ jobs:
       - run: python3 tools/test_atomic_review.py
       - run: python3 tools/test_atomic_perspective.py
       - run: python3 tools/test_subq.py
+      - run: python3 tools/test_dialogue_evidence.py
       - run: python3 tools/test_android_package.py
       - run: python3 tools/test_android_xr_export.py
       - run: python3 tools/test_quest_export.py

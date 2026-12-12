@@ -334,6 +334,13 @@ fn dialogue_facts(job: &AiJob) -> Vec<String> {
 }
 
 pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == EVIDENCE_DIALOGUE_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = PERSPECTIVE_DIALOGUE_VERSION.into();
+        let mut body = dialogue_request(&previous, model);
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use dialogue_context.evidence as accepted typed evidence. Only listed supported_arc_ids have construction support; do not guess them from brace count or weak-arc rank. player_progression belongs to the human Player. UnrestrictedLegacy is access without an observed learning event, Locked is not learned, and Learned records Player's accepted Study source. Sera's own progression is unknown. These fields do not add new combat abilities."}));
+        return body;
+    }
     if reviewed_generation(&job.prompt_version) {
         let mut pinned = job.clone();
         pinned.prompt_version = GUIDED_DIALOGUE_VERSION.into();
@@ -399,6 +406,19 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
 
 /// Public for recorded-fixture tests; accepts only bounded typed output, never tool calls.
 pub fn review_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == EVIDENCE_REVIEW_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = PERSPECTIVE_REVIEW_VERSION.into();
+        let mut body = review_request(&previous, model);
+        let system = body["messages"][0]["content"]
+            .as_str()
+            .expect("review system")
+            .to_owned();
+        body["messages"][0]["content"] = json!(format!(
+            "{system} Read trusted_sources.evidence: supported_arc_ids describes current construction support, not damage or total resistance. Empty means no supported arcs on an active circle; null means no circle. Player progression is owned by Player; it cannot establish Sera learning. UnrestrictedLegacy does not assert a Study reward. Do not infer an unlisted arc or an unknown owner's progression."
+        ));
+        return body;
+    }
     if job.prompt_version == PERSPECTIVE_REVIEW_VERSION {
         let mut previous = job.clone();
         previous.prompt_version = FOCUSED_DIALOGUE_REVIEW_VERSION.into();
