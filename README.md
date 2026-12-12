@@ -234,3 +234,5 @@ The [authorized Jev perspective diagnostic](docs/ATOMIC_REVIEW.md#authorized-exp
 The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-2.18.0-macos-arm64.json) is available locally at `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/`. Run `build/tools/spacetimedb-2.18.0-aarch64-apple-darwin/spacetimedb-cli --version`. The binaries stay outside Git and the system PATH. The [bounded local feasibility evaluation](docs/SPACETIMEDB_FEASIBILITY.md) is complete and defers adoption for the first demo; remote deployment/load/crash testing remains follow-up.
 
 The opt-in [dialogue evidence contract](docs/DIALOGUE_EVIDENCE.md) exposes actual supported arcs and explicitly Player-owned progression. Fresh offline diagnostics preserve historical prompts; no model-quality or default promotion is claimed.
+
+The [fresh 46-call support/ownership test](docs/DIALOGUE_EVIDENCE.md#actual-result-and-decision) records 23/24 authored Snap matches and nine approved/replayed chains, but an approved two-arc error, false memory causality and long-history failures still prevent model/default promotion.
