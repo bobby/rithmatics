@@ -245,4 +245,4 @@ Opt-in [future brace rules and accepted rival memory](docs/GROUNDED_RIVAL_MEMORY
 
 For an opt-in desktop path with accepted campaign memory and the explicit Snap/Savant worker profile, see [experimental native campaign dialogue](docs/NATIVE_CAMPAIGN_DIALOGUE.md). Launch with `-- --campaign-dialogue`; ordinary defaults remain unchanged. Compatibility is tested with synthetic responses; fresh live quality and hardware validation remain open.
 
-A fresh [v15 campaign diagnostic](docs/CAMPAIGN_EVALUATION.md) prepares four accepted-history contexts and paired semantic cases offline. Its separate proposed 32-call live scope requires new owner approval; old consumed allowances and native defaults remain unchanged.
+The approved [v15 campaign assessment](docs/CAMPAIGN_EVALUATION.md#actual-result-and-decision) completed 26 requests: all 16 authored labels matched and three of four fresh dialogue chains were approved. Novice replies were withheld twice; temporal ambiguity and mostly generic guidance leave specific campaign recall unproven. Its allowance is closed; native defaults and hardware gates remain unchanged.

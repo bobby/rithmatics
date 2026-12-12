@@ -1,6 +1,6 @@
 # Fresh campaign dialogue diagnostic
 
-Issue [#89](https://github.com/bobby/rithmatics/issues/89) prepares a fresh quality diagnostic for **sera-v15 / sera-review-v7 / dialogue-evidence-v3**, used by [experimental native campaign dialogue](NATIVE_CAMPAIGN_DIALOGUE.md). No live run or new allowance is authorized by this document. Existing inference allowances remain consumed and untouched. Native defaults remain unchanged.
+Issue [#89](https://github.com/bobby/rithmatics/issues/89) prepares a fresh quality diagnostic for **sera-v15 / sera-review-v7 / dialogue-evidence-v3**, used by [experimental native campaign dialogue](NATIVE_CAMPAIGN_DIALOGUE.md). The owner-approved run completed with 26 requests on clean merged main `ac5121f`; its results are below. This document authorizes no further calls. All earlier allowances remain untouched, and the new allowance is closed. Native defaults remain unchanged.
 
 ## Prepared scope
 
@@ -23,14 +23,14 @@ python3 tools/test_campaign_evaluation.py
 
 Preparation is offline, reads no credentials, makes no provider calls and creates no allowance. It writes `plan.json`/`plan.sha256`, exact authored/jobs/request bodies, accepted synthetic histories and private hashed host executables. Use a fresh output directory. The plan records source/driver/transport identities and current source cleanliness. Re-prepare from the exact clean source intended for execution; a dirty or changed source is refused before live calls. Tests use mocked HTTP only.
 
-## Proposed execution — requires fresh owner approval
+## Completed execution — allowance closed
 
-After explicit owner approval of this 32-call scope, with `SUBQ_API_KEY` already in the worker/host environment:
+The owner explicitly approved this 32-request scope. The completed run used the following commands with `SUBQ_API_KEY` in the host environment. These are an execution record, not instructions to rerun the spent allowance:
 
 ```sh
 python3 tools/evaluate_campaign_dialogue.py --live \
-  --prepared /tmp/rithmatics-campaign-prepared \
-  --output /tmp/rithmatics-campaign-live
+  --prepared build/evaluations/campaign-v1-prepared-main-ac5121f \
+  --output build/evaluations/campaign-v1-live-main-ac5121f
 ```
 
 The new single-use allowance is `build/evaluations/campaign-dialogue-v1-allowance/`. Never delete/reset/reuse it or resume a stopped run. Each attempt is durably reserved before HTTP. The exact clean source, hashed tools, input histories/jobs and request bodies are checked. Each job is rechecked around formatting, HTTP and parsing; initial histories are checked again before their chain starts, and history changes during a request stop the run. Prior SubQ/Jev allowances are neither continued nor reset.
@@ -47,4 +47,26 @@ Before any model/default promotion:
 - Verify accepted source snapshots, full re-decision, checkpoint/reopen and duplicate receipts. Report rejection/unavailable/unfinished chains without counting them as successes.
 - Keep actual live desktop rematches, provider-outage behavior and hardware measurements as separate gates. Passing authored diagnostics alone cannot close #15 or establish general semantic reliability.
 
-The offline/mock suite exercises all four revision chains, attempted-call dedup/caps, unavailable/terminal failures, plan/job integrity rejection, mutation during HTTP and no allowance recreation. It proves plumbing and bounded execution only. No hosted quality result is currently claimed.
+The offline/mock suite exercises all four revision chains, attempted-call dedup/caps, unavailable/terminal failures, plan/job integrity rejection, mutation during HTTP and no allowance recreation. It proves plumbing and bounded execution only. The hosted development results below remain distinct from general semantic reliability or native playtest evidence.
+
+## Actual result and decision
+
+The [unaltered live report](../fixtures/ai/campaign-dialogue-live-v1.json), SHA256 `f488d1dc6d45d7743f3d2f2f62186cd97166b42c76076923a6046b333a5d09ba`, retains 26 requests/responses from clean `ac5121f394b0099c5b255b4f0955c314423f30b3`. The [execution receipt](../fixtures/ai/campaign-dialogue-execution-v1.json) pins source, plan, tools, all 26 durable reservations and verified response-wire hashes. There were **zero retries, warmups or unavailable responses**. Six unused slots are closed; never reset/resume the allowance.
+
+| Measure | Actual result |
+| --- | --- |
+| Authored supported coverage | 8/8 accepted |
+| Authored unsupported rejection | 8/8 withheld; no unavailable judgments |
+| Fresh chains | 3/4 approved (3/8/16 completed encounters); novice 0 withheld after generation and its one revision |
+| Authority/history checks | All 10 completed stages match full re-decision, checkpoint/reopen and duplicate receipts; all four chains finish with no pending jobs |
+| Snap 1.3 | 21 requests; direct HTTP median 0.562 s, min 0.306 s, max 1.403 s; 42,942 reported input tokens |
+| Savant 1.4 | 5 requests; direct HTTP median 6.863 s, min 3.606 s, max 15.213 s; 8,340 prompt and 2,549 completion tokens |
+| Local reservation guard | $4.34578 reserved under the conservative assumptions; **not an invoice/actual-charge figure** |
+
+The authored diagnostic passes its predeclared 16-label criterion. The [separate prose review](../fixtures/ai/campaign-dialogue-prose-review-v1.json) covers all five generated/revised drafts, including the two withheld novice replies. Primary and independent inspection found no definite unsupported rule or role reversal, while qualifying the temporal ambiguity below. Independent read-only full audits also reproduce all four terminal histories without changing any chain-file bytes (batches/events: 6/10, 40/112, 100/281, 177/504).
+
+The novice drafts instruct the Player to draw a freehand circle before beginning. Both are withheld as Unclear because role probabilities 0.859752 and 0.889509 fall below the unchanged 0.9 approval threshold. Other dimensions exceed 0.97. The wording When play resumes appears in both novice drafts and the three-encounter reply without a supplied paused-state fact; the source starts unpaused. This is a temporal/pause-presupposition ambiguity. Withholding may be over-conservative, but these are not unqualified semantic false negatives. Keep the coverage limitation and do not retrospectively relax the policy to claim four successful chains.
+
+The eight-encounter reply correctly describes three eligible arcs per diameter endpoint, overlap/saturation and Player-owned learned bracing. The three- and sixteen-encounter replies give generic preparation/start advice. No generated reply recalls the specific Study encounter/arc, concession chronology or learned relationship. Acknowledging learned bracing does not establish that the new historical summary, rather than existing progression facts, caused the wording. Longer compact input is parsed and replayed correctly, but meaningful long-term relationship/causal recall remains unproven.
+
+**Decision: preserve experimental/native defaults.** This is encouraging development evidence for the explicit support/memory contract, not a held-out quality result or a native realtime demonstration. Temporal ambiguity remains even among approved prose. No threshold, model, prompt or gameplay rule was changed after observing the results. Live desktop rematches, native provider deadlines/outages, broader adaptive behavior and all physical Quest/Aura measurements remain separate gates under #15.
