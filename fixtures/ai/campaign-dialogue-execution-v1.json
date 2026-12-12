@@ -145,7 +145,40 @@
     "response_wire_hashes_match": true,
     "all_attempt_receipts_match": true,
     "all_completed_stages_replay_checkpoint_and_dedup": true,
-    "all_chains_terminal": true
+    "all_chains_terminal": true,
+    "independent_final_audits": {
+      "reviewer": "independent agent review_campaign_results",
+      "results": [
+        {
+          "case": "0",
+          "batches": 6,
+          "events": 10,
+          "full_replay_matches": true,
+          "all_chain_file_hashes_unchanged": true
+        },
+        {
+          "case": "3",
+          "batches": 40,
+          "events": 112,
+          "full_replay_matches": true,
+          "all_chain_file_hashes_unchanged": true
+        },
+        {
+          "case": "8",
+          "batches": 100,
+          "events": 281,
+          "full_replay_matches": true,
+          "all_chain_file_hashes_unchanged": true
+        },
+        {
+          "case": "16",
+          "batches": 177,
+          "events": 504,
+          "full_replay_matches": true,
+          "all_chain_file_hashes_unchanged": true
+        }
+      ]
+    }
   },
   "decision": "No default promotion. Authored16/16 pass; three chains approved, novice withheld twice; fresh relationship/cause recall and native runtime remain unproven."
 }

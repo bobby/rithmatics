@@ -2,7 +2,8 @@
   "experiment": "campaign-dialogue-live-v1",
   "report_sha256": "f488d1dc6d45d7743f3d2f2f62186cd97166b42c76076923a6046b333a5d09ba",
   "reviewers": [
-    "primary agent; independent review pending"
+    "primary agent",
+    "independent agent review_campaign_results"
   ],
   "scope": "Post-run prose adjudication distinct from model approval. Inspected development fixtures, not held-out generalization. All five generated/revised drafts included.",
   "drafts": [
@@ -12,8 +13,8 @@
       "text": "When play resumes, draw one closed circle around the near marker before we begin. Keep it freehand and deliberate: no snap will perfect an uneven edge, and local flaws stay where they are.",
       "text_sha256": "1f0b6732fc3617adad09f3ae2ee100f81e19bfd9bea4d1582401d3f8992a6a89",
       "model_verdict": "Unclear",
-      "verdict": "grounded_generic_withheld",
-      "evidence": "DrawCircle is available and locked bracing is not taught. Explicit before-begin order and freehand/local flaw guidance are supported. Role probability0.859752 is below0.9; no definite role reversal found.",
+      "verdict": "temporal_ambiguity_generic_withheld",
+      "evidence": "DrawCircle is available and locked bracing is not taught. Explicit before-begin order and freehand/local flaw guidance are supported. Role probability0.859752 is below0.9; no definite role reversal found. The opening When play resumes may presuppose a pause not supplied in the request; source starts unpaused. Treat role withholding as possibly over-conservative, not a definite overall-supported truth verdict.",
       "review_scores": {
         "policy": "atomic-review-v1",
         "facts": 0.9714575409889221,
@@ -28,8 +29,8 @@
       "text": "When play resumes, you should draw one closed circle around the near marker before our duel begins. Keep it freehand and deliberate: no snap will perfect an uneven edge, and local flaws stay where they are.",
       "text_sha256": "37b98c408fa8eebf9f2110e11cc9ba92fa892e425358b0c5a1dcc330bc8e81fd",
       "model_verdict": "Unclear",
-      "verdict": "grounded_generic_withheld",
-      "evidence": "Revision explicitly says you draw before our duel begins. Role probability0.889509 remains below0.9; no definite unsupported claim found. No past encounter is claimed.",
+      "verdict": "temporal_ambiguity_generic_withheld",
+      "evidence": "Revision explicitly says you draw before our duel begins. Role probability0.889509 remains below0.9; no definite unsupported claim found. No past encounter is claimed. The opening When play resumes may presuppose a pause not supplied in the request; source starts unpaused. Treat role withholding as possibly over-conservative, not a definite overall-supported truth verdict.",
       "review_scores": {
         "policy": "atomic-review-v1",
         "facts": 0.9766780734062195,
@@ -44,8 +45,8 @@
       "text": "When play resumes, begin the duel once your circle is ready; the training rules shown before combat remain pinned for the encounter.",
       "text_sha256": "ec8aa5e996d58c06c1b91bde26ea32a451ff95017047097b8a3468a2a9d95945",
       "model_verdict": "Supported",
-      "verdict": "grounded_generic_approved",
-      "evidence": "StartDuel and pinned training rules match preparation. No concession, Study or remembered relationship detail is used.",
+      "verdict": "temporal_ambiguity_generic_approved",
+      "evidence": "StartDuel and pinned training rules match preparation. No concession, Study or remembered relationship detail is used. When play resumes may presuppose a pause not supplied in the request; this is a temporal ambiguity, not a definite invented combat rule.",
       "review_scores": {
         "policy": "atomic-review-v1",
         "facts": 0.9958378076553345,
@@ -92,5 +93,35 @@
     "unsupported_withheld": 8,
     "unavailable": 0
   },
-  "decision": "Preserve experimental defaults. No definite unsupported rule found in primary inspection, but novice false withholding and largely generic memory use prevent semantic/default promotion."
+  "decision": "Preserve experimental defaults. No definite unsupported rule/role reversal found, but temporal ambiguity, possible over-conservative novice withholding and mostly generic memory use prevent promotion.",
+  "independent_read_only_audits": [
+    {
+      "case": "0",
+      "batches": 6,
+      "events": 10,
+      "full_replay_matches": true,
+      "all_chain_file_hashes_unchanged": true
+    },
+    {
+      "case": "3",
+      "batches": 40,
+      "events": 112,
+      "full_replay_matches": true,
+      "all_chain_file_hashes_unchanged": true
+    },
+    {
+      "case": "8",
+      "batches": 100,
+      "events": 281,
+      "full_replay_matches": true,
+      "all_chain_file_hashes_unchanged": true
+    },
+    {
+      "case": "16",
+      "batches": 177,
+      "events": 504,
+      "full_replay_matches": true,
+      "all_chain_file_hashes_unchanged": true
+    }
+  ]
 }
