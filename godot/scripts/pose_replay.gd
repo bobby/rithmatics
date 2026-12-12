@@ -187,10 +187,14 @@ func _controls(host: Node3D, sample: Dictionary) -> bool:
 func _metrics(state: Dictionary) -> Dictionary:
 	var values := {"tick": state.tick, "phase": state.phase, "paused": state.paused, "chalk": state.player.chalk,
 		"scouts": state.chalklings.size(), "projectiles": state.projectiles.size(), "next_projectile_id": state.next_projectile_id,
-		"player_damage": 0.0, "rival_damage": 0.0, "player_material": 0.0}
+		"player_damage": 0.0, "rival_damage": 0.0, "player_material": 0.0, "scout_positions": [], "damaged_player_arcs": []}
+	for scout in state.chalklings: values.scout_positions.append(scout.position.duplicate())
 	for actor in ["player", "rival"]:
 		if state[actor].defense == null: continue
-		for arc in state[actor].defense.arcs:
+		for index in range(state[actor].defense.arcs.size()):
+			var arc: Dictionary = state[actor].defense.arcs[index]
+			if actor == "player" and arc.damage > 0:
+				values.damaged_player_arcs.append({"arc": index, "damage": arc.damage, "material": arc.material})
 			values[actor + "_damage"] += arc.damage
 			if actor == "player": values.player_material += arc.material
 	return values

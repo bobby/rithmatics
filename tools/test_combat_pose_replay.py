@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import tempfile
 
-from test_pose_replay import ROOT, run
+from test_pose_replay import run
 
 
 class Trace:
@@ -131,9 +131,16 @@ def main():
         scouts = results['scout-orders']['checkpoints']
         assert scouts[1]['chalk'] < scouts[0]['chalk']
         assert all(c['chalk'] == scouts[1]['chalk'] for c in scouts[2:])
+        assert scouts[1]['scout_positions'] == scouts[2]['scout_positions']
+        assert scouts[4]['scout_positions'] != scouts[2]['scout_positions']
         repair = results['local-repair']['checkpoints']
         assert repair[3]['player_damage'] == repair[2]['player_damage'] == 3
         assert repair[3]['player_material'] > repair[2]['player_material']
+        before, after = repair[2]['damaged_player_arcs'], repair[3]['damaged_player_arcs']
+        assert len(before) == len(after) == 1
+        assert before[0]['arc'] == after[0]['arc']
+        assert before[0]['damage'] == after[0]['damage'] == 3
+        assert after[0]['material'] > before[0]['material']
         assert repair[3]['chalk'] < repair[2]['chalk']
         assert repair[3]['chalk'] == repair[4]['chalk'] == repair[5]['chalk']
 
