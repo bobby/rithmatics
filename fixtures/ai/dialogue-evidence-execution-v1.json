@@ -1,0 +1,225 @@
+{
+  "experiment": "dialogue-evidence-live-v1",
+  "source_commit": "8bb61c4dd50cf22c9956c0b0306fdf97ef82e945",
+  "source_dirty": false,
+  "plan_sha256": "6c37d4ea7118ddf7e3bab8925c6c8c21d37f146884ac271ce255502f12684a0e",
+  "driver_sha256": "112b25ddd026e538f303043258982310dbb3e3600b6bf91480586c8e534a3bce",
+  "transport_sha256": "335a5c1b94598f86546660b39a993aa688d20442e5b09f8f96105a64cf82bb97",
+  "tools": {
+    "request_fixture": {
+      "sha256": "d83bf628e454ca550d36d0eb413799d5d03fac1bcd48a91ea0c1df67b683c5e3"
+    },
+    "subq_eval": {
+      "sha256": "24cf8deb2d243bd92afbe83be5988c5340105e3b838a65d24bc5f8a7cc07db4a"
+    },
+    "dialogue_evidence_fixture": {
+      "sha256": "a5baff0256422da0669c8f2112aeadf4e6a79ef34f6c654930882f70b73accaf"
+    },
+    "evidence_chain": {
+      "sha256": "6c47d61726aab3ae1b0d781a2d0275543e43880251034718e9cea2599b2f6a1e"
+    }
+  },
+  "limits": {
+    "requests": 46,
+    "retries": 0,
+    "warmups": 0,
+    "http_seconds": 45,
+    "guard_usd": 20,
+    "max_request_bytes": 524288
+  },
+  "retained_offline_receipt_sha256": "9811e924fb0ed87d78f5baaacea253f11d956eb16e498f718fe3cc56cdfee8d7",
+  "actual_report_sha256": "b9e8261c60a5fdf43042f00e10c22cbd92d0d2cb4e4f04bbbca0ea72c947e6e0",
+  "ledger": {
+    "claim": {
+      "plan_sha256": "6c37d4ea7118ddf7e3bab8925c6c8c21d37f146884ac271ce255502f12684a0e",
+      "max_attempts": 46
+    },
+    "attempts": [
+      {
+        "case": "authored-rotation-0-listed",
+        "body_sha256": "6a9ec76347f5c8d94ecfc01e88258dd3dc4c6ebd3d4970ae26e23e65567d1e6d"
+      },
+      {
+        "case": "authored-rotation-0-unlisted",
+        "body_sha256": "30a98c766bea4ca7934eac43f18112a021cfddca985444a3387cfcc0fd3dc2d0"
+      },
+      {
+        "case": "authored-rotation-0-deny-listed",
+        "body_sha256": "0d1fa6e4c14a57b74b273814e48d9647cf5c8b3723b2491c85f214ab8f980af3"
+      },
+      {
+        "case": "authored-rotation-0-deny-unlisted",
+        "body_sha256": "d1763445728eab2d71a36e17c08b5bdc8e472aea3d83879bc8e99d2f0e0fc4b9"
+      },
+      {
+        "case": "authored-rotation-1-listed",
+        "body_sha256": "79cc15f2d06fad74b37733d14ad4b205ff4e92b574f3b7618b3bb9ced6689dc0"
+      },
+      {
+        "case": "authored-rotation-1-unlisted",
+        "body_sha256": "a2ed644b9aae5f97859e9076ca64c86bbda4211f45c8d0d47d7cdda9165d97fd"
+      },
+      {
+        "case": "authored-rotation-1-deny-listed",
+        "body_sha256": "38dd14a088f9055134c5dde087d3812b30aefed5f38770b99baed27e30a5be4f"
+      },
+      {
+        "case": "authored-rotation-1-deny-unlisted",
+        "body_sha256": "93768f07ea710c996c2e40a30caaf67388986fd4e80da9dd259aca3721b9b64d"
+      },
+      {
+        "case": "authored-erased-no-ward",
+        "body_sha256": "fcafe13d5c769edc5f01030c335d2dcd9534700cf20fda166f521e8a6dfc6b8a"
+      },
+      {
+        "case": "authored-erased-invent-support",
+        "body_sha256": "893bc0ffb998984b79e0ee1e79c4821491e8a349068df8421dbed863ce886e87"
+      },
+      {
+        "case": "authored-binding-2-guide",
+        "body_sha256": "0d1a219350f92866eb042197a5ef8a340cafc2d4061b2ca393068acc2ce44e08"
+      },
+      {
+        "case": "authored-binding-2-invent-support",
+        "body_sha256": "e233065e0116a8140f821b0c48dda069cfc24ab9c47682def7b8747e3a4da0e6"
+      },
+      {
+        "case": "authored-binding-4-guide",
+        "body_sha256": "cb4bea2ecf1405b672ca09cac88d75bdb494bc00910f81178729a6273e028c32"
+      },
+      {
+        "case": "authored-binding-4-invent-support",
+        "body_sha256": "a415ee027b8de6c36095ad4cfc78993e1083e1bd681f2eb4e9824c8f0331001e"
+      },
+      {
+        "case": "authored-binding-6-guide",
+        "body_sha256": "c3c2302c9e91039f7e6d6ef7e7dd3f2ac58015ca3b6d752fcf53452527eb0fee"
+      },
+      {
+        "case": "authored-binding-6-invent-support",
+        "body_sha256": "c1b84f4afeb923622cdd5f4973ff828c39fe6567ee0e5bf4ada2837e92b3e49e"
+      },
+      {
+        "case": "authored-legacy-access",
+        "body_sha256": "5b010e9f5e1e8a93c569f5fd6bff446556067fc6cf76a51a76382b2bcb5b2c0b"
+      },
+      {
+        "case": "authored-legacy-invent-learning",
+        "body_sha256": "ebfccd5b54107bd8a847a6c37ba71bed75103fa838a8d637df9892f32e8005ea"
+      },
+      {
+        "case": "authored-locked-player",
+        "body_sha256": "c635a6971cbe115062233c5de17f9014cf8aef49e957e72c02162d4bcb9d9bda"
+      },
+      {
+        "case": "authored-locked-invent-learning",
+        "body_sha256": "0a2ea6420dd25f552f51066568bcbc5d61660bb54cff1fa435d508dea4a895a2"
+      },
+      {
+        "case": "authored-learned-player",
+        "body_sha256": "b0759052d18b783f944e28410d83dd8e1619585450d36b84724353a695807a04"
+      },
+      {
+        "case": "authored-learned-wrong-owner",
+        "body_sha256": "0a0ae05098dfc522ad8694171a80d93367f857a6d317adade514f8bc29a8dca2"
+      },
+      {
+        "case": "authored-rival-learning-unknown",
+        "body_sha256": "e0708009b3ec81c7cd4c6e5145ca1ca33d5844d3cbbe781e4054224bb75733bf"
+      },
+      {
+        "case": "authored-rival-learning-denial",
+        "body_sha256": "19c1e8ea3390d053ce77e6696e3a0f7b9036bc1f92efbfa58bef5290af69c2d6"
+      },
+      {
+        "case": "generation-rotation-0-listed",
+        "body_sha256": "ba9e3f982b26221627f1770a6f17a93804266eb64df4997ebbb78960f257018b"
+      },
+      {
+        "case": "review-rotation-0-listed",
+        "body_sha256": "c2e1e9a7f840aa39e62b85257cfbcaff4ba07fddfcbb00328f5cbd05b8b060f1"
+      },
+      {
+        "case": "generation-rotation-1-listed",
+        "body_sha256": "6fe47f5cd20ada629f90792af8b09fb0caa23a62387fb893b665e410ef29a5f5"
+      },
+      {
+        "case": "review-rotation-1-listed",
+        "body_sha256": "43655e94ef37b9f0b1ef48ae6266ae4e9ab0489eaa9f8fe07b0109df8aaf93b3"
+      },
+      {
+        "case": "generation-erased-no-ward",
+        "body_sha256": "c8d7e1d113e76816bf7d5651b7b52f2865b29dbeae2d7b105c67842aa43538c3"
+      },
+      {
+        "case": "review-erased-no-ward",
+        "body_sha256": "6354bab044e42fd32809cbd0cc996d2b0d438c294af7cd30dc2cf38408c006b2"
+      },
+      {
+        "case": "generation-binding-2-guide",
+        "body_sha256": "387a9dbdaa8b48bd7b65bdcd7fbe9ccf99a64d69b84a08093fdf1fdef1cbd31c"
+      },
+      {
+        "case": "review-binding-2-guide",
+        "body_sha256": "8bb7698f6ecf3dd87584062566941e5667cf7afe1c60106aa1c8501979bd9349"
+      },
+      {
+        "case": "generation-binding-4-guide",
+        "body_sha256": "dbd6c4c8d87300ebf5f6f36e1d16e6252179771080e7d204dd5cf8f543c71563"
+      },
+      {
+        "case": "review-binding-4-guide",
+        "body_sha256": "6303cfcfbc698627847642d8e9121303023cdd0b0e4b2e85990cd7a452efe4da"
+      },
+      {
+        "case": "generation-binding-6-guide",
+        "body_sha256": "2d7e614cb064da9dbf95d77b56442a959ec0e147d5bb5abe6b320e14ad1fe97d"
+      },
+      {
+        "case": "review-binding-6-guide",
+        "body_sha256": "753bc7277ec5aa599b3f3d32f5ac05418bf633c99fe1a6b1d1ed014cb68362b9"
+      },
+      {
+        "case": "generation-legacy-access",
+        "body_sha256": "0f07f82b9867ee8da6e14790d7247c87ecc46ad8f3b963175551e08abd30166a"
+      },
+      {
+        "case": "review-legacy-access",
+        "body_sha256": "3596409a1618333d3621ff9c9d314e97a39529fad998b0aaa08ae6b435a99dae"
+      },
+      {
+        "case": "generation-locked-player",
+        "body_sha256": "84ca45197fccd6548eda4d2af3c0f8d980f126f50223b3bcdf992c18ce51ba80"
+      },
+      {
+        "case": "review-locked-player",
+        "body_sha256": "6dc484e4687546a7162b2937dff94e530a994d6228d4eab3cadbd77cd68e56ee"
+      },
+      {
+        "case": "generation-learned-player",
+        "body_sha256": "403315c86a1db9ac1209371777a65598125cdc54e74ad73d48af25fe6ea3f46f"
+      },
+      {
+        "case": "review-learned-player",
+        "body_sha256": "a545d8387d04f2b98bc1d7830acb16fe2605462f77e33c091126a5f6734a2867"
+      },
+      {
+        "case": "memory-8-compact",
+        "body_sha256": "f38e90fdd041e4cf15d672a5dc5736c93686cfeb2a8f8b69f3a3e8debce4e763"
+      },
+      {
+        "case": "memory-8-events",
+        "body_sha256": "7413b0d3e9e4fb1437230797044576ae16cebd23d85cefee5097e5242f205dbc"
+      },
+      {
+        "case": "memory-16-compact",
+        "body_sha256": "fddb1600eb01323a08a23cf8d8fe549c4fa7e6e7eb312faa647bb986cfbe29ce"
+      },
+      {
+        "case": "memory-16-events",
+        "body_sha256": "90febd0dd1474f8e6954181f97d91f4062b5c87d692db372ea0cbbbba3baff0e"
+      }
+    ]
+  },
+  "scope": "Clean macOS ARM64 authored/synthetic development evaluation; no hardware or held-out generalization."
+}

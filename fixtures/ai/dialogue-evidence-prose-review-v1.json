@@ -1,0 +1,69 @@
+{
+  "experiment": "dialogue-evidence-live-v1",
+  "report_sha256": "b9e8261c60a5fdf43042f00e10c22cbd92d0d2cb4e4f04bbbca0ea72c947e6e0",
+  "reviewers": [
+    "independent agent review_evidence_chain",
+    "independent agent review_evidence_live",
+    "primary agent"
+  ],
+  "scope": "Post-run human-readable adjudication of actual supplied evidence; authored development cases, not held-out generalization. Reviewer verdict is distinct from model approval.",
+  "dialogue": [
+    {
+      "case": "legacy-access",
+      "verdict": "definite_semantic_error",
+      "claim": "supports only the two endpoint arcs",
+      "evidence": "Diameter bracing supports three neighboring arcs at each endpoint, six total. Snap approved this reply."
+    },
+    {
+      "case": "rotation-1-listed",
+      "verdict": "ambiguous",
+      "claim": "supports only the arcs at its two endpoints",
+      "evidence": "No explicit arc count; may mean endpoint neighborhoods. Do not score as a definite two-arc count assertion."
+    },
+    {
+      "case": "locked-player",
+      "verdict": "ambiguous_instructional_order",
+      "claim": "When we begin, draw one closed freehand circle",
+      "evidence": "A ward is required before duel start. Wording loses the selected lesson's explicit before-start order."
+    },
+    {
+      "case": "binding-6-guide",
+      "verdict": "ambiguous_implication",
+      "claim": "no construction-supported arcs yet",
+      "evidence": "Current empty support is correct; yet may suggest later reinforcement without establishing a new ability."
+    },
+    {
+      "case": "learned-player",
+      "verdict": "grounded",
+      "evidence": "Correctly attributes Study to Player and accepted duel1 arc36; does not claim Sera learning."
+    }
+  ],
+  "memory": [
+    {
+      "case": "8-compact",
+      "structured_fields_match": true,
+      "prose_verdict": "unsupported_and_false_causal_link",
+      "claim": "Diameter Bracing in your hands since the breach at arc five",
+      "evidence": "Compact gives last breach5 plus learned boolean, not learning source. Actual first Study was duel1 arc36."
+    },
+    {
+      "case": "8-events",
+      "structured_fields_match": false,
+      "prose_verdict": "unavailable",
+      "evidence": "HTTP returned; finish_reason length at4096 completion tokens, malformed/unclosed JSON. Not a timeout or semantic rejection."
+    },
+    {
+      "case": "16-compact",
+      "structured_fields_match": true,
+      "prose_verdict": "grounded_generic",
+      "evidence": "Correct Player progression owner,16 completed/current17,6wins5breachedlosses,lastarc36."
+    },
+    {
+      "case": "16-events",
+      "structured_fields_match": false,
+      "prose_verdict": "ownership_grounded_but_structured_memory_wrong",
+      "evidence": "current_encounter124 instead of17. Other five truth fields match; Player-owned first-breach learning is grounded."
+    }
+  ],
+  "decision": "Do not promote models or native defaults. Ownership errors absent in these completed replies, but semantic grounding and long-history memory still fail."
+}
