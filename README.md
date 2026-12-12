@@ -12,6 +12,8 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 ## Play on macOS
 
+A self-contained Apple Silicon local package is also available through the [macOS packaging path](docs/MACOS_EXPORT.md): extract its ZIP and open Rithmatics.app. It includes a separate worker, needs no installed Godot/Rust to run, and keeps its save profile separate from development. It is an ad-hoc signed development build; XR and live-model quality gates remain open.
+
 ### Launch on this MacBook Pro
 
 Use the installed Homebrew Godot **4.7.2**, Rust **1.99.0** (selected by `rust-toolchain.toml`) and Python 3. In Terminal:
@@ -158,7 +160,7 @@ HTTPS is required except for loopback testing. The current v3 LLM endpoint must 
 cargo run --locked -p ai_worker -- --watch '/absolute/path/to/demo-history-v2.ai'
 ```
 
-Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with an eight-second HTTP timeout and one-hour watch limit. Tactical jobs are requested up to three simulated seconds before an attack is due, held until that turn, and validated again on application. Inference never advances attack timing. A missing result falls back at the first scheduler poll at least two simulated seconds after the due tick; an explicitly failed job uses the baseline when the turn is due. One failed attempt cannot repeatedly requeue the same turn. Disabling model tactics or reopening with the default disabled setting cancels pending tactical requests. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
+Click **Ask Sera** for dialogue and enable the model-sidecar checkbox for tactics. The worker reserves at most 24 calls per spool and two attempts per job, with generic eight-second HTTP timeouts (12 seconds for evidence reviews) and a one-hour watch limit. The explicit experimental Snap/Savant profile uses a 45-second timeout for chat. Tactical jobs are requested up to three simulated seconds before an attack is due, held until that turn, and validated again on application. Inference never advances attack timing. A missing result falls back at the first scheduler poll at least two simulated seconds after the due tick; an explicitly failed job uses the baseline when the turn is due. One failed attempt cannot repeatedly requeue the same turn. Disabling model tactics or reopening with the default disabled setting cancels pending tactical requests. Wrong-kind, duplicate and stale results cannot act or spend chalk; accepted outputs are replayed without provider calls.
 
 Provider use may incur charges. Tests and launching Godot alone make no live calls. Normal tests use synthetic contracts. Opt-in local model evaluation uses real inference; see [local rival evaluation](docs/LOCAL_RIVAL_EVALUATION.md) for procedure, evidence and quality limitations. Token usage is recorded, but a dollar-based spending cap is not implemented. The file sidecar is single-user development transport, not the production multiplayer boundary. It contains visible combat observations/results, not credentials or camera footage. References: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice).
 
@@ -181,7 +183,9 @@ Add `--counterplay` to evaluate the new profile with sera-v5. Its report records
 
 ## XR development
 
-For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
+Opt-in [local session diagnostics](docs/SESSION_DIAGNOSTICS.md) collect bounded aggregate process-frame timing and input-interruption counters. They are disabled by default, contain no poses/camera/room data and do not measure end-to-end latency or establish hardware support.
+
+For repeatable development without a headset, use [hardware-free validation and pose replay](docs/HARDWARE_FREE_VALIDATION.md). After rebuilding the extension, run `python3 tools/test_pose_replay.py /opt/homebrew/bin/godot`, or view the synthetic trace with `godot --path godot -- --pose-replay="$PWD/fixtures/poses/circle.json"`. Replay uses isolated training state and the real fingertip/deposition path. Run `python3 tools/test_combat_pose_replay.py /opt/homebrew/bin/godot` for synthetic wave/scout/repair and interrupted-combat traces at fast/30/144 FPS. Meta XR Simulator is the first candidate for runtime simulation; project integration remains unverified. Google's Android XR Emulator does not support Godot/OpenXR apps.
 
 The scene includes an unverified OpenXR fingertip path and manually placed virtual table. A fingertip-operated spatial sidebar and isolated desktop preview now exist; see [spatial controls](docs/SPATIAL_CONTROLS.md). Session-local [manual virtual-slate placement](docs/SLATE_PLACEMENT.md) provides view-relative placement and height/distance/yaw nudges. Automatic plane/anchor providers, physical UI usability, runtime recenter/suspend behavior, vendor integration and device validation are pending. Checked-in ordinary/generic OpenXR and [Android XR Gradle](docs/ANDROID_XR_EXPORT.md) presets and a strict local APK exporter now exist; see [Android packaging and target blockers](docs/ANDROID_EXPORT.md). Display-only glasses are not assumed to supply positional or hand tracking.
 
@@ -236,3 +240,9 @@ The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-
 The opt-in [dialogue evidence contract](docs/DIALOGUE_EVIDENCE.md) exposes actual supported arcs and explicitly Player-owned progression. Fresh offline diagnostics preserve historical prompts; no model-quality or default promotion is claimed.
 
 The [fresh 46-call support/ownership test](docs/DIALOGUE_EVIDENCE.md#actual-result-and-decision) records 23/24 authored Snap matches and nine approved/replayed chains, but an approved two-arc error, false memory causality and long-history failures still prevent model/default promotion.
+
+Opt-in [future brace rules and accepted rival memory](docs/GROUNDED_RIVAL_MEMORY.md) make construction footprints explicit and compute compact memory from accepted events. Native model defaults remain unchanged. The standalone prose-only narrator remains a research API; the experimental native v15 teaching chain below consumes the same accepted memory query.
+
+For an opt-in desktop path with accepted campaign memory and the explicit Snap/Savant worker profile, see [experimental native campaign dialogue](docs/NATIVE_CAMPAIGN_DIALOGUE.md). Launch with `-- --campaign-dialogue`; ordinary defaults remain unchanged. Compatibility is tested with synthetic responses; fresh live quality and hardware validation remain open.
+
+A fresh [v15 campaign diagnostic](docs/CAMPAIGN_EVALUATION.md) prepares four accepted-history contexts and paired semantic cases offline. Its separate proposed 32-call live scope requires new owner approval; old consumed allowances and native defaults remain unchanged.

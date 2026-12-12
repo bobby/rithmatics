@@ -46,6 +46,8 @@ One recognizable rival has a name, motives, relationship state, a remembered his
 
 Example: repeated investment in elaborate defenses prompts a rival to test early pressure. After the match, dialogue refers to the actual damaged arc and proposes a construction exercise. A later rematch tests whether the player learned it. Adaptation should preserve personality and reveal counterplay.
 
+A fresh [campaign quality diagnostic](docs/CAMPAIGN_EVALUATION.md) prepares the current v15 accepted-memory contract over 0/3/8/16 synthetic encounters, with paired semantic-review cases and bounded revision chains. Offline/mock success does not establish hosted semantic quality; executing its separate allowance requires owner approval.
+
 ### Progression
 
 Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.
@@ -92,6 +94,10 @@ Filtering removes sensor noise without turning an irregular circle into a perfec
 The laboratory presents its existing controls on a world-space sidebar when XR is enabled. Fingertip contact maps to the same Godot controls; menu capture cancels unfinished chalk before dispatching actions. Tracking interruption cancels presses and requires a lift before retouch. An isolated desktop preview exercises this path without a runtime. Panel dimensions, placement and thresholds are provisional until device reach, readability and comfort are tested. See [spatial controls](docs/SPATIAL_CONTROLS.md).
 
 Local laboratory interruption policy: application focus loss and unavailable XR input cancel contact and authoritatively pause an active duel. Return/reacquisition never resumes automatically; Start/Resume requires available input. Runtime session loss/recenter invalidates input but does not change authoritative surface geometry. This single-player policy does not grant multiplayer clients pause authority. See [tracking recovery](docs/TRACKING_RECOVERY.md).
+
+The opt-in version2 pose-replay harness exercises waves, scout orders and damaged-arc repair through normalized fingertip input with explicit logical ticks. Full snapshots/checkpoints are compared across rendering cadences; synthetic results do not calibrate real tracking or prove cross-platform identity. See [hardware-free validation](docs/HARDWARE_FREE_VALIDATION.md#synthetic-combat-traces-format2).
+
+Opt-in [local aggregate diagnostics](docs/SESSION_DIAGNOSTICS.md) prepare process-frame and input-interruption measurements without retaining poses, room data or player identifiers. They remain outside the core/history and do not substitute for physical latency, jitter, drift or comfort measurements.
 
 ### Coordinates and surfaces
 
@@ -394,3 +400,9 @@ The completed61-attempt SubQ assessment matches all25 frozen Snap review labels 
 Opt-in sera-v13/review-v5 carries typed construction-support and Player-owned progression evidence through review, revision and approved source snapshots. Player Study does not establish Rival learning; unknown Rival progression remains unknown. Historical prompt bytes and native v8 defaults remain pinned. See [dialogue evidence](docs/DIALOGUE_EVIDENCE.md).
 
 The authorized fresh v13/v5 evidence evaluation completes46 calls with nine approved/replayed chains. Independent prose inspection still finds an approved two-arc support error and a false compact-memory learning link; long-history retrieval fails both probes. Keep native/default promotion deferred despite absent wrong-owner learning in completed replies. See [fresh evidence decision](docs/DIALOGUE_EVIDENCE.md#actual-result-and-decision).
+
+Opt-in sera-v14/review-v6 adds exact future training-brace footprint evidence, preserving current-support and historical-version semantics. A pure accepted-event reducer computes bounded campaign memory, including separate conceded/breached outcomes and sourced Player learning; models narrate these facts instead of returning replacement counts. Local authority exposes this query over full immutable history. The experimental v15 native path consumes this query; fresh semantic evaluation remains separate. See [grounded rival memory](docs/GROUNDED_RIVAL_MEMORY.md).
+
+The experimental native `--campaign-dialogue` path uses a System `QueueCampaignDialogue` command with an authority-verified complete-history summary. New v15/review-v7 jobs pin it across generation/review/revision and accepted sources; reopen/full audit verify the canonical journal prefix. Core checks current-state/bounds while the backend verifies historical evidence. An explicit, nondefault Snap/Savant worker profile preserves credentials outside clients and uses bounded provider-compatible transport. Native integration is proven with synthetic responses, not live semantic quality. See [native campaign dialogue](docs/NATIVE_CAMPAIGN_DIALOGUE.md).
+
+Desktop release preparation adds a local Apple Silicon app/worker package with isolated saves, pinned official template derivation, ad-hoc signing and extracted-app native/restore/rendered checks. It uses the debug Godot runtime to retain development assertions with optimized Rust; no public release, notarization or model calls are implied. See [Mac package evidence](docs/MACOS_EXPORT.md). Quest/Aura and semantic-quality gates remain required.

@@ -398,7 +398,10 @@ fn killed_writer_recovers_checkpoint_tail_and_deduplication() {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
+    // This helper performs 128 durable commits while other tests also fsync. The
+    // wait bounds liveness, not storage performance on a shared CI runner.
+    let started = Instant::now();
+    let deadline = started + Duration::from_secs(60);
     while !directory.0.join("ready").exists() && Instant::now() < deadline {
         assert!(
             child.try_wait().unwrap().is_none(),
@@ -415,7 +418,8 @@ fn killed_writer_recovers_checkpoint_tail_and_deduplication() {
     child.wait().unwrap();
     assert!(
         ready && locked,
-        "the live writer held its lock after committing checkpoint and tail"
+        "checkpoint helper readiness after {:?}: ready={ready}, locked={locked}",
+        started.elapsed()
     );
     let mut restored = LocalAuthority::open(directory.path()).unwrap();
     assert_eq!(

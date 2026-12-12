@@ -6,6 +6,7 @@ pub mod chalkling;
 pub mod dialogue;
 pub mod drawing;
 pub mod geometry;
+pub mod memory;
 pub mod physics;
 pub mod simulation;
 pub mod stroke;
