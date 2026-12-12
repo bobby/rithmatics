@@ -95,6 +95,8 @@ Local laboratory interruption policy: application focus loss and unavailable XR 
 
 The opt-in version2 pose-replay harness exercises waves, scout orders and damaged-arc repair through normalized fingertip input with explicit logical ticks. Full snapshots/checkpoints are compared across rendering cadences; synthetic results do not calibrate real tracking or prove cross-platform identity. See [hardware-free validation](docs/HARDWARE_FREE_VALIDATION.md#synthetic-combat-traces-format2).
 
+Opt-in [local aggregate diagnostics](docs/SESSION_DIAGNOSTICS.md) prepare process-frame and input-interruption measurements without retaining poses, room data or player identifiers. They remain outside the core/history and do not substitute for physical latency, jitter, drift or comfort measurements.
+
 ### Coordinates and surfaces
 
 Use meters and seconds. Define a versioned right-handed core coordinate convention: +Y up, -Z forward, +X right. A combat surface has an origin, orthonormal tangent basis `(u, v)`, normal, stable ID, boundary, and revision. Its two-dimensional coordinates express chalk geometry independently of the rendered room.
