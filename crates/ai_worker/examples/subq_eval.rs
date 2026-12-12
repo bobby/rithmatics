@@ -167,7 +167,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.len() != 4 || !["chat", "choice", "atomic"].contains(&args[0].as_str()) {
         return Err(
-            "Usage: subq_eval memory|memory-owned-v2 FRESH_DIRECTORY | chat|choice|atomic JOB RESPONSE PROVIDER_ID"
+            "Usage: subq_eval memory|memory-owned-v2|memory-grounded-v3 FRESH_DIRECTORY | memory-request SUMMARY MODEL | chat|choice|atomic JOB RESPONSE PROVIDER_ID"
                 .into(),
         );
     }

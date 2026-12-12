@@ -69,6 +69,11 @@ fn row(s: &State, name: &str, lesson: LessonId, text: String, label: bool) -> Va
     json!({"case":name,"expected_supported":label,"generation_job":generation,"review_job":review})
 }
 fn main() {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    assert!(
+        args.is_empty() || args == ["--grounded"],
+        "Usage: dialogue_evidence_fixture [--grounded]"
+    );
     let mut cases = Vec::new();
     for (index, angle) in [0.21_f32, 1.11].into_iter().enumerate() {
         let mut s = State::default();

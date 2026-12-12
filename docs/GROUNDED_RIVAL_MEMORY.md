@@ -20,7 +20,7 @@ Rust computes current encounter, completed encounters, player wins, breached los
 
 The bounded summary retains:
 
-- The latest accepted breach, with encounter, winner and arc.
+- The latest accepted breach, with encounter, winner and arc, retained across a later concession. The legacy `State.memory.last_breached_arc` still clears on concession; its different historical meaning is unchanged.
 - Player's actual `TechniqueLearned` event and its original Study source; it is **not replaced by a later breach**.
 - At most the three most recent completed outcomes, while aggregate counts cover all accepted history.
 

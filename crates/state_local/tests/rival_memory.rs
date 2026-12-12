@@ -77,6 +77,14 @@ fn complete_archived_history_keeps_counts_and_first_learning_separate_from_lates
             s.player_wins + s.player_breached_losses + s.player_concessions
         );
         assert!(s.recent_outcomes.len() <= RECENT_OUTCOMES);
+        if index == 2 {
+            assert!(a.state().memory.last_breached_arc.is_none());
+            assert_eq!(s.last_breach.as_ref().unwrap().value.encounter, 2);
+            assert!(matches!(
+                s.recent_outcomes.last().unwrap().value,
+                RecordedOutcome::Concession { encounter: 3 }
+            ));
+        }
         let events: Vec<_> = a.batches().iter().flat_map(|b| &b.events).collect();
         assert_eq!(s.history_event_count, events.len() as u64);
         let learning = s.learning_event.as_ref().unwrap();

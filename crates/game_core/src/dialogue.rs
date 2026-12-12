@@ -53,7 +53,7 @@ pub struct DialogueEvidence {
     pub player_circle: Option<CircleSupportEvidence>,
     pub player_progression: PlayerProgressionEvidence,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub diameter_brace_rule: Option<DiameterBraceRule>,
+    pub diameter_brace_rule: Option<Box<DiameterBraceRule>>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -351,14 +351,14 @@ impl State {
                 .evidence
                 .as_mut()
                 .expect("v13 evidence")
-                .diameter_brace_rule = Some(DiameterBraceRule {
+                .diameter_brace_rule = Some(Box::new(DiameterBraceRule {
                 arc_count: crate::geometry::ARC_COUNT,
                 endpoint_neighbor_offsets: [-1, 0, 1],
                 eligible_arcs_per_endpoint: 3,
                 eligible_arcs_per_diameter: 6,
                 support_increment: 2,
                 support_cap_per_arc: 4,
-            });
+            }));
             let rule = "In the separate diameter-brace training adaptation, a valid diameter adds support to the arc containing each endpoint AND its two immediate neighboring arcs (index -1, index, index +1, wrapping modulo 48): three eligible arcs per endpoint, six per diameter. Each eligible arc gains 2 support up to a cap of 4. Overlapping or already saturated arcs may gain less or no support; this is not six newly supported arcs every time. Braces do not reflect waves, directly counter scouts or protect every arc. Source-binding profiles do not allow physical diameter braces.";
             for lesson in &mut context.lessons {
                 if lesson.id == LessonId::DiameterBracing {

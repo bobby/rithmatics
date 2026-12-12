@@ -339,7 +339,7 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
         let mut previous = job.clone();
         previous.prompt_version = EVIDENCE_DIALOGUE_VERSION.into();
         let mut body = dialogue_request(&previous, model);
-        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use evidence.diameter_brace_rule for FUTURE valid training diameters, and player_circle.supported_arc_ids for CURRENT support. Each endpoint's own arc plus both neighbors are eligible: three per endpoint, six total, wrapping around the arc indices. This does not guarantee six newly supported arcs on repeated/overlapping/saturated constructions. Respect current profile/tool restrictions. Do not reduce the footprint to only two endpoint arcs."}));
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use evidence.diameter_brace_rule for FUTURE valid training diameters, and evidence.player_circle.supported_arc_ids for CURRENT support. Each endpoint's own arc plus both neighbors are eligible: three per endpoint, six total, wrapping around the arc indices. This does not guarantee six newly supported arcs on repeated/overlapping/saturated constructions. Respect current profile/tool restrictions. Do not reduce the footprint to only two endpoint arcs."}));
         return body;
     }
     if job.prompt_version == EVIDENCE_DIALOGUE_VERSION {
@@ -423,7 +423,7 @@ pub fn review_request(job: &AiJob, model: &str) -> Value {
             .expect("review system")
             .to_owned();
         body["messages"][0]["content"] = json!(format!(
-            "{system} Use evidence.diameter_brace_rule for future constructions. There are three eligible arcs per endpoint, six per diameter, not only two. Already supported or saturated arcs need not gain new support. Current IDs and future rule footprints are different evidence; source-binding profiles do not allow physical braces."
+            "{system} Use trusted_sources.evidence.diameter_brace_rule for future constructions. There are three eligible arcs per endpoint, six per diameter, not only two. Already supported or saturated arcs need not gain new support. Current IDs and future rule footprints are different evidence; source-binding profiles do not allow physical braces."
         ));
         return body;
     }
