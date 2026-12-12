@@ -475,7 +475,9 @@ func _dialogue_source_text(source: Dictionary) -> String:
 	if circle != null:
 		support = str(circle.supported_arc_ids)
 	var access = evidence.player_progression.diameter_bracing
-	var learning := str(access) if access is String else "Learned by Player"
+	var learning := "Learned by Player"
+	if access is String:
+		learning = "legacy access; no Study recorded" if access == "UnrestrictedLegacy" else str(access)
 	return text + "\nAt approval · Player supported arcs: " + support + " · Player bracing: " + learning
 
 func _select_loadout(index: int) -> void:

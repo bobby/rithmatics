@@ -338,7 +338,7 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
         let mut previous = job.clone();
         previous.prompt_version = PERSPECTIVE_DIALOGUE_VERSION.into();
         let mut body = dialogue_request(&previous, model);
-        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use dialogue_context.evidence as accepted typed evidence. Only listed supported_arc_ids have construction support; do not guess them from brace count or weak-arc rank. player_progression belongs to the human Player. UnrestrictedLegacy is access without an observed learning event, Locked is not learned, and Learned records Player's accepted Study source. Sera's own progression is unknown. These fields do not add new combat abilities."}));
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use evidence in the supplied DialogueContext JSON as accepted typed evidence. Only listed supported_arc_ids have construction support; do not guess them from brace count or weak-arc rank. player_progression belongs to the human Player. UnrestrictedLegacy is access without an observed learning event, Locked is not learned, and Learned records Player's accepted Study source. Sera's own progression is unknown. These fields do not add new combat abilities."}));
         return body;
     }
     if reviewed_generation(&job.prompt_version) {
