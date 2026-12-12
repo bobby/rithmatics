@@ -9,6 +9,7 @@ pub const LESSON_CATALOG_VERSION: &str = "demo-lessons-v1";
 pub const REVIEWED_LESSON_CATALOG_VERSION: &str = "demo-lessons-v2";
 pub const BINDING_LESSON_CATALOG_VERSION: &str = "binding-lessons-v1";
 pub const BINDING_REVIEW_CATALOG_VERSION: &str = "binding-review-v1";
+pub const CAMPAIGN_CATALOG_VERSION: &str = "dialogue-evidence-v3";
 pub const GROUNDED_CATALOG_VERSION: &str = "dialogue-evidence-v2";
 pub const EVIDENCE_CATALOG_VERSION: &str = "dialogue-evidence-v1";
 
@@ -54,6 +55,8 @@ pub struct DialogueEvidence {
     pub player_progression: PlayerProgressionEvidence,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diameter_brace_rule: Option<Box<DiameterBraceRule>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_memory: Option<Box<crate::memory::RivalMemorySummary>>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -106,6 +109,7 @@ impl DialogueContext {
             BINDING_REVIEW_CATALOG_VERSION,
             EVIDENCE_CATALOG_VERSION,
             GROUNDED_CATALOG_VERSION,
+            CAMPAIGN_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
@@ -340,6 +344,17 @@ impl State {
             EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION, GUIDED_DIALOGUE_VERSION,
         };
         if [
+            crate::ai::CAMPAIGN_DIALOGUE_VERSION,
+            crate::ai::CAMPAIGN_REVIEW_VERSION,
+        ]
+        .contains(&version)
+        {
+            let mut context = self.dialogue_context_for(crate::ai::GROUNDED_DIALOGUE_VERSION);
+            context.catalog_version = CAMPAIGN_CATALOG_VERSION.into();
+            context.review_invariants.push("accepted_memory is a pinned, authority-verified summary of accepted history. Its counters are computed, not narration proposals. last_breach is not the learning source: only learning_event and Learned establish that source. Event sequence is not an encounter number. recent_outcomes is a bounded selection. A concession is not a breached loss or Study unlock. Player's learning never establishes Rival learning.".into());
+            return context;
+        }
+        if [
             crate::ai::GROUNDED_DIALOGUE_VERSION,
             crate::ai::GROUNDED_REVIEW_VERSION,
         ]
@@ -424,6 +439,7 @@ impl State {
                 diameter_bracing_tool_available: self.can_use_tool(Tool::Brace),
             },
             diameter_brace_rule: None,
+            accepted_memory: None,
         });
         context
     }
@@ -432,8 +448,12 @@ impl State {
 impl DialogueContext {
     pub fn with_review_rules(self) -> Self {
         let mut context = self;
-        if [EVIDENCE_CATALOG_VERSION, GROUNDED_CATALOG_VERSION]
-            .contains(&context.catalog_version.as_str())
+        if [
+            EVIDENCE_CATALOG_VERSION,
+            GROUNDED_CATALOG_VERSION,
+            CAMPAIGN_CATALOG_VERSION,
+        ]
+        .contains(&context.catalog_version.as_str())
         {
             return context;
         }
@@ -490,6 +510,7 @@ impl DialogueContext {
             BINDING_REVIEW_CATALOG_VERSION,
             EVIDENCE_CATALOG_VERSION,
             GROUNDED_CATALOG_VERSION,
+            CAMPAIGN_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
         {

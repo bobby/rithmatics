@@ -5,7 +5,7 @@ mod config;
 pub mod memory;
 pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
-use config::{Config, ReviewSource, TacticSource};
+use config::{ChatProfile, Config, ReviewSource, TacticSource};
 use game_core::dialogue::{DialoguePerspective, LessonId};
 use game_core::{ai::*, simulation::Tactic};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -18,6 +18,10 @@ use thiserror::Error;
 pub enum WorkerError {
     #[error("Required worker configuration is missing: {0}")]
     Missing(&'static str),
+    #[error(
+        "Unknown or incompatible LLM profile. experimental-subq-v1 requires Savant 1.4, Snap 1.3, an explicit TYPESAFE_ENDPOINT, schema mode and typesafe review/tactics with no review-model override."
+    )]
+    ProfileConfiguration,
     #[error("Provider transport failed (details suppressed to keep secrets out of logs).")]
     Transport,
     #[error("Provider returned HTTP {0}.")]
@@ -145,17 +149,27 @@ impl Provider for HttpProvider {
                 (endpoint, review_request(job, model), true)
             }
         };
-        let timeout = Duration::from_secs(if evidenced_review(&job.prompt_version) {
-            12
+        let body = if chat && self.config.chat_profile == ChatProfile::ExperimentalSavant {
+            experimental_savant_request(body)
         } else {
-            8
-        });
+            body
+        };
+        let timeout = Duration::from_secs(
+            if chat && self.config.chat_profile == ChatProfile::ExperimentalSavant {
+                45
+            } else if evidenced_review(&job.prompt_version) {
+                12
+            } else {
+                8
+            },
+        );
         let body = if self.config.json_prompt {
             prompt_json_schema(body)
         } else {
             body
         };
         let response = self.post(&endpoint.url, &endpoint.key, body, timeout)?;
+        validate_profile_response(self.config.chat_profile, chat, &endpoint.model, &response)?;
         let mut result = if atomic {
             parse_atomic_review_response(job, response)
         } else {
@@ -165,6 +179,30 @@ impl Provider for HttpProvider {
         result.provider_id = Some(endpoint.provider_id.clone());
         Ok(result)
     }
+}
+
+fn validate_profile_response(
+    profile: ChatProfile,
+    chat: bool,
+    expected_model: &str,
+    response: &Value,
+) -> Result<(), WorkerError> {
+    if profile == ChatProfile::ExperimentalSavant {
+        if response["model"] != expected_model {
+            return Err(WorkerError::Invalid);
+        }
+        if chat {
+            let choice = &response["choices"][0];
+            if choice["finish_reason"] != "stop"
+                || choice["message"]
+                    .get("refusal")
+                    .is_some_and(|v| !v.is_null() && v != "")
+            {
+                return Err(WorkerError::Invalid);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Explicit best-effort transport for local servers without constrained JSON decoding.
@@ -334,7 +372,22 @@ fn dialogue_facts(job: &AiJob) -> Vec<String> {
     facts
 }
 
+/// Explicit research-compatible transport; does not change messages/schemas or game defaults.
+pub fn experimental_savant_request(mut body: Value) -> Value {
+    body["temperature"] = json!(1);
+    body["max_tokens"] = json!(4096);
+    body["reasoning_effort"] = json!("low");
+    body
+}
+
 pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == CAMPAIGN_DIALOGUE_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = GROUNDED_DIALOGUE_VERSION.into();
+        let mut body = dialogue_request(&previous, model);
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"Use evidence.accepted_memory as authority-verified accepted campaign history. Rust has computed all counters. You still return only the existing observation/lesson/text proposal, never replacement state. last_breach and learning_event are different sources: only the latter and Learned establish the learning cause. Event sequence numbers are not duel numbers. recent_outcomes is a bounded selection. Player learning never establishes Sera learning. Teach the selected applicable lesson with fresh voice grounded in these sources."}));
+        return body;
+    }
     if job.prompt_version == GROUNDED_DIALOGUE_VERSION {
         let mut previous = job.clone();
         previous.prompt_version = EVIDENCE_DIALOGUE_VERSION.into();
@@ -414,6 +467,19 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
 
 /// Public for recorded-fixture tests; accepts only bounded typed output, never tool calls.
 pub fn review_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == CAMPAIGN_REVIEW_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = GROUNDED_REVIEW_VERSION.into();
+        let mut body = review_request(&previous, model);
+        let system = body["messages"][0]["content"]
+            .as_str()
+            .expect("review system")
+            .to_owned();
+        body["messages"][0]["content"] = json!(format!(
+            "{system} trusted_sources.evidence.accepted_memory is authority-verified campaign history pinned for this chain. Its counters are computed facts. Do not confuse last_breach with learning_event's original Study source, an event sequence with a duel number, a concession with a breached loss, or the bounded recent_outcomes with complete history. Player learning does not establish Rival learning. Check every causal claim."
+        ));
+        return body;
+    }
     if job.prompt_version == GROUNDED_REVIEW_VERSION {
         let mut previous = job.clone();
         previous.prompt_version = EVIDENCE_REVIEW_VERSION.into();
@@ -699,5 +765,174 @@ fn parse_with_format(job: &AiJob, response: Value, chat: bool) -> Result<ModelRe
         Ok(result)
     } else {
         Err(WorkerError::Invalid)
+    }
+}
+
+#[cfg(test)]
+mod campaign_transport_tests {
+    use super::*;
+    use game_core::simulation::{Actor, Command};
+    use state_local::LocalAuthority;
+    use std::{
+        collections::BTreeMap,
+        io::{Read, Write},
+        net::TcpListener,
+        thread,
+    };
+    fn config(url: &str) -> Config {
+        let pairs = BTreeMap::from([
+            ("RITHMATICS_LLM_URL", url),
+            ("RITHMATICS_LLM_MODEL", "subq-savant-1.4"),
+            ("RITHMATICS_LLM_API_KEY", "mock-key"),
+            ("RITHMATICS_LLM_PROVIDER_ID", "mock-subq"),
+            ("TYPESAFE_ENDPOINT", url),
+            ("TYPESAFE_MODEL", "subq-snap-1.3"),
+            ("TYPESAFE_API_KEY", "mock-key"),
+            ("TYPESAFE_PROVIDER_ID", "mock-subq"),
+            ("RITHMATICS_REVIEW_PROVIDER", "typesafe"),
+            ("RITHMATICS_LLM_PROFILE", "experimental-subq-v1"),
+        ]);
+        Config::read(|name| pairs.get(name).map(|v| v.to_string())).unwrap()
+    }
+    #[test]
+    fn experimental_profile_uses_exact_savant_parameters_and_one_batched_snap_review() {
+        let mut a = LocalAuthority::memory();
+        let memory = Box::new(a.rival_memory_summary());
+        a.command(Actor::System, Command::QueueCampaignDialogue { memory })
+            .unwrap();
+        let job = a.state().pending_ai[0].clone();
+        let observation = job.observation.dialogue_context.as_ref().unwrap().facts[0].clone();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/mock", listener.local_addr().unwrap());
+        let server = thread::spawn(move || {
+            let mut bodies = Vec::new();
+            for stage in 0..2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut bytes = Vec::new();
+                let mut buf = [0; 4096];
+                let body = loop {
+                    let count = stream.read(&mut buf).unwrap();
+                    assert!(count > 0);
+                    bytes.extend_from_slice(&buf[..count]);
+                    if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let headers = String::from_utf8_lossy(&bytes[..end]);
+                        let len: usize = headers
+                            .lines()
+                            .find_map(|line| {
+                                line.to_lowercase()
+                                    .strip_prefix("content-length:")
+                                    .map(|v| v.trim().parse().unwrap())
+                            })
+                            .unwrap();
+                        if bytes.len() >= end + 4 + len {
+                            break serde_json::from_slice::<Value>(&bytes[end + 4..end + 4 + len])
+                                .unwrap();
+                        }
+                    }
+                };
+                let response = if stage == 0 {
+                    json!({"model":"subq-savant-1.4","usage":{"prompt_tokens":1,"completion_tokens":1},"choices":[{"finish_reason":"stop","message":{"content":json!({"observation":observation,"lesson":"DrawCircle","text":"Draw a closed circle before we begin."}).to_string()}}]})
+                } else {
+                    json!({"model":"subq-snap-1.3","usage":{"input_tokens":1,"output_tokens":0},"answers":{ "facts":{"type":"noul","noul":1},"rules":{"type":"noul","noul":1},"roles":{"type":"noul","noul":1},"lesson":{"type":"noul","noul":1}}})
+                };
+                bodies.push(body);
+                let raw = response.to_string();
+                write!(stream,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",raw.len(),raw).unwrap();
+            }
+            bodies
+        });
+        let provider = HttpProvider {
+            client: Client::builder()
+                .no_proxy()
+                .retry(reqwest::retry::never())
+                .build()
+                .unwrap(),
+            config: config(&url),
+        };
+        let result = provider.evaluate(&job).unwrap();
+        a.command(Actor::System, Command::CompleteAi { result })
+            .unwrap();
+        let review = a.state().pending_ai[0].clone();
+        assert_eq!(review.prompt_version, CAMPAIGN_REVIEW_VERSION);
+        let result = provider.evaluate(&review).unwrap();
+        a.command(Actor::System, Command::CompleteAi { result })
+            .unwrap();
+        assert!(a.state().dialogue_source.is_some());
+        a.verify_history().unwrap();
+        let bodies = server.join().unwrap();
+        assert_eq!(bodies.len(), 2);
+        assert_eq!(bodies[0]["temperature"], 1);
+        assert_eq!(bodies[0]["max_tokens"], 4096);
+        assert_eq!(bodies[0]["reasoning_effort"], "low");
+        let generation: Value =
+            serde_json::from_str(bodies[0]["messages"][1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(
+            generation["evidence"]["accepted_memory"],
+            bodies[1]["state"]["trusted_sources"]["evidence"]["accepted_memory"]
+        );
+        assert_eq!(bodies[1]["questions"].as_object().unwrap().len(), 4);
+    }
+    #[test]
+    fn profile_rejects_valid_json_when_truncated_refused_or_model_identity_changes() {
+        let good = json!({"model":"subq-savant-1.4","choices":[{"finish_reason":"stop","message":{"content":"{\"reply\":\"complete JSON\"}"}}]});
+        assert!(
+            validate_profile_response(
+                ChatProfile::ExperimentalSavant,
+                true,
+                "subq-savant-1.4",
+                &good
+            )
+            .is_ok()
+        );
+        let mut length = good.clone();
+        length["choices"][0]["finish_reason"] = json!("length");
+        let mut refused = good.clone();
+        refused["choices"][0]["message"]["refusal"] = json!("declined");
+        let mut drift = good.clone();
+        drift["model"] = json!("different-model");
+        for response in [length.clone(), refused, drift] {
+            assert!(
+                validate_profile_response(
+                    ChatProfile::ExperimentalSavant,
+                    true,
+                    "subq-savant-1.4",
+                    &response
+                )
+                .is_err()
+            );
+        }
+        assert!(
+            validate_profile_response(
+                ChatProfile::ExperimentalSavant,
+                false,
+                "subq-snap-1.3",
+                &json!({"model":"different-snap"})
+            )
+            .is_err()
+        );
+        // Generic transport retains its existing contract rather than receiving new profile rules.
+        assert!(validate_profile_response(ChatProfile::Generic, true, "alias", &length).is_ok());
+    }
+
+    #[test]
+    fn profile_rejects_unpinned_or_incomplete_configuration_and_preserves_generic_default() {
+        let pairs = BTreeMap::from([
+            ("TYPESAFE_MODEL", "fixture"),
+            ("TYPESAFE_API_KEY", "mock"),
+            ("TYPESAFE_PROVIDER_ID", "mock"),
+        ]);
+        let generic = Config::read(|k| pairs.get(k).map(|v| v.to_string())).unwrap();
+        assert!(generic.chat_profile == ChatProfile::Generic);
+        assert!(
+            Config::read(|k| if k == "RITHMATICS_LLM_PROFILE" {
+                Some("experimental-subq-v1".into())
+            } else {
+                pairs.get(k).map(|v| v.to_string())
+            })
+            .is_err()
+        );
     }
 }

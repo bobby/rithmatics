@@ -130,6 +130,9 @@ pub enum Command {
     QueueAi {
         kind: JobKind,
     },
+    QueueCampaignDialogue {
+        memory: Box<crate::memory::RivalMemorySummary>,
+    },
     QueueAiVersioned {
         kind: JobKind,
         prompt_version: String,
@@ -442,6 +445,51 @@ impl Transaction {
 }
 
 impl State {
+    /// Current-state/bounds check only; the authority must verify complete historical evidence.
+    pub fn campaign_memory_consistent(
+        &self,
+        m: &crate::memory::RivalMemorySummary,
+        at_request: bool,
+    ) -> bool {
+        use crate::{dialogue::BracingAccess, memory::*};
+        let access = match &self.apprenticeship {
+            None => BracingAccess::UnrestrictedLegacy,
+            Some(p) => p
+                .diameter_bracing
+                .clone()
+                .map_or(BracingAccess::Locked, BracingAccess::Learned),
+        };
+        m.version == MEMORY_VERSION && m.owner == Actor::Player
+            && m.current_encounter == self.encounter && m.completed_encounters == self.memory.encounters && m.player_wins == self.memory.player_wins
+            && u64::from(m.player_wins)+u64::from(m.player_breached_losses)+u64::from(m.player_concessions) == u64::from(m.completed_encounters)
+            && m.diameter_bracing == access && m.recent_outcomes.len() <= RECENT_OUTCOMES
+            && (if at_request {m.history_event_count == self.revision} else {m.history_event_count <= self.revision})
+            && m.recent_outcomes.iter().all(|e|e.event_sequence < m.history_event_count)
+            && m.last_breach.as_ref().is_none_or(|e|e.event_sequence < m.history_event_count)
+            && m.learning_event.as_ref().is_none_or(|e|e.event_sequence < m.history_event_count && e.value.learner == Actor::Player && matches!(&access, BracingAccess::Learned(source) if source == &e.value.source))
+    }
+
+    fn dialogue_context_for_job(
+        &self,
+        job: &AiJob,
+    ) -> Result<crate::dialogue::DialogueContext, CommandError> {
+        let mut context = self.dialogue_context_for(&job.prompt_version);
+        if [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
+            .contains(&job.prompt_version.as_str())
+        {
+            let memory = job.campaign_memory().ok_or(CommandError::Stale)?;
+            if !self.campaign_memory_consistent(memory, false) {
+                return Err(CommandError::Stale);
+            }
+            context
+                .evidence
+                .as_mut()
+                .expect("campaign evidence")
+                .accepted_memory = Some(Box::new(memory.clone()));
+        }
+        Ok(context)
+    }
+
     pub fn decide(&self, request: &Request) -> Result<Vec<Event>, CommandError> {
         if request.expected_revision != self.revision {
             return Err(CommandError::Stale);
@@ -469,6 +517,7 @@ impl State {
                     | Command::SetPaused { .. }
                     | Command::QueueAi { .. }
                     | Command::QueueAiVersioned { .. }
+                    | Command::QueueCampaignDialogue { .. }
                     | Command::QueueTactic { .. }
                     | Command::CompleteAi { .. }
                     | Command::ExpireAi { .. }
@@ -605,18 +654,29 @@ impl State {
                     }
                 });
             }
+            Command::QueueCampaignDialogue { memory } => {
+                if !self.campaign_memory_consistent(memory, true) {
+                    return Err(CommandError::Stale);
+                }
+                tx.queue_ai(
+                    JobKind::Dialogue,
+                    CAMPAIGN_DIALOGUE_VERSION,
+                    None,
+                    Some(memory),
+                )?;
+            }
             Command::QueueAi { kind } | Command::QueueAiVersioned { kind, .. } => {
                 let prompt_version = match &request.command {
                     Command::QueueAiVersioned { prompt_version, .. } => prompt_version.as_str(),
                     _ => PROMPT_VERSION,
                 };
-                tx.queue_ai(*kind, prompt_version, None)?;
+                tx.queue_ai(*kind, prompt_version, None, None)?;
             }
             Command::QueueTactic {
                 due_tick,
                 prompt_version,
             } => {
-                tx.queue_ai(JobKind::Tactic, prompt_version, Some(*due_tick))?;
+                tx.queue_ai(JobKind::Tactic, prompt_version, Some(*due_tick), None)?;
             }
             Command::CompleteAi { result } => {
                 let job = self
@@ -639,7 +699,7 @@ impl State {
                     || reviewed_generation(&job.prompt_version)
                     || semantic_review(&job.prompt_version))
                     && job.observation.dialogue_context.as_ref()
-                        != Some(&self.dialogue_context_for(&job.prompt_version))
+                        != Some(&self.dialogue_context_for_job(job)?)
                 {
                     return Err(CommandError::Stale);
                 }
@@ -689,7 +749,9 @@ impl State {
                     };
                     tx.queue_dialogue_followup(
                         JobKind::DialogueReview,
-                        if job.prompt_version == GROUNDED_DIALOGUE_VERSION {
+                        if job.prompt_version == CAMPAIGN_DIALOGUE_VERSION {
+                            CAMPAIGN_REVIEW_VERSION
+                        } else if job.prompt_version == GROUNDED_DIALOGUE_VERSION {
                             GROUNDED_REVIEW_VERSION
                         } else if job.prompt_version == EVIDENCE_DIALOGUE_VERSION {
                             EVIDENCE_REVIEW_VERSION
@@ -704,6 +766,7 @@ impl State {
                         },
                         Some(proposal),
                         None,
+                        job.campaign_memory(),
                     )?;
                 } else if let Some(verdict) = result.output.review_verdict()
                     && verdict != ReviewVerdict::Supported
@@ -712,7 +775,9 @@ impl State {
                 {
                     tx.queue_dialogue_followup(
                         JobKind::Dialogue,
-                        if job.prompt_version == GROUNDED_REVIEW_VERSION {
+                        if job.prompt_version == CAMPAIGN_REVIEW_VERSION {
+                            CAMPAIGN_DIALOGUE_VERSION
+                        } else if job.prompt_version == GROUNDED_REVIEW_VERSION {
                             GROUNDED_DIALOGUE_VERSION
                         } else if job.prompt_version == EVIDENCE_REVIEW_VERSION {
                             EVIDENCE_DIALOGUE_VERSION
@@ -736,6 +801,7 @@ impl State {
                                 _ => None,
                             },
                         }),
+                        job.campaign_memory(),
                     )?;
                 }
             }
@@ -929,6 +995,15 @@ impl State {
                 }
             }
             Event::AiCompleted { result } => {
+                let campaign_context = self
+                    .pending_ai
+                    .iter()
+                    .find(|job| {
+                        job.id == result.job_id
+                            && [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
+                                .contains(&job.prompt_version.as_str())
+                    })
+                    .and_then(|job| job.observation.dialogue_context.clone());
                 let proposal = self
                     .pending_ai
                     .iter()
@@ -964,9 +1039,10 @@ impl State {
                         && let Some(proposal) = proposal
                     {
                         self.dialogue = format!("{} {}", proposal.observation, proposal.text);
-                        self.dialogue_source = self
-                            .dialogue_context_for(&result.prompt_version)
-                            .source(&proposal.observation, proposal.lesson);
+                        let context = campaign_context
+                            .unwrap_or_else(|| self.dialogue_context_for(&result.prompt_version));
+                        self.dialogue_source =
+                            context.source(&proposal.observation, proposal.lesson);
                     } else {
                         self.dialogue =
                             "Sera could not substantiate that lesson. Training remains playable."
@@ -1273,8 +1349,10 @@ impl Transaction {
         kind: JobKind,
         prompt_version: &str,
         scheduled_tick: Option<u64>,
+        memory: Option<&crate::memory::RivalMemorySummary>,
     ) -> Result<(), CommandError> {
-        if kind == JobKind::DialogueReview
+        if (prompt_version == CAMPAIGN_DIALOGUE_VERSION && memory.is_none())
+            || kind == JobKind::DialogueReview
             || !prompt_matches_job(prompt_version, self.state.rival_profile, kind)
         {
             return Err(CommandError::Invalid(
@@ -1321,7 +1399,15 @@ impl Transaction {
                 .map(Box::new);
         }
         if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
-            observation.dialogue_context = Some(self.state.dialogue_context_for(prompt_version));
+            let mut context = self.state.dialogue_context_for(prompt_version);
+            if let Some(memory) = memory {
+                context
+                    .evidence
+                    .as_mut()
+                    .expect("campaign evidence")
+                    .accepted_memory = Some(Box::new(memory.clone()));
+            }
+            observation.dialogue_context = Some(context);
         }
         let job = AiJob {
             id: self.state.revision + 1,
@@ -1357,9 +1443,18 @@ impl Transaction {
         version: &str,
         proposal: Option<DialogueProposal>,
         revision: Option<DialogueRevision>,
+        memory: Option<&crate::memory::RivalMemorySummary>,
     ) -> Result<(), CommandError> {
         let mut observation = self.state.rival_observation();
-        observation.dialogue_context = Some(self.state.dialogue_context_for(version));
+        let mut context = self.state.dialogue_context_for(version);
+        if let Some(memory) = memory {
+            context
+                .evidence
+                .as_mut()
+                .expect("campaign evidence")
+                .accepted_memory = Some(Box::new(memory.clone()));
+        }
+        observation.dialogue_context = Some(context);
         self.enqueue_job(AiJob {
             id: self.state.revision + 1,
             kind,

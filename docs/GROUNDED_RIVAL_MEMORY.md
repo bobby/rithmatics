@@ -32,7 +32,7 @@ Each selected record has a zero-based `event_sequence` position in that domain s
 
 `parse_memory_reply` rejects incomplete/refused/malformed responses, extra state fields, controls and oversized/empty replies. This is structural validation, **not semantic truth validation**. Replies remain proposals and this API commits no dialogue, reward or memory transition. Event-derived inputs cannot guarantee that generated prose obeys them.
 
-The new research command `subq_eval memory-grounded-v3` and offline formatter consume the production core/backend query; `memory`, `memory-owned-v2` and retained reports remain unchanged. Native Ask Sera still uses v8/review-v2. The new memory narration API is not yet wired into native jobs/UI; choosing and validating the supported provider profile and desktop integration is a separate next step. There is no database, vector store, second campaign log or new background service.
+The new research command `subq_eval memory-grounded-v3` and offline formatter consume the production core/backend query; `memory`, `memory-owned-v2` and retained reports remain unchanged. Native Ask Sera still uses v8/review-v2. The standalone prose-only narration API remains research-only. The [experimental native v15 teaching chain](NATIVE_CAMPAIGN_DIALOGUE.md) now consumes the same accepted memory query through durable review jobs and an explicit provider profile; fresh live quality is still unverified. There is no database, vector store, second campaign log or new background service.
 
 ## Reproduction and verification
 
