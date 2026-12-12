@@ -15,3 +15,7 @@ sha2 = "=0.10.9"
 
 [dev-dependencies]
 state_local = { path = "../state_local" }
+
+[[example]]
+name = "subq_eval"
+test = true
