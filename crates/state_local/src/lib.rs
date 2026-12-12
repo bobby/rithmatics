@@ -98,6 +98,30 @@ impl Drop for LocalAuthority {
     }
 }
 
+/// Validate each root against its exact journal prefix, including roots inside snapshots.
+/// Incremental, bounded working memory; no provider calls or core filesystem dependency.
+fn verify_campaign_history(history: &[Batch]) -> Result<(), StoreError> {
+    if !history
+        .iter()
+        .any(|b| matches!(b.request.command, Command::QueueCampaignDialogue { .. }))
+    {
+        return Ok(());
+    }
+    let mut summary =
+        game_core::memory::RivalMemorySummary::from_accepted_events(std::iter::empty());
+    for batch in history {
+        if let Command::QueueCampaignDialogue { memory } = &batch.request.command
+            && **memory != summary
+        {
+            return Err(StoreError::Corrupt);
+        }
+        for event in &batch.events {
+            summary.observe_accepted_event(event);
+        }
+    }
+    Ok(())
+}
+
 impl Default for LocalAuthority {
     fn default() -> Self {
         Self::memory()
@@ -173,6 +197,7 @@ impl LocalAuthority {
         authority.path = Some(path.clone());
         if require_existing || path.exists() {
             let opened = storage::open(&path)?;
+            verify_campaign_history(&opened.history)?;
             authority.state = opened.state;
             authority.journal = opened.manifest;
             authority.history = opened.history;
@@ -382,6 +407,7 @@ impl LocalAuthority {
         if self.recovery_required {
             return Err(StoreError::RecoveryRequired);
         }
+        verify_campaign_history(&self.history)?;
         let mut replay = State::default();
         if let Some(snapshot) = &self.journal.snapshot
             && snapshot.cursor.batch_count == 0
@@ -446,6 +472,14 @@ impl LocalAuthority {
             } else {
                 Err(StoreError::IdCollision)
             };
+        }
+        if let Command::QueueCampaignDialogue { memory } = &request.command
+            && **memory != self.rival_memory_summary()
+        {
+            return Err(CommandError::Invalid(
+                "campaign memory must match the complete accepted history".into(),
+            )
+            .into());
         }
         let events = self.state.decide(&request)?;
         let mut projected = self.state.clone();
@@ -605,5 +639,30 @@ mod journal_limits {
         drop(LocalAuthority::open(&path).unwrap());
         fs::remove_file(&path).unwrap();
         fs::remove_file(path.with_extension("lock")).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod campaign_memory_audit_tests {
+    use super::*;
+    #[test]
+    fn prefix_audit_rejects_noncanonical_memory_even_with_matching_live_counters() {
+        let mut a = LocalAuthority::memory();
+        let memory = Box::new(a.rival_memory_summary());
+        a.command(Actor::System, Command::QueueCampaignDialogue { memory })
+            .unwrap();
+        verify_campaign_history(&a.history).unwrap();
+        if let Command::QueueCampaignDialogue { memory } = &mut a.history[0].request.command {
+            memory.last_breach = Some(game_core::memory::Sourced {
+                event_sequence: 0,
+                value: BreachLesson {
+                    encounter: 1,
+                    player_won: true,
+                    breached_arc: 36,
+                },
+            });
+        }
+        assert!(verify_campaign_history(&a.history).is_err());
+        assert!(a.verify_history().is_err());
     }
 }

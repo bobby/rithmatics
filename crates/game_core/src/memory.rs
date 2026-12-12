@@ -60,71 +60,77 @@ impl RivalMemorySummary {
             learning_event: None,
             recent_outcomes: Vec::new(),
         };
-        for (sequence, event) in events.into_iter().enumerate() {
-            let event_sequence = sequence as u64;
-            summary.history_event_count = event_sequence + 1;
-            let outcome = match event {
-                Event::ApprenticeshipStarted => {
-                    summary.diameter_bracing = BracingAccess::Locked;
-                    summary.learning_event = None;
-                    None
-                }
-                Event::TechniqueLearned {
-                    technique: Technique::DiameterBracing,
-                    source,
-                } if !matches!(summary.diameter_bracing, BracingAccess::UnrestrictedLegacy) => {
-                    summary.diameter_bracing = BracingAccess::Learned(source.clone());
-                    summary.learning_event = Some(Sourced {
-                        event_sequence,
-                        value: LearnedTechnique {
-                            learner: Actor::Player,
-                            technique: Technique::DiameterBracing,
-                            source: source.clone(),
-                        },
-                    });
-                    None
-                }
-                Event::EncounterEnded {
-                    player_won,
-                    breached_arc,
-                } => {
-                    summary.completed_encounters += 1;
-                    summary.player_wins += u32::from(*player_won);
-                    summary.player_breached_losses += u32::from(!player_won);
-                    let source = BreachLesson {
-                        encounter: summary.current_encounter,
-                        player_won: *player_won,
-                        breached_arc: *breached_arc,
-                    };
-                    summary.last_breach = Some(Sourced {
-                        event_sequence,
-                        value: source.clone(),
-                    });
-                    Some(RecordedOutcome::Breach(source))
-                }
-                Event::EncounterConceded => {
-                    summary.completed_encounters += 1;
-                    summary.player_concessions += 1;
-                    Some(RecordedOutcome::Concession {
-                        encounter: summary.current_encounter,
-                    })
-                }
-                Event::Rematched => {
-                    summary.current_encounter += 1;
-                    None
-                }
-                _ => None,
-            };
-            if let Some(value) = outcome {
-                summary.recent_outcomes.push(Sourced {
-                    event_sequence,
-                    value,
-                });
-                if summary.recent_outcomes.len() > RECENT_OUTCOMES {
-                    summary.recent_outcomes.remove(0);
-                }
-            }
+        for event in events {
+            summary.observe_accepted_event(event);
         }
         summary
+    }
+
+    /// Incremental form for authoritative journal-prefix validation; same accepted-stream contract.
+    pub fn observe_accepted_event(&mut self, event: &Event) {
+        let summary = self;
+        let event_sequence = summary.history_event_count;
+        summary.history_event_count = event_sequence + 1;
+        let outcome = match event {
+            Event::ApprenticeshipStarted => {
+                summary.diameter_bracing = BracingAccess::Locked;
+                summary.learning_event = None;
+                None
+            }
+            Event::TechniqueLearned {
+                technique: Technique::DiameterBracing,
+                source,
+            } if !matches!(summary.diameter_bracing, BracingAccess::UnrestrictedLegacy) => {
+                summary.diameter_bracing = BracingAccess::Learned(source.clone());
+                summary.learning_event = Some(Sourced {
+                    event_sequence,
+                    value: LearnedTechnique {
+                        learner: Actor::Player,
+                        technique: Technique::DiameterBracing,
+                        source: source.clone(),
+                    },
+                });
+                None
+            }
+            Event::EncounterEnded {
+                player_won,
+                breached_arc,
+            } => {
+                summary.completed_encounters += 1;
+                summary.player_wins += u32::from(*player_won);
+                summary.player_breached_losses += u32::from(!player_won);
+                let source = BreachLesson {
+                    encounter: summary.current_encounter,
+                    player_won: *player_won,
+                    breached_arc: *breached_arc,
+                };
+                summary.last_breach = Some(Sourced {
+                    event_sequence,
+                    value: source.clone(),
+                });
+                Some(RecordedOutcome::Breach(source))
+            }
+            Event::EncounterConceded => {
+                summary.completed_encounters += 1;
+                summary.player_concessions += 1;
+                Some(RecordedOutcome::Concession {
+                    encounter: summary.current_encounter,
+                })
+            }
+            Event::Rematched => {
+                summary.current_encounter += 1;
+                None
+            }
+            _ => None,
+        };
+        if let Some(value) = outcome {
+            summary.recent_outcomes.push(Sourced {
+                event_sequence,
+                value,
+            });
+            if summary.recent_outcomes.len() > RECENT_OUTCOMES {
+                summary.recent_outcomes.remove(0);
+            }
+        }
     }
 }

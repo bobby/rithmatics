@@ -20,6 +20,12 @@ pub(crate) enum ReviewSource {
     Typesafe,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ChatProfile {
+    Generic,
+    ExperimentalSavant,
+}
+
 pub(crate) struct Config {
     pub chat: Option<Endpoint>,
     pub choice: Option<Endpoint>,
@@ -27,6 +33,7 @@ pub(crate) struct Config {
     pub review_model: Option<String>,
     pub json_prompt: bool,
     pub review: ReviewSource,
+    pub chat_profile: ChatProfile,
 }
 
 impl Config {
@@ -117,7 +124,25 @@ impl Config {
             "typesafe" => return Err(WorkerError::Missing("TYPESAFE_MODEL")),
             _ => return Err(WorkerError::Invalid),
         };
+        let chat_profile = match get("RITHMATICS_LLM_PROFILE")
+            .as_deref()
+            .unwrap_or("generic")
+        {
+            "generic" => ChatProfile::Generic,
+            "experimental-subq-v1"
+                if chat.as_ref().is_some_and(|e| e.model == "subq-savant-1.4")
+                    && choice.as_ref().is_some_and(|e| e.model == "subq-snap-1.3")
+                    && matches!(review, ReviewSource::Typesafe)
+                    && matches!(tactics, TacticSource::Typesafe)
+                    && !json_prompt
+                    && get("RITHMATICS_REVIEW_MODEL").is_none() =>
+            {
+                ChatProfile::ExperimentalSavant
+            }
+            _ => return Err(WorkerError::ProfileConfiguration),
+        };
         Ok(Self {
+            chat_profile,
             review,
             json_prompt,
             chat,
@@ -269,5 +294,45 @@ mod tests {
             ]),
             Err(WorkerError::Missing("TYPESAFE_PROVIDER_ID"))
         ));
+    }
+}
+
+#[cfg(test)]
+mod experimental_profile_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+    #[test]
+    fn profile_requires_pinned_pair_and_schema_based_choice_review_and_tactics() {
+        let base = BTreeMap::from([
+            ("RITHMATICS_LLM_URL", "http://127.0.0.1:9/chat"),
+            ("RITHMATICS_LLM_MODEL", "subq-savant-1.4"),
+            ("RITHMATICS_LLM_API_KEY", "mock"),
+            ("RITHMATICS_LLM_PROVIDER_ID", "mock"),
+            ("TYPESAFE_ENDPOINT", "http://127.0.0.1:9/choice"),
+            ("TYPESAFE_MODEL", "subq-snap-1.3"),
+            ("TYPESAFE_API_KEY", "mock"),
+            ("TYPESAFE_PROVIDER_ID", "mock"),
+            ("RITHMATICS_REVIEW_PROVIDER", "typesafe"),
+            ("RITHMATICS_LLM_PROFILE", "experimental-subq-v1"),
+        ]);
+        assert!(
+            Config::read(|k| base.get(k).map(|v| v.to_string()))
+                .unwrap()
+                .chat_profile
+                == ChatProfile::ExperimentalSavant
+        );
+        for (key, value) in [
+            ("RITHMATICS_LLM_MODEL", "alias"),
+            ("TYPESAFE_MODEL", "alias"),
+            ("RITHMATICS_REVIEW_PROVIDER", "chat"),
+            ("RITHMATICS_TACTIC_PROVIDER", "chat"),
+            ("RITHMATICS_LLM_JSON_MODE", "prompt"),
+            ("RITHMATICS_REVIEW_MODEL", "override"),
+            ("RITHMATICS_LLM_PROFILE", "unknown"),
+        ] {
+            let mut pairs = base.clone();
+            pairs.insert(key, value);
+            assert!(Config::read(|k| pairs.get(k).map(|v| v.to_string())).is_err());
+        }
     }
 }

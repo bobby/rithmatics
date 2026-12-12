@@ -4,6 +4,7 @@ extends Node3D
 const SpatialMenu = preload("res://scripts/spatial_menu.gd")
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
+var campaign_dialogue := false
 var offhand_pinch := false
 var offhand_available := false
 var engagement_picker: OptionButton
@@ -80,6 +81,8 @@ func _ready() -> void:
 	spatial_preview_requested = "--spatial-menu-preview" in OS.get_cmdline_user_args()
 	game = RithmaticsGame.new()
 	add_child(game)
+	campaign_dialogue = "--campaign-dialogue" in OS.get_cmdline_user_args()
+	game.set_campaign_dialogue(campaign_dialogue)
 	var replay_path := ""
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--pose-replay="):
@@ -305,7 +308,7 @@ func _build_ui() -> void:
 	)
 	column.add_child(models)
 	talk = Button.new()
-	talk.text = "Ask Sera · separate model worker required"
+	talk.text = ("Ask Sera · experimental campaign memory" if campaign_dialogue else "Ask Sera · separate model worker required")
 	talk.pressed.connect(func(): _action("cancel_sera" if dialogue_pending else "ask_sera"))
 	column.add_child(talk)
 	dialogue = Label.new()
@@ -360,7 +363,7 @@ func _refresh() -> void:
 	for job in live.pending_ai:
 		if job.kind in ["Dialogue", "DialogueReview"]:
 			dialogue_pending = true
-	talk.text = "Cancel Sera request" if dialogue_pending else "Ask Sera · separate model worker required"
+	talk.text = "Cancel Sera request" if dialogue_pending else ("Ask Sera · experimental campaign memory" if campaign_dialogue else "Ask Sera · separate model worker required")
 	talk.disabled = not persistence_ok or pose_replay_requested
 	engagement_picker.disabled = not persistence_ok or pose_replay_requested
 	engagement_picker.select(1 if offhand_pinch else 0)
@@ -478,7 +481,14 @@ func _dialogue_source_text(source: Dictionary) -> String:
 	var learning := "Learned by Player"
 	if access is String:
 		learning = "legacy access; no Study recorded" if access == "UnrestrictedLegacy" else str(access)
-	return text + "\nAt approval · Player supported arcs: " + support + " · Player bracing: " + learning
+	text += "\nAt approval · Player supported arcs: " + support + " · Player bracing: " + learning
+	var memory = evidence.get("accepted_memory")
+	if memory != null:
+		text += "\nMemory at request · You: %d wins, %d breached losses, %d concessions · Duel %d" % [memory.player_wins, memory.player_breached_losses, memory.player_concessions, memory.current_encounter]
+		if memory.learning_event != null:
+			var learning_source: Dictionary = memory.learning_event.value.source
+			text += " · Learned in duel %d, arc %d" % [learning_source.encounter, learning_source.breached_arc]
+	return text
 
 func _select_loadout(index: int) -> void:
 	if not persistence_ok or pose_replay_requested or review_active or drawing:
@@ -1256,6 +1266,7 @@ func _smoke() -> void:
 	await _smoke_source_bindings()
 	_smoke_loadout()
 	_smoke_progression()
+	_smoke_campaign_dialogue()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
 
@@ -2181,3 +2192,86 @@ func _capture() -> void:
 			assert(error == OK)
 	print("RITHMATICS_CAPTURE_OK")
 	get_tree().quit()
+
+
+func _campaign_fixture_result(save: String, job: Dictionary, output: Dictionary) -> void:
+	var result := {"job_id": int(job.id), "context_revision": int(job.observation.revision), "prompt_version": job.prompt_version,
+		"provider_id": "mock-native", "model": "native-campaign-contract", "response_hash": "c".repeat(64), "input_tokens": 0, "output_tokens": 0, "output": output}
+	var file := FileAccess.open(save.get_basename() + ".ai/" + str(int(job.id)) + ".result.json", FileAccess.WRITE)
+	assert(file != null)
+	file.store_string(JSON.stringify(result))
+	file.close()
+	assert(game.poll_ai().is_empty())
+	_refresh()
+
+func _smoke_campaign_dialogue() -> void:
+	var save := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--smoke-save="):
+			save = argument.trim_prefix("--smoke-save=") + ".campaign.json"
+	if save.is_empty():
+		return # Strict runner supplies an isolated persistent save.
+	var laboratory := game
+	var old_profile := campaign_dialogue
+	game = RithmaticsGame.new()
+	add_child(game)
+	assert(game.open_journal(save).is_empty())
+	game.set_campaign_dialogue(true)
+	campaign_dialogue = true
+	_refresh()
+	assert(talk.text.contains("experimental campaign"))
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	assert(game.action("begin").is_empty())
+	for i in range(12):
+		_refresh()
+		if state.phase != "Dueling":
+			break
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(42).is_empty())
+	_refresh()
+	assert(state.phase == "Won")
+	assert(game.action("study_breach").is_empty())
+	assert(game.action("rematch").is_empty())
+	assert(game.draw_stroke(0, circle).is_empty())
+	assert(game.action("begin").is_empty())
+	assert(game.action("concede").is_empty())
+	assert(game.action("rematch").is_empty())
+	_refresh()
+	# Exercise the actual pending/cancel button on the new request path.
+	talk.pressed.emit()
+	assert(dialogue_pending and state.pending_ai[0].prompt_version == "sera-v15")
+	talk.pressed.emit()
+	assert(not dialogue_pending and state.pending_ai.is_empty())
+	talk.pressed.emit()
+	var job: Dictionary = state.pending_ai[0]
+	var context: Dictionary = job.observation.dialogue_context
+	var memory: Dictionary = context.evidence.accepted_memory
+	assert(context.catalog_version == "dialogue-evidence-v3")
+	assert(memory.completed_encounters == 2 and memory.player_wins == 1 and memory.player_breached_losses == 0 and memory.player_concessions == 1 and memory.current_encounter == 3)
+	assert(memory.learning_event.value.learner == "Player" and memory.learning_event.value.source.encounter == 1)
+	var text := "Your first Study taught you bracing. Draw a closed circle around the near marker before we begin again."
+	_campaign_fixture_result(save, job, {"DialogueDraft": {"observation": context.facts[0], "lesson": "DrawCircle", "text": text}})
+	assert(state.get("dialogue_source") == null)
+	var review: Dictionary = state.pending_ai[0]
+	assert(review.prompt_version == "sera-review-v7" and review.observation.dialogue_context.evidence.accepted_memory == memory)
+	game.free()
+	game = RithmaticsGame.new()
+	add_child(game)
+	assert(game.open_journal(save).is_empty())
+	game.set_campaign_dialogue(true)
+	_refresh()
+	assert(dialogue_pending and state.pending_ai[0].observation.dialogue_context.evidence.accepted_memory == memory)
+	_campaign_fixture_result(save, review, {"DialogueAssessment": {"verdict": "Supported", "claim": text, "assessment": "Synthetic native contract approval; no provider inference."}})
+	assert(not dialogue_pending and state.pending_ai.is_empty())
+	assert(state.dialogue_source.evidence.accepted_memory == memory)
+	assert(dialogue_rule.text.contains("Memory at request") and dialogue_rule.text.contains("Learned in duel 1"))
+	print("RITHMATICS_CAMPAIGN_EXPECTED " + game.snapshot_json())
+	print("RITHMATICS_CAMPAIGN_DIALOGUE_OK")
+	game.free()
+	game = laboratory
+	campaign_dialogue = old_profile
+	_refresh()

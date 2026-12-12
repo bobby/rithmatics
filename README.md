@@ -238,3 +238,5 @@ The opt-in [dialogue evidence contract](docs/DIALOGUE_EVIDENCE.md) exposes actua
 The [fresh 46-call support/ownership test](docs/DIALOGUE_EVIDENCE.md#actual-result-and-decision) records 23/24 authored Snap matches and nine approved/replayed chains, but an approved two-arc error, false memory causality and long-history failures still prevent model/default promotion.
 
 Opt-in [future brace rules and accepted rival memory](docs/GROUNDED_RIVAL_MEMORY.md) make construction footprints explicit and compute compact memory from accepted events. Native model defaults remain unchanged; the new narration path is not yet connected to native UI.
+
+For an opt-in desktop path with accepted campaign memory and the explicit Snap/Savant worker profile, see [experimental native campaign dialogue](docs/NATIVE_CAMPAIGN_DIALOGUE.md). Launch with `-- --campaign-dialogue`; ordinary defaults remain unchanged. Compatibility is tested with synthetic responses; fresh live quality and hardware validation remain open.

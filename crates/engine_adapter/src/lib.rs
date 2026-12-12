@@ -23,6 +23,7 @@ struct RithmaticsGame {
     drawing: FingerDrawing,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
+    campaign_dialogue: bool,
     ai_sync_failed: bool,
     dialogue_wait: dialogue_wait::DialogueWait,
     base: Base<Node>,
@@ -36,6 +37,7 @@ impl INode for RithmaticsGame {
             drawing: FingerDrawing::default(),
             ai_spool: None,
             ai_enabled: false,
+            campaign_dialogue: false,
             ai_sync_failed: false,
             dialogue_wait: dialogue_wait::DialogueWait::default(),
             base,
@@ -245,6 +247,11 @@ impl RithmaticsGame {
     }
 
     #[func]
+    fn set_campaign_dialogue(&mut self, enabled: bool) {
+        self.campaign_dialogue = enabled;
+    }
+
+    #[func]
     fn action(&mut self, action: GString) -> GString {
         match action.to_string().as_str() {
             "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
@@ -283,6 +290,10 @@ impl RithmaticsGame {
                 Ok(()) => self.poll_ai(),
                 Err(error) => error.to_string().as_str().into(),
             },
+            "ask_sera" if self.campaign_dialogue => {
+                let memory = Box::new(self.authority.rival_memory_summary());
+                self.dispatch(Actor::System, Command::QueueCampaignDialogue { memory })
+            }
             "ask_sera" => self.dispatch(
                 Actor::System,
                 Command::QueueAiVersioned {
@@ -377,6 +388,7 @@ impl RithmaticsGame {
             command,
             Command::QueueAi { .. }
                 | Command::QueueAiVersioned { .. }
+                | Command::QueueCampaignDialogue { .. }
                 | Command::ExpireAi { .. }
                 | Command::Rematch
         );
