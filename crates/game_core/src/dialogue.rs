@@ -9,6 +9,7 @@ pub const LESSON_CATALOG_VERSION: &str = "demo-lessons-v1";
 pub const REVIEWED_LESSON_CATALOG_VERSION: &str = "demo-lessons-v2";
 pub const BINDING_LESSON_CATALOG_VERSION: &str = "binding-lessons-v1";
 pub const BINDING_REVIEW_CATALOG_VERSION: &str = "binding-review-v1";
+pub const GROUNDED_CATALOG_VERSION: &str = "dialogue-evidence-v2";
 pub const EVIDENCE_CATALOG_VERSION: &str = "dialogue-evidence-v1";
 
 /// Explicit accepted Player progression; unrestricted legacy access is not a learned reward.
@@ -35,11 +36,24 @@ pub struct CircleSupportEvidence {
     pub supported_arc_ids: Vec<usize>,
 }
 
+/// Numerical training adaptation; not a source-binding construction or canon formula.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DiameterBraceRule {
+    pub arc_count: usize,
+    pub endpoint_neighbor_offsets: [i8; 3],
+    pub eligible_arcs_per_endpoint: usize,
+    pub eligible_arcs_per_diameter: usize,
+    pub support_increment: u32,
+    pub support_cap_per_arc: u32,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DialogueEvidence {
     /// None means no active ward, rather than an active ward with no supported arcs.
     pub player_circle: Option<CircleSupportEvidence>,
     pub player_progression: PlayerProgressionEvidence,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diameter_brace_rule: Option<Box<DiameterBraceRule>>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -91,6 +105,7 @@ impl DialogueContext {
             BINDING_LESSON_CATALOG_VERSION,
             BINDING_REVIEW_CATALOG_VERSION,
             EVIDENCE_CATALOG_VERSION,
+            GROUNDED_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
@@ -324,6 +339,39 @@ impl State {
         use crate::ai::{
             EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION, GUIDED_DIALOGUE_VERSION,
         };
+        if [
+            crate::ai::GROUNDED_DIALOGUE_VERSION,
+            crate::ai::GROUNDED_REVIEW_VERSION,
+        ]
+        .contains(&version)
+        {
+            let mut context = self.dialogue_context_for(EVIDENCE_DIALOGUE_VERSION);
+            context.catalog_version = GROUNDED_CATALOG_VERSION.into();
+            context
+                .evidence
+                .as_mut()
+                .expect("v13 evidence")
+                .diameter_brace_rule = Some(Box::new(DiameterBraceRule {
+                arc_count: crate::geometry::ARC_COUNT,
+                endpoint_neighbor_offsets: [-1, 0, 1],
+                eligible_arcs_per_endpoint: 3,
+                eligible_arcs_per_diameter: 6,
+                support_increment: 2,
+                support_cap_per_arc: 4,
+            }));
+            let rule = "In the separate diameter-brace training adaptation, a valid diameter adds support to the arc containing each endpoint AND its two immediate neighboring arcs (index -1, index, index +1, wrapping modulo 48): three eligible arcs per endpoint, six per diameter. Each eligible arc gains 2 support up to a cap of 4. Overlapping or already saturated arcs may gain less or no support; this is not six newly supported arcs every time. Braces do not reflect waves, directly counter scouts or protect every arc. Source-binding profiles do not allow physical diameter braces.";
+            for lesson in &mut context.lessons {
+                if lesson.id == LessonId::DiameterBracing {
+                    lesson.guidance = "Draw a straight diameter through your circle's center. Its endpoint arcs and their immediate neighbors are six eligible arcs total. Overlap and saturation can limit new support; a brace does not protect every arc or counter scouts.".into();
+                }
+            }
+            if self.binding_pattern.is_none() {
+                context.review_invariants[1] = rule.into();
+            } else {
+                context.review_invariants.push(rule.into());
+            }
+            return context;
+        }
         if version == GUIDED_DIALOGUE_VERSION {
             return self.dialogue_context();
         }
@@ -375,6 +423,7 @@ impl State {
                 diameter_bracing,
                 diameter_bracing_tool_available: self.can_use_tool(Tool::Brace),
             },
+            diameter_brace_rule: None,
         });
         context
     }
@@ -383,7 +432,9 @@ impl State {
 impl DialogueContext {
     pub fn with_review_rules(self) -> Self {
         let mut context = self;
-        if context.catalog_version == EVIDENCE_CATALOG_VERSION {
+        if [EVIDENCE_CATALOG_VERSION, GROUNDED_CATALOG_VERSION]
+            .contains(&context.catalog_version.as_str())
+        {
             return context;
         }
         let binding = [
@@ -438,6 +489,7 @@ impl DialogueContext {
             REVIEWED_LESSON_CATALOG_VERSION,
             BINDING_REVIEW_CATALOG_VERSION,
             EVIDENCE_CATALOG_VERSION,
+            GROUNDED_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
         {

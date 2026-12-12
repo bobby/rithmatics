@@ -26,6 +26,8 @@ pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
 pub const SPATIAL_TACTIC_VERSION: &str = "sera-v11";
 // Lossless table encoding of the same visible slate, opt-in only.
 pub const COMPACT_SPATIAL_TACTIC_VERSION: &str = "sera-v12";
+pub const GROUNDED_DIALOGUE_VERSION: &str = "sera-v14";
+pub const GROUNDED_REVIEW_VERSION: &str = "sera-review-v6";
 pub const EVIDENCE_DIALOGUE_VERSION: &str = "sera-v13";
 pub const EVIDENCE_REVIEW_VERSION: &str = "sera-review-v5";
 
@@ -39,6 +41,7 @@ pub fn evidenced_review(version: &str) -> bool {
         FOCUSED_DIALOGUE_REVIEW_VERSION,
         PERSPECTIVE_REVIEW_VERSION,
         EVIDENCE_REVIEW_VERSION,
+        GROUNDED_REVIEW_VERSION,
     ]
     .contains(&version)
 }
@@ -50,6 +53,7 @@ pub fn reviewed_generation(version: &str) -> bool {
         FOCUSED_REVIEWED_DIALOGUE_VERSION,
         PERSPECTIVE_DIALOGUE_VERSION,
         EVIDENCE_DIALOGUE_VERSION,
+        GROUNDED_DIALOGUE_VERSION,
     ]
     .contains(&version)
 }
@@ -166,7 +170,15 @@ impl AiJob {
                 .dialogue_context
                 .as_ref()
                 .filter(|context| {
-                    if [EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION]
+                    if [GROUNDED_DIALOGUE_VERSION, GROUNDED_REVIEW_VERSION]
+                        .contains(&self.prompt_version.as_str())
+                    {
+                        context.catalog_version == crate::dialogue::GROUNDED_CATALOG_VERSION
+                            && context
+                                .evidence
+                                .as_ref()
+                                .is_some_and(|e| e.diameter_brace_rule.is_some())
+                    } else if [EVIDENCE_DIALOGUE_VERSION, EVIDENCE_REVIEW_VERSION]
                         .contains(&self.prompt_version.as_str())
                     {
                         context.catalog_version == crate::dialogue::EVIDENCE_CATALOG_VERSION

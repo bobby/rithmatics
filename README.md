@@ -236,3 +236,5 @@ The owner-authorized [SpacetimeDB2.18.0 runtime](fixtures/platforms/spacetimedb-
 The opt-in [dialogue evidence contract](docs/DIALOGUE_EVIDENCE.md) exposes actual supported arcs and explicitly Player-owned progression. Fresh offline diagnostics preserve historical prompts; no model-quality or default promotion is claimed.
 
 The [fresh 46-call support/ownership test](docs/DIALOGUE_EVIDENCE.md#actual-result-and-decision) records 23/24 authored Snap matches and nine approved/replayed chains, but an approved two-arc error, false memory causality and long-history failures still prevent model/default promotion.
+
+Opt-in [future brace rules and accepted rival memory](docs/GROUNDED_RIVAL_MEMORY.md) make construction footprints explicit and compute compact memory from accepted events. Native model defaults remain unchanged; the new narration path is not yet connected to native UI.

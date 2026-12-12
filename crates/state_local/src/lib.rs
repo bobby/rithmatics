@@ -275,6 +275,13 @@ impl LocalAuthority {
         }
         Ok(())
     }
+    /// Bounded public projection over full history, including immutable archived segments.
+    pub fn rival_memory_summary(&self) -> game_core::memory::RivalMemorySummary {
+        game_core::memory::RivalMemorySummary::from_accepted_events(
+            self.history.iter().flat_map(|batch| &batch.events),
+        )
+    }
+
     pub fn batches(&self) -> &[Batch] {
         &self.history
     }

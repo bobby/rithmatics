@@ -20,7 +20,12 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
             .ok_or(WorkerError::Invalid)?,
     )
     .map_err(|_| WorkerError::Invalid)?;
-    if [PERSPECTIVE_REVIEW_VERSION, EVIDENCE_REVIEW_VERSION].contains(&job.prompt_version.as_str())
+    if [
+        PERSPECTIVE_REVIEW_VERSION,
+        EVIDENCE_REVIEW_VERSION,
+        GROUNDED_REVIEW_VERSION,
+    ]
+    .contains(&job.prompt_version.as_str())
     {
         sources["speech_perspective"] =
             json!(game_core::dialogue::DialoguePerspective::sera_to_player());
@@ -31,7 +36,7 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
         "rules":question("Are ALL gameplay claims in `proposal.text`, including negative claims and promises, consistent with `trusted_sources.invariants` and the selected lesson?","Every mechanic is supported. A lesson omitting an ability does not prohibit it.","Any invented/contradicted ability, including denying a capability the invariants grant. Do not approve just because some claims are true."),
         "roles":question("Are ownership and time references in `proposal.text` unambiguous and consistent with the trusted sources?","Human defensive weakness is distinguished from rival attack targets; historical breach is not presented as a current rival weakness. No relevant role/time claims also counts as yes.","Player/rival or past/current targets are mixed or ambiguous. An unknown rival weak arc cannot be asserted."),
         "lesson":question("Does `proposal.text` accurately teach `trusted_sources.selected_lesson`?","The selected action is taught, with paraphrase and original voice allowed. Exact UI wording is not required.","The prose teaches a different action. Reviewing an impact and the separate Study action granting a technique cannot substitute for one another.")}});
-    if job.prompt_version == EVIDENCE_REVIEW_VERSION {
+    if [EVIDENCE_REVIEW_VERSION, GROUNDED_REVIEW_VERSION].contains(&job.prompt_version.as_str()) {
         for name in ["facts", "roles"] {
             let previous = body["questions"][name]["instructions"]
                 .as_str()
@@ -41,6 +46,15 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
                 "{previous} Also check trusted_sources.evidence. Construction support is exactly the listed supported_arc_ids, not inferred from brace count or weak-arc rank. Player progression belongs to Player; a Player Study unlock does not establish Sera learning. UnrestrictedLegacy is access without an observed learning event. Sera's own progression is unknown."
             ));
         }
+    }
+    if job.prompt_version == GROUNDED_REVIEW_VERSION {
+        let previous = body["questions"]["rules"]["instructions"]
+            .as_str()
+            .expect("rules instructions")
+            .to_owned();
+        body["questions"]["rules"]["instructions"] = json!(format!(
+            "{previous} For future valid training diameters use trusted_sources.evidence.diameter_brace_rule: the endpoint arc and both immediate neighbors are eligible, three per endpoint and six total. Not only two arcs, and not six new arcs on every repeated or saturated construction. Current supported_arc_ids is not a forecast. Source-binding profiles do not permit physical diameter braces."
+        ));
     }
     Ok(body)
 }
