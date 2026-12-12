@@ -2,6 +2,9 @@ extends Node3D
 ## Input/presentation only. Geometry, resources and combat resolve in the Rust authority.
 
 const SpatialMenu = preload("res://scripts/spatial_menu.gd")
+const SessionDiagnostics = preload("res://scripts/session_diagnostics.gd")
+var session_diagnostics := SessionDiagnostics.new()
+
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
 var campaign_dialogue := false
@@ -91,6 +94,12 @@ func _ready() -> void:
 	pose_replay_fast = "--pose-replay-fast" in OS.get_cmdline_user_args()
 	# Incomplete replay arguments must also stay isolated from the player's journal.
 	pose_replay_requested = pose_replay_requested or pose_replay_fast or "--pose-replay-exit" in OS.get_cmdline_user_args()
+	var diagnostics_mode := "pose_replay" if pose_replay_requested else "walkthrough" if walkthrough_requested else "smoke" if "--smoke" in OS.get_cmdline_user_args() else "spatial_preview" if spatial_preview_requested else "interactive"
+	var diagnostics_error := session_diagnostics.configure(OS.get_cmdline_user_args(), Time.get_ticks_usec(), diagnostics_mode)
+	if not diagnostics_error.is_empty():
+		push_error(diagnostics_error)
+		get_tree().quit(1)
+		return
 	# Smoke tests deliberately use an isolated in-memory authority.
 	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested and not walkthrough_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
@@ -123,7 +132,7 @@ func _ready() -> void:
 					push_error("Empty walkthrough output")
 					get_tree().quit(1)
 					return
-			elif argument != "--walkthrough":
+			elif argument != "--walkthrough" and not argument.begins_with("--diagnostics=") and not argument.begins_with("--diagnostics-seconds="):
 				push_error("Unknown walkthrough argument: " + argument)
 				get_tree().quit(1)
 				return
@@ -760,6 +769,7 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 	return accepted
 
 func _interrupt_play(reason: String) -> void:
+	session_diagnostics.interruption()
 	offhand_available = false
 	pinch_gate.reset()
 	preview_mouse_down = false
@@ -829,6 +839,7 @@ func _action(action: String) -> void:
 		message.text = error
 
 func _process(delta: float) -> void:
+	if session_diagnostics.active: session_diagnostics.frame(Time.get_ticks_usec(), xr_active)
 	if walkthrough_requested:
 		if walkthrough != null:
 			walkthrough.advance(self)
@@ -1098,6 +1109,7 @@ func _consume_xr_hand(position: Vector3, time_us: int, right_available: bool) ->
 	var gate := _offhand_state(time_us) if right_available else {"available": not offhand_pinch, "engaged": not offhand_pinch}
 	offhand_available = gate.available
 	var available: bool = right_available and gate.available
+	session_diagnostics.input_sample(time_us, frame_id, available)
 	_observe_xr_input(available)
 	if not persistence_ok:
 		return false
@@ -1120,6 +1132,7 @@ func _update_engagement_hint() -> void:
 		engagement_hint.text = "Ready. Pinch left thumb/index and touch the slate with the right index."
 
 func _consume_hand_update(update: Dictionary) -> bool:
+	session_diagnostics.contact(update)
 	if update.get("lifted", false):
 		if not _finish_stroke(update.get("cancelled", false), true):
 			return false
@@ -2275,3 +2288,6 @@ func _smoke_campaign_dialogue() -> void:
 	game = laboratory
 	campaign_dialogue = old_profile
 	_refresh()
+
+func _exit_tree() -> void:
+	if session_diagnostics.active: session_diagnostics.finish("tree_exit", Time.get_ticks_usec())
