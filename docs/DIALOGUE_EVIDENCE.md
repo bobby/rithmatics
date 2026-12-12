@@ -35,7 +35,7 @@ cargo test -p ai_worker --test dialogue_evidence --example subq_eval --locked
 
 Preparation emits **24 authored development proposals** over accepted synthetic states, plus four compact/public-history memory requests. Labels stay outside provider bodies. Cases cover rotated support/non-support and their negations, erased wards, all three source-binding layouts, locked versus unrestricted access, Player's real Study unlock and unknown Rival progression. The same typed context feeds generation, chat review and atomic questions. Savant transport overrides are preparation-only, as in the prior assessment; ordinary worker parameters are unchanged.
 
-There is **no live mode or new allowance**. The old SubQ allowances remain consumed and untouched. Fresh data remains development data, not independent held-out evidence. Passing fixtures proves inputs/transport/replay, not that an LLM obeys them. A future separately bounded evaluation must inspect newly accepted prose, including unknown-versus-false assertions and role ownership, before any native/default promotion.
+The original `prepare_dialogue_evidence.py` has **no live mode or allowance**. The separately authorized execution helper below uses a new allowance; the old SubQ allowances remain consumed and untouched. Fresh data remains development data, not independent held-out evidence. Passing fixtures proves inputs/transport/replay, not that an LLM obeys them. A future separately bounded evaluation must inspect newly accepted prose, including unknown-versus-false assertions and role ownership, before any native/default promotion.
 
 ## Compatibility and verification
 

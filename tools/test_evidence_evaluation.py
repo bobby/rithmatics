@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Offline/mock-only bounded evaluation checks; never reads credentials."""
 import contextlib
-import copy
 import io
 import json
 from pathlib import Path
@@ -39,6 +38,7 @@ class Tests(unittest.TestCase):
                             context=json.loads(body['messages'][1]['content']);lesson=context['lessons'][0]
                             answer={'observation':context['facts'][0],'lesson':lesson['id'],'text':lesson['guidance']}
                         response={'model':m.base.SAVANT,'usage':{'prompt_tokens':1,'completion_tokens':1},'choices':[{'finish_reason':'stop','message':{'content':json.dumps(answer)}}]}
+                    if len(calls)==26:response['answers']['facts']['noul']=0 # First fresh review rejects; no revision call allowed.
                     return io.BytesIO(json.dumps(response).encode())
             with patch.object(m,'LEDGER',root/'allowance'),patch.object(m.base,'run',side_effect=run),patch.object(m.base.urllib.request,'build_opener',return_value=Opener()):
                 with contextlib.redirect_stdout(io.StringIO()):m.live(prepared,root/'live','mock-secret-only')
@@ -47,9 +47,13 @@ class Tests(unittest.TestCase):
             self.assertEqual(report['reservations'],46);self.assertEqual(len(calls),46)
             self.assertEqual(len(list((root/'allowance').glob('*.json'))),47)
             self.assertEqual(len(report['dialogue']),9)
-            for row in report['dialogue']:
+            for index,row in enumerate(report['dialogue']):
                 self.assertEqual(len(row['stages']),2)
-                self.assertIsNotNone(row['accepted']['source'])
+                if index==0:
+                    self.assertIsNone(row['accepted']['source'])
+                    self.assertEqual(len(row['accepted']['pending']),1)
+                    self.assertEqual(row['accepted']['pending'][0]['prompt_version'],'sera-v13')
+                else:self.assertIsNotNone(row['accepted']['source'])
                 for key in ['replay_matches','checkpoint_reopen_matches','duplicate_receipt_matches']:self.assertTrue(row['accepted'][key])
             self.assertTrue(all(row['matches'] for row in report['memory']))
             # Mock approvals demonstrate transport only; the false labels are intentionally not matched.
