@@ -46,6 +46,8 @@ One recognizable rival has a name, motives, relationship state, a remembered his
 
 Example: repeated investment in elaborate defenses prompts a rival to test early pressure. After the match, dialogue refers to the actual damaged arc and proposes a construction exercise. A later rematch tests whether the player learned it. Adaptation should preserve personality and reveal counterplay.
 
+A fresh [campaign quality diagnostic](docs/CAMPAIGN_EVALUATION.md) prepares the current v15 accepted-memory contract over 0/3/8/16 synthetic encounters, with paired semantic-review cases and bounded revision chains. Offline/mock success does not establish hosted semantic quality; executing its separate allowance requires owner approval.
+
 ### Progression
 
 Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.
