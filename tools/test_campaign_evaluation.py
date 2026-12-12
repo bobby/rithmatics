@@ -84,6 +84,33 @@ class Tests(unittest.TestCase):
                 digest_path.write_text(original_digest)
                 self.assertFalse((root / 'allowance').exists())
                 self.assertEqual(len(calls), 0)
+                # Mutations after startup and during HTTP are terminal, not unavailable/retried.
+                for tag, target, trigger_model, attempts in [
+                    ('authored', Path(plan['authored'][0]['path']), m.base.SNAP, 1),
+                    ('root-job', Path(plan['chains'][0]['directory']) / 'job.json', m.base.SAVANT, 17),
+                    ('history', Path(plan['chains'][0]['directory']) / 'history.json', m.base.SAVANT, 17),
+                ]:
+                    original_bytes = target.read_bytes()
+
+                    class MutatingOpener(Opener):
+                        def open(self, request, timeout):
+                            body = json.loads(request.data)
+                            if body['model'] == trigger_model:
+                                target.write_bytes(original_bytes + b'\n')
+                            return super().open(request, timeout)
+
+                    try:
+                        with patch.object(m, 'LEDGER', root / (tag + '-allowance')), \
+                                patch.object(m.base.urllib.request, 'build_opener', return_value=MutatingOpener()):
+                            with self.assertRaises(RuntimeError):
+                                m.live(prepared, root / (tag + '-failure'), 'synthetic-secret-only')
+                    finally:
+                        target.write_bytes(original_bytes)
+                    failed = m.base.read(root / (tag + '-failure/report.json'))
+                    self.assertEqual(failed['status'], 'stopped_after_local_failure')
+                    self.assertEqual(failed['reservations'], attempts)
+                    self.assertEqual(len(calls), attempts)
+                    calls.clear()
                 with contextlib.redirect_stdout(io.StringIO()):
                     m.live(prepared, root / 'live', 'synthetic-secret-only')
                 self.assertTrue((root / 'allowance/claim.json').exists())

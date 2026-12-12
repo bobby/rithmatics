@@ -33,7 +33,7 @@ python3 tools/evaluate_campaign_dialogue.py --live \
   --output /tmp/rithmatics-campaign-live
 ```
 
-The new single-use allowance is `build/evaluations/campaign-dialogue-v1-allowance/`. Never delete/reset/reuse it or resume a stopped run. Each attempt is durably reserved before HTTP. The exact clean source, hashed tools, input histories/jobs and request bodies are checked. Prior SubQ/Jev allowances are neither continued nor reset.
+The new single-use allowance is `build/evaluations/campaign-dialogue-v1-allowance/`. Never delete/reset/reuse it or resume a stopped run. Each attempt is durably reserved before HTTP. The exact clean source, hashed tools, input histories/jobs and request bodies are checked. Each job is rechecked around formatting, HTTP and parsing; initial histories are checked again before their chain starts, and history changes during a request stop the run. Prior SubQ/Jev allowances are neither continued nor reset.
 
 Transport reuses the reviewed pinned endpoints/models and one-attempt parser from `evaluate_subq.py`. Requests use Savant 1.4 (temperature 1, low reasoning, 4096-token cap) and Snap 1.3. A 45-second socket timeout is shared across diagnostic requests. This is a direct HTTP benchmark with a frozen game clock, **not** a native worker run or proof of its 12-second review timeout, 120-second chain wait, realtime tactical deadline or XR behavior. The conservative local reservation guard remains $20 using assumed $10/M input and $50/M output; these are not vendor prices or an invoice cap. Request/response/token/latency artifacts contain synthetic game data and no credential values.
 
@@ -47,4 +47,4 @@ Before any model/default promotion:
 - Verify accepted source snapshots, full re-decision, checkpoint/reopen and duplicate receipts. Report rejection/unavailable/unfinished chains without counting them as successes.
 - Keep actual live desktop rematches, provider-outage behavior and hardware measurements as separate gates. Passing authored diagnostics alone cannot close #15 or establish general semantic reliability.
 
-The offline/mock suite exercises all four revision chains, attempted-call dedup/caps, unavailable/terminal failures, plan/job integrity rejection and no allowance recreation. It proves plumbing and bounded execution only. No hosted quality result is currently claimed.
+The offline/mock suite exercises all four revision chains, attempted-call dedup/caps, unavailable/terminal failures, plan/job integrity rejection, mutation during HTTP and no allowance recreation. It proves plumbing and bounded execution only. No hosted quality result is currently claimed.

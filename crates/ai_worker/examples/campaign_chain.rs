@@ -45,8 +45,6 @@ fn prepare(path: &Path, source: &Path, count: u32) -> Result<(), Box<dyn std::er
                 },
             )?;
         }
-    }
-    if count > 0 {
         let supported: Vec<_> = a
             .state()
             .player

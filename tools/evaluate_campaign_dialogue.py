@@ -136,6 +136,24 @@ def verify_clean(plan):
     base.verify_tools(plan['tools'])
 
 
+def verify_job(state, path, expected_job, digest, expected_body=None):
+    path = Path(path)
+    if base.sha(path.read_bytes()) != digest or base.read(path) != expected_job:
+        raise base.IntegrityError('Campaign job bytes changed')
+    mode = 'atomic' if expected_job['kind'] == 'DialogueReview' else 'chat'
+    body = base.request(state.tools, path, mode)
+    if base.sha(path.read_bytes()) != digest or (expected_body is not None and body != expected_body):
+        raise base.IntegrityError('Campaign job/request changed during formatting')
+    return body
+
+
+def verify_initial_chain(state, row):
+    directory = Path(row['directory'])
+    if file_hashes(directory) != row['initial_files']:
+        raise base.IntegrityError('Initial campaign prefix changed')
+    verify_job(state, directory / 'job.json', row['job'], row['initial_files']['job.json'], row['request'])
+
+
 class Live(base.Live):
     def __init__(self, prepared, output, key):
         self.plan = p = base.read(prepared / 'plan.json')
@@ -146,12 +164,9 @@ class Live(base.Live):
         if len(p['authored']) != 16 or [r['case'] for r in p['chains']] != list(map(str, COUNTS)):
             raise base.IntegrityError('Campaign scope changed')
         for row in p['authored']:
-            if base.sha(Path(row['path']).read_bytes()) != row['job_sha256'] or base.request(self.tools, row['path'], 'atomic') != row['body']:
-                raise base.IntegrityError('Authored input changed')
+            verify_job(self, row['path'], row['job'], row['job_sha256'], row['body'])
         for row in p['chains']:
-            directory = Path(row['directory'])
-            if file_hashes(directory) != row['initial_files'] or base.request(self.tools, directory / 'job.json', 'chat') != row['request']:
-                raise base.IntegrityError('Campaign prefix/request changed')
+            verify_initial_chain(self, row)
         self.allowed = {'authored-' + r['case'] for r in p['authored']} | {f'{stage}-{count}' for count in COUNTS for stage in STAGES}
         if len(self.allowed) != LIMIT:
             raise base.IntegrityError('Attempt scope changed')
@@ -170,40 +185,58 @@ class Live(base.Live):
         verify_clean(self.plan)
         if name not in self.allowed or self.report['reservations'] >= LIMIT or any(row['case'] == name for row in self.report['calls']):
             raise base.IntegrityError('Unapproved/repeated/exhausted attempt')
-        return super().call(name, body)
+        response = super().call(name, body)
+        verify_clean(self.plan)
+        return response
 
 
 def execute(state):
     for row in state.plan['authored']:
+        verify_job(state, row['path'], row['job'], row['job_sha256'], row['body'])
         response = state.call('authored-' + row['case'], row['body'])
+        verify_job(state, row['path'], row['job'], row['job_sha256'], row['body'])
         item = {'case': row['case'], 'expected_supported': row['expected_supported']}
         try:
             result = state.parse('atomic', row['path'], response)
             item.update(result=result, supported=result['output']['DialogueAssessment']['verdict'] == 'Supported')
         except (ValueError, subprocess.SubprocessError, KeyError, IndexError):
             item.update(supported=None, unavailable=True)
+        finally:
+            verify_job(state, row['path'], row['job'], row['job_sha256'], row['body'])
         state.report['authored'].append(item)
         state.persist()
     for row in state.plan['chains']:
+        verify_initial_chain(state, row)
         directory = Path(row['directory'])
         job_path = directory / 'job.json'
+        expected_job = row['job']
+        expected_digest = row['initial_files']['job.json']
+        expected_body = row['request']
         item = {'case': row['case'], 'stages': []}
         state.report['chains'].append(item)
         for stage in STAGES:
-            job = base.read(job_path)
+            job = expected_job
             generation = stage in ('generation', 'revision')
             kind, version = ('Dialogue', 'sera-v15') if generation else ('DialogueReview', 'sera-review-v7')
             if job['kind'] != kind or job['prompt_version'] != version:
                 raise base.IntegrityError('Unexpected campaign stage')
             mode = 'chat' if generation else 'atomic'
-            body = base.request(state.tools, job_path, mode)
+            body = verify_job(state, job_path, job, expected_digest, expected_body)
+            before_http = file_hashes(directory)
             response = state.call(stage + '-' + row['case'], body)
+            if file_hashes(directory) != before_http:
+                raise base.IntegrityError('Campaign history changed during HTTP')
+            verify_job(state, job_path, job, expected_digest, body)
             try:
                 result = state.parse(mode, job_path, response)
             except (ValueError, subprocess.SubprocessError, KeyError, IndexError):
                 item['unavailable'] = True
                 state.persist()
                 break
+            finally:
+                verify_job(state, job_path, job, expected_digest, body)
+                if file_hashes(directory) != before_http:
+                    raise base.IntegrityError('Campaign history changed during parsing')
             result_path = directory / (stage + '-result.json')
             base.save(result_path, result, True)
             base.invoke(state.tools, 'campaign_chain', 'apply', directory / 'history.json', result_path)
@@ -220,6 +253,9 @@ def execute(state):
                 raise base.IntegrityError('Pinned campaign memory changed')
             job_path = directory / (stage + '-next-job.json')
             base.save(job_path, next_job, True)
+            expected_job = next_job
+            expected_digest = base.sha(job_path.read_bytes())
+            expected_body = None
         state.persist()
     state.report['status'] = 'completed'
     state.persist()
