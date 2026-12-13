@@ -62,6 +62,14 @@ fn conversation_formatter_and_batched_review_preserve_anchor_and_unchanged_thres
             context["evidence"]["conversation"]
         );
         assert!(
+            atomic["state"]["trusted_sources"]["accepted_facts"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("This duel is in preparation."))
+        );
+        assert_eq!(context["facts"], json!([anchor]));
+
+        assert!(
             atomic["questions"]["lesson"]["instructions"]
                 .as_str()
                 .unwrap()

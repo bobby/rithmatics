@@ -55,6 +55,8 @@ pub struct ConversationEvidence {
     /// Authoritative training pause flag, not sensor/focus/hand availability.
     pub paused: bool,
     pub anchor: Option<Sourced<ConversationAnchor>>,
+    /// Separate from selectable observations: current semantic evidence must remain fresh.
+    pub current_facts: Vec<String>,
     /// Reflection/rematch advice; Teaching uses its chosen applicable lesson instead.
     pub next_action: Option<LessonOption>,
 }
@@ -76,6 +78,11 @@ impl State {
             .first()
             .cloned()
             .ok_or(CommandError::WrongPhase)?;
+        let current_facts = if intent == ConversationIntent::Teaching {
+            Vec::new()
+        } else {
+            context.facts.clone()
+        };
         let anchor = if intent == ConversationIntent::Teaching {
             None
         } else {
@@ -133,6 +140,7 @@ impl State {
             phase: self.phase,
             paused: self.paused,
             anchor,
+            current_facts,
             next_action: (intent != ConversationIntent::Teaching).then_some(next_action),
         }));
         Ok(context)

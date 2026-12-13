@@ -312,3 +312,119 @@ fn pause_or_study_invalidates_pending_context_and_forged_memory_cannot_queue() {
     );
     assert!(a.batches().is_empty());
 }
+
+#[test]
+fn redrawn_weak_arc_invalidates_review_even_with_same_support_and_action() {
+    use game_core::Vec2;
+    fn dented(angle: f32) -> Vec<Vec2> {
+        circle_fixture(PLAYER_CENTER, 0.32, 0.2)
+            .into_iter()
+            .map(|point| {
+                let offset = point - PLAYER_CENTER;
+                PLAYER_CENTER
+                    + Vec2::new(
+                        offset.x * angle.cos() - offset.y * angle.sin(),
+                        offset.x * angle.sin() + offset.y * angle.cos(),
+                    )
+            })
+            .collect()
+    }
+    let mut a = LocalAuthority::memory();
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::CircleSimpleV1,
+            points: circle_fixture(PLAYER_CENTER, 0.32, 0.06),
+        },
+    );
+    act(&mut a, Actor::Player, Command::StartTrainingDuel);
+    act(&mut a, Actor::Player, Command::Concede);
+    act(&mut a, Actor::Player, Command::Rematch);
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::CircleSimpleV1,
+            points: dented(0.9),
+        },
+    );
+    let generation = queue(&mut a);
+    let old_arc = generation.observation.player_weak_arc.unwrap();
+    let old_conversation = conversation(&generation).clone();
+    let output = result(
+        &generation,
+        ModelOutput::DialogueDraft {
+            observation: context(&generation).facts[0].clone(),
+            lesson: LessonId::PlanRematch,
+            text: format!(
+                "You conceded duel 1. Inspect your current weak arc {old_arc} before beginning again."
+            ),
+        },
+    );
+    act(
+        &mut a,
+        Actor::System,
+        Command::CompleteAi { result: output },
+    );
+    let review = a.state().pending_ai[0].clone();
+    let focused = context(&review)
+        .focused_review_sources(review.proposal.as_ref().unwrap(), &review.observation)
+        .unwrap();
+    assert!(
+        focused
+            .accepted_facts
+            .iter()
+            .any(|s| s.contains(&format!("weakest facing circle arc is {old_arc}")))
+    );
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::Erase,
+            points: vec![PLAYER_CENTER, PLAYER_CENTER + Vec2::X * 0.02],
+        },
+    );
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::CircleSimpleV1,
+            points: dented(2.2),
+        },
+    );
+    let new_arc = a.state().rival_observation().player_weak_arc.unwrap();
+    assert_ne!(new_arc, old_arc);
+    assert!(
+        a.state()
+            .player
+            .defense
+            .as_ref()
+            .unwrap()
+            .arcs
+            .iter()
+            .all(|a| a.support == 0.0)
+    );
+    let current = a.state().dialogue_context_for(CAMPAIGN_DIALOGUE_VERSION);
+    assert_eq!(current.lessons[0], old_conversation.next_action.unwrap());
+    let text = review.proposal.as_ref().unwrap().text.clone();
+    let before = a.state().clone();
+    assert!(matches!(
+        a.command(
+            Actor::System,
+            Command::CompleteAi {
+                result: result(
+                    &review,
+                    ModelOutput::DialogueAssessment {
+                        verdict: ReviewVerdict::Supported,
+                        claim: text,
+                        assessment: "Synthetic approval must not survive a changed board.".into(),
+                    }
+                )
+            }
+        ),
+        Err(StoreError::Command(CommandError::Stale))
+    ));
+    assert_eq!(a.state(), &before);
+    assert!(a.state().dialogue_source.is_none());
+}

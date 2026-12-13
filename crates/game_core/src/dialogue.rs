@@ -525,9 +525,18 @@ impl DialogueContext {
             return None;
         }
         let source = self.source(&proposal.observation, proposal.lesson)?;
+        let mut accepted_facts = self.facts.clone();
+        if self.catalog_version == crate::conversation::CONVERSATION_CATALOG_VERSION
+            && let Some(conversation) = self
+                .evidence
+                .as_ref()
+                .and_then(|e| e.conversation.as_deref())
+        {
+            accepted_facts.extend(conversation.current_facts.iter().cloned());
+        }
         Some(FocusedReviewSources {
             catalog_version: self.catalog_version.clone(),
-            accepted_facts: self.facts.clone(),
+            accepted_facts,
             selected_lesson: source.lesson,
             invariants: self.review_invariants.clone(),
             human_defensive_weak_arc: observation.player_weak_arc,
