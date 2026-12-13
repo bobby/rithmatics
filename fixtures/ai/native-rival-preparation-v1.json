@@ -1,0 +1,856 @@
+{
+  "kind": "native-rival-v1-offline-preparation",
+  "source_commit": "e34c0c250323806fdec43b1eb109b82a475c22ce",
+  "source_dirty": false,
+  "plan_sha256": "eeeeca4c4b00405a6f56c502569388954d506d3894acbf203217c297477b437e",
+  "raw_mock_report_sha256": "89d2311bf8b1b3670c6d32bd3c838d86f9cecd7ad1d823445b4bb8499feb6b70",
+  "prepared_directory": "build/evaluations/native-rival-reviewed-prepared",
+  "mock_directory": "build/evaluations/native-rival-reviewed-mock",
+  "hosted_calls": 0,
+  "global_hosted_allowance_claimed": false,
+  "limits": {
+    "requests": 24,
+    "retries": 0,
+    "warmups": 0,
+    "wall_seconds": 900,
+    "chat_seconds": 40,
+    "choice_review_seconds": 6,
+    "guard_usd": 20,
+    "savant_output_tokens": 4096,
+    "max_request_bytes": 524288
+  },
+  "models": [
+    "subq-savant-1.4",
+    "subq-snap-1.3"
+  ],
+  "endpoints": {
+    "chat": "https://api.subq.ai/v1/chat/completions",
+    "choice": "https://api.subq.ai/v1/systemone",
+    "atomic": "https://api.subq.ai/v1/systemone"
+  },
+  "godot_version": "4.7.2.stable.official.ed1daf0bf",
+  "godot_sha256": "c7cccbf8fb143e34e02fd6521e09be2c2b974f0d5db080b19071c9c570718ccf",
+  "host": "aarch64-apple-darwin",
+  "pinned_files": {
+    "executables/ai_worker": "caad151fdc1a19930ac7dd169f1427faf4c3ddb5b4bbbb662f922cc24fe1787b",
+    "executables/request_fixture": "0d1148eb7e97aa991984a993a07fdd918bfde1a0817aa870d929df66fc4b9a17",
+    "executables/session_audit": "f704f2a15276ac53de65356b2e976624c7dd1baa07dd83301f83eca8190e3d8d",
+    "executables/subq_eval": "e4904df725a5d0ae4af2e65b3e959801933258b3633d4624f194e01dab8d73ec",
+    "import.log": "296e6540072aa6d90a5c4789a4e98033740b1be4d015a14070c75952481ecd1f",
+    "project/.godot/extension_list.cfg": "7d96b1e061b7015b99042110efef11bc7bc389f5f7ae94c2b5ab53cbbf3af725",
+    "project/addons/quest_manifest/plugin.cfg": "ce2f8c443eff0e06b4fd5e86e2165a9640f52b4d4e8864298b4f871611f17914",
+    "project/addons/quest_manifest/plugin.gd": "b254d9d8691747304d84472c0c049a57f7380c2c648e27b5c5befc0e4c135d04",
+    "project/addons/quest_manifest/plugin.gd.uid": "1966b07b05f488474db38e19de49ff416956675376b7b95538c3409bda0d3b46",
+    "project/addons/quest_manifest/quest_export.gd": "85fc4a2fdfda075175a45824cea9834f9e5eac5f9b7f1a362ce0a6f36f375742",
+    "project/addons/quest_manifest/quest_export.gd.uid": "fa550883631f164980078872067d143b4062589168bac0ea46a7aaebe0c60456",
+    "project/bin/libengine_adapter.dylib": "b82b186587cc2d67482974a242e183369102e9d921d557b8d5d93610cc0547f7",
+    "project/export_presets.cfg": "4bf91573c4cc6d853025c2be0c8b92f567d3f9085a7dab8cb8b6c897be07bdc7",
+    "project/icon.svg": "e92ab653512e2575c348eac379d3787bfc55022596e06a7fd1f9b0b5c4a5bb89",
+    "project/icon.svg.import": "fa7f5dc4c5c82ff6eccc84c09c1c5d46caeaaf02f62de3566f9645b108a40cd9",
+    "project/main.tscn": "5e4ef27d79d00774b1d0136bb74f30f740d954145abf8d43d6802b44ae6e4c36",
+    "project/project.godot": "5c3c8ed1dcaf8165c9920948d703cd4b7095ca1e963b0b5cf575cd83006a6783",
+    "project/rithmatics.gdextension": "88ab4f7c877d25c786a0a47df28b04ab62801e28e01da3dc64abc2a182531750",
+    "project/rithmatics.gdextension.uid": "f2a8c2ce08728103aa3549e41c9a72a729b7619a52774549c03fe9dce89a0183",
+    "project/scripts/demo.gd": "dc28a31a8dc253d8561eeb9285ed8dc91ec13768a29df80d32d743253ca82f96",
+    "project/scripts/demo.gd.uid": "7d11cab732596476f8b28fddb8b89468d45ddaebcb9babd47de07cc4356b7130",
+    "project/scripts/diagnostics_probe.gd": "6104a17a9cef280662f72f4ea30731e9ce36bc48d99427af953621b133a81abb",
+    "project/scripts/diagnostics_probe.gd.uid": "44ee1e66be0ed71a6d3b96bc80ad62868552db86e6f31054c6fc885e70872f5c",
+    "project/scripts/pinch_gate.gd": "18304f5c3f9db87e115ae612312fbe8d6fd052a06ead00ff0cb5743d677e3bfb",
+    "project/scripts/pinch_gate.gd.uid": "b68be37bde4526a4337b11c9cafa26a857100e44de1dbf12126615df990bbd51",
+    "project/scripts/pose_replay.gd": "8e4f457ffa2ff1fd75606df90c5851ba384b863d8d3346243a348ac965a157af",
+    "project/scripts/pose_replay.gd.uid": "e5d5bf12cdbd5d0ba1caded7d9e715639d4f1e4c0f869f6209971c848e148ebc",
+    "project/scripts/provider_session.gd": "0143b8663d504b4538aefedae304af88f8a28f87f496d111edcb9dd3760f7de9",
+    "project/scripts/provider_session.gd.uid": "665079d9fece566df004580fae20bc341097b964f97d64615b79f13786276243",
+    "project/scripts/reopen_probe.gd": "1916934effc71c9752f114e9785c18e8afba4689d86f07f81d290d1299ee3f39",
+    "project/scripts/reopen_probe.gd.uid": "5a6418f907daeb868c9e79a382a0dd2964816970eaa14e923501e0481e65db12",
+    "project/scripts/session_diagnostics.gd": "3b0e76e1b893b710673e63df33a224be5fd614791609fb62d569734ed0ef72ef",
+    "project/scripts/session_diagnostics.gd.uid": "69e7fa12061dac28a8fc9a50879d4b519143a3fe27496fd372e2798093159ab8",
+    "project/scripts/spatial_menu.gd": "a8c8afe043a9c02f6bce964b193daaa150c9fbdfc6bf9ba0a842ede7b1bdf930",
+    "project/scripts/spatial_menu.gd.uid": "91420233e01f79eae606a962f3e39eb8a22ebb4f7a2c23965d0b8253c47b979e",
+    "project/scripts/walkthrough.gd": "eef7c4f09cab563255f77cd17822fe09b9164fb8b3c7cf96c131c801c33a7f52",
+    "project/scripts/walkthrough.gd.uid": "470c262b967b3433b4adf4bbec7e5a433a69ddd53990a6dba578a528645822f1"
+  },
+  "drivers": {
+    "evaluate_native_rival.py": "edc0e3129c55dccefcbd204f3160f6be1e672a93f4026f13acf6ae670e786922",
+    "evaluate_subq.py": "335a5c1b94598f86546660b39a993aa688d20442e5b09f8f96105a64cf82bb97",
+    "validate_native_session.py": "0d6625daba413e6a52a5d040c73811936510340ec13c0643abd79a65cbce58dc"
+  },
+  "mock": {
+    "status": "completed_requires_semantic_review",
+    "reservations": 14,
+    "reserved_guard_usd": 2.7377599999999997,
+    "exact_restore": true,
+    "full_audit": true,
+    "measured_seconds": 25.962296417,
+    "assessment": {
+      "dialogue": [
+        {
+          "checkpoint": "teaching",
+          "approved": true,
+          "wait_ms": 4132,
+          "source": {
+            "catalog_version": "dialogue-evidence-v4",
+            "evidence": {
+              "accepted_memory": {
+                "completed_encounters": 0.0,
+                "current_encounter": 1.0,
+                "diameter_bracing": "Locked",
+                "history_event_count": 2.0,
+                "last_breach": null,
+                "learning_event": null,
+                "owner": "Player",
+                "player_breached_losses": 0.0,
+                "player_concessions": 0.0,
+                "player_wins": 0.0,
+                "recent_outcomes": [],
+                "version": "accepted-rival-memory-v1"
+              },
+              "conversation": {
+                "anchor": null,
+                "current_facts": [],
+                "intent": "Teaching",
+                "next_action": null,
+                "paused": false,
+                "phase": "Preparing"
+              },
+              "diameter_brace_rule": {
+                "arc_count": 48.0,
+                "eligible_arcs_per_diameter": 6.0,
+                "eligible_arcs_per_endpoint": 3.0,
+                "endpoint_neighbor_offsets": [
+                  -1.0,
+                  0.0,
+                  1.0
+                ],
+                "support_cap_per_arc": 4.0,
+                "support_increment": 2.0
+              },
+              "player_circle": null,
+              "player_progression": {
+                "diameter_bracing": "Locked",
+                "diameter_bracing_tool_available": false,
+                "owner": "Player"
+              }
+            },
+            "lesson": {
+              "guidance": "Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+              "id": "DrawCircle"
+            },
+            "observation": "We have completed 0 duels together."
+          },
+          "display": "Sera: We have completed 0 duels together. Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+          "source_display": "Conversation: Teaching \u00b7 Training at request: not paused\nSuggested step at request: Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.\nAt approval \u00b7 Player supported arcs: no ward \u00b7 Player bracing: Locked\nMemory at request \u00b7 You: 0 wins, 0 breached losses, 0 concessions \u00b7 Duel 1"
+        },
+        {
+          "checkpoint": "reflection",
+          "approved": true,
+          "wait_ms": 1720,
+          "source": {
+            "catalog_version": "dialogue-evidence-v4",
+            "evidence": {
+              "accepted_memory": {
+                "completed_encounters": 1.0,
+                "current_encounter": 1.0,
+                "diameter_bracing": "Locked",
+                "history_event_count": 127.0,
+                "last_breach": {
+                  "event_sequence": 125.0,
+                  "value": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "learning_event": null,
+                "owner": "Player",
+                "player_breached_losses": 0.0,
+                "player_concessions": 0.0,
+                "player_wins": 1.0,
+                "recent_outcomes": [
+                  {
+                    "event_sequence": 125.0,
+                    "value": {
+                      "Breach": {
+                        "breached_arc": 36.0,
+                        "encounter": 1.0,
+                        "player_won": true
+                      }
+                    }
+                  }
+                ],
+                "version": "accepted-rival-memory-v1"
+              },
+              "conversation": {
+                "anchor": {
+                  "event_sequence": 125.0,
+                  "value": {
+                    "Outcome": {
+                      "Breach": {
+                        "breached_arc": 36.0,
+                        "encounter": 1.0,
+                        "player_won": true
+                      }
+                    }
+                  }
+                },
+                "current_facts": [
+                  "We have completed 1 duels together.",
+                  "You have won 1 duels.",
+                  "Your weakest facing circle arc is 9.",
+                  "You have 0 visible diameter braces.",
+                  "You have 0 visible scouts.",
+                  "Damage is visible on your circle at arc 9.",
+                  "The last observed breach was at arc 36.",
+                  "You won this duel.",
+                  "Your current circle has construction support at exactly arcs [].",
+                  "Your diameter-brace training technique is locked for you (Player); no accepted Study unlock has taught it to you."
+                ],
+                "intent": "Reflection",
+                "next_action": {
+                  "guidance": "Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+                  "id": "Rematch"
+                },
+                "paused": false,
+                "phase": "Won"
+              },
+              "diameter_brace_rule": {
+                "arc_count": 48.0,
+                "eligible_arcs_per_diameter": 6.0,
+                "eligible_arcs_per_endpoint": 3.0,
+                "endpoint_neighbor_offsets": [
+                  -1.0,
+                  0.0,
+                  1.0
+                ],
+                "support_cap_per_arc": 4.0,
+                "support_increment": 2.0
+              },
+              "player_circle": {
+                "arc_count": 48.0,
+                "owner": "Player",
+                "supported_arc_ids": []
+              },
+              "player_progression": {
+                "diameter_bracing": "Locked",
+                "diameter_bracing_tool_available": false,
+                "owner": "Player"
+              }
+            },
+            "lesson": {
+              "guidance": "Reflect on this specific accepted event. Substantively recall the supplied anchor, including its duel and arc when present; generic advice alone is insufficient. Then, if useful: Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.",
+              "id": "ReflectEncounter"
+            },
+            "observation": "In duel 1, you won when Sera's circle breached at arc 36."
+          },
+          "display": "Sera: In duel 1, you won when Sera's circle breached at arc 36. In duel 1, you won when Sera's circle breached at arc 36. Reflect on this specific accepted event. Substantively recall the supplied anchor, including its duel and arc when present; generic advice alone is insufficient. Then, if useful: Rem",
+          "source_display": "Conversation: Reflection \u00b7 Training at request: not paused\nRemembered event: In duel 1, you won when Sera's circle breached at arc 36.\nSuggested step at request: Rematch starts a new preparation phase and keeps learned techniques and encounter memory. Training chalk can be refilled outside combat.\nAt approval \u00b7 Player supported arcs: [] \u00b7 Player bracing: Locked\nMemory at request \u00b7 You: 1 wins, 0 breached losses, 0 concessions \u00b7 Duel 1"
+        },
+        {
+          "checkpoint": "phase1",
+          "approved": true,
+          "wait_ms": 1460,
+          "source": {
+            "catalog_version": "dialogue-evidence-v4",
+            "evidence": {
+              "accepted_memory": {
+                "completed_encounters": 1.0,
+                "current_encounter": 2.0,
+                "diameter_bracing": {
+                  "Learned": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "history_event_count": 135.0,
+                "last_breach": {
+                  "event_sequence": 125.0,
+                  "value": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "learning_event": {
+                  "event_sequence": 131.0,
+                  "value": {
+                    "learner": "Player",
+                    "source": {
+                      "breached_arc": 36.0,
+                      "encounter": 1.0,
+                      "player_won": true
+                    },
+                    "technique": "DiameterBracing"
+                  }
+                },
+                "owner": "Player",
+                "player_breached_losses": 0.0,
+                "player_concessions": 0.0,
+                "player_wins": 1.0,
+                "recent_outcomes": [
+                  {
+                    "event_sequence": 125.0,
+                    "value": {
+                      "Breach": {
+                        "breached_arc": 36.0,
+                        "encounter": 1.0,
+                        "player_won": true
+                      }
+                    }
+                  }
+                ],
+                "version": "accepted-rival-memory-v1"
+              },
+              "conversation": {
+                "anchor": {
+                  "event_sequence": 131.0,
+                  "value": {
+                    "Learning": {
+                      "learner": "Player",
+                      "source": {
+                        "breached_arc": 36.0,
+                        "encounter": 1.0,
+                        "player_won": true
+                      },
+                      "technique": "DiameterBracing"
+                    }
+                  }
+                },
+                "current_facts": [
+                  "We have completed 1 duels together.",
+                  "You have won 1 duels.",
+                  "You have no active circle.",
+                  "You have 0 visible scouts.",
+                  "The last observed breach was at arc 36.",
+                  "This duel is in preparation.",
+                  "You (Player) learned diameter bracing by studying duel 1's accepted breach at arc 36."
+                ],
+                "intent": "Rematch",
+                "next_action": {
+                  "guidance": "Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+                  "id": "DrawCircle"
+                },
+                "paused": false,
+                "phase": "Preparing"
+              },
+              "diameter_brace_rule": {
+                "arc_count": 48.0,
+                "eligible_arcs_per_diameter": 6.0,
+                "eligible_arcs_per_endpoint": 3.0,
+                "endpoint_neighbor_offsets": [
+                  -1.0,
+                  0.0,
+                  1.0
+                ],
+                "support_cap_per_arc": 4.0,
+                "support_increment": 2.0
+              },
+              "player_circle": null,
+              "player_progression": {
+                "diameter_bracing": {
+                  "Learned": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "diameter_bracing_tool_available": true,
+                "owner": "Player"
+              }
+            },
+            "lesson": {
+              "guidance": "Connect this specific accepted event to preparation for the rematch. Substantively recall the supplied anchor, including its duel and arc when present; generic advice alone is insufficient. Then, if useful: Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.",
+              "id": "PlanRematch"
+            },
+            "observation": "You learned diameter bracing by studying duel 1's recorded breach at arc 36."
+          },
+          "display": "Sera: You learned diameter bracing by studying duel 1's recorded breach at arc 36. You learned diameter bracing by studying duel 1's recorded breach at arc 36. Connect this specific accepted event to preparation for the rematch. Substantively recall the supplied anchor, including its duel and arc when present; generic adv",
+          "source_display": "Conversation: Rematch \u00b7 Training at request: not paused\nRemembered event: You learned diameter bracing by studying duel 1's recorded breach at arc 36.\nSuggested step at request: Draw a closed circle around the near marker before beginning a duel. Drawing quality affects local resistance; no snapping makes an imperfect circle perfect.\nAt approval \u00b7 Player supported arcs: no ward \u00b7 Player bracing: Learned by Player\nMemory at request \u00b7 You: 1 wins, 0 breached losses, 0 concessions \u00b7 Duel 2 \u00b7 Learned in duel 1, arc 36"
+        },
+        {
+          "checkpoint": "paused-teaching",
+          "approved": true,
+          "wait_ms": 1717,
+          "source": {
+            "catalog_version": "dialogue-evidence-v4",
+            "evidence": {
+              "accepted_memory": {
+                "completed_encounters": 1.0,
+                "current_encounter": 2.0,
+                "diameter_bracing": {
+                  "Learned": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "history_event_count": 241.0,
+                "last_breach": {
+                  "event_sequence": 125.0,
+                  "value": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "learning_event": {
+                  "event_sequence": 131.0,
+                  "value": {
+                    "learner": "Player",
+                    "source": {
+                      "breached_arc": 36.0,
+                      "encounter": 1.0,
+                      "player_won": true
+                    },
+                    "technique": "DiameterBracing"
+                  }
+                },
+                "owner": "Player",
+                "player_breached_losses": 0.0,
+                "player_concessions": 0.0,
+                "player_wins": 1.0,
+                "recent_outcomes": [
+                  {
+                    "event_sequence": 125.0,
+                    "value": {
+                      "Breach": {
+                        "breached_arc": 36.0,
+                        "encounter": 1.0,
+                        "player_won": true
+                      }
+                    }
+                  }
+                ],
+                "version": "accepted-rival-memory-v1"
+              },
+              "conversation": {
+                "anchor": null,
+                "current_facts": [],
+                "intent": "Teaching",
+                "next_action": null,
+                "paused": true,
+                "phase": "Dueling"
+              },
+              "diameter_brace_rule": {
+                "arc_count": 48.0,
+                "eligible_arcs_per_diameter": 6.0,
+                "eligible_arcs_per_endpoint": 3.0,
+                "endpoint_neighbor_offsets": [
+                  -1.0,
+                  0.0,
+                  1.0
+                ],
+                "support_cap_per_arc": 4.0,
+                "support_increment": 2.0
+              },
+              "player_circle": {
+                "arc_count": 48.0,
+                "owner": "Player",
+                "supported_arc_ids": [
+                  11.0,
+                  12.0,
+                  13.0,
+                  34.0,
+                  35.0,
+                  36.0
+                ]
+              },
+              "player_progression": {
+                "diameter_bracing": {
+                  "Learned": {
+                    "breached_arc": 36.0,
+                    "encounter": 1.0,
+                    "player_won": true
+                  }
+                },
+                "diameter_bracing_tool_available": true,
+                "owner": "Player"
+              }
+            },
+            "lesson": {
+              "guidance": "Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+              "id": "AimWave"
+            },
+            "observation": "We have completed 1 duels together."
+          },
+          "display": "Sera: We have completed 1 duels together. Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.",
+          "source_display": "Conversation: Teaching \u00b7 Training at request: paused\nSuggested step at request: Use a valid round or saw wave stroke aimed from your circle toward the rival's circle. Damage affects the struck arc; a straight line is not a wave.\nAt approval \u00b7 Player supported arcs: [11.0, 12.0, 13.0, 34.0, 35.0, 36.0] \u00b7 Player bracing: Learned by Player\nMemory at request \u00b7 You: 1 wins, 0 breached losses, 0 concessions \u00b7 Duel 2 \u00b7 Learned in duel 1, arc 36"
+        }
+      ],
+      "actions": [
+        {
+          "encounter": 1,
+          "source": "model",
+          "job_id": 19,
+          "due_tick": 180,
+          "ticks_after_due": 0,
+          "acted_tick": 180,
+          "effect_kind": "projectile",
+          "effect": {
+            "damage": 3.0,
+            "from": [
+              0.0,
+              0.75
+            ],
+            "id": 1,
+            "impact_tick": 210,
+            "launched_tick": 180,
+            "owner": "Rival",
+            "target_arc": 9,
+            "to": [
+              0.1028689369559288,
+              -0.4470095634460449
+            ],
+            "tool": "RoundWave"
+          },
+          "chalk_charge": 600
+        },
+        {
+          "encounter": 1,
+          "source": "model",
+          "job_id": 66,
+          "due_tick": 420,
+          "ticks_after_due": 0,
+          "acted_tick": 420,
+          "effect_kind": "projectile",
+          "effect": {
+            "damage": 3.0,
+            "from": [
+              0.0,
+              0.75
+            ],
+            "id": 2,
+            "impact_tick": 450,
+            "launched_tick": 420,
+            "owner": "Rival",
+            "target_arc": 9,
+            "to": [
+              0.1028689369559288,
+              -0.4470095634460449
+            ],
+            "tool": "RoundWave"
+          },
+          "chalk_charge": 600
+        },
+        {
+          "encounter": 2,
+          "source": "model",
+          "job_id": 158,
+          "due_tick": 180,
+          "ticks_after_due": 1,
+          "acted_tick": 181,
+          "effect_kind": "projectile",
+          "effect": {
+            "damage": 4.0,
+            "from": [
+              0.0,
+              0.75
+            ],
+            "id": 1,
+            "impact_tick": 223,
+            "launched_tick": 181,
+            "owner": "Rival",
+            "target_arc": 9,
+            "to": [
+              0.1028689369559288,
+              -0.4470095634460449
+            ],
+            "tool": "SawWave"
+          },
+          "chalk_charge": 600
+        },
+        {
+          "encounter": 2,
+          "source": "model",
+          "job_id": 205,
+          "due_tick": 421,
+          "ticks_after_due": 0,
+          "acted_tick": 421,
+          "effect_kind": "projectile",
+          "effect": {
+            "damage": 4.0,
+            "from": [
+              0.0,
+              0.75
+            ],
+            "id": 2,
+            "impact_tick": 463,
+            "launched_tick": 421,
+            "owner": "Rival",
+            "target_arc": 9,
+            "to": [
+              0.1028689369559288,
+              -0.4470095634460449
+            ],
+            "tool": "SawWave"
+          },
+          "chalk_charge": 600
+        }
+      ],
+      "calls": [
+        {
+          "job_id": 3,
+          "kind": "Dialogue",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.41853179099999993
+        },
+        {
+          "job_id": 5,
+          "kind": "DialogueReview",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.2155875410000001
+        },
+        {
+          "job_id": 7,
+          "kind": "Dialogue",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21093925000000002
+        },
+        {
+          "job_id": 9,
+          "kind": "DialogueReview",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21458787500000032
+        },
+        {
+          "job_id": 19,
+          "kind": "Tactic",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.210293375
+        },
+        {
+          "job_id": 66,
+          "kind": "Tactic",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.23617054199999998
+        },
+        {
+          "job_id": 128,
+          "kind": "Dialogue",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21623745800000016
+        },
+        {
+          "job_id": 130,
+          "kind": "DialogueReview",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.2123102079999999
+        },
+        {
+          "job_id": 136,
+          "kind": "Dialogue",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21036870799999896
+        },
+        {
+          "job_id": 138,
+          "kind": "DialogueReview",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21119083399999994
+        },
+        {
+          "job_id": 158,
+          "kind": "Tactic",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.21493558299999904
+        },
+        {
+          "job_id": 205,
+          "kind": "Tactic",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.2515319589999976
+        },
+        {
+          "job_id": 242,
+          "kind": "Dialogue",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.23370429199999876
+        },
+        {
+          "job_id": 244,
+          "kind": "DialogueReview",
+          "accepted_completion": true,
+          "expired_or_canceled": false,
+          "relay_seconds": 0.23424737499999893
+        }
+      ],
+      "semantic_quality": "unreviewed",
+      "native_defaults_changed": false,
+      "hardware_tested": false
+    },
+    "artifacts": {
+      "audit.json": "e93c3fd30d2a3b861fb447cc658c6a01761c7d88f9fb436f23e68ba070f3cd1b",
+      "breach.json": "247955497f78e79c57530773d860f6f55f462b88febc87a1cd6a81304de395ef",
+      "calls/01.json": "ac1f804e61070d618e2d66ecaac462dfead266e8802175f2c07e50fb5d14f1c2",
+      "calls/02.json": "d927dc58be01d9ec8691629dcca1e4fb20da2fa7848c70fb31b4c1cd55c1fac7",
+      "calls/03.json": "fd047303b8ee27d69ed512fbd4b873b02d5768755b53c3d60c8801645976dc10",
+      "calls/04.json": "e9c85df43971cb65d5bfb0d592c3e9b2687271978828e8ad1f0b7325267a4a9d",
+      "calls/05.json": "f217ade4f21c6040a3f1db89dd4a4016ad74e14068db1ade6c665d9ad29d51ed",
+      "calls/06.json": "0f7eff0fcd218353aa01d127189c3fe1a3445b8a3440add0672b934df1a15875",
+      "calls/07.json": "cc450dfe49963414bf3679e22a20dbe5502c2ffcc65628e41e5ff18b9db4a576",
+      "calls/08.json": "0319c6c85b7c4b792f88937bbb244506d4800a00499e8a866c1db558812a59c7",
+      "calls/09.json": "bef02c36194c10383221acff49a6cfdc0d6bfb6cb0a5987d91e1846b46599e03",
+      "calls/1.job.json": "a1655a2cb88b7da025f2e358a72cdb097039a7e3993d17b45e0f007b7246903b",
+      "calls/1.request-wire.json": "88dca1c003602df72c603ae17dd3f713fbd3702b68531726bb4149fc95fdd672",
+      "calls/1.request.json": "10514b65ce2b27cd4239eeb23da33d56d03958906129136086edf2a5df564215",
+      "calls/1.response-wire.json": "32c52c3d84cee23681c2c050fe5b58761a9e6dc7bc53c33a51a31ebb7c8d6863",
+      "calls/1.response.json": "51fa890eafea5ae2fbd65db8d50dc340f71babaad93720d70f7c8dbce0766154",
+      "calls/10.job.json": "5f46f9fafebe54d54d7c7d19ea8d2fdd5ce67d69693166df6bdf35a4972060e1",
+      "calls/10.json": "239d09ea6f5d9e9c433abc9d683c7f30c237b5cca03f704e1cebb414d87eb8e3",
+      "calls/10.request-wire.json": "7aa5a8943258ac2b3df2f441cac78a2c5e7e962a7de66473f9f17436aadb6b82",
+      "calls/10.request.json": "5b5549e84d904818c95522314e05ce290d9937aa849d8a5b634ecd7055e55bf6",
+      "calls/10.response-wire.json": "a8d27464eb1b1df4c69cd3b22f78c0fca57fcbf03b474e2fc4a6c2fefa675fbb",
+      "calls/10.response.json": "2870e6c0bcc2ad06c465e5da375d6f64a2b8fa43a5b22a41a678a3cdc3120a78",
+      "calls/11.job.json": "a912f6d578e94a983f5d19606847cfa35fc2f528cda0b52c2c07d33f33f4edc2",
+      "calls/11.json": "987c9c36ce666a81108676b9dcc46956e0c743aa8da61a692888742cefbad0de",
+      "calls/11.request-wire.json": "b9c2521cb8d9e59bf41f216907f72636d9843fccd84e306d30365eba6ef2a531",
+      "calls/11.request.json": "5ec57f57657b08b072402a53d08ccafe8f08313008b58439c47bae6b54fdd387",
+      "calls/11.response-wire.json": "a7c26ec302ae67aa5a0eed37fc21b26dca21ce0d246e6304ea7074eacb24ff73",
+      "calls/11.response.json": "e116f431da9d8de5c68c71fea86be833a09cf59ee0df9c48adc5874bf0efe29a",
+      "calls/12.job.json": "369b68ee467cbb3906627a3a88453f2869ba3e607f16d887ccc0935e199fcaca",
+      "calls/12.json": "caace24b883c985adf5a9ae726168afde8243409b95c2f83bf92f93efa8d96d0",
+      "calls/12.request-wire.json": "0fe15547a475344f26a7802e063c1fa9c0a8c4c6c7a4ba63797a7af55e5e8943",
+      "calls/12.request.json": "606a230da35217567a265a9a207d2a169d3e662a9bbf546c36847c5acb710262",
+      "calls/12.response-wire.json": "a7c26ec302ae67aa5a0eed37fc21b26dca21ce0d246e6304ea7074eacb24ff73",
+      "calls/12.response.json": "e116f431da9d8de5c68c71fea86be833a09cf59ee0df9c48adc5874bf0efe29a",
+      "calls/13.job.json": "6e522e56a0c509fd58be077d66abc1feed219708788f1830d15962ae8b33654f",
+      "calls/13.json": "8729d0374ef49329593c53dd7d5e157a947eaf7bf301601e255ef211428569bf",
+      "calls/13.request-wire.json": "46738b2ce1e358ebc181a0b48ccda635b47d08b3341ae87d17d0d3cf954d0009",
+      "calls/13.request.json": "78f240f0d35556c33c185fef8bed575d225f02898c547b529472610c7dfcee6a",
+      "calls/13.response-wire.json": "1d2caa6dd36b22f6bbaf8de174f2cf800fdb53e15845a14f645a26c7119aa04f",
+      "calls/13.response.json": "025d5dd8ed93e272309ee98515f614e440e48a69958e009ec893e5e9fbcae982",
+      "calls/14.job.json": "7c4f0f994ef23b00a2e3a35b826ec1fc9ce1a5b7d9888b16418d73c11e4d0ba2",
+      "calls/14.json": "dbc68fc8abcd8b8bcb17caec7c009ebb8ddef3055674583474bc550ec4f9fb5d",
+      "calls/14.request-wire.json": "5da9a32d870eb9159ae3044c2d69a1fcc26444f3bc9624919a901a74b4df5097",
+      "calls/14.request.json": "c735fe8885c5535ca9ca6e4893c67003c7021013e59257755bb7fc007aa0e52f",
+      "calls/14.response-wire.json": "a8d27464eb1b1df4c69cd3b22f78c0fca57fcbf03b474e2fc4a6c2fefa675fbb",
+      "calls/14.response.json": "2870e6c0bcc2ad06c465e5da375d6f64a2b8fa43a5b22a41a678a3cdc3120a78",
+      "calls/2.job.json": "36257fb140b1e6ba1e264be4feeb6284a2fd0e68abc20ac91dd85eecd904905d",
+      "calls/2.request-wire.json": "0884cec3f1a1911457b14a449bc2ce7d362685f92332ab6fa0e29958ab56ac4d",
+      "calls/2.request.json": "82214c8215ee4a007802425e20dcf6835d0bb3c7abacd19f40a12b47d352d821",
+      "calls/2.response-wire.json": "98999ae40ed3bff98425c89e4087796ab8292e72c3349d3615851134d9a270a4",
+      "calls/2.response.json": "0fc7543d7df814e072d682698d429d6859d905df5e2e4c837c9f1d204b3e6360",
+      "calls/3.job.json": "8cef6580ff28278873563cf429394ba984bc4533a28603a168d732848137245a",
+      "calls/3.request-wire.json": "f774f6f93cb7f5443342a63cf27b374faa2ea1614aabf5e4a9e937fe1127d298",
+      "calls/3.request.json": "670583ba54516fb1372dae26ae76534ec18d626ef0499cbbe25f3875dae6b16b",
+      "calls/3.response-wire.json": "32c52c3d84cee23681c2c050fe5b58761a9e6dc7bc53c33a51a31ebb7c8d6863",
+      "calls/3.response.json": "51fa890eafea5ae2fbd65db8d50dc340f71babaad93720d70f7c8dbce0766154",
+      "calls/4.job.json": "8b43eb2576be4dd5ee7f17f1e541a7138f60c30c80f67f1fad28e5acf97e9320",
+      "calls/4.request-wire.json": "51afa8aa6c7c62363684b13ad922ed01775305aadf59545d63b80c2706d77356",
+      "calls/4.request.json": "50998739b3d5086a05a89d32ccebd7e4f682603854b479d570cb07fc916c9db6",
+      "calls/4.response-wire.json": "a8d27464eb1b1df4c69cd3b22f78c0fca57fcbf03b474e2fc4a6c2fefa675fbb",
+      "calls/4.response.json": "2870e6c0bcc2ad06c465e5da375d6f64a2b8fa43a5b22a41a678a3cdc3120a78",
+      "calls/5.job.json": "3b79620a08060cd9dbcaff7cd85dc59368e2bd7dcd0b35810f2ea697a27c7f56",
+      "calls/5.request-wire.json": "321740ea8636794c58fb45e5377f5739be92c2805c7f53b3165536392c5e676b",
+      "calls/5.request.json": "4a2b40e39b0a0d38f8726a24f6c6e0a7a06d796c7d81551f9e48f005fa70fe05",
+      "calls/5.response-wire.json": "782a3780b742abc2b4809c9d3f289f5ac94d191f1ddc4180891cab381aa13e3e",
+      "calls/5.response.json": "0d841313f18b158d37c0bcbabf33fe61a30f0982e6dfcc65e880a8a04ade693c",
+      "calls/6.job.json": "01aa13d797bd91d1a985ec9e97ba6a3670b13cba25e82fca4c47a823778d2d06",
+      "calls/6.request-wire.json": "b05ee25e21c196e2e5b8762be641130ae508535707dc30e8980a059276194a6c",
+      "calls/6.request.json": "33fddd8fbf837c60ffb2ee9b56eead0ce7e1ed7194a9d4f5e3ea8e194e93f680",
+      "calls/6.response-wire.json": "782a3780b742abc2b4809c9d3f289f5ac94d191f1ddc4180891cab381aa13e3e",
+      "calls/6.response.json": "0d841313f18b158d37c0bcbabf33fe61a30f0982e6dfcc65e880a8a04ade693c",
+      "calls/7.job.json": "8cd0a89cef0302c7ffe0a5ff3dfc614e77489175ff81fa4a4f5d36e6a77e04e8",
+      "calls/7.request-wire.json": "1c45944536e4ed2e75ee02f650412242cd97ba22e0329dffc30a23f89d2307e8",
+      "calls/7.request.json": "cf6015f293014dce92727997dd7ca7f51c1abde2006d39a2bd3cd9d9d3f6ad50",
+      "calls/7.response-wire.json": "723068d088e06a074ea51a045554dff9da1b0c561e4930494ec13ed5a8a9b17f",
+      "calls/7.response.json": "827836a44988732de37a5e73bc374dc6e64661e6bc58b21b741937119ea1c63e",
+      "calls/8.job.json": "68a8286e2b0d8ad881267c65284a1f1763c609df776d0f85e4048eead446e387",
+      "calls/8.request-wire.json": "a7f2929aada799555d0d4f73d4bb8812654da79d99d3afe799af0df4be275ff6",
+      "calls/8.request.json": "3c401f3f6b70b5cee1539877685737d162a7a892a6e9143e9a7da209583d0773",
+      "calls/8.response-wire.json": "a8d27464eb1b1df4c69cd3b22f78c0fca57fcbf03b474e2fc4a6c2fefa675fbb",
+      "calls/8.response.json": "2870e6c0bcc2ad06c465e5da375d6f64a2b8fa43a5b22a41a678a3cdc3120a78",
+      "calls/9.job.json": "58178f4fe66376a8f34763583ccfef578eec20381aa4164f314fa9ef14981a48",
+      "calls/9.request-wire.json": "dddaf1993064837a6a5df2770ba49440ada4dc4228a1fef478fe9a09916b2b23",
+      "calls/9.request.json": "46819f372a8bf6080b99685ba9dde05a2612de21d99ddd64a780fd464d17ca17",
+      "calls/9.response-wire.json": "2ae0df6551f02863dda41276bff1924730fe7210b67fc40e5974fa59e66e3a13",
+      "calls/9.response.json": "96f0364dfa2e0bd61dfe979c70cb3e22cae797c960dd73387be0158defc14022",
+      "client1.log": "e806f72f6d9037225d4713a3e362554ffa6459e8ed2dd31c000e34f454534643",
+      "client2.log": "f747d2192367b7ca96a536f790d9998adcb2f820e7e202aaa8e1240da981a7d4",
+      "config1.json": "bf20bb230c302596d5bc4cea3e5accfc3f26af24200f7d03fc07f0ab58144056",
+      "config2.json": "1828feaf9099ae744da62f33542d4866d454f470b9fcf82c90f468f523f9ade1",
+      "history.ai/128.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/128.result.json": "b85d1b67f7ff2b8acb275cda7015d30d35a99887495dfacb7971f157f8157aa5",
+      "history.ai/130.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/130.result.json": "a68d8beb9ac3b2875119b9c104a10d3ce449199ecbf09700bbbe1b5c8cbe8a43",
+      "history.ai/136.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/136.result.json": "31111bb0c532054824145600fdf83d3ca6ac950ba810b6a2642131c552134d29",
+      "history.ai/138.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/138.result.json": "c6c9210403247588e24d986d0dfaed4a90516aca659b19f734d81ebbc3fc9271",
+      "history.ai/158.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/158.result.json": "62119341cfa7c4ae5ee1c4071d326d0a102c8c4a361aabcd9b32577cc574cac3",
+      "history.ai/19.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/19.result.json": "134f08104001e809ae2745d5860e2481ac8e7ff73e4e0fcde34a835720b8bf9e",
+      "history.ai/205.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/205.result.json": "43277cfe50c50a9720db8b06f1527c0bb5f3ecaa39a2a213d8f1dc97b4a7dce0",
+      "history.ai/242.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/242.result.json": "fc81cf7b0595468f08cfbf71b946aa592e5e052f8975dd07640a1cf4ff1e78ab",
+      "history.ai/244.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/244.result.json": "8f6655904e8fc38f54883f1660fcaa329cada6dc6aafd582bc819bdeb315fdda",
+      "history.ai/246.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/3.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/3.result.json": "401af88a8de7c6b7a4a9184625539bacea9d21d97bfd4f9895891f104e937eda",
+      "history.ai/5.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/5.result.json": "945295334fa68eda98c133784374789ee6e90d95f4464f2514d89f9c7c763f27",
+      "history.ai/66.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/66.result.json": "46085810845b02d5120e056836ea00d6d3db653b64b7416105ffcb4380ad9746",
+      "history.ai/7.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/7.result.json": "e5673dc92d4b89a77ddcf6390a1756a7f8a40512c745d04147edf885e5a3206e",
+      "history.ai/9.cancelled.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "history.ai/9.result.json": "6ae107e4aa15d33237a5593773519d99a45d47b2854dd3c69165fb09d4c7fd91",
+      "history.ai/budget.json": "12e32cadad6405c96da96ebe1741ad3c121c6b508437e24c76d0154160070b08",
+      "history.ai/transport.json": "34e5135141da61f8fdd2446c4ffc6cc6f0810fb2321e361461724e499722be07",
+      "history.ai/worker.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "history.json": "9bf755086248e2dbae11190e8ce52ee7f266cc14224ddf657487bf1f0fce6e1e",
+      "history.json.history/segment-v3-7ff9824349a86fcb3d9f731b78c72fba22a51b78904245ff44ed6126cf9620d7.json": "7ff9824349a86fcb3d9f731b78c72fba22a51b78904245ff44ed6126cf9620d7",
+      "history.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mock-allowance/1.json": "d7bffbec44d8e52328535269c7150de97d6883191f0b7015e7a662224d32d722",
+      "mock-allowance/10.json": "91dbef84c70034546189da78bd498e2909fafd49c3c7dfec9887abd43a9f5031",
+      "mock-allowance/11.json": "1eb610db057bf7b6c4fbb9740ef87131ef721d45c0cfef09b1e9268d0a644191",
+      "mock-allowance/12.json": "d1eeda8e7ada948cf46c5903c1ecec408b24e04c1b2cc10a57255322f879cd23",
+      "mock-allowance/13.json": "7e88dcdbd56484a53d296833978299070052f91c693d279f6e1459f58c81d9b3",
+      "mock-allowance/14.json": "d0b21419830452b5e57a65b5cc3f352f8a22fe9f8f12871ec17cf7c94ec8e6fa",
+      "mock-allowance/2.json": "a00d90216e24a1467038e4fdd8da5c0b782e896766444adbe66abb52e811ae8e",
+      "mock-allowance/3.json": "29bfa6d5791f4921341786ccf0a6184d2f2789bb755fcf20ce5046a5bfeab13e",
+      "mock-allowance/4.json": "713775c46fba8ed75a335cd84104b7ef3d83f4d4be2d357acf90022c45d5f5bd",
+      "mock-allowance/5.json": "a60771751abcd3b137771a3c6d7e9d7028630a4cb0b8b95b650f0aa7d17ae190",
+      "mock-allowance/6.json": "7da678aa73eaeb8435f08561d13ccb011734dd19f61edc40e4719e2201987f87",
+      "mock-allowance/7.json": "a201c3e341e4b5d87c0a7f87c7c165248bdf7c6edcd40b9a19603352b9fb63e9",
+      "mock-allowance/8.json": "4081a9cceb4cb813c4793a0f6986cec0b533f05e8e56926511e8e610258ad0e1",
+      "mock-allowance/9.json": "53c55d03726d3dae0345b409c13b730f63ae6ab52012eca1fa7579906548b97c",
+      "mock-allowance/claim.json": "f519537f6fed025839ea564d17f34c2949d844da4e4142367cc0c760c2717b70",
+      "outage-request.json": "d11514830d21c96f0e179dc89fd9592a3cec853367065ec2d0853875ae409029",
+      "paused-teaching-request.json": "8bc60cc9fce7889c797544a4a2bc60a718e145bb871a802a48999d61452fca03",
+      "paused-teaching.json": "243a106b4b15b20755b1bc16226b5e6c224cdb14bd9d421ddcc60595195087d8",
+      "phase1.json": "4f6184f174c2ede922da85786e7542c1a9f314b8bdf70810d32115476feaf338",
+      "phase2.json": "2f75e31e99e96586fa9fe7ce8d908f37f78aaf1a4c1aa118a4b6e7409fc0d0b0",
+      "reflection-request.json": "2372a9a74c91c305853cbf0970a60dd1c750a2955286cd524466f00bcec6f384",
+      "reflection.json": "ff29792cbf80e4a3eab4e9a030529fe12aaaed94040d8292e7ece8d9e63570a9",
+      "rematch-request.json": "5aa64e764e864b07a88edac1b6c1fa5cafd651e240cd1e61dfe955e3c1e8edf4",
+      "restart.continue": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "restored.json": "92a7f9b637621437c61b80448a2b7f81c1da0b18c3f8dfab708991e9608d066b",
+      "tactics1-end.json": "79e133cca8272d8760644a21ef5dd5e142dd2f3ba6b695d4104a70b777f256f1",
+      "tactics1-start.json": "4deb5d2a5bce45d6bbe3c1020f36c4e939ac6722b90a2852116dafaacbd87608",
+      "tactics2-end.json": "7a3e16840d0e09de34baefca115eac5dd5211ef0af26ec936736ec4cd763866b",
+      "tactics2-start.json": "1c84ae6601382402649d75ee9093cd9aef61e977ec919759ac59937a02ef2cbb",
+      "teaching-request.json": "2434ab54f5fe6b162f9690bf7a6b4338a71d1fd3232bb28e0fe56645f0dd93f2",
+      "teaching.json": "5272bcb7c4c83c2c52ae7fa0c699dfa5ca8f24e840dc19e172fa415ae5820a46",
+      "worker.log": "b0440bdc202829fcbc4de7d49da177ec5c7dd435e61c307fc28cfa5a3a6757a7",
+      "worker.stopped": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "scope": "Offline preparation and synthetic native integration only. No hosted inference, semantic-quality promotion or hardware evidence. Hosted execution needs fresh owner approval and exact clean-source preparation."
+}

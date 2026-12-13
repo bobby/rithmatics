@@ -3,6 +3,7 @@ pub mod ai;
 pub mod binding;
 pub mod chalk;
 pub mod chalkling;
+pub mod conversation;
 pub mod dialogue;
 pub mod drawing;
 pub mod geometry;

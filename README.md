@@ -119,6 +119,12 @@ The smoke test must print `RITHMATICS_SMOKE_OK` and `RITHMATICS_LOADOUT_OK` / `R
 
 The [play guide](#play-on-macos) covers the laboratory controls. Detailed contracts: [circle bindings](docs/SOURCE_BINDINGS.md), [arc inspection](docs/ARC_INSPECTION.md), [progression](docs/PROGRESSION.md), [chalk supplies](docs/TRAINING_LOADOUT.md), [wave/scout combat](docs/DEMO_RULES.md), [rival counterplay](docs/RIVAL_COUNTERPLAY.md), [boundary validation](docs/SIMPLE_BOUNDARY.md), and [tracking recovery](docs/TRACKING_RECOVERY.md). Recognition thresholds and combat formulas are explicit demo adaptations; device tracking remains unmeasured.
 
+For opt-in [accepted-history conversations](docs/RIVAL_CONVERSATION.md), rebuild and launch `godot --path godot --xr-mode off -- --rival-conversation`. After a duel, **Reflect with Sera** selects an actual outcome/Study source; during preparation, **Plan rematch with Sera** connects it to the next duel. Current phase/pause state is explicit. Requires the separately configured worker for live replies; synthetic smoke passes, while hosted quality remains unverified. Ordinary defaults and the older `--campaign-dialogue` profile are unchanged. A [fresh Apple Silicon package](docs/MACOS_EXPORT.md#recorded-rival-conversation-artifact) includes this mode without a development toolchain.
+
+For a repeatable, credential-free [native scene + HTTP worker session](docs/NATIVE_PROVIDER_SESSION.md), run `python3 tools/validate_native_session.py --output build/evaluations/native-session-1` after building the extension and `cargo build -p ai_worker --locked`. It uses a fresh save and synthetic loopback responses; it makes no hosted calls.
+
+The next [bounded native live assessment](docs/NATIVE_RIVAL_ASSESSMENT.md) has offline preparation and mock commands; hosted execution requires fresh approval and its own one-use allowance.
+
 ## Saves and model worker
 
 The [completed SubQ assessment](docs/SUBQ_EVALUATION.md) records fast legal Snap choices and working Savant dialogue/memory, plus fresh grounding/ownership failures that prevent semantic-quality promotion. Native defaults and ordinary worker settings remain unchanged.

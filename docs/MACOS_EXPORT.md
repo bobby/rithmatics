@@ -20,6 +20,8 @@ The adjacent **rithmatics-ai-worker** also runs without Rust installed. Optional
 ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --campaign-dialogue
 ```
 
+New builds containing [v16 conversation](RIVAL_CONVERSATION.md) also accept `--rival-conversation` for explicit reflection/rematch intent; the earlier `d1b21a6` ZIP predates it. Select one profile flag, not both.
+
 Then configure/run the worker in another terminal and click Ask Sera. This remains experimental; see [native campaign dialogue](NATIVE_CAMPAIGN_DIALOGUE.md). No model runs simply from opening the app. Worker use can incur charges and retains its existing finite attempt budgets; no new allowance is granted here.
 
 This is **Apple Silicon only**, ad-hoc signed and **not notarized**. It is a local development artifact, not an App Store/distribution build. Godot documents the distinction between local ad-hoc signing and notarized distribution in its [macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html).
@@ -52,7 +54,7 @@ Staging copies declared game resources and tracked scripts only, a Mac-only exte
 - Both engine and extension must be thin ARM64 Mach-O. File-backed code/data section hashes match the derived official template and the built extension; signing may change load-command/signature bytes, so full signed hashes are recorded separately. The extension's install ID is normalized before signing.
 - Only system runtime dependencies are accepted. App/worker ad-hoc signatures, executable permissions, bundle identity and ZIP extraction identity are checked. No Homebrew/Rust/editor installation is needed to run the payload.
 - The packaged app reports its own embedded resource list and separate data profile. Diagnostic entry points avoid the editor-only `--script` flag, which official exported templates disable.
-- The **relocated extracted app**, from an unrelated working directory and without `--path`, runs the full native synthetic smoke. Both ordinary progression and sourced campaign dialogue restore exactly in fresh exported processes, without rewriting journal bytes. Missing restore paths fail instead of creating a fresh save.
+- The **relocated extracted app**, from an unrelated working directory and without `--path`, runs the full native synthetic smoke. Current exports require ordinary progression, v15 campaign dialogue and v16 reflection/rematch to restore exactly in three fresh exported processes, without rewriting journal bytes. Historical package receipts retain their original checks. Missing restore paths fail instead of creating a fresh save.
 - The packaged worker runs once against an empty local spool with placeholder loopback configuration; it creates no job, result or budget reservation and makes no provider call.
 - With rendered validation, all16 walkthrough checkpoints and captured frames are checked; the ordinary package save's hash must remain unchanged throughout validation.
 
@@ -63,3 +65,17 @@ Portable regressions (`python3 tools/test_macos_package.py`) cover native-header
 Clean `d1b21a6` builds the [retained acceptance receipt](../fixtures/platforms/macos-local-demo-v1.json). Local ZIP: `build/exports/macos-clean-d1b21a6/rithmatics-0.1.0-d1b21a6-macos-arm64.zip` (33,018,520 bytes). Extracted runnable app: `build/exports/macos-clean-d1b21a6/relocated/Rithmatics Local Demo/Rithmatics.app`. The artifact's SHA256, embedded engine/extension/worker hashes, official/derived template hashes and source/driver/preset identities are in the receipt. It adds same-host toolchain versions to the unaltered execution report's hash; it is not a claim of bit-identical rebuilds.
 
 Actual validation: macOS26.7.3, Apple M3 Pro, Godot4.7.2 and pinned Rust1.99.0. Both exported restore cases match exact snapshots without changing save bytes, missing restore is refused, the empty packaged worker consumes no attempt, the ordinary package save remains unchanged, and all16 rendered walkthrough stages/frames pass. A rendered repair frame was inspected directly. Four portable Mac regressions and all10 existing Android/AndroidXR/Quest packaging tests pass; Rust gameplay is unchanged. Two independent reviews found no blockers, including five additional malformed-diagnostic rejection checks against the actual clean app. No provider calls, public release or device testing occurred. CI status is tracked on PR #84.
+
+## Recorded rival-conversation artifact
+
+Clean source `157aa41` produces the current opt-in [v16 conversation](RIVAL_CONVERSATION.md) app/worker, retained in the [artifact receipt](../fixtures/platforms/macos-rival-conversation-v1.json). ZIP: `build/exports/macos-rival-conversation-157aa41/rithmatics-0.1.0-157aa41-macos-arm64.zip` (33,064,886 bytes), SHA256 `17001b009aff886e23cdf3c633e05a1152251e9344fc3a234f917fe3fac71ec0`.
+
+Extract it, close earlier game instances, and run from the extracted folder for reflection/rematch mode:
+
+```sh
+./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation
+```
+
+Finder launch retains the ordinary default profile. Configure the optional separate worker using `MODEL_WORKER.txt` only if you intend provider use; no model is started by the app. Save profile/locations are unchanged. Older apps cannot read saves after new command variants are recorded; keep the save and `.history/` together.
+
+The relocated extracted app passes code/signature/dependency checks, all three exact fresh-process restores (ordinary progression, v15 campaign, v16 conversation), empty-worker startup with zero calls, missing-restore refusal and unchanged ordinary-save checks. All 16 scripted rendered walkthrough stages pass; one exported repair frame was inspected directly. The walkthrough does not show live-model conversation. The new weak-arc redraw regression independently rejects stale conversation reviews. The app remains Apple Silicon/ad-hoc/non-notarized, with a debug Godot runtime and optimized Rust; hosted semantic quality, actual native provider sessions and XR hardware remain unverified. The older `d1b21a6` receipt/artifact is unchanged.

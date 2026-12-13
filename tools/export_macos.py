@@ -189,10 +189,10 @@ def inspect_bundle(app,engine_sections,extension_sections,output,environment):
 def runtime_check(exe,output,environment,rendered=False):
     # No --path/source project; exported executable must find its own embedded resources.
     out=run([exe,'--headless','--xr-mode','off','--','--smoke',f'--smoke-save={output/"progression.json"}'],output/'smoke.log',environment,timeout=90,cwd=output)
-    for marker in ['RITHMATICS_SMOKE_OK','RITHMATICS_PROGRESSION_OK','RITHMATICS_CAMPAIGN_DIALOGUE_OK']:
+    for marker in ['RITHMATICS_SMOKE_OK','RITHMATICS_PROGRESSION_OK','RITHMATICS_CAMPAIGN_DIALOGUE_OK','RITHMATICS_RIVAL_CONVERSATION_OK']:
         if marker not in out:raise ValueError('Exported smoke did not complete')
     snapshots={}
-    for prefix,path in [('RITHMATICS_RESTART_EXPECTED ',output/'progression.json'),('RITHMATICS_CAMPAIGN_EXPECTED ',output/'progression.json.campaign.json')]:
+    for prefix,path in [('RITHMATICS_RESTART_EXPECTED ',output/'progression.json'),('RITHMATICS_CAMPAIGN_EXPECTED ',output/'progression.json.campaign.json'),('RITHMATICS_CONVERSATION_EXPECTED ',output/'progression.json.conversation.json')]:
         rows=[line[len(prefix):]for line in out.splitlines()if line.startswith(prefix)]
         if len(rows)!=1:raise ValueError('Missing unique exported restart baseline')
         expected=json.loads(rows[0]);before=sha(path)
@@ -274,7 +274,7 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
 """)
     worker_doc=(ROOT/'docs/NATIVE_CAMPAIGN_DIALOGUE.md').read_text()
     exports=worker_doc[worker_doc.index('export RITHMATICS_LLM_PROFILE='):worker_doc.index('cargo run --locked -p ai_worker')]
-    (payload/'MODEL_WORKER.txt').write_text('Experimental Snap/Savant worker — separate from the game.\nSet SUBQ_API_KEY only in this terminal, then configure:\n\n'+exports+"./rithmatics-ai-worker --watch \"$HOME/Library/Application Support/Rithmatics Local Demo/demo-history-v2.ai\"\n\nLaunch the app with --campaign-dialogue, then click Ask Sera. Tactics use a separate checkbox. Existing limits:24 calls/spool, two attempts/job, one-hour watch. No dollar billing cap. Do not reset exhausted budgets to repeat work. The shipped executable needs no Rust installation. This configuration is experimental; hosted quality/hardware are not established.\n\nSource documentation: https://github.com/bobby/rithmatics/blob/"+source+'/docs/NATIVE_CAMPAIGN_DIALOGUE.md\n')
+    (payload/'MODEL_WORKER.txt').write_text('Experimental Snap/Savant worker — separate from the game.\nSet SUBQ_API_KEY only in this terminal, then configure:\n\n'+exports+"./rithmatics-ai-worker --watch \"$HOME/Library/Application Support/Rithmatics Local Demo/demo-history-v2.ai\"\n\nLaunch from this folder with ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation for explicit reflection/rematch intent. The older --campaign-dialogue selects v15 teaching instead; do not combine the flags. Tactics use a separate checkbox. Existing limits:24 calls/spool, two attempts/job, one-hour watch. No dollar billing cap. Do not reset exhausted budgets to repeat work. The shipped executable needs no Rust installation. This configuration is experimental; hosted quality/hardware are not established.\n\nSource documentation: https://github.com/bobby/rithmatics/blob/"+source+'/docs/NATIVE_CAMPAIGN_DIALOGUE.md\n')
     archive=output/f'rithmatics-0.1.0-{source[:7]}-macos-arm64.zip'
     run(['/usr/bin/ditto','-c','-k','--norsrc','--noextattr','--keepParent',payload,archive],output/'zip.log',environment)
     relocated=output/'relocated';relocated.mkdir();run(['/usr/bin/ditto','-x','-k',archive,relocated],output/'extract.log',environment)

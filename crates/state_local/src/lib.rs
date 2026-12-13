@@ -103,15 +103,15 @@ impl Drop for LocalAuthority {
 fn verify_campaign_history(history: &[Batch]) -> Result<(), StoreError> {
     if !history
         .iter()
-        .any(|b| matches!(b.request.command, Command::QueueCampaignDialogue { .. }))
+        .any(|b| b.request.command.proposed_campaign_memory().is_some())
     {
         return Ok(());
     }
     let mut summary =
         game_core::memory::RivalMemorySummary::from_accepted_events(std::iter::empty());
     for batch in history {
-        if let Command::QueueCampaignDialogue { memory } = &batch.request.command
-            && **memory != summary
+        if let Some(memory) = batch.request.command.proposed_campaign_memory()
+            && memory != &summary
         {
             return Err(StoreError::Corrupt);
         }
@@ -473,8 +473,8 @@ impl LocalAuthority {
                 Err(StoreError::IdCollision)
             };
         }
-        if let Command::QueueCampaignDialogue { memory } = &request.command
-            && **memory != self.rival_memory_summary()
+        if let Some(memory) = request.command.proposed_campaign_memory()
+            && memory != &self.rival_memory_summary()
         {
             return Err(CommandError::Invalid(
                 "campaign memory must match the complete accepted history".into(),
@@ -647,22 +647,33 @@ mod campaign_memory_audit_tests {
     use super::*;
     #[test]
     fn prefix_audit_rejects_noncanonical_memory_even_with_matching_live_counters() {
-        let mut a = LocalAuthority::memory();
-        let memory = Box::new(a.rival_memory_summary());
-        a.command(Actor::System, Command::QueueCampaignDialogue { memory })
-            .unwrap();
-        verify_campaign_history(&a.history).unwrap();
-        if let Command::QueueCampaignDialogue { memory } = &mut a.history[0].request.command {
-            memory.last_breach = Some(game_core::memory::Sourced {
-                event_sequence: 0,
-                value: BreachLesson {
-                    encounter: 1,
-                    player_won: true,
-                    breached_arc: 36,
+        for conversation in [false, true] {
+            let mut a = LocalAuthority::memory();
+            let memory = Box::new(a.rival_memory_summary());
+            a.command(
+                Actor::System,
+                if conversation {
+                    Command::QueueRivalConversationV1 { memory }
+                } else {
+                    Command::QueueCampaignDialogue { memory }
                 },
-            });
+            )
+            .unwrap();
+            verify_campaign_history(&a.history).unwrap();
+            if let Command::QueueCampaignDialogue { memory }
+            | Command::QueueRivalConversationV1 { memory } = &mut a.history[0].request.command
+            {
+                memory.last_breach = Some(game_core::memory::Sourced {
+                    event_sequence: 0,
+                    value: BreachLesson {
+                        encounter: 1,
+                        player_won: true,
+                        breached_arc: 36,
+                    },
+                });
+            }
+            assert!(verify_campaign_history(&a.history).is_err());
+            assert!(a.verify_history().is_err());
         }
-        assert!(verify_campaign_history(&a.history).is_err());
-        assert!(a.verify_history().is_err());
     }
 }

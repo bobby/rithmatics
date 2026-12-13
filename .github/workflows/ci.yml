@@ -82,6 +82,9 @@ jobs:
           (root / 'Godot_v4.7.2-stable_linux.x86_64').chmod(0o755)
           PY
       - run: python3 tools/smoke.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+      - run: cargo build -p ai_worker --locked
+      - run: python3 tools/test_native_session.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+      - run: python3 tools/test_native_assessment.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
       - run: python3 tools/test_pose_replay.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
       - run: python3 tools/test_combat_pose_replay.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
       - run: python3 tools/test_session_diagnostics.py "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
