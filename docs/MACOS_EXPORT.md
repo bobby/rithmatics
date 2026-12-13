@@ -20,6 +20,8 @@ The adjacent **rithmatics-ai-worker** also runs without Rust installed. Optional
 ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --campaign-dialogue
 ```
 
+New builds containing [v16 conversation](RIVAL_CONVERSATION.md) also accept `--rival-conversation` for explicit reflection/rematch intent; the earlier `d1b21a6` ZIP predates it. Select one profile flag, not both.
+
 Then configure/run the worker in another terminal and click Ask Sera. This remains experimental; see [native campaign dialogue](NATIVE_CAMPAIGN_DIALOGUE.md). No model runs simply from opening the app. Worker use can incur charges and retains its existing finite attempt budgets; no new allowance is granted here.
 
 This is **Apple Silicon only**, ad-hoc signed and **not notarized**. It is a local development artifact, not an App Store/distribution build. Godot documents the distinction between local ad-hoc signing and notarized distribution in its [macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html).
@@ -52,7 +54,7 @@ Staging copies declared game resources and tracked scripts only, a Mac-only exte
 - Both engine and extension must be thin ARM64 Mach-O. File-backed code/data section hashes match the derived official template and the built extension; signing may change load-command/signature bytes, so full signed hashes are recorded separately. The extension's install ID is normalized before signing.
 - Only system runtime dependencies are accepted. App/worker ad-hoc signatures, executable permissions, bundle identity and ZIP extraction identity are checked. No Homebrew/Rust/editor installation is needed to run the payload.
 - The packaged app reports its own embedded resource list and separate data profile. Diagnostic entry points avoid the editor-only `--script` flag, which official exported templates disable.
-- The **relocated extracted app**, from an unrelated working directory and without `--path`, runs the full native synthetic smoke. Both ordinary progression and sourced campaign dialogue restore exactly in fresh exported processes, without rewriting journal bytes. Missing restore paths fail instead of creating a fresh save.
+- The **relocated extracted app**, from an unrelated working directory and without `--path`, runs the full native synthetic smoke. Current exports require ordinary progression, v15 campaign dialogue and v16 reflection/rematch to restore exactly in three fresh exported processes, without rewriting journal bytes. Historical package receipts retain their original checks. Missing restore paths fail instead of creating a fresh save.
 - The packaged worker runs once against an empty local spool with placeholder loopback configuration; it creates no job, result or budget reservation and makes no provider call.
 - With rendered validation, all16 walkthrough checkpoints and captured frames are checked; the ordinary package save's hash must remain unchanged throughout validation.
 

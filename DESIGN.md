@@ -48,6 +48,8 @@ Example: repeated investment in elaborate defenses prompts a rival to test early
 
 The owner-approved [v15 campaign assessment](docs/CAMPAIGN_EVALUATION.md#actual-result-and-decision) completed 26 requests over 0/3/8/16 synthetic encounters: all 16 authored labels match, three fresh chains are approved and novice guidance is withheld twice. Primary and independent inspection found no definite unsupported rule among five drafts, but temporal ambiguity, specific historical/relationship recall and native realtime quality remain unresolved. The allowance is closed and defaults remain experimental.
 
+The new opt-in [v16 conversation slice](docs/RIVAL_CONVERSATION.md) makes intent explicit: current teaching, post-duel reflection or rematch preparation. Reflection/rematch select the latest accepted outcome/Study source and constrain both observation and lesson to it; phase and paused/unpaused state are supplied to generation/review. The player sees the remembered event and an applicable next step. Synthetic native/persistence checks establish the path; semantic recall and live-provider quality remain unverified. Older prompt versions/defaults and historical source decisions are preserved.
+
 ### Progression
 
 Proposed growth emphasizes techniques: defensive constructions, valid binding arrangements, wave control, chalkling commands, chalk recipes, and analysis skills. Complexity brings construction time and resource costs as well as benefits. Unlocks should teach geometry before requiring it under pressure.

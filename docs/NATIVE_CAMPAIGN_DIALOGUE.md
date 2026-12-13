@@ -1,5 +1,7 @@
 # Experimental desktop campaign dialogue
 
+The newer opt-in [v16 accepted-history conversation](RIVAL_CONVERSATION.md) adds explicit reflection/rematch intent and pause state. This document retains the v15 comparison profile; its worker configuration is shared, but old requests remain pinned.
+
 [#81](https://github.com/bobby/rithmatics/issues/81) connects [accepted rival memory](GROUNDED_RIVAL_MEMORY.md) to native Ask Sera. It is an explicit development option; ordinary launch keeps v8/review-v2. The [measured semantic failures](DIALOGUE_EVIDENCE.md#actual-result-and-decision) still prevent default promotion. No new hosted calls are part of this implementation or its tests.
 
 ## Launch on macOS

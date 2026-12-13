@@ -25,6 +25,7 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
         EVIDENCE_REVIEW_VERSION,
         GROUNDED_REVIEW_VERSION,
         CAMPAIGN_REVIEW_VERSION,
+        CONVERSATION_REVIEW_VERSION,
     ]
     .contains(&job.prompt_version.as_str())
     {
@@ -41,6 +42,7 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
         EVIDENCE_REVIEW_VERSION,
         GROUNDED_REVIEW_VERSION,
         CAMPAIGN_REVIEW_VERSION,
+        CONVERSATION_REVIEW_VERSION,
     ]
     .contains(&job.prompt_version.as_str())
     {
@@ -54,7 +56,13 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
             ));
         }
     }
-    if [GROUNDED_REVIEW_VERSION, CAMPAIGN_REVIEW_VERSION].contains(&job.prompt_version.as_str()) {
+    if [
+        GROUNDED_REVIEW_VERSION,
+        CAMPAIGN_REVIEW_VERSION,
+        CONVERSATION_REVIEW_VERSION,
+    ]
+    .contains(&job.prompt_version.as_str())
+    {
         let previous = body["questions"]["rules"]["instructions"]
             .as_str()
             .expect("rules instructions")
@@ -63,7 +71,8 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
             "{previous} For future valid training diameters use trusted_sources.evidence.diameter_brace_rule: the endpoint arc and both immediate neighbors are eligible, three per endpoint and six total. Not only two arcs, and not six new arcs on every repeated or saturated construction. Current supported_arc_ids is not a forecast. Source-binding profiles do not permit physical diameter braces."
         ));
     }
-    if job.prompt_version == CAMPAIGN_REVIEW_VERSION {
+    if [CAMPAIGN_REVIEW_VERSION, CONVERSATION_REVIEW_VERSION].contains(&job.prompt_version.as_str())
+    {
         for name in ["facts", "roles"] {
             let previous = body["questions"][name]["instructions"]
                 .as_str()
@@ -71,6 +80,17 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
                 .to_owned();
             body["questions"][name]["instructions"] = json!(format!(
                 "{previous} Also use trusted_sources.evidence.accepted_memory: computed counters and selected accepted sources. last_breach is not the original learning_event; do not invent their causal connection. Event sequence is not a duel number. Concessions are not breached losses. Recent outcomes are not all history. Player learning never proves Sera learning."
+            ));
+        }
+    }
+    if job.prompt_version == CONVERSATION_REVIEW_VERSION {
+        for name in ["facts", "roles", "lesson"] {
+            let previous = body["questions"][name]["instructions"]
+                .as_str()
+                .expect("question instructions")
+                .to_owned();
+            body["questions"][name]["instructions"] = json!(format!(
+                "{previous} Also check trusted_sources.evidence.conversation: exact phase/paused state, requested intent, pinned accepted anchor and applicable next_action. For Reflection/Rematch the prose itself must recall the anchor with its duel and arc when present; a legal observation plus generic advice does not satisfy the lesson. Teaching uses the ordinary selected lesson. When paused=false, do not approve an unsupported pause/resumption presupposition such as when play resumes. Preserve the difference between learning sources, breaches and concessions; no invented relationship events."
             ));
         }
     }

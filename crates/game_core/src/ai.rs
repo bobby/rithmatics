@@ -26,6 +26,8 @@ pub const PERSPECTIVE_REVIEW_VERSION: &str = "sera-review-v4";
 pub const SPATIAL_TACTIC_VERSION: &str = "sera-v11";
 // Lossless table encoding of the same visible slate, opt-in only.
 pub const COMPACT_SPATIAL_TACTIC_VERSION: &str = "sera-v12";
+pub const CONVERSATION_DIALOGUE_VERSION: &str = "sera-v16";
+pub const CONVERSATION_REVIEW_VERSION: &str = "sera-review-v8";
 pub const CAMPAIGN_DIALOGUE_VERSION: &str = "sera-v15";
 pub const CAMPAIGN_REVIEW_VERSION: &str = "sera-review-v7";
 pub const GROUNDED_DIALOGUE_VERSION: &str = "sera-v14";
@@ -45,6 +47,7 @@ pub fn evidenced_review(version: &str) -> bool {
         EVIDENCE_REVIEW_VERSION,
         GROUNDED_REVIEW_VERSION,
         CAMPAIGN_REVIEW_VERSION,
+        CONVERSATION_REVIEW_VERSION,
     ]
     .contains(&version)
 }
@@ -58,6 +61,7 @@ pub fn reviewed_generation(version: &str) -> bool {
         EVIDENCE_DIALOGUE_VERSION,
         GROUNDED_DIALOGUE_VERSION,
         CAMPAIGN_DIALOGUE_VERSION,
+        CONVERSATION_DIALOGUE_VERSION,
     ]
     .contains(&version)
 }
@@ -184,7 +188,16 @@ impl AiJob {
                 .dialogue_context
                 .as_ref()
                 .filter(|context| {
-                    if [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
+                    if [CONVERSATION_DIALOGUE_VERSION, CONVERSATION_REVIEW_VERSION]
+                        .contains(&self.prompt_version.as_str())
+                    {
+                        context.catalog_version == crate::conversation::CONVERSATION_CATALOG_VERSION
+                            && context.evidence.as_ref().is_some_and(|e| {
+                                e.diameter_brace_rule.is_some()
+                                    && e.accepted_memory.is_some()
+                                    && e.conversation.is_some()
+                            })
+                    } else if [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
                         .contains(&self.prompt_version.as_str())
                     {
                         context.catalog_version == crate::dialogue::CAMPAIGN_CATALOG_VERSION

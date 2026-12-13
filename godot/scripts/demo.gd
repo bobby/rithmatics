@@ -8,6 +8,7 @@ var session_diagnostics := SessionDiagnostics.new()
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
 var campaign_dialogue := false
+var rival_conversation := false
 var offhand_pinch := false
 var offhand_available := false
 var engagement_picker: OptionButton
@@ -85,7 +86,13 @@ func _ready() -> void:
 	game = RithmaticsGame.new()
 	add_child(game)
 	campaign_dialogue = "--campaign-dialogue" in OS.get_cmdline_user_args()
+	rival_conversation = "--rival-conversation" in OS.get_cmdline_user_args()
+	if rival_conversation and campaign_dialogue:
+		push_error("Choose --rival-conversation or the older --campaign-dialogue, not both.")
+		get_tree().quit(1)
+		return
 	game.set_campaign_dialogue(campaign_dialogue)
+	game.set_rival_conversation(rival_conversation)
 	var replay_path := ""
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--pose-replay="):
@@ -317,7 +324,7 @@ func _build_ui() -> void:
 	)
 	column.add_child(models)
 	talk = Button.new()
-	talk.text = ("Ask Sera · experimental campaign memory" if campaign_dialogue else "Ask Sera · separate model worker required")
+	talk.text = _conversation_button_text()
 	talk.pressed.connect(func(): _action("cancel_sera" if dialogue_pending else "ask_sera"))
 	column.add_child(talk)
 	dialogue = Label.new()
@@ -372,7 +379,7 @@ func _refresh() -> void:
 	for job in live.pending_ai:
 		if job.kind in ["Dialogue", "DialogueReview"]:
 			dialogue_pending = true
-	talk.text = "Cancel Sera request" if dialogue_pending else ("Ask Sera · experimental campaign memory" if campaign_dialogue else "Ask Sera · separate model worker required")
+	talk.text = "Cancel Sera request" if dialogue_pending else _conversation_button_text(live)
 	talk.disabled = not persistence_ok or pose_replay_requested
 	engagement_picker.disabled = not persistence_ok or pose_replay_requested
 	engagement_picker.select(1 if offhand_pinch else 0)
@@ -476,12 +483,26 @@ func _refresh() -> void:
 	_render_inspection()
 	_update_placement_ui()
 
+func _conversation_button_text(live: Dictionary = {}) -> String:
+	var current: Dictionary = state if live.is_empty() else live
+	if rival_conversation:
+		if current.get("phase") in ["Won", "Lost"]: return "Reflect with Sera · experimental"
+		if current.get("phase") == "Preparing" and current.get("memory", {}).get("encounters", 0) > 0: return "Plan rematch with Sera · experimental"
+		return "Ask Sera · experimental conversation"
+	return "Ask Sera · experimental campaign memory" if campaign_dialogue else "Ask Sera · separate model worker required"
+
 # Evidence is the approved snapshot, not the ward's later state.
 func _dialogue_source_text(source: Dictionary) -> String:
 	var text := "Referenced training rule: " + str(source.lesson.guidance)
 	var evidence = source.get("evidence")
 	if evidence == null:
 		return text
+	var conversation = evidence.get("conversation")
+	if conversation != null:
+		text = "Conversation: %s · Training at request: %s" % [conversation.intent, "paused" if conversation.paused else "not paused"]
+		if conversation.anchor != null:
+			text += "\nRemembered event: " + str(source.observation)
+		text += "\nSuggested step at request: " + str(conversation.next_action.guidance)
 	var circle = evidence.get("player_circle")
 	var support := "no ward"
 	if circle != null:
@@ -1280,6 +1301,7 @@ func _smoke() -> void:
 	_smoke_loadout()
 	_smoke_progression()
 	_smoke_campaign_dialogue()
+	_smoke_rival_conversation()
 	print("RITHMATICS_SMOKE_OK phase=", state.phase, " revision=", state.revision)
 	get_tree().quit()
 
@@ -2291,3 +2313,80 @@ func _smoke_campaign_dialogue() -> void:
 
 func _exit_tree() -> void:
 	if session_diagnostics.active: session_diagnostics.finish("tree_exit", Time.get_ticks_usec())
+
+func _smoke_rival_conversation() -> void:
+	var save := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--smoke-save="):
+			save = argument.trim_prefix("--smoke-save=") + ".conversation.json"
+	if save.is_empty(): return
+	var laboratory := game
+	var old_profile := rival_conversation
+	game = RithmaticsGame.new()
+	add_child(game)
+	assert(game.open_journal(save).is_empty())
+	game.set_rival_conversation(true)
+	rival_conversation = true
+	_refresh()
+	talk.pressed.emit()
+	assert(state.pending_ai[0].prompt_version == "sera-v16")
+	assert(state.pending_ai[0].observation.dialogue_context.evidence.conversation.intent == "Teaching")
+	assert(not state.pending_ai[0].observation.dialogue_context.evidence.conversation.paused)
+	talk.pressed.emit()
+	assert(state.pending_ai.is_empty())
+	var circle := PackedVector2Array()
+	for i in range(193):
+		var angle := TAU * i / 192.0
+		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
+	assert(game.draw_stroke(0, circle).is_empty())
+	assert(game.action("begin").is_empty())
+	for _i in range(12):
+		_refresh()
+		if state.phase != "Dueling": break
+		assert(game.draw_stroke(4, _wave_fixture(true)).is_empty())
+		assert(game.advance(42).is_empty())
+	_refresh()
+	assert(state.phase == "Won" and talk.text.contains("Reflect"))
+	talk.pressed.emit()
+	var job: Dictionary = state.pending_ai[0]
+	var context: Dictionary = job.observation.dialogue_context
+	assert(context.evidence.conversation.intent == "Reflection")
+	assert(context.facts.size() == 1 and context.facts[0].contains("duel 1"))
+	var text := str(context.facts[0]) + " A rematch will keep this memory."
+	_campaign_fixture_result(save, job, {"DialogueDraft": {"observation": context.facts[0], "lesson": "ReflectEncounter", "text": text}})
+	assert(state.get("dialogue_source") == null)
+	var review: Dictionary = state.pending_ai[0]
+	_campaign_fixture_result(save, review, {"DialogueAssessment": {"verdict": "Supported", "claim": text, "assessment": "Synthetic reflection approval, not inference."}})
+	assert(state.dialogue_source.evidence.conversation.intent == "Reflection")
+	assert(dialogue_rule.text.contains("Remembered event"))
+	assert(game.action("study_breach").is_empty())
+	assert(game.action("rematch").is_empty())
+	_refresh()
+	assert(talk.text.contains("Plan rematch"))
+	talk.pressed.emit()
+	job = state.pending_ai[0]
+	context = job.observation.dialogue_context
+	assert(context.evidence.conversation.intent == "Rematch")
+	assert(context.evidence.conversation.anchor.value.has("Learning"))
+	assert(context.facts[0].contains("studying duel 1") and context.facts[0].contains("arc 36"))
+	text = str(context.facts[0]) + " Draw a closed circle for our rematch."
+	_campaign_fixture_result(save, job, {"DialogueDraft": {"observation": context.facts[0], "lesson": "PlanRematch", "text": text}})
+	review = state.pending_ai[0]
+	game.free()
+	game = RithmaticsGame.new()
+	add_child(game)
+	assert(game.open_journal(save).is_empty())
+	game.set_rival_conversation(true)
+	_refresh()
+	assert(dialogue_pending and state.get("dialogue_source") == null)
+	_campaign_fixture_result(save, review, {"DialogueAssessment": {"verdict": "Supported", "claim": text, "assessment": "Synthetic rematch approval, not inference."}})
+	assert(state.pending_ai.is_empty() and state.apprenticeship.diameter_bracing != null)
+	assert(state.dialogue_source.catalog_version == "dialogue-evidence-v4")
+	assert(state.dialogue_source.evidence.conversation.anchor == context.evidence.conversation.anchor)
+	assert(dialogue_rule.text.contains("not paused") and dialogue_rule.text.contains("studying duel 1"))
+	print("RITHMATICS_CONVERSATION_EXPECTED " + game.snapshot_json())
+	print("RITHMATICS_RIVAL_CONVERSATION_OK")
+	game.free()
+	game = laboratory
+	rival_conversation = old_profile
+	_refresh()

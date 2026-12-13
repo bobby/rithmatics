@@ -130,6 +130,9 @@ pub enum Command {
     QueueAi {
         kind: JobKind,
     },
+    QueueRivalConversationV1 {
+        memory: Box<crate::memory::RivalMemorySummary>,
+    },
     QueueCampaignDialogue {
         memory: Box<crate::memory::RivalMemorySummary>,
     },
@@ -444,6 +447,17 @@ impl Transaction {
     }
 }
 
+impl Command {
+    pub fn proposed_campaign_memory(&self) -> Option<&crate::memory::RivalMemorySummary> {
+        match self {
+            Self::QueueCampaignDialogue { memory } | Self::QueueRivalConversationV1 { memory } => {
+                Some(memory)
+            }
+            _ => None,
+        }
+    }
+}
+
 impl State {
     /// Current-state/bounds check only; the authority must verify complete historical evidence.
     pub fn campaign_memory_consistent(
@@ -474,12 +488,22 @@ impl State {
         job: &AiJob,
     ) -> Result<crate::dialogue::DialogueContext, CommandError> {
         let mut context = self.dialogue_context_for(&job.prompt_version);
-        if [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
-            .contains(&job.prompt_version.as_str())
+        if [
+            CAMPAIGN_DIALOGUE_VERSION,
+            CAMPAIGN_REVIEW_VERSION,
+            CONVERSATION_DIALOGUE_VERSION,
+            CONVERSATION_REVIEW_VERSION,
+        ]
+        .contains(&job.prompt_version.as_str())
         {
             let memory = job.campaign_memory().ok_or(CommandError::Stale)?;
             if !self.campaign_memory_consistent(memory, false) {
                 return Err(CommandError::Stale);
+            }
+            if [CONVERSATION_DIALOGUE_VERSION, CONVERSATION_REVIEW_VERSION]
+                .contains(&job.prompt_version.as_str())
+            {
+                return self.conversation_context(memory);
             }
             context
                 .evidence
@@ -518,6 +542,7 @@ impl State {
                     | Command::QueueAi { .. }
                     | Command::QueueAiVersioned { .. }
                     | Command::QueueCampaignDialogue { .. }
+                    | Command::QueueRivalConversationV1 { .. }
                     | Command::QueueTactic { .. }
                     | Command::CompleteAi { .. }
                     | Command::ExpireAi { .. }
@@ -654,13 +679,18 @@ impl State {
                     }
                 });
             }
-            Command::QueueCampaignDialogue { memory } => {
+            Command::QueueCampaignDialogue { memory }
+            | Command::QueueRivalConversationV1 { memory } => {
                 if !self.campaign_memory_consistent(memory, true) {
                     return Err(CommandError::Stale);
                 }
                 tx.queue_ai(
                     JobKind::Dialogue,
-                    CAMPAIGN_DIALOGUE_VERSION,
+                    if matches!(request.command, Command::QueueRivalConversationV1 { .. }) {
+                        CONVERSATION_DIALOGUE_VERSION
+                    } else {
+                        CAMPAIGN_DIALOGUE_VERSION
+                    },
                     None,
                     Some(memory),
                 )?;
@@ -749,7 +779,9 @@ impl State {
                     };
                     tx.queue_dialogue_followup(
                         JobKind::DialogueReview,
-                        if job.prompt_version == CAMPAIGN_DIALOGUE_VERSION {
+                        if job.prompt_version == CONVERSATION_DIALOGUE_VERSION {
+                            CONVERSATION_REVIEW_VERSION
+                        } else if job.prompt_version == CAMPAIGN_DIALOGUE_VERSION {
                             CAMPAIGN_REVIEW_VERSION
                         } else if job.prompt_version == GROUNDED_DIALOGUE_VERSION {
                             GROUNDED_REVIEW_VERSION
@@ -775,7 +807,9 @@ impl State {
                 {
                     tx.queue_dialogue_followup(
                         JobKind::Dialogue,
-                        if job.prompt_version == CAMPAIGN_REVIEW_VERSION {
+                        if job.prompt_version == CONVERSATION_REVIEW_VERSION {
+                            CONVERSATION_DIALOGUE_VERSION
+                        } else if job.prompt_version == CAMPAIGN_REVIEW_VERSION {
                             CAMPAIGN_DIALOGUE_VERSION
                         } else if job.prompt_version == GROUNDED_REVIEW_VERSION {
                             GROUNDED_DIALOGUE_VERSION
@@ -1000,8 +1034,13 @@ impl State {
                     .iter()
                     .find(|job| {
                         job.id == result.job_id
-                            && [CAMPAIGN_DIALOGUE_VERSION, CAMPAIGN_REVIEW_VERSION]
-                                .contains(&job.prompt_version.as_str())
+                            && [
+                                CAMPAIGN_DIALOGUE_VERSION,
+                                CAMPAIGN_REVIEW_VERSION,
+                                CONVERSATION_DIALOGUE_VERSION,
+                                CONVERSATION_REVIEW_VERSION,
+                            ]
+                            .contains(&job.prompt_version.as_str())
                     })
                     .and_then(|job| job.observation.dialogue_context.clone());
                 let proposal = self
@@ -1351,7 +1390,8 @@ impl Transaction {
         scheduled_tick: Option<u64>,
         memory: Option<&crate::memory::RivalMemorySummary>,
     ) -> Result<(), CommandError> {
-        if (prompt_version == CAMPAIGN_DIALOGUE_VERSION && memory.is_none())
+        if ([CAMPAIGN_DIALOGUE_VERSION, CONVERSATION_DIALOGUE_VERSION].contains(&prompt_version)
+            && memory.is_none())
             || kind == JobKind::DialogueReview
             || !prompt_matches_job(prompt_version, self.state.rival_profile, kind)
         {
@@ -1399,7 +1439,12 @@ impl Transaction {
                 .map(Box::new);
         }
         if prompt_version == GUIDED_DIALOGUE_VERSION || reviewed_generation(prompt_version) {
-            let mut context = self.state.dialogue_context_for(prompt_version);
+            let mut context = if prompt_version == CONVERSATION_DIALOGUE_VERSION {
+                self.state
+                    .conversation_context(memory.ok_or(CommandError::Stale)?)?
+            } else {
+                self.state.dialogue_context_for(prompt_version)
+            };
             if let Some(memory) = memory {
                 context
                     .evidence
@@ -1446,7 +1491,13 @@ impl Transaction {
         memory: Option<&crate::memory::RivalMemorySummary>,
     ) -> Result<(), CommandError> {
         let mut observation = self.state.rival_observation();
-        let mut context = self.state.dialogue_context_for(version);
+        let mut context =
+            if [CONVERSATION_DIALOGUE_VERSION, CONVERSATION_REVIEW_VERSION].contains(&version) {
+                self.state
+                    .conversation_context(memory.ok_or(CommandError::Stale)?)?
+            } else {
+                self.state.dialogue_context_for(version)
+            };
         if let Some(memory) = memory {
             context
                 .evidence

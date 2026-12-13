@@ -57,6 +57,8 @@ pub struct DialogueEvidence {
     pub diameter_brace_rule: Option<Box<DiameterBraceRule>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accepted_memory: Option<Box<crate::memory::RivalMemorySummary>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conversation: Option<Box<crate::conversation::ConversationEvidence>>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -72,6 +74,8 @@ pub enum LessonId {
     ReviewBreach,
     StudyBreach,
     Rematch,
+    ReflectEncounter,
+    PlanRematch,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -110,6 +114,7 @@ impl DialogueContext {
             EVIDENCE_CATALOG_VERSION,
             GROUNDED_CATALOG_VERSION,
             CAMPAIGN_CATALOG_VERSION,
+            crate::conversation::CONVERSATION_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
             || !self.facts.iter().any(|fact| fact == observation)
@@ -440,6 +445,7 @@ impl State {
             },
             diameter_brace_rule: None,
             accepted_memory: None,
+            conversation: None,
         });
         context
     }
@@ -452,6 +458,7 @@ impl DialogueContext {
             EVIDENCE_CATALOG_VERSION,
             GROUNDED_CATALOG_VERSION,
             CAMPAIGN_CATALOG_VERSION,
+            crate::conversation::CONVERSATION_CATALOG_VERSION,
         ]
         .contains(&context.catalog_version.as_str())
         {
@@ -511,6 +518,7 @@ impl DialogueContext {
             EVIDENCE_CATALOG_VERSION,
             GROUNDED_CATALOG_VERSION,
             CAMPAIGN_CATALOG_VERSION,
+            crate::conversation::CONVERSATION_CATALOG_VERSION,
         ]
         .contains(&self.catalog_version.as_str())
         {
