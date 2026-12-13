@@ -65,3 +65,17 @@ Portable regressions (`python3 tools/test_macos_package.py`) cover native-header
 Clean `d1b21a6` builds the [retained acceptance receipt](../fixtures/platforms/macos-local-demo-v1.json). Local ZIP: `build/exports/macos-clean-d1b21a6/rithmatics-0.1.0-d1b21a6-macos-arm64.zip` (33,018,520 bytes). Extracted runnable app: `build/exports/macos-clean-d1b21a6/relocated/Rithmatics Local Demo/Rithmatics.app`. The artifact's SHA256, embedded engine/extension/worker hashes, official/derived template hashes and source/driver/preset identities are in the receipt. It adds same-host toolchain versions to the unaltered execution report's hash; it is not a claim of bit-identical rebuilds.
 
 Actual validation: macOS26.7.3, Apple M3 Pro, Godot4.7.2 and pinned Rust1.99.0. Both exported restore cases match exact snapshots without changing save bytes, missing restore is refused, the empty packaged worker consumes no attempt, the ordinary package save remains unchanged, and all16 rendered walkthrough stages/frames pass. A rendered repair frame was inspected directly. Four portable Mac regressions and all10 existing Android/AndroidXR/Quest packaging tests pass; Rust gameplay is unchanged. Two independent reviews found no blockers, including five additional malformed-diagnostic rejection checks against the actual clean app. No provider calls, public release or device testing occurred. CI status is tracked on PR #84.
+
+## Recorded rival-conversation artifact
+
+Clean source `157aa41` produces the current opt-in [v16 conversation](RIVAL_CONVERSATION.md) app/worker, retained in the [artifact receipt](../fixtures/platforms/macos-rival-conversation-v1.json). ZIP: `build/exports/macos-rival-conversation-157aa41/rithmatics-0.1.0-157aa41-macos-arm64.zip` (33,064,886 bytes), SHA256 `17001b009aff886e23cdf3c633e05a1152251e9344fc3a234f917fe3fac71ec0`.
+
+Extract it, close earlier game instances, and run from the extracted folder for reflection/rematch mode:
+
+```sh
+./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation
+```
+
+Finder launch retains the ordinary default profile. Configure the optional separate worker using `MODEL_WORKER.txt` only if you intend provider use; no model is started by the app. Save profile/locations are unchanged. Older apps cannot read saves after new command variants are recorded; keep the save and `.history/` together.
+
+The relocated extracted app passes code/signature/dependency checks, all three exact fresh-process restores (ordinary progression, v15 campaign, v16 conversation), empty-worker startup with zero calls, missing-restore refusal and unchanged ordinary-save checks. All 16 scripted rendered walkthrough stages pass; one exported repair frame was inspected directly. The walkthrough does not show live-model conversation. The new weak-arc redraw regression independently rejects stale conversation reviews. The app remains Apple Silicon/ad-hoc/non-notarized, with a debug Godot runtime and optimized Rust; hosted semantic quality, actual native provider sessions and XR hardware remain unverified. The older `d1b21a6` receipt/artifact is unchanged.

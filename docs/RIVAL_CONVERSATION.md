@@ -11,13 +11,15 @@ python3 tools/build.py
 godot --path godot --xr-mode off -- --rival-conversation
 ```
 
+For a toolchain-free build, use the [current Apple Silicon package](MACOS_EXPORT.md#recorded-rival-conversation-artifact).
+
 Use the ordinary laboratory controls. Draw a circle, begin a duel and reach a breach or concede. **Reflect with Sera** requests discussion of the latest accepted outcome or Study event. Study an earned breach with the existing button, choose Rematch, and **Plan rematch with Sera** connects the selected historical source to current preparation. Before any completed encounter, or during active combat, **Ask Sera** retains ordinary teaching intent.
 
 The selected anchor is whichever is later in accepted history: the newest recorded outcome or the actual Study learning event. Immediately after Study, the learning source takes precedence; a later concession becomes the new outcome anchor without erasing the old learning source. A concession is not a breach or a technique unlock. This bounded choice is a declared conversation policy, not an inferred personality or new combat rule.
 
 Dialogue still uses a separate worker. The [existing experimental Snap/Savant configuration](NATIVE_CAMPAIGN_DIALOGUE.md#launch-on-macos) applies to this mode when explicitly launched by the developer. No worker/provider starts just by opening Godot. Without a worker, cancel the request or let the existing 120-second session wait expire; scripted combat remains available. Do not treat these instructions as agent authorization for more inference: the previous 32-request assessment allowance is closed after 26 calls. A live validation run needs a separately approved scope.
 
-Use this flag on each launch; it is a session selection, not a change to ordinary defaults. `--campaign-dialogue` remains the separately pinned v15 teaching experiment, and selecting both flags fails before opening the save. Existing pending jobs keep their old versions. Rebuild client and worker together. New command/lesson variants are additive protocol 2; older executables cannot read histories containing them. Copy the save and its `.history/` together; the earlier packaged Mac ZIP predates this profile.
+Use this flag on each launch; it is a session selection, not a change to ordinary defaults. `--campaign-dialogue` remains the separately pinned v15 teaching experiment, and selecting both flags fails before opening the save. Existing pending jobs keep their old versions. Rebuild client and worker together. New command/lesson variants are additive protocol 2; older executables cannot read histories containing them. Copy the save and its `.history/` together; the earlier `d1b21a6` Mac ZIP predates this profile.
 
 ## Contract and source display
 
