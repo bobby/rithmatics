@@ -39,7 +39,7 @@ The report, checkpoints, full audited history, canonical and exact wire request/
 python3 tools/test_native_assessment.py /opt/homebrew/bin/godot
 ```
 
-Tests run two synthetic native sessions: ordinary approval/revision, then universal withholding plus a late first tactical result and actual fallback. Guards cover one-use claims, duplicate attempts, transport failure, malformed/truncated/model-mismatched replies, credential echo, exhausted budget, changed request bodies, executable/extension-registry tampering, dirty hosted source and changed plan hashes. All provider I/O is mocked or loopback-only. CI runs this after the existing strict native integration.
+Tests run three synthetic native sessions: ordinary approval/revision, universal withholding plus a late first tactical result and actual fallback, and legal chalkling choices in all four turns. Both projectiles and actual scout creation count as charged actions. Guards cover one-use claims, duplicate attempts, transport/HTTP402 failure, malformed/oversized/truncated/model-mismatched replies, literal and escaped credential echo, exhausted budget, changed request bodies, executable/extension-registry tampering, dirty hosted source, changed checksums and paired plan/checksum replacement (including whitespace-only rewrites). All provider I/O is mocked or loopback-only. CI runs this after the existing strict native integration.
 
 ## Hosted execution — only after approval
 

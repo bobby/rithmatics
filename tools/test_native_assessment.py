@@ -63,6 +63,20 @@ def main():
         assert withheld_report['assessment']['actions'][0]['source'] == 'scripted-fallback'
         late = [r for r in withheld_report['assessment']['calls'] if r['kind'] == 'Tactic'][0]
         assert late['expired_or_canceled'] and not late['accepted_completion']
+        assert withheld_report['assessment']['actions'][0]['ticks_after_due'] >= 120
+        assert withheld_report['assessment']['actions'][0]['job_id'] == late['job_id']
+
+        def scouts(self, mode, raw, body):
+            if mode != 'choice': return original_forward(self, mode, raw, body)
+            criteria = body['questions']['tactic']['criteria']
+            return assessment.provider.encoded({'model': body['model'], 'usage': {'input_tokens': 1, 'output_tokens': 0},
+                'answers': {'tactic': {'type': 'choice', 'choice': 'SendChalkling', 'confidence': 1,
+                    'probabilities': {key: int(key == 'SendChalkling') for key in criteria}}}})
+
+        with patch.object(assessment.Relay, 'forward', scouts):
+            scout_report = assessment.execute(prepared, root / 'scouts')
+        assert scout_report['status'] == 'completed_requires_semantic_review'
+        assert [r['effect_kind'] for r in scout_report['assessment']['actions']] == ['scout'] * 4
 
         def ready(name):
             output = root / name
@@ -74,17 +88,24 @@ def main():
             return relay
 
         raw = assessment.provider.encoded(first['request'])
-        for defect in ['transport', 'model', 'echo', 'truncated', 'malformed']:
+        for defect in ['transport', 'http', 'model', 'echo', 'escaped-echo', 'oversized', 'truncated', 'malformed']:
             relay = ready(defect)
             if defect == 'transport':
                 forward = lambda *_: (_ for _ in ()).throw(urllib.error.URLError('synthetic failure'))
+            elif defect == 'http':
+                forward = lambda *_: (_ for _ in ()).throw(urllib.error.HTTPError('https://example.invalid', 402, 'synthetic', {}, None))
             else:
                 response = copy.deepcopy(first['response'])
                 if defect == 'model': response['model'] = 'unapproved-model'
-                if defect == 'echo': response['echo'] = relay.key
+                if defect in ['echo', 'escaped-echo']: response['echo'] = relay.key
+                if defect == 'oversized': response['padding'] = 'x' * 65537
                 if defect == 'truncated': response['choices'][0]['finish_reason'] = 'length'
                 if defect == 'malformed': response['choices'][0]['message']['content'] = '{}'
                 forward = lambda *_, response=response: assessment.provider.encoded(response)
+                if defect == 'escaped-echo':
+                    encoded = assessment.provider.encoded(response).replace(relay.key.encode(),
+                        ''.join('\\u%04x' % ord(c) for c in relay.key).encode())
+                    forward = lambda *_: encoded
             with patch.object(relay, 'forward', side_effect=forward) as operation:
                 expect_failure(lambda: relay.call(raw))
                 expect_failure(lambda: relay.call(raw))
@@ -118,6 +139,23 @@ def main():
             finally:
                 if restore: restore[0].write_bytes(restore[1])
 
+        for defect in ['plan-pair', 'plan-reformat']:
+            relay = ready(defect)
+            plan_path, checksum_path = prepared / 'plan.json', prepared / 'plan.sha256'
+            saved_plan, saved_checksum = plan_path.read_bytes(), checksum_path.read_bytes()
+            changed = copy.deepcopy(plan)
+            if defect == 'plan-pair': changed['scope'] += ' changed after startup'
+            plan_path.write_text(json.dumps(changed, indent=4) + '\n')
+            checksum_path.write_text(assessment.native.sha(plan_path) + '\n')
+            try:
+                with patch.object(relay, 'forward', side_effect=AssertionError('changed plan must stop')):
+                    expect_failure(lambda: relay.call(raw))
+                assert relay.report['reservations'] == 0 and relay.failure.is_set()
+                assert assessment.native.read(relay.ledger / 'claim.json')['plan_sha256'] == relay.plan_digest
+            finally:
+                plan_path.write_bytes(saved_plan)
+                checksum_path.write_bytes(saved_checksum)
+
         # Constructor-only simulation, patched ledger/validation; no provider I/O.
         with patch.object(assessment, 'LEDGER', root / 'one-use'), patch.object(assessment, 'verify'), \
                 patch.object(assessment.urllib.request, 'build_opener', side_effect=AssertionError('offline')):
@@ -128,10 +166,12 @@ def main():
         (prepared / 'plan.sha256').write_text('changed')
         expect_failure(lambda: assessment.Relay(prepared, root / 'bad-plan', 'test-native-secret', False))
         (prepared / 'plan.sha256').write_bytes(saved)
-        dirty = copy.deepcopy(plan)
-        dirty['source_dirty'] = True
-        expect_failure(lambda: assessment.verify(prepared, dirty, True))
-    print('Native assessment: two mock sessions, withholding/late fallback, failure/no-retry/echo and artifact guards passed')
+        original_run = assessment.run
+        def dirty(*args, **kwargs):
+            return b'M synthetic-dirty-source' if args == ('git', 'status', '--porcelain') else original_run(*args, **kwargs)
+        with patch.object(assessment, 'run', dirty):
+            expect_failure(lambda: assessment.verify(prepared, plan, True))
+    print('Native assessment: three mock sessions, legal scouts/withholding/late fallback and all failure/artifact guards passed')
 
 
 if __name__ == '__main__':

@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 
 import evaluate_subq as provider
@@ -94,8 +95,11 @@ def prepare(directory, godot):
     return plan
 
 
-def verify(prepared, plan, hosted):
-    if native.sha(prepared / 'plan.json') != (prepared / 'plan.sha256').read_text().strip():
+def verify(prepared, plan, hosted, expected_digest=None):
+    raw = (prepared / 'plan.json').read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if (digest != (prepared / 'plan.sha256').read_text().strip() or json.loads(raw) != plan
+            or (expected_digest is not None and digest != expected_digest)):
         raise ValueError('Plan hash changed')
     if (plan['experiment'] != 'native-rival-v1' or plan['endpoints'] != ENDPOINTS
             or plan['limits'] != LIMITS or plan['models'] != [provider.SAVANT, provider.SNAP]):
@@ -116,13 +120,15 @@ def verify(prepared, plan, hosted):
 class Relay:
     def __init__(self, prepared, output, key, hosted):
         self.prepared, self.output, self.key, self.hosted = prepared, output, key, hosted
-        self.plan = native.read(prepared / 'plan.json')
-        verify(prepared, self.plan, hosted)
+        raw = (prepared / 'plan.json').read_bytes()
+        self.plan = json.loads(raw)
+        self.plan_digest = hashlib.sha256(raw).hexdigest()
+        verify(prepared, self.plan, hosted, self.plan_digest)
         output.mkdir(parents=True, exist_ok=False)
         (output / 'calls').mkdir()
         self.ledger = LEDGER if hosted else output / 'mock-allowance'
         provider.durable_mkdir(self.ledger)
-        provider.save(self.ledger / 'claim.json', {'plan_sha256': native.sha(prepared / 'plan.json'),
+        provider.save(self.ledger / 'claim.json', {'plan_sha256': self.plan_digest,
                                                   'max_attempts': LIMIT, 'hosted': hosted}, True)
         self.lock = threading.Lock()
         self.failure = threading.Event()
@@ -131,7 +137,7 @@ class Relay:
         self.attempts = {}
         self.case_counts = {}
         self.report = {'experiment': 'native-rival-v1', 'hosted': hosted, 'status': 'running',
-                       'plan_sha256': native.sha(prepared / 'plan.json'), 'source_commit': self.plan['source_commit'],
+                       'plan_sha256': self.plan_digest, 'source_commit': self.plan['source_commit'],
                        'reservations': 0, 'reserved_guard_usd': 0, 'calls': [], 'scope': self.plan['scope']}
         self.fixtures = native.Fixtures(output / 'calls') if not hosted else None
         self.persist()
@@ -189,7 +195,7 @@ class Relay:
             self.busy = True
         row = None
         try:
-            verify(self.prepared, self.plan, self.hosted)
+            verify(self.prepared, self.plan, self.hosted, self.plan_digest)
             body = json.loads(raw)
             ident, job, mode = self.identify(body)
             provider.reserve(self.report, body) # $20 conservative accounting guard, not an invoice cap.
@@ -203,7 +209,7 @@ class Relay:
             self.persist() # Both reservations are durable before any hosted I/O.
             started = time.monotonic()
             response_raw = self.forward(mode, raw, body)
-            verify(self.prepared, self.plan, self.hosted)
+            verify(self.prepared, self.plan, self.hosted, self.plan_digest)
             if len(response_raw) > 65536 or self.key.encode() in response_raw:
                 raise ValueError('Unsafe or oversized provider reply')
             response = json.loads(response_raw)
@@ -231,7 +237,9 @@ class Relay:
             with self.lock:
                 self.failure.set()
                 if not self.closed:
-                    if row is not None: row.update(status='failed_or_uncertain', failure_type=type(error).__name__)
+                    if row is not None:
+                        row.update(status='failed_or_uncertain', failure_type=type(error).__name__)
+                        if isinstance(error, urllib.error.HTTPError): row['http_status'] = error.code
                     self.report['status'] = 'stopped_after_failure'
                     self.report['failure_type'] = type(error).__name__
                     self.persist()
@@ -343,7 +351,7 @@ def execute(prepared, output, hosted=False):
         provider.save(output / 'audit.json', audit, True)
         if native.sha(output / 'history.json') != digest or relay.report['reservations'] != count or relay.failure.is_set():
             raise ValueError('Audit/outage integrity failed')
-        verify(prepared, relay.plan, hosted)
+        verify(prepared, relay.plan, hosted, relay.plan_digest)
         relay.report.update(status='completed_requires_semantic_review', exact_restore=True, full_audit=True,
                             measured_seconds=time.monotonic() - started, assessment=summarize(output, audit, relay.report['calls']))
     finally:
@@ -393,7 +401,7 @@ def summarize(output, audit, calls):
                 if results.get(result['job_id']) != result:
                     raise ValueError('Accepted completion differs from the recorded provider parse')
     expired = {e['AiExpired']['job_id'] for b in audit['batches'] for e in b['events'] if 'AiExpired' in e}
-    jobs, actions = {}, []
+    jobs, actions, retired, acted_jobs = {}, [], set(), set()
     encounter = 1
     for batch in audit['batches']:
         for event in batch['events']:
@@ -401,21 +409,37 @@ def summarize(output, audit, calls):
                 job = event['AiRequested']['job']
                 jobs[job['id']] = job
                 encounter = job['observation']['encounter']
-            if 'ProjectileLaunched' not in event: continue
-            projectile = event['ProjectileLaunched']['projectile']
-            if projectile['owner'] != 'Rival': continue
+            if 'AiExpired' in event: retired.add(event['AiExpired']['job_id'])
+            if 'ProjectileLaunched' in event:
+                effect = event['ProjectileLaunched']['projectile']
+                acted_tick = effect['launched_tick']
+                effect_kind = 'projectile'
+            elif 'ScoutCreated' in event:
+                effect = event['ScoutCreated']['scout']
+                if effect['owner'] != 'Rival': continue
+                acted_tick = effect['mode']['Attacking']['start_tick']
+                effect_kind = 'scout'
+            else: continue
+            if effect['owner'] != 'Rival': continue
             start = native.read(output / f'tactics{encounter}-start.json')['snapshot']['tick']
             end = native.read(output / f'tactics{encounter}-end.json')['snapshot']['tick']
-            if not start <= projectile['launched_tick'] <= end: continue
+            if not start <= acted_tick <= end: continue
             charges = [e['ChalkSpent']['amount'] for e in batch['events'] if 'ChalkSpent' in e and e['ChalkSpent']['actor'] == 'Rival']
             if charges != [600]: raise ValueError('Rival action charge mismatch')
             result = batch['request']['command'].get('CompleteAi', {}).get('result')
-            job = jobs[result['job_id']] if result else None
-            if job and not job['scheduled_tick'] <= projectile['launched_tick'] <= job['scheduled_tick'] + 120:
+            if result:
+                job = jobs[result['job_id']]
+            else:
+                candidates = [j for j in jobs.values() if j['kind'] == 'Tactic' and j['id'] in retired - acted_jobs
+                              and j['observation']['encounter'] == encounter and j['scheduled_tick'] <= acted_tick]
+                job = max(candidates, key=lambda j: j['scheduled_tick']) if candidates else None
+            if result and not job['scheduled_tick'] <= acted_tick <= job['scheduled_tick'] + 120:
                 raise ValueError('Accepted tactic outside due/grace window')
-            actions.append({'encounter': encounter, 'source': 'model' if job else 'scripted-fallback',
+            if job: acted_jobs.add(job['id'])
+            actions.append({'encounter': encounter, 'source': 'model' if result else 'scripted-fallback',
                             'job_id': job['id'] if job else None, 'due_tick': job.get('scheduled_tick') if job else None,
-                            'projectile': projectile, 'chalk_charge': 600})
+                            'ticks_after_due': acted_tick - job['scheduled_tick'] if job else None,
+                            'acted_tick': acted_tick, 'effect_kind': effect_kind, 'effect': effect, 'chalk_charge': 600})
     if [sum(a['encounter'] == number for a in actions) for number in (1, 2)] != [2, 2]:
         raise ValueError('Did not measure two actual scheduled turns in each duel')
     for number in (1, 2):
