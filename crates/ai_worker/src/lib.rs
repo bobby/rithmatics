@@ -385,7 +385,7 @@ pub fn dialogue_request(job: &AiJob, model: &str) -> Value {
         let mut previous = job.clone();
         previous.prompt_version = CAMPAIGN_DIALOGUE_VERSION.into();
         let mut body = dialogue_request(&previous, model);
-        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"evidence.conversation gives explicit intent, phase, paused state, one pinned accepted anchor and an applicable next_action. For Reflection/Rematch, the prose itself must substantively recall that anchor with its duel and arc when present, then connect it to reflection/preparation; selecting the observation and giving generic advice is insufficient. Never substitute last_breach for a Study source, or imply concessions grant techniques. For Teaching, teach the ordinary selected current lesson. paused=false means do not say when play resumes, resume, return from a break or otherwise presume a pause; Preparing is not a paused state. Model text cannot grant knowledge, change tactics/rules or invent a relationship event. Keep source-profile restrictions."}));
+        body["messages"].as_array_mut().expect("dialogue messages").push(json!({"role":"user","content":"evidence.conversation gives explicit intent, phase, paused state, one pinned accepted anchor and an applicable next_action. For Reflection/Rematch, the prose itself must substantively recall that anchor with its duel and arc when present, then connect it to reflection/preparation; selecting the observation and giving generic advice is insufficient. Never substitute last_breach for a Study source, or imply concessions grant techniques. For Teaching, anchor/next_action are null; teach the chosen applicable current lesson, not a separate first-action suggestion. paused=false means do not say when play resumes, resume, return from a break or otherwise presume a pause; Preparing is not a paused state. Model text cannot grant knowledge, change tactics/rules or invent a relationship event. Keep source-profile restrictions."}));
         return body;
     }
     if job.prompt_version == CAMPAIGN_DIALOGUE_VERSION {
@@ -483,7 +483,7 @@ pub fn review_request(job: &AiJob, model: &str) -> Value {
             .expect("review system")
             .to_owned();
         body["messages"][0]["content"] = json!(format!(
-            "{system} evidence.conversation defines the exact requested intent and accepted anchor. Reflection/Rematch prose itself must recall that source with its duel and arc when present; a legal observation field plus generic advice alone is LessonMismatch. Check the applicable next_action, phase and explicit paused boolean. When paused=false, reject or withhold unsupported resumption/pause language, including when play resumes. Do not turn a concession into a breach or a learning cause, or an outcome into an unrecorded Study."
+            "{system} evidence.conversation defines the exact requested intent and accepted anchor. Reflection/Rematch prose itself must recall that source with its duel and arc when present; a legal observation field plus generic advice alone is LessonMismatch. Check the applicable next_action for Reflection/Rematch; Teaching uses the selected lesson with next_action=null. Check phase and explicit paused boolean. When paused=false, reject or withhold unsupported resumption/pause language, including when play resumes. Do not turn a concession into a breach or a learning cause, or an outcome into an unrecorded Study."
         ));
         return body;
     }

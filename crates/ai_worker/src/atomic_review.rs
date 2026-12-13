@@ -90,7 +90,7 @@ pub fn atomic_review_request(job: &AiJob, model: &str) -> Result<Value, WorkerEr
                 .expect("question instructions")
                 .to_owned();
             body["questions"][name]["instructions"] = json!(format!(
-                "{previous} Also check trusted_sources.evidence.conversation: exact phase/paused state, requested intent, pinned accepted anchor and applicable next_action. For Reflection/Rematch the prose itself must recall the anchor with its duel and arc when present; a legal observation plus generic advice does not satisfy the lesson. Teaching uses the ordinary selected lesson. When paused=false, do not approve an unsupported pause/resumption presupposition such as when play resumes. Preserve the difference between learning sources, breaches and concessions; no invented relationship events."
+                "{previous} Also check trusted_sources.evidence.conversation: exact phase/paused state, requested intent, pinned accepted anchor and applicable next_action. For Reflection/Rematch the prose itself must recall the anchor with its duel and arc when present; a legal observation plus generic advice does not satisfy the lesson. Teaching uses the chosen applicable lesson and has next_action=null, not a separate first-action requirement. When paused=false, do not approve an unsupported pause/resumption presupposition such as when play resumes. Preserve the difference between learning sources, breaches and concessions; no invented relationship events."
             ));
         }
     }

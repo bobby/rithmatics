@@ -502,7 +502,7 @@ func _dialogue_source_text(source: Dictionary) -> String:
 		text = "Conversation: %s · Training at request: %s" % [conversation.intent, "paused" if conversation.paused else "not paused"]
 		if conversation.anchor != null:
 			text += "\nRemembered event: " + str(source.observation)
-		text += "\nSuggested step at request: " + str(conversation.next_action.guidance)
+		text += "\nSuggested step at request: " + str(source.lesson.guidance if conversation.next_action == null else conversation.next_action.guidance)
 	var circle = evidence.get("player_circle")
 	var support := "no ward"
 	if circle != null:
@@ -2340,6 +2340,20 @@ func _smoke_rival_conversation() -> void:
 		circle.append(Vector2(cos(angle), sin(angle)) * 0.32 + Vector2(0, -0.75))
 	assert(game.draw_stroke(0, circle).is_empty())
 	assert(game.action("begin").is_empty())
+	_refresh()
+	talk.pressed.emit()
+	var teaching_job: Dictionary = state.pending_ai[0]
+	var teaching_context: Dictionary = teaching_job.observation.dialogue_context
+	assert(teaching_context.evidence.conversation.intent == "Teaching" and teaching_context.evidence.conversation.next_action == null)
+	var selected_guidance := ""
+	for lesson in teaching_context.lessons:
+		if lesson.id == "MakeScout": selected_guidance = str(lesson.guidance)
+	assert(not selected_guidance.is_empty() and teaching_context.lessons[0].id != "MakeScout")
+	_campaign_fixture_result(save, teaching_job, {"DialogueDraft": {"observation": teaching_context.facts[0], "lesson": "MakeScout", "text": selected_guidance}})
+	var teaching_review: Dictionary = state.pending_ai[0]
+	_campaign_fixture_result(save, teaching_review, {"DialogueAssessment": {"verdict": "Supported", "claim": selected_guidance, "assessment": "Synthetic selected-lesson presentation only."}})
+	assert(state.dialogue_source.lesson.id == "MakeScout")
+	assert(dialogue_rule.text.contains(selected_guidance) and not dialogue_rule.text.contains(teaching_context.lessons[0].guidance))
 	for _i in range(12):
 		_refresh()
 		if state.phase != "Dueling": break

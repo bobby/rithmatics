@@ -98,6 +98,7 @@ fn intent_and_anchor_follow_actual_breach_study_rematch_and_concession() {
             .any(|s| s == "Training is not paused.")
     );
     assert!(conversation(&initial).anchor.is_none());
+    assert!(conversation(&initial).next_action.is_none());
     cancel(&mut a, &initial);
     earned_breach(&mut a);
     let reflection = queue(&mut a);
@@ -128,7 +129,10 @@ fn intent_and_anchor_follow_actual_breach_study_rematch_and_concession() {
     act(&mut a, Actor::Player, Command::Rematch);
     let rematch = queue(&mut a);
     assert_eq!(conversation(&rematch).intent, ConversationIntent::Rematch);
-    assert_eq!(conversation(&rematch).next_action.id, LessonId::DrawCircle);
+    assert_eq!(
+        conversation(&rematch).next_action.as_ref().unwrap().id,
+        LessonId::DrawCircle
+    );
     assert_eq!(context(&rematch).lessons[0].id, LessonId::PlanRematch);
     assert!(matches!(
         conversation(&rematch).anchor.as_ref().unwrap().value,

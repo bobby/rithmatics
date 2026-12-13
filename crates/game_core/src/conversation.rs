@@ -55,8 +55,8 @@ pub struct ConversationEvidence {
     /// Authoritative training pause flag, not sensor/focus/hand availability.
     pub paused: bool,
     pub anchor: Option<Sourced<ConversationAnchor>>,
-    /// An applicable present action; recalling history cannot unlock a different action.
-    pub next_action: LessonOption,
+    /// Reflection/rematch advice; Teaching uses its chosen applicable lesson instead.
+    pub next_action: Option<LessonOption>,
 }
 
 impl State {
@@ -133,7 +133,7 @@ impl State {
             phase: self.phase,
             paused: self.paused,
             anchor,
-            next_action,
+            next_action: (intent != ConversationIntent::Teaching).then_some(next_action),
         }));
         Ok(context)
     }
