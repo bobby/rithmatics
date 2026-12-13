@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the actual native scene + ordinary worker against loopback HTTP fixtures.
 
-No hosted mode, credential loading, model inference, or normal save access.
+No hosted mode, credential loading, model inference, or normal save modification.
 """
 import argparse
 import hashlib
@@ -151,19 +151,19 @@ def validate(output, godot):
     extension = ROOT / 'godot/bin' / ('libengine_adapter.dylib' if os.uname().sysname == 'Darwin' else 'libengine_adapter.so')
     if not worker_binary.is_file():
         raise ValueError('Build first: cargo build -p ai_worker --locked')
-    fixtures = Fixtures(output / 'http')
-    server = HTTPServer(('127.0.0.1', 0), handler(fixtures))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
     worker = client = None
     started = time.monotonic()
     report = {'kind': 'synthetic-native-http-session-v1', 'passed': False, 'hosted_calls': 0,
-              'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-              'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT)),
+              'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, timeout=10).strip(),
+              'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, timeout=10)),
               'worker_sha256': sha(worker_binary), 'extension_sha256': sha(extension),
-              'godot_version': subprocess.check_output([godot, '--version'], text=True).strip()}
+              'godot_version': subprocess.check_output([godot, '--version'], text=True, timeout=10).strip()}
     env = clean_env()
+    fixtures = Fixtures(output / 'http')
+    server = HTTPServer(('127.0.0.1', 0), handler(fixtures))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
     try:
+        thread.start()
         def launch(phase):
             config = output / f'config{phase}.json'
             save(config, {'version': 1, 'phase': phase})
@@ -234,9 +234,11 @@ def validate(output, godot):
     finally:
         stop(client)
         stop(worker)
-        server.shutdown()
+        if thread.ident is not None:
+            server.shutdown()
         server.server_close()
-        thread.join(timeout=5)
+        if thread.ident is not None:
+            thread.join(timeout=5)
         report['artifacts'] = {str(path.relative_to(output)): sha(path) for path in sorted(output.rglob('*'))
                                if path.is_file() and path.name != 'report.json'}
         save(output / 'report.json', report)
