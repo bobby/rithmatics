@@ -7,7 +7,9 @@ var stage := 0
 var started := 0
 var stage_started := 0
 var finish_strokes := 0
-var turn_goal := 0
+var previous_due := 0
+var completed_turns := 0
+var assessment := false
 
 func configure(arguments: PackedStringArray) -> String:
 	if arguments.size() != 2 or arguments.count("--rival-conversation") != 1:
@@ -18,6 +20,8 @@ func configure(arguments: PackedStringArray) -> String:
 	if not path.is_absolute_path() or not FileAccess.file_exists(path): return "Missing absolute provider-session config."
 	var config = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not config is Dictionary or config.get("version") != 1: return "Invalid provider-session config."
+	if config.has("assessment") and not config.assessment is bool: return "Invalid assessment selection."
+	assessment = config.get("assessment", false)
 	phase = int(config.get("phase", 0))
 	root = path.get_base_dir()
 	save = root.path_join("history.json")
@@ -85,7 +89,7 @@ func _settled(host) -> bool:
 
 func advance(host) -> void:
 	assert(host.persistence_ok)
-	assert(Time.get_ticks_msec() - started < 180000, "Provider session timed out")
+	assert(Time.get_ticks_msec() - started < (480000 if assessment else 180000), "Provider session timed out")
 	match stage:
 		0:
 			_ask(host, "Teaching", false)
@@ -98,13 +102,17 @@ func advance(host) -> void:
 			host._action("begin")
 			assert(host.state.phase == "Dueling")
 			assert(host.game.set_ai_enabled(true).is_empty())
-			turn_goal = int(host.state.next_rival_tick) + 360
+			previous_due = int(host.state.next_rival_tick)
+			completed_turns = 0
 			_record(host, "tactics1-start")
 			_move(2)
 		2, 8:
 			assert(host.state.phase == "Dueling")
 			# Two actual scheduled turns. No fixture clock advances in this window.
-			if host.state.next_rival_tick < turn_goal: return
+			if int(host.state.next_rival_tick) != previous_due:
+				previous_due = int(host.state.next_rival_tick)
+				completed_turns += 1
+			if completed_turns < 2: return
 			assert(host.game.set_ai_enabled(false).is_empty())
 			host._refresh()
 			_record(host, "tactics1-end" if stage == 2 else "tactics2-end")
@@ -155,7 +163,8 @@ func advance(host) -> void:
 			assert(host.state.braces == 2)
 			host._action("begin")
 			assert(host.game.set_ai_enabled(true).is_empty())
-			turn_goal = int(host.state.next_rival_tick) + 360
+			previous_due = int(host.state.next_rival_tick)
+			completed_turns = 0
 			_record(host, "tactics2-start")
 			_move(8)
 		9:

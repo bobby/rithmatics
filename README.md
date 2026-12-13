@@ -123,6 +123,8 @@ For opt-in [accepted-history conversations](docs/RIVAL_CONVERSATION.md), rebuild
 
 For a repeatable, credential-free [native scene + HTTP worker session](docs/NATIVE_PROVIDER_SESSION.md), run `python3 tools/validate_native_session.py --output build/evaluations/native-session-1` after building the extension and `cargo build -p ai_worker --locked`. It uses a fresh save and synthetic loopback responses; it makes no hosted calls.
 
+The next [bounded native live assessment](docs/NATIVE_RIVAL_ASSESSMENT.md) has offline preparation and mock commands; hosted execution requires fresh approval and its own one-use allowance.
+
 ## Saves and model worker
 
 The [completed SubQ assessment](docs/SUBQ_EVALUATION.md) records fast legal Snap choices and working Savant dialogue/memory, plus fresh grounding/ownership failures that prevent semantic-quality promotion. Native defaults and ordinary worker settings remain unchanged.
