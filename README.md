@@ -121,6 +121,8 @@ The [play guide](#play-on-macos) covers the laboratory controls. Detailed contra
 
 For opt-in [accepted-history conversations](docs/RIVAL_CONVERSATION.md), rebuild and launch `godot --path godot --xr-mode off -- --rival-conversation`. After a duel, **Reflect with Sera** selects an actual outcome/Study source; during preparation, **Plan rematch with Sera** connects it to the next duel. Current phase/pause state is explicit. Requires the separately configured worker for live replies; synthetic smoke passes, while hosted quality remains unverified. Ordinary defaults and the older `--campaign-dialogue` profile are unchanged. A [fresh Apple Silicon package](docs/MACOS_EXPORT.md#recorded-rival-conversation-artifact) includes this mode without a development toolchain.
 
+For a repeatable, credential-free [native scene + HTTP worker session](docs/NATIVE_PROVIDER_SESSION.md), run `python3 tools/validate_native_session.py --output build/evaluations/native-session-1` after building the extension and `cargo build -p ai_worker --locked`. It uses a fresh save and synthetic loopback responses; it makes no hosted calls.
+
 ## Saves and model worker
 
 The [completed SubQ assessment](docs/SUBQ_EVALUATION.md) records fast legal Snap choices and working Savant dialogue/memory, plus fresh grounding/ownership failures that prevent semantic-quality promotion. Native defaults and ordinary worker settings remain unchanged.

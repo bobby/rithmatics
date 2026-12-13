@@ -9,6 +9,8 @@ const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
 var campaign_dialogue := false
 var rival_conversation := false
+var provider_session: RefCounted
+var provider_session_requested := false
 var offhand_pinch := false
 var offhand_available := false
 var engagement_picker: OptionButton
@@ -81,6 +83,15 @@ var enroll_button: Button
 
 func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
+		provider_session_requested = provider_session_requested or argument.begins_with("--provider-session")
+	if provider_session_requested:
+		provider_session = preload("res://scripts/provider_session.gd").new()
+		var error: String = provider_session.configure(OS.get_cmdline_user_args())
+		if not error.is_empty():
+			push_error(error)
+			get_tree().quit(1)
+			return
+	for argument in OS.get_cmdline_user_args():
 		walkthrough_requested = walkthrough_requested or argument.begins_with("--walkthrough")
 	spatial_preview_requested = "--spatial-menu-preview" in OS.get_cmdline_user_args()
 	game = RithmaticsGame.new()
@@ -108,7 +119,13 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	# Smoke tests deliberately use an isolated in-memory authority.
-	if not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested and not walkthrough_requested:
+	if provider_session_requested:
+		var error: String = game.open_journal(provider_session.save)
+		if not error.is_empty():
+			push_error("Isolated provider session could not open: " + error)
+			get_tree().quit(1)
+			return
+	elif not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested and not walkthrough_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
 		if not error.is_empty():
@@ -121,6 +138,9 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
+	if provider_session_requested:
+		provider_session.start(self)
+		return
 	if walkthrough_requested:
 		var arguments := OS.get_cmdline_user_args()
 		if arguments.count("--walkthrough") != 1 or pose_replay_requested or spatial_preview_requested or _capture_requested() or "--smoke" in arguments:
@@ -538,7 +558,7 @@ func _select_binding_pattern(index: int) -> void:
 	if not error.is_empty(): message.text = error
 
 func _unhandled_input(event: InputEvent) -> void:
-	if pose_replay_requested or walkthrough_requested:
+	if pose_replay_requested or walkthrough_requested or provider_session_requested:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
@@ -825,7 +845,7 @@ func _xr_session_interrupted() -> void:
 	_observe_xr_input(false)
 
 func _notification(what: int) -> void:
-	if not is_instance_valid(message) or pose_replay_requested or walkthrough_requested:
+	if not is_instance_valid(message) or pose_replay_requested or walkthrough_requested or provider_session_requested:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and application_focused:
 		application_focused = false
@@ -861,6 +881,10 @@ func _action(action: String) -> void:
 
 func _process(delta: float) -> void:
 	if session_diagnostics.active: session_diagnostics.frame(Time.get_ticks_usec(), xr_active)
+	if provider_session_requested:
+		if provider_session == null: return
+		provider_session.advance(self)
+		# Intentionally continue through ordinary polling/ticking/scheduling below.
 	if walkthrough_requested:
 		if walkthrough != null:
 			walkthrough.advance(self)
