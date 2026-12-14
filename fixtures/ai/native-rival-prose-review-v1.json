@@ -1,5 +1,5 @@
 {
-  "kind": "native-rival-v1-primary-prose-review",
+  "kind": "native-rival-v1-prose-review",
   "source_report_sha256": "fda25934e413f39dd93566faed6990b854e925d5d539660ec8507a580e361b83",
   "reviewer": "primary-agent",
   "drafts_reviewed": 4,
@@ -86,7 +86,7 @@
       "reason": "Paused=true permits When play resumes. Arc 9 is a current Player repair target. Paid material deposition, three-coat cap and retained damage match RepairLocalArc; no whole-circle reset is promised."
     }
   ],
-  "conclusion": "No clear unsupported mechanic, ownership/history error or unsupported pause claim found in these four lines. Independent review still required.",
+  "conclusion": "Primary and independent inspection found no clear unsupported mechanic, ownership/history error or unsupported pause claim in these four recorded lines.",
   "limitations": [
     "Only four task-shaped checkpoints and one completed encounter, not a held-out semantic corpus or long-lived relationship.",
     "Four atomic model verdicts are not an independent correctness guarantee.",
@@ -94,5 +94,17 @@
     "UI repeats the selected observation before prose that often repeats the same fact."
   ],
   "default_promotion": false,
-  "hardware_tested": false
+  "hardware_tested": false,
+  "independent_review": {
+    "reviewer": "independent-agent",
+    "all_four_drafts_and_displays_inspected": true,
+    "decision": "supported_in_these_recorded_contexts",
+    "full_redecision_batches": 178,
+    "full_redecision_events": 243,
+    "qualifications": [
+      "Narrow task-shaped contexts, not held-out reliability.",
+      "Mostly supplied-guidance paraphrase with repeated structured observations.",
+      "No rendered readability, physical hardware or long-term relationship claim."
+    ]
+  }
 }
