@@ -296,6 +296,7 @@ Advanced explicit endpoint settings use the same RITHMATICS_* and TYPESAFE_* nam
     for path in payload.iterdir():
         if path.is_file() and sha(path)!=sha(moved_payload/path.name):raise ValueError('Archive changed standalone payload')
     run(['/usr/bin/codesign','--verify','--strict',moved_app/'Contents/Helpers/rithmatics-ai-worker'],validation/'verify-worker.log',environment)
+    if sha(moved_app/'Contents/Helpers/rithmatics-ai-worker') != manifest['worker_sha256']: raise ValueError('Relocated helper differs from signed source')
 
     profile_saves=[Path(package_info['user_data_dir'])/name for name in ['training-history-v1.json','demo-history-v2.json']]
     before_profile=[sha(path) if path.is_file() else None for path in profile_saves]
@@ -307,6 +308,7 @@ Advanced explicit endpoint settings use the same RITHMATICS_* and TYPESAFE_* nam
     alone=validation/'app-alone';alone.mkdir()
     alone_app=alone/'Rithmatics.app';shutil.copytree(moved_app,alone_app)
     alone_exe,_=inspect_bundle(alone_app,engine_sections,ext_sections,alone,environment)
+    if sha(alone_app/'Contents/Helpers/rithmatics-ai-worker') != manifest['worker_sha256']: raise ValueError('App-alone helper differs from signed source')
     import test_app_worker
     test_app_worker.exercise(alone_exe)
     snapshots['managed_models']={'app_moved_alone':True,'mock_http_calls':3,'hosted_calls':0}

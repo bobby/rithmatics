@@ -78,6 +78,9 @@ fn read_config(path: &Path) -> Result<Config> {
         }
     }
     let config = Config::read(|name| settings.get(name).cloned())?;
+    if matches!(config.tactics, crate::config::TacticSource::Typesafe) && config.choice.is_none() {
+        return Err(WorkerError::Missing("TYPESAFE_MODEL for configured model tactics").into());
+    }
     if config.chat.is_none() {
         return Err(WorkerError::Missing("RITHMATICS_LLM_URL for dialogue and review").into());
     }
@@ -158,7 +161,9 @@ pub fn run(
     )?;
     let started = Instant::now();
     while parent_alive(parent) {
-        if spool.run_pass_while(&provider, || parent_alive(parent))? {
+        if spool.run_pass_while(&provider, || {
+            parent_alive(parent) && started.elapsed() < Duration::from_secs(3600)
+        })? {
             status(
                 output,
                 "budget_exhausted",
@@ -205,6 +210,10 @@ mod tests {
             fs::write(&path, text).unwrap();
             assert!(read_config(&path).is_err());
         }
+        fs::write(&path,r#"{"RITHMATICS_LLM_URL":"http://127.0.0.1:9/chat","RITHMATICS_LLM_MODEL":"mock","RITHMATICS_LLM_API_KEY":"private","RITHMATICS_LLM_PROVIDER_ID":"mock"}"#).unwrap();
+        assert!(read_config(&path).is_err());
+        fs::write(&path,r#"{"RITHMATICS_LLM_URL":"http://127.0.0.1:9/chat","RITHMATICS_LLM_MODEL":"mock","RITHMATICS_LLM_API_KEY":"private","RITHMATICS_LLM_PROVIDER_ID":"mock","RITHMATICS_TACTIC_PROVIDER":"chat"}"#).unwrap();
+        assert!(read_config(&path).is_ok());
         fs::remove_file(path).unwrap();
     }
 }

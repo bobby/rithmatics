@@ -42,7 +42,9 @@ impl ModelWorker {
         Ok(())
     }
     pub fn poll(&mut self) -> Value {
-        if let Some(path) = &self.status {
+        if self.child.is_some()
+            && let Some(path) = &self.status
+        {
             let mut bytes = Vec::new();
             if File::open(path)
                 .and_then(|file| file.take(16385).read_to_end(&mut bytes))
@@ -58,7 +60,15 @@ impl ModelWorker {
         if self
             .child
             .as_mut()
-            .is_some_and(|child| !matches!(child.try_wait(), Ok(None)))
+            .is_some_and(|child| child.try_wait().is_err())
+        {
+            self.stop();
+            self.last = json!({"state":"stopped","message":"Cannot monitor the model worker; reconnect to start a new owned session."});
+        }
+        if self
+            .child
+            .as_mut()
+            .is_some_and(|child| matches!(child.try_wait(), Ok(Some(_))))
         {
             self.child = None;
             if matches!(self.last["state"].as_str(), Some("ready" | "starting")) {

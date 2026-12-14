@@ -11,7 +11,7 @@ func _ready() -> void:
 		_fail("Specify one package diagnostic")
 		return
 	if probes.is_empty():
-		var demo := load("res://main.tscn").instantiate()
+		var demo: Variant = load("res://main.tscn").instantiate()
 		add_child(demo)
 		var helper := OS.get_executable_path().get_base_dir().get_base_dir().path_join("Helpers/rithmatics-ai-worker")
 		demo.start_packaged_models(helper, OS.get_user_data_dir().path_join("models.json"))

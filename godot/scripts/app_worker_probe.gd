@@ -15,7 +15,7 @@ func run(host: Node, manifest_path: String, helper: String) -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
 	assert(config.version == 1 and str(config.directory).is_absolute_path())
 	assert(DirAccess.dir_exists_absolute(config.directory) and DirAccess.get_files_at(config.directory).is_empty())
-	var demo := load("res://main.tscn").instantiate()
+	var demo: Variant = load("res://main.tscn").instantiate()
 	demo.journal_override = str(config.directory).path_join("history.json")
 	host.add_child(demo)
 	assert(demo.persistence_ok and demo.training_mode)
