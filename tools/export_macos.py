@@ -258,9 +258,10 @@ def main():
 
 Open Rithmatics.app. No Godot/Rust installation or credentials are needed for the scripted rival.
 
-Draw a closed circle around the near cross with left-click/drag; release to finish. Space starts a duel. Keys1–8 select tools;4/5 draw round/saw waves toward the far circle;3 repairs damaged arcs. A/H release/hold scouts. Esc cancels unfinished chalk without refund. Inspect circle arcs shows local integrity. A breach ends the duel; Study its breach to learn training bracing, then Rematch. Concede ends early without a Study reward. Scroll the sidebar for lower controls.
+Start in safe green Practice. Left-click/drag a closed circle around the near cross; release to finish. Start duel resets practice chalk and begins amber preparation (default30s, adjustable). Finish a defense before zero; combat starts automatically. Red Your turn permits one successful action, then End turn/Space or Pass. Both actors' effects resolve for two seconds per action; nothing attacks while you draw/think. Sera acts once after bounded anticipation. Missing defense offers retry, not a loss. Focus loss/restart waits for Resume. Keys1–8 select tools;4/5 draw round/saw waves toward the far circle;3 repairs damaged arcs. A/H release/hold scouts. Esc cancels unfinished chalk without refund. Inspect circle arcs shows local integrity. A breach ends the duel; Study its breach to learn training bracing, then Rematch. Concede ends early without a Study reward. Scroll the sidebar for lower controls.
 
-Saves: ~/Library/Application Support/Rithmatics Local Demo/demo-history-v2.json
+Ordinary turn-based save: ~/Library/Application Support/Rithmatics Local Demo/training-history-v1.json
+The separate --legacy-realtime / --rival-conversation / --campaign-dialogue profiles retain demo-history-v2.json. No automatic progression migration.
 Keep its .history/ directory together with the save. This profile is separate from development-project saves. Updating/moving the app does not move those saves.
 
 For an isolated scripted demonstration, in Terminal from this folder:
@@ -274,7 +275,7 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
 """)
     worker_doc=(ROOT/'docs/NATIVE_CAMPAIGN_DIALOGUE.md').read_text()
     exports=worker_doc[worker_doc.index('export RITHMATICS_LLM_PROFILE='):worker_doc.index('cargo run --locked -p ai_worker')]
-    (payload/'MODEL_WORKER.txt').write_text('Experimental Snap/Savant worker — separate from the game.\nSet SUBQ_API_KEY only in this terminal, then configure:\n\n'+exports+"./rithmatics-ai-worker --watch \"$HOME/Library/Application Support/Rithmatics Local Demo/demo-history-v2.ai\"\n\nLaunch from this folder with ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation for explicit reflection/rematch intent. The older --campaign-dialogue selects v15 teaching instead; do not combine the flags. Tactics use a separate checkbox. Existing limits:24 calls/spool, two attempts/job, one-hour watch. No dollar billing cap. Do not reset exhausted budgets to repeat work. The shipped executable needs no Rust installation. This configuration is experimental; hosted quality/hardware are not established.\n\nSource documentation: https://github.com/bobby/rithmatics/blob/"+source+'/docs/NATIVE_CAMPAIGN_DIALOGUE.md\n')
+    (payload/'MODEL_WORKER.txt').write_text('Experimental Snap/Savant worker — separate from the game.\nSet SUBQ_API_KEY only in this terminal, then configure:\n\n'+exports+"./rithmatics-ai-worker --watch \"$HOME/Library/Application Support/Rithmatics Local Demo/training-history-v1.ai\"\n\nFor ordinary turn-based training, open the app and enable model tactics. For the preserved real-time dialogue experiment, change the watch path to demo-history-v2.ai and launch from this folder with ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation for explicit reflection/rematch intent. The older --campaign-dialogue selects v15 teaching instead; do not combine the flags. Tactics use a separate checkbox. Existing limits:24 calls/spool, two attempts/job, one-hour watch. No dollar billing cap. Do not reset exhausted budgets to repeat work. The shipped executable needs no Rust installation. This configuration is experimental; hosted quality/hardware are not established.\n\nSource documentation: https://github.com/bobby/rithmatics/blob/"+source+'/docs/NATIVE_CAMPAIGN_DIALOGUE.md\n')
     archive=output/f'rithmatics-0.1.0-{source[:7]}-macos-arm64.zip'
     run(['/usr/bin/ditto','-c','-k','--norsrc','--noextattr','--keepParent',payload,archive],output/'zip.log',environment)
     relocated=output/'relocated';relocated.mkdir();run(['/usr/bin/ditto','-x','-k',archive,relocated],output/'extract.log',environment)
@@ -286,8 +287,8 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
         if path.is_file() and sha(path)!=sha(moved_payload/path.name):raise ValueError('Archive changed standalone payload')
     run(['/usr/bin/codesign','--verify','--strict',moved_payload/'rithmatics-ai-worker'],validation/'verify-worker.log',environment)
 
-    profile_save=Path(package_info['user_data_dir'])/'demo-history-v2.json'
-    before_profile=sha(profile_save) if profile_save.is_file() else None
+    profile_saves=[Path(package_info['user_data_dir'])/name for name in ['training-history-v1.json','demo-history-v2.json']]
+    before_profile=[sha(path) if path.is_file() else None for path in profile_saves]
     worker_probe_env=dict(environment,RITHMATICS_LLM_PROFILE='experimental-subq-v1',RITHMATICS_LLM_URL='http://127.0.0.1:9/chat',RITHMATICS_LLM_MODEL='subq-savant-1.4',RITHMATICS_LLM_PROVIDER_ID='mock-package',RITHMATICS_LLM_API_KEY='unused-offline',TYPESAFE_ENDPOINT='http://127.0.0.1:9/choice',TYPESAFE_MODEL='subq-snap-1.3',TYPESAFE_PROVIDER_ID='mock-package',TYPESAFE_API_KEY='unused-offline',RITHMATICS_REVIEW_PROVIDER='typesafe')
     worker_spool=validation/'empty-worker-spool'
     run([relocated/'Rithmatics Local Demo/rithmatics-ai-worker','--once',worker_spool],validation/'worker-startup.log',worker_probe_env,timeout=30,cwd=validation)
@@ -297,7 +298,7 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
     refused=subprocess.run([str(moved_exe),'--headless','--',f'--package-reopen={missing}'],env=environment,cwd=validation,text=True,capture_output=True,timeout=30)
     (validation/'missing-restore.log').write_text(refused.stdout+refused.stderr)
     if refused.returncode==0 or missing.exists():raise ValueError('Missing restore bootstrapped a save')
-    after_profile=sha(profile_save) if profile_save.is_file() else None
+    after_profile=[sha(path) if path.is_file() else None for path in profile_saves]
     if before_profile!=after_profile:raise ValueError('Validation altered the ordinary package save')
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()!=source or (not dirty and subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()):raise ValueError('Source changed during clean export')
     report={**manifest,'artifact':str(archive),'artifact_sha256':sha(archive),'artifact_bytes':archive.stat().st_size,'relocated_app':str(moved_app),'restarts':snapshots,'provider_calls':0,'ordinary_save_unchanged':True,'packaged_worker_empty_startup':True,'missing_restore_refused':True}

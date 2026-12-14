@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(prefix='rithmatics-smoke-') as directory:
     conversation_expected = None
     conversation_save = Path(str(save) + ".conversation.json")
     campaign_save = Path(str(save) + ".campaign.json")
-    for options in [['--editor', '--import', '--quit'], ['--', '--smoke', f'--smoke-save={save}'],
+    for options in [['--editor', '--import', '--quit'], ['--', '--smoke', f'--smoke-save={save}'], ['--', '--training-smoke'],
                     ['--script', 'res://scripts/reopen_probe.gd', '--', str(save)],
                     ['--script', 'res://scripts/reopen_probe.gd', '--', str(campaign_save)],
                     ['--script', 'res://scripts/reopen_probe.gd', '--', str(conversation_save)]]:
@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory(prefix='rithmatics-smoke-') as directory:
                         if not line.startswith(('RITHMATICS_RESTART_EXPECTED ', 'RITHMATICS_REOPEN_OK ', 'RITHMATICS_CAMPAIGN_EXPECTED ', 'RITHMATICS_CONVERSATION_EXPECTED '))))
         if result.returncode or 'ERROR:' in output or 'SCRIPT ERROR:' in output:
             raise SystemExit('Godot import/smoke failed; inspect output above')
+        if '--training-smoke' in options and 'RITHMATICS_TRAINING_OK' not in output:
+            raise SystemExit('Godot did not reach the training lifecycle gate')
         if '--smoke' in options and any(marker not in output for marker in
                                        ['RITHMATICS_SMOKE_OK', 'RITHMATICS_PROGRESSION_OK', 'RITHMATICS_GUIDED_DIALOGUE_OK', 'RITHMATICS_REVIEWED_DIALOGUE_OK', 'RITHMATICS_LOADOUT_OK', 'RITHMATICS_SIMPLE_BOUNDARY_OK', 'RITHMATICS_SPATIAL_MENU_OK', 'RITHMATICS_TRACKING_PAUSE_OK', 'RITHMATICS_ARC_INSPECTION_OK', 'RITHMATICS_SLATE_PLACEMENT_OK', 'RITHMATICS_DIALOGUE_RECOVERY_OK', 'RITHMATICS_ENGAGEMENT_OK', 'RITHMATICS_SOURCE_BINDING_OK', 'RITHMATICS_CAMPAIGN_DIALOGUE_OK', 'RITHMATICS_RIVAL_CONVERSATION_OK']):
             raise SystemExit('Godot did not reach the complete smoke-test gate')

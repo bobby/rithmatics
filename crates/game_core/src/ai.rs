@@ -8,6 +8,7 @@ pub const PROMPT_VERSION: &str = "sera-v2";
 pub const CURRENT_PROMPT_VERSION: &str = "sera-v3";
 pub const COUNTERPLAY_PROMPT_VERSION: &str = "sera-v4";
 pub const CURRENT_COUNTERPLAY_PROMPT_VERSION: &str = "sera-v5";
+pub const TRAINING_TACTIC_VERSION: &str = "sera-training-tactic-v1";
 pub const GUIDED_DIALOGUE_VERSION: &str = "sera-v6";
 pub const REVIEWED_DIALOGUE_VERSION: &str = "sera-v7";
 pub const DIALOGUE_REVIEW_VERSION: &str = "sera-review-v1";
@@ -70,6 +71,9 @@ pub fn semantic_review(version: &str) -> bool {
 }
 
 pub fn prompt_matches_job(version: &str, profile: RivalProfile, kind: JobKind) -> bool {
+    if version == TRAINING_TACTIC_VERSION {
+        return kind == JobKind::Tactic && profile == RivalProfile::CounterplayV1;
+    }
     if spatial_tactic_version(version) {
         return kind == JobKind::Tactic && profile == RivalProfile::CounterplayV1;
     }
@@ -362,6 +366,7 @@ pub fn valid_provider_id(value: &str) -> bool {
 impl ModelResult {
     pub fn valid_for(&self, job: &AiJob) -> bool {
         self.job_id == job.id
+            && (job.prompt_version != TRAINING_TACTIC_VERSION || job.observation.training_turn.is_some())
             && self.context_revision == job.observation.revision
             && self.prompt_version == job.prompt_version
             && !self.model.is_empty()

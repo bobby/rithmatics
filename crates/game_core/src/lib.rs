@@ -11,6 +11,7 @@ pub mod memory;
 pub mod physics;
 pub mod simulation;
 pub mod stroke;
+pub mod training;
 pub mod wave;
 
 pub use glam::{Vec2, Vec3};

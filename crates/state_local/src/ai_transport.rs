@@ -69,6 +69,13 @@ pub(crate) fn publish_identity(spool: &Path, stream_id: &str) -> Result<(), Stor
     Ok(())
 }
 pub(crate) fn hold(state: &State, job: &AiJob) -> bool {
+    if job.prompt_version == game_core::training::TACTIC_VERSION {
+        return state.training.as_ref().is_some_and(|t| {
+            t.stage == game_core::training::Stage::RivalTurn
+                && job.observation.training_turn == Some(t.turn_id)
+                && (state.paused || t.thinking_ticks < game_core::training::THINK_MIN_TICKS)
+        });
+    }
     job.scheduled_tick
         .is_some_and(|due| due == state.next_rival_tick)
         && state.phase == Phase::Dueling
