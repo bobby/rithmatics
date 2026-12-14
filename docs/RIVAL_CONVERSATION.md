@@ -1,6 +1,6 @@
 # Accepted-history rival conversations
 
-Issue [#94](https://github.com/bobby/rithmatics/issues/94) follows the [v15 assessment](CAMPAIGN_EVALUATION.md#actual-result-and-decision): available memory did not make prose recall a specific event, and several replies presumed a pause. New **sera-v16 / sera-review-v8 / dialogue-evidence-v4** makes purpose, accepted source and pause state explicit. This is an opt-in implementation with synthetic validation; no hosted quality or native live-provider success is claimed.
+Issue [#94](https://github.com/bobby/rithmatics/issues/94) follows the [v15 assessment](CAMPAIGN_EVALUATION.md#actual-result-and-decision): available memory did not make prose recall a specific event, and several replies presumed a pause. New **sera-v16 / sera-review-v8 / dialogue-evidence-v4** makes purpose, accepted source and pause state explicit. This remains opt-in. The [approved native hosted session](NATIVE_RIVAL_ASSESSMENT.md#actual-result-and-decision) now records four first-pass approved lines and four on-time tactical actions; broader semantic quality and hardware usability remain unproven.
 
 ## Play on macOS
 
