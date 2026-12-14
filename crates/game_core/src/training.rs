@@ -105,7 +105,14 @@ fn reset(tx: &mut Transaction) {
 fn resolve(tx: &mut Transaction, next_actor: Actor) {
     let mut t = tx.state.training.clone().expect("training enabled");
     t.stage = Stage::Resolution;
-    t.action_summary = tx.state.message.clone();
+    let summary = tx.state.message.replace(
+        "Repair or intercept the attack.",
+        "Inspect the result after resolution; repair or add a guard on your next turn.",
+    );
+    if summary != tx.state.message {
+        tx.message(summary.clone());
+    }
+    t.action_summary = summary;
     t.effects.clear();
     t.next_actor = next_actor;
     t.remaining_ticks = RESOLUTION_TICKS;
@@ -502,7 +509,9 @@ pub(crate) fn decide(state: &State, request: &Request) -> Result<Vec<Event>, Com
         }
         Command::Concede => {
             retire(&mut tx);
+            cancel_contact(&mut tx);
             legacy(&mut tx, request)?;
+            tx.emit(Event::Paused { paused: false });
             t.stage = Stage::Outcome;
             t.conceded = true;
             set(&mut tx, t);

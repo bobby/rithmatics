@@ -6,11 +6,15 @@ This advances the desktop artifact portion of [#15](https://github.com/bobby/rit
 
 Extract the versioned ZIP and open **Rithmatics Local Demo / Rithmatics.app**. The scripted rival needs no Godot, Rust, model runtime or credentials. `README.txt` in that folder lists mouse/keyboard controls and the isolated scripted walkthrough.
 
-The package has its own save profile:
+Fresh builds use the [turn-based lifecycle](TRAINING_LIFECYCLE.md). Retained ZIP artifacts recorded below predate it and keep their shipped real-time interface/instructions; they are not silently upgraded.
+
+A fresh package has its own ordinary save profile:
 
 ```text
-~/Library/Application Support/Rithmatics Local Demo/demo-history-v2.json
+~/Library/Application Support/Rithmatics Local Demo/training-history-v1.json
 ```
+
+The explicit `--legacy-realtime`, `--rival-conversation` and `--campaign-dialogue` modes keep a separate `demo-history-v2.json` / `demo-history-v2.ai` profile. Point the worker at the chosen mode’s spool; ordinary training uses `training-history-v1.ai`. Progression is not automatically migrated.
 
 Its `.history/` directory belongs with the save; `.ai/` is the separate worker transport. Development-project saves remain in Godot's existing application profile. Moving/updating the app does not move either profile. No saves or model results are shipped in the ZIP.
 

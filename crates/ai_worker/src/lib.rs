@@ -235,6 +235,14 @@ pub fn choice_request(job: &AiJob, model: &str) -> Value {
         let mut previous = job.clone();
         previous.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
         let mut body = choice_request(&previous, model);
+        if body["questions"]["tactic"]["criteria"]
+            .get("PressureBrace")
+            .is_some()
+        {
+            body["questions"]["tactic"]["criteria"]["PressureBrace"] = json!(
+                "Pressure a braced defense's weakest facing unsupported arc with a saw wave: 4 damage, 42 simulated ticks of travel, 600 chalk. Existing guards may intercept it during resolution; the player cannot react mid-resolution."
+            );
+        }
         let previous = body["questions"]["tactic"]["instructions"]
             .as_str()
             .expect("tactic instructions");
@@ -311,6 +319,10 @@ pub fn chat_tactic_request(job: &AiJob, model: &str) -> Value {
         let mut previous = job.clone();
         previous.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
         let mut body = chat_tactic_request(&previous, model);
+        let system = body["messages"][0]["content"]
+            .as_str()
+            .expect("system prompt");
+        body["messages"][0]["content"] = json!(system.replace("guards can intercept both and the slower saw gives more reaction time.", "existing guards can intercept both during resolution. The player cannot react mid-resolution."));
         body["messages"].as_array_mut().expect("messages").push(json!({"role":"user","content":format!("Turn-based training turn {:?}: choose one legal action. Physics runs for 120 simulated ticks after each actor action and is frozen while drawing/thinking. No wall-clock attack cadence or extra actions. Return only the existing tactic JSON.",job.observation.training_turn)}));
         return body;
     }

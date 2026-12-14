@@ -21,6 +21,13 @@ func run(demo: Node) -> void:
 	demo.lifecycle_buttons.begin.pressed.emit()
 	assert(demo.state.training.stage == "Preparation")
 	assert(demo.lifecycle.countdown.text == "30")
+	demo.tick_accumulator = 0.075
+	demo._action("scouts_attack") # Rejected commands cannot postpone preparation.
+	assert(is_equal_approx(demo.tick_accumulator, 0.075))
+	demo.desktop_scroll.scroll_vertical = 10000
+	assert(demo.lifecycle.sticky.get_parent() is CanvasLayer)
+	assert(demo.lifecycle.sticky_countdown.text == "30")
+	demo.desktop_scroll.scroll_vertical = 0
 	for _i in range(13): assert(demo.game.advance(120).is_empty())
 	demo._refresh()
 	assert(demo.lifecycle.countdown.text == "04")
@@ -87,10 +94,46 @@ func run(demo: Node) -> void:
 	assert(demo.state.training.stage == "PlayerTurn")
 	assert(demo.lifecycle.effects.text.contains("Player circle · arc"))
 	await frame(demo, "06-damage")
-	demo.lifecycle_buttons.concede.pressed.emit()
-	assert(demo.state.training.stage == "Outcome")
+	# Earn a real breach and learned rematch through the new controls.
+	for _turn in range(32):
+		if demo.state.training.stage == "Outcome": break
+		demo.lifecycle_buttons.end_turn.pressed.emit()
+		assert(demo.game.advance(120).is_empty())
+		demo._refresh()
+		if demo.state.training.stage == "Outcome": break
+		assert(demo.game.advance(90).is_empty())
+		assert(demo.game.rival_turn().is_empty())
+		assert(demo.game.advance(120).is_empty())
+		demo._refresh()
+	assert(demo.state.training.stage == "Outcome" and not demo.state.training.conceded)
+	assert(not demo.study_button.disabled)
 	await frame(demo, "07-outcome")
+	demo.study_button.pressed.emit()
+	assert(demo.state.apprenticeship.diameter_bracing != null)
+	demo.lifecycle_buttons.rematch.pressed.emit()
+	assert(demo.state.training.stage == "Preparation")
+	assert(demo.game.draw_stroke(0, points).is_empty())
+	assert(demo.game.draw_stroke(1, PackedVector2Array([Vector2(-0.32, -0.75), Vector2(0.32, -0.75)])).is_empty())
+	demo._refresh()
+	assert(demo.state.braces == 1 and demo.state.player.chalk < 20000)
+	await frame(demo, "08-learned-rematch")
+	for _i in range(15): assert(demo.game.advance(120).is_empty())
+	demo._refresh()
+	demo.lifecycle_buttons.pause.pressed.emit()
+	demo.lifecycle_buttons.concede.pressed.emit()
+	assert(demo.state.training.conceded and not demo.state.paused)
 	demo.lifecycle_buttons.practice.pressed.emit()
-	assert(demo.state.training.stage == "Practice" and demo.state.memory.encounters == 1)
+	assert(demo.state.training.stage == "Practice" and demo.state.memory.encounters == 2)
+	var original: RithmaticsGame = demo.game
+	var unavailable := RithmaticsGame.new()
+	demo.add_child(unavailable)
+	assert(not unavailable.open_training_journal("/dev/null/rithmatics-training.json").is_empty())
+	demo.game = unavailable
+	demo.persistence_ok = false
+	demo._refresh()
+	assert(demo.lifecycle.heading.text == "SAVE UNAVAILABLE")
+	assert(not demo.lifecycle_buttons.begin.visible and demo.tool_picker.disabled)
+	demo.game = original
+	unavailable.queue_free()
 	print("RITHMATICS_TRAINING_OK")
 	demo.get_tree().quit()

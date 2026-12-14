@@ -745,7 +745,7 @@ fn training_tactics_pin_turn_and_resolution_without_changing_legacy_requests() {
     let mut training = job(JobKind::Tactic);
     training.prompt_version = TRAINING_TACTIC_VERSION.into();
     training.observation.training_turn = Some(7);
-    training.observation.legal_tactics = vec![Tactic::ProbeWeakArc];
+    training.observation.legal_tactics = vec![Tactic::ProbeWeakArc, Tactic::PressureBrace];
     training.observation.rival_profile = RivalProfile::CounterplayV1;
     let choice = choice_request(&training, "offline");
     assert_eq!(choice["state"]["observed"]["training_turn"], 7);
@@ -757,6 +757,8 @@ fn training_tactics_pin_turn_and_resolution_without_changing_legacy_requests() {
     );
     let chat = chat_tactic_request(&training, "offline");
     assert!(chat.to_string().contains("frozen while drawing/thinking"));
+    assert!(!chat.to_string().contains("more reaction time"));
+    assert!(!choice.to_string().contains("more reaction time"));
     let response = json!({"model":"offline", "choices":[{"message":{"content":r#"{"tactic":"ProbeWeakArc"}"#}}], "usage":{"prompt_tokens":1,"completion_tokens":1}});
     let result = parse_chat_response(&training, response.clone()).unwrap();
     assert!(result.valid_for(&training));

@@ -1,6 +1,9 @@
 extends RefCounted
 ## Presentation from accepted lifecycle state; clocks and permissions belong to Rust.
 var arranged := false
+var sticky: VBoxContainer
+var sticky_heading: Label
+var sticky_countdown: Label
 var duration: OptionButton
 var heading: Label
 var countdown: Label
@@ -8,7 +11,20 @@ var guidance: Label
 var effects: Label
 var reduced_motion: CheckButton
 
-func build(column: VBoxContainer) -> void:
+func build(column: VBoxContainer, layer: CanvasLayer) -> void:
+	# Independent of the sidebar's scroll: essential state stays visible on desktop.
+	sticky = VBoxContainer.new()
+	sticky.position = Vector2(650, 20)
+	sticky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(sticky)
+	sticky_heading = Label.new()
+	sticky_heading.add_theme_font_size_override("font_size", 28)
+	sticky_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sticky.add_child(sticky_heading)
+	sticky_countdown = Label.new()
+	sticky_countdown.add_theme_font_size_override("font_size", 48)
+	sticky_countdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sticky.add_child(sticky_countdown)
 	duration = OptionButton.new()
 	for seconds in [15, 30, 60, 120]: duration.add_item("Preparation: %d seconds" % seconds, seconds)
 	duration.select(1)
@@ -35,6 +51,18 @@ func preparation_seconds() -> int:
 	return duration.get_selected_id()
 
 func refresh(demo: Node, live: Dictionary) -> void:
+	if live.get("training") == null:
+		heading.text = "SAVE UNAVAILABLE"
+		sticky_heading.text = heading.text
+		sticky_countdown.visible = false
+		guidance.text = "Close other sessions and inspect the journal error. Reopen after resolving storage; the existing save is preserved."
+		countdown.visible = false
+		duration.visible = false
+		effects.visible = false
+		demo.tool_picker.disabled = true
+		demo.talk.visible = false
+		for button in demo.lifecycle_buttons.values(): button.visible = false
+		return
 	var t: Dictionary = live.training
 	duration.visible = t.stage in ["Practice", "PreparationFailed", "Outcome"]
 	if not arranged:
@@ -42,10 +70,12 @@ func refresh(demo: Node, live: Dictionary) -> void:
 		row.get_parent().move_child(row, 5)
 		arranged = true
 	var stage: String = t.stage
-	if stage in ["PlayerTurn", "RivalTurn"] and not demo.review_active:
+	if not demo.review_active:
 		var actor_label := Label3D.new()
-		actor_label.text = "YOUR TURN" if stage == "PlayerTurn" else "SERA'S TURN"
-		actor_label.position = Vector3(0, 0.09, 0.75 if stage == "PlayerTurn" else -0.75)
+		actor_label.text = {"PlayerTurn":"YOUR TURN", "RivalTurn":"SERA'S TURN", "Preparation":"PREPARE · %d" % ceili(t.remaining_ticks / 60.0), "Practice":"SAFE PRACTICE", "PreparationFailed":"RETRY PREPARATION", "Resolution":"RESOLVING", "Outcome":"DUEL COMPLETE"}[stage]
+		if live.paused: actor_label.text = "PAUSED · " + actor_label.text
+		var rival_active: bool = stage == "RivalTurn" or (stage == "Resolution" and t.next_actor == "Player")
+		actor_label.position = Vector3(0, 0.09, -0.75 if rival_active else 0.75)
 		actor_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		actor_label.pixel_size = 0.002
 		actor_label.font_size = 32
@@ -62,6 +92,12 @@ func refresh(demo: Node, live: Dictionary) -> void:
 	countdown.visible = stage == "Preparation"
 	countdown.text = "%02d" % ceili(t.remaining_ticks / 60.0)
 	countdown.modulate = color
+	sticky.visible = not demo.xr_active
+	sticky_heading.text = heading.text
+	sticky_heading.modulate = color
+	sticky_countdown.text = countdown.text
+	sticky_countdown.visible = countdown.visible
+	sticky_countdown.modulate = color
 	guidance.text = "Choose Resume when ready. No time passes while paused." if live.paused else hints[stage]
 	if stage == "PlayerTurn" and t.action_used:
 		guidance.text = "Action accepted. Inspect the result, then choose End turn."
@@ -107,6 +143,7 @@ func refresh(demo: Node, live: Dictionary) -> void:
 	demo.engagement_picker.visible = demo.xr_active
 	demo.engagement_hint.visible = demo.xr_active
 	demo.talk.visible = demo.dialogue_pending or stage == "Outcome"
+	demo.status.text = "Chalk %.2f m · HP %d · Duel %d · Sera remembers %d" % [live.player.chalk / 1000.0, live.player.vitality, live.encounter, live.memory.encounters]
 	demo.help.text = "Hold mouse / touch slate to draw · 1–8 available tools · Esc cancels\nSpace: start / End turn / Resume · A/H: scout orders\nChalk is spent even on invalid or canceled marks. No attacks while you choose.\nTraining rules v1 · baseline rival unless model worker enabled."
 	animate(live)
 
@@ -117,3 +154,4 @@ func animate(live: Dictionary) -> void:
 	if t.stage == "Preparation" and 0 < t.remaining_ticks and t.remaining_ticks <= 300 and not live.paused and not reduced_motion.button_pressed:
 		# View-only pulse: the displayed integer comes exclusively from accepted ticks.
 		countdown.modulate.a = 0.45 + 0.55 * absf(cos(Time.get_ticks_msec() * TAU / 1000.0))
+	sticky_countdown.modulate.a = countdown.modulate.a

@@ -258,7 +258,7 @@ func _build_ui() -> void:
 	column.add_child(title)
 	if training_mode:
 		lifecycle = preload("res://scripts/training_ui.gd").new()
-		lifecycle.build(column)
+		lifecycle.build(column, layer)
 	status = Label.new()
 	column.add_child(status)
 	message = Label.new()
@@ -281,7 +281,7 @@ func _build_ui() -> void:
 	tool_picker = OptionButton.new()
 	for index in range(TOOL_LABELS.size()):
 		tool_picker.add_item(TOOL_LABELS[index], index)
-	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = tool_picker.get_item_id(index))
+	tool_picker.item_selected.connect(_select_tool_index)
 	column.add_child(tool_picker)
 	inspect_toggle = CheckButton.new()
 	inspect_toggle.text = "Inspect circle arcs (no chalk)"
@@ -584,7 +584,14 @@ func _select_binding_pattern(index: int) -> void:
 	_refresh()
 	if not error.is_empty(): message.text = error
 
+func _select_tool_index(index: int) -> void:
+	var selected := tool_picker.get_item_id(index)
+	if not _finish_stroke(): return
+	if game.tool_available(selected): tool = selected
+	_refresh()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if not persistence_ok: return
 	if pose_replay_requested or walkthrough_requested or provider_session_requested:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -595,7 +602,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 				message.text = "Choose a binding profile in empty preparation to use tethers." if event.keycode == KEY_8 else ("Diameter bracing belongs to the separate training profile." if state.get("binding_pattern") != null else "Diameter bracing is locked. Complete a breach duel, then study its outcome.")
 				return
-			_finish_stroke()
+			if not _finish_stroke() or not game.tool_available(event.keycode - KEY_1): return
 			tool = event.keycode - KEY_1
 			tool_picker.select(tool_picker.get_item_index(tool))
 		elif event.keycode == KEY_SPACE:
@@ -900,7 +907,6 @@ func _action(action: String) -> void:
 		message.text = "Restore application focus and tracked XR input before starting or resuming."
 		return
 	if not _finish_stroke(action in ["pause", "concede", "begin", "rematch", "practice"]): return
-	tick_accumulator = 0
 	if action in ["review_before", "review_after"]:
 		breach_review = JSON.parse_string(game.breach_review_json())
 		if breach_review.is_empty():
@@ -916,8 +922,10 @@ func _action(action: String) -> void:
 		return
 	if not persistence_ok:
 		return
+	var before: Dictionary = JSON.parse_string(game.snapshot_json())
 	var error := game.prepare_training(lifecycle.preparation_seconds()) if training_mode and action in ["begin", "rematch"] else game.action(action)
 	_refresh()
+	if training_mode and (before.paused != state.paused or before.training.stage != state.training.stage): tick_accumulator = 0
 	if not error.is_empty():
 		message.text = error
 

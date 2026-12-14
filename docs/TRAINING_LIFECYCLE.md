@@ -36,7 +36,7 @@ Ordinary startup still makes no model calls. The optional worker keeps its exist
 
 ## Verification and remaining limits
 
-Offline authority tests cover deadline/contact cancellation, exact pause, action/actor gates, paid invalid strokes, finite wave/scout windows, fallback, stale/duplicate outputs, checkpoint/reopen and full re-decision. The native `--training-smoke` exercises real phase controls and normalized fingertip samples; it must emit `RITHMATICS_TRAINING_OK` without script errors. `tools/smoke.py` also retains all legacy smoke and process-restart gates.
+Offline authority tests cover deadline/contact cancellation, exact pause, action/actor gates, paid invalid strokes, finite wave/scout windows, fallback, stale/duplicate outputs, checkpoint/reopen and full re-decision. The native `--training-smoke` exercises real phase controls, normalized fingertip samples and earned Study/rematch; it must emit `RITHMATICS_TRAINING_OK` without script errors. `tools/smoke.py` also retains all legacy smoke and process-restart gates.
 
 For rendered checkpoints, create an empty directory and run:
 
@@ -46,6 +46,6 @@ mkdir -p build/evaluations/training-frames
 godot --path godot --xr-mode off -- --training-smoke --training-frames="$PWD/build/evaluations/training-frames"
 ```
 
-This synthetic walkthrough captures practice, final-five preparation, player/rival turns, accepted attack, damage and outcome. It does not validate headset reach, readability, tracking or comfort. Actual Quest/Aura tests and hosted turn-mode semantic evaluation remain unrun.
+This synthetic walkthrough captures eight checkpoints: practice, final-five preparation, player/rival turns, accepted attack, damage, earned breach and a paid learned rematch. It also checks paused concession, missing-save handling and invalid-input countdown preservation. It does not validate headset reach, readability, tracking or comfort. Actual Quest/Aura tests and hosted turn-mode semantic evaluation remain unrun.
 
 Future onboarding is **turn-based tutorial → controlled slow real-time matches → dangerous exploration and real-time wild chalkling encounters**. Full story progression, gates, wild encounters and real-time tutorial graduation are deferred. AI prose alone must never award completion.

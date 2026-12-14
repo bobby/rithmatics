@@ -392,3 +392,213 @@ fn legacy_snapshots_and_observations_do_not_gain_optional_training_fields() {
             .contains("training_turn")
     );
 }
+
+#[test]
+fn paused_concession_closes_contact_and_offers_recovery_without_a_resume_step() {
+    let mut a = duel();
+    act(
+        &mut a,
+        Actor::Player,
+        Command::StrokeChunk {
+            stroke_id: 1000,
+            tool: Tool::Repair,
+            index: 0,
+            points: vec![Vec2::new(0.0, -0.75), Vec2::new(0.1, -0.75)],
+            finish: false,
+        },
+    );
+    let chalk = a.state().player.chalk;
+    act(&mut a, Actor::System, Command::SetPaused { paused: true });
+    act(&mut a, Actor::Player, Command::Concede);
+    assert_eq!(stage(&a), Stage::Outcome);
+    assert!(!a.state().paused);
+    assert!(a.state().pending_stroke.is_none());
+    assert_eq!(a.state().player.chalk, chalk);
+    assert!(a.state().training.as_ref().unwrap().conceded);
+    train(
+        &mut a,
+        Actor::Player,
+        TrainingCommand::StartPreparation { seconds: 30 },
+    );
+    assert!(!a.state().training.as_ref().unwrap().conceded);
+    assert_eq!(stage(&a), Stage::Preparation);
+    assert!(a.state().apprenticeship.is_none());
+    a.verify_history().unwrap();
+}
+
+#[test]
+fn earned_breach_study_repair_and_paid_learned_rematch_use_training_flow() {
+    let mut a = LocalAuthority::memory();
+    act(&mut a, Actor::Player, Command::BeginApprenticeship);
+    train(&mut a, Actor::Player, TrainingCommand::Enable);
+    train(
+        &mut a,
+        Actor::Player,
+        TrainingCommand::StartPreparation { seconds: 5 },
+    );
+    circle(&mut a);
+    step(&mut a, 300);
+    end(&mut a);
+    step(&mut a, 90);
+    a.drive_rival(false).unwrap();
+    step(&mut a, 120);
+    let before = a.state().player.defense.clone().unwrap();
+    let chalk = a.state().player.chalk;
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::Repair,
+            points: before.stroke.clone(),
+        },
+    );
+    assert!(a.state().training.as_ref().unwrap().action_used);
+    assert!(a.state().player.chalk < chalk);
+    let after = a.state().player.defense.as_ref().unwrap();
+    assert!(
+        after
+            .arcs
+            .iter()
+            .zip(&before.arcs)
+            .any(|(a, b)| a.material > b.material)
+    );
+    assert!(
+        after
+            .arcs
+            .iter()
+            .zip(&before.arcs)
+            .all(|(a, b)| a.damage == b.damage)
+    );
+    for _ in 0..32 {
+        if stage(&a) == Stage::Outcome {
+            break;
+        }
+        end(&mut a);
+        if stage(&a) == Stage::Outcome {
+            break;
+        }
+        step(&mut a, 90);
+        a.drive_rival(false).unwrap();
+        step(&mut a, 120);
+    }
+    assert_eq!(stage(&a), Stage::Outcome);
+    assert!(!a.state().training.as_ref().unwrap().conceded);
+    assert_eq!(a.state().phase, Phase::Lost);
+    assert!(a.last_breach_review().is_some());
+    act(&mut a, Actor::Player, Command::StudyBreach { encounter: 1 });
+    assert!(
+        a.state()
+            .apprenticeship
+            .as_ref()
+            .unwrap()
+            .diameter_bracing
+            .is_some()
+    );
+    train(
+        &mut a,
+        Actor::Player,
+        TrainingCommand::StartPreparation { seconds: 5 },
+    );
+    assert_eq!(a.state().encounter, 2);
+    circle(&mut a);
+    let chalk = a.state().player.chalk;
+    act(
+        &mut a,
+        Actor::Player,
+        Command::Draw {
+            tool: Tool::Brace,
+            points: vec![
+                PLAYER_CENTER - Vec2::X * 0.32,
+                PLAYER_CENTER + Vec2::X * 0.32,
+            ],
+        },
+    );
+    assert_eq!(a.state().braces, 1);
+    assert!(a.state().player.chalk < chalk);
+    step(&mut a, 300);
+    assert_eq!(stage(&a), Stage::PlayerTurn);
+    a.verify_history().unwrap();
+}
+
+#[test]
+fn exhausted_invalid_marks_can_pass_instead_of_deadlocking_the_turn() {
+    let mut a = LocalAuthority::memory();
+    act(
+        &mut a,
+        Actor::Player,
+        Command::SelectTrainingLoadout {
+            loadout: game_core::chalk::TrainingLoadout::PRESETS[2],
+        },
+    );
+    train(&mut a, Actor::Player, TrainingCommand::Enable);
+    train(
+        &mut a,
+        Actor::Player,
+        TrainingCommand::StartPreparation { seconds: 5 },
+    );
+    circle(&mut a);
+    step(&mut a, 300);
+    for _ in 0..5 {
+        if a.state().player.chalk == 0 {
+            break;
+        }
+        act(
+            &mut a,
+            Actor::Player,
+            Command::Draw {
+                tool: Tool::RoundWave,
+                points: vec![PLAYER_CENTER, Vec2::new(1.2, 1.2)],
+            },
+        );
+    }
+    assert_eq!(a.state().player.chalk, 0);
+    assert!(!a.state().training.as_ref().unwrap().action_used);
+    end(&mut a);
+    assert_eq!(stage(&a), Stage::RivalTurn);
+    a.verify_history().unwrap();
+}
+
+#[test]
+fn file_and_bridge_results_are_held_before_anticipation_and_through_pause() {
+    use sha2::{Digest, Sha256};
+    for bridge in [false, true] {
+        let root = std::env::temp_dir().join(format!(
+            "rithmatics-training-hold-{bridge}-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let mut a = duel();
+        end(&mut a);
+        let (job, result) = tactic(&mut a, Tactic::ProbeWeakArc);
+        a.sync_ai(&root).unwrap();
+        let payload = if bridge {
+            serde_json::json!({"transport_version":1,"stream_id":a.stream_id(),"request_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(&job).unwrap())),"outcome":{"Result":result}})
+        } else {
+            serde_json::to_value(&result).unwrap()
+        };
+        let name = if bridge {
+            format!("{}.{}.bridge.json", a.stream_id(), job.id)
+        } else {
+            format!("{}.result.json", job.id)
+        };
+        std::fs::write(root.join(name), serde_json::to_vec(&payload).unwrap()).unwrap();
+        a.sync_ai(&root).unwrap();
+        assert_eq!(stage(&a), Stage::RivalTurn);
+        assert!(a.state().projectiles.is_empty());
+        step(&mut a, 90);
+        act(&mut a, Actor::System, Command::SetPaused { paused: true });
+        let chalk = a.state().rival.chalk;
+        a.sync_ai(&root).unwrap();
+        assert_eq!(stage(&a), Stage::RivalTurn);
+        assert_eq!(a.state().rival.chalk, chalk);
+        act(&mut a, Actor::System, Command::SetPaused { paused: false });
+        a.sync_ai(&root).unwrap();
+        assert_eq!(stage(&a), Stage::Resolution);
+        assert_eq!(a.state().rival.chalk, chalk - 600);
+        a.sync_ai(&root).unwrap();
+        assert_eq!(a.state().rival.chalk, chalk - 600);
+        a.verify_history().unwrap();
+        drop(a);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
