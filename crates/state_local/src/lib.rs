@@ -518,8 +518,12 @@ impl LocalAuthority {
     pub fn drive_rival(&mut self, models: bool) -> Result<Vec<Event>, StoreError> {
         let mut accepted = Vec::new();
         for _ in 0..2 {
-            let Some((actor, command)) = game_core::ai::next_rival_command(&self.state, models)
-            else {
+            let next = if self.state.training.is_some() {
+                game_core::training::next_command(&self.state, models)
+            } else {
+                game_core::ai::next_rival_command(&self.state, models)
+            };
+            let Some((actor, command)) = next else {
                 break;
             };
             let retiring = matches!(command, Command::ExpireAi { .. });

@@ -1,5 +1,8 @@
 # First playable demo implementation evidence
 
+The #103 follow-up adds [versioned turn-based training](TRAINING_LIFECYCLE.md) as the ordinary demo profile: safe practice, configurable preparation countdown, authoritative turns/actions, bounded resolution/thinking, phase-specific controls and accepted local-effect feedback. Separate saves preserve the old real-time foundations. Offline authority/native tests exercise the new flow; hosted turn-mode quality and actual hardware input/readability/comfort remain unverified. Future real-time graduation/exploration gates are deferred.
+
+
 The [milestone](https://github.com/bobby/rithmatics/milestone/1) remains active. This is an evidence ledger, not a replacement for its acceptance criteria.
 
 | Issue | Current evidence | Still required |

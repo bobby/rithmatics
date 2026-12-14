@@ -738,3 +738,37 @@ fn compact_tables_round_trip_every_spatial_value_and_keep_provider_choices_legal
         assert_eq!(result.prompt_version, COMPACT_SPATIAL_TACTIC_VERSION);
     }
 }
+
+#[test]
+fn training_tactics_pin_turn_and_resolution_without_changing_legacy_requests() {
+    use ai_worker::{chat_tactic_request, parse_chat_response};
+    let mut training = job(JobKind::Tactic);
+    training.prompt_version = TRAINING_TACTIC_VERSION.into();
+    training.observation.training_turn = Some(7);
+    training.observation.legal_tactics = vec![Tactic::ProbeWeakArc];
+    training.observation.rival_profile = RivalProfile::CounterplayV1;
+    let choice = choice_request(&training, "offline");
+    assert_eq!(choice["state"]["observed"]["training_turn"], 7);
+    assert!(
+        choice["questions"]["tactic"]["instructions"]
+            .as_str()
+            .unwrap()
+            .contains("120 ticks")
+    );
+    let chat = chat_tactic_request(&training, "offline");
+    assert!(chat.to_string().contains("frozen while drawing/thinking"));
+    let response = json!({"model":"offline", "choices":[{"message":{"content":r#"{"tactic":"ProbeWeakArc"}"#}}], "usage":{"prompt_tokens":1,"completion_tokens":1}});
+    let result = parse_chat_response(&training, response.clone()).unwrap();
+    assert!(result.valid_for(&training));
+    training.observation.training_turn = None;
+    assert!(!result.valid_for(&training));
+    assert!(parse_chat_response(&training, response).is_err());
+    let legacy = job(JobKind::Tactic);
+    let serialized = serde_json::to_string(&legacy).unwrap();
+    assert!(!serialized.contains("training_turn"));
+    assert!(
+        !chat_tactic_request(&legacy, "offline")
+            .to_string()
+            .contains("Turn-based")
+    );
+}

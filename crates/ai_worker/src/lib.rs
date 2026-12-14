@@ -88,6 +88,8 @@ impl HttpProvider {
 impl Provider for HttpProvider {
     fn evaluate(&self, job: &AiJob) -> Result<ModelResult, WorkerError> {
         if !prompt_matches_job(&job.prompt_version, job.observation.rival_profile, job.kind)
+            || (job.prompt_version == TRAINING_TACTIC_VERSION
+                && job.observation.training_turn.is_none())
             || (spatial_tactic_version(&job.prompt_version) && job.observation.spatial.is_none())
             || ((job.prompt_version == GUIDED_DIALOGUE_VERSION
                 || reviewed_generation(&job.prompt_version)
@@ -229,6 +231,18 @@ const SPATIAL_TACTIC_INSTRUCTIONS: &str = "You are Sera, a patient competitive t
 const COMPACT_SPATIAL_INSTRUCTIONS: &str = "You are Sera, a patient competitive teacher. Choose one legal tactic from the visible slate at observed.tick. Coordinates: meters, +x right, +y toward Sera; not room data. spatial has center/radius and three tables: each row follows its *_columns in order. Arcs retain index, point, quality, support, remaining resistance; scouts retain visible bodies; candidates retain each legal action's initial path and target arc. These are current geometry, not promised hits or future damage. Guards can intercept both waves and scouts. ProbeWeakArc: quick round wave, 3 damage,30 ticks. PressureBrace: heavy saw wave toward unsupported arcs,4 damage,42 ticks. Both cost600 chalk. SendChalkling sends a moving scout with repeated bites. Account for interception and exposed arcs. Probe an unbraced opening; after a recorded probe and new bracing consider pressure. last_model_tactic is an accepted choice. Positions may change; authority recomputes targeting and legality. Hidden supplies, future orders, scout timers/routes are unknown. Do not invent targets or actions. Return only the requested legal choice; chat JSON: {\"tactic\":one legal tactic}.";
 
 pub fn choice_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == TRAINING_TACTIC_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
+        let mut body = choice_request(&previous, model);
+        let previous = body["questions"]["tactic"]["instructions"]
+            .as_str()
+            .expect("tactic instructions");
+        body["questions"]["tactic"]["instructions"] = json!(format!(
+            "{previous} This is a turn-based training duel, pinned to observed.training_turn. Choose exactly one action; combat physics runs for 120 ticks after each actor action and is frozen during drawing/thinking. Travel ticks describe simulated resolution, not a wall-clock attack deadline. No extra actions or new rules."
+        ));
+        return body;
+    }
     let mut criteria = serde_json::Map::new();
     for tactic in &job.observation.legal_tactics {
         let (name, description) = match tactic {
@@ -293,6 +307,13 @@ pub fn choice_request(job: &AiJob, model: &str) -> Value {
 
 /// A chat-model alternative to Jev's probability classifier, with the same legal core output.
 pub fn chat_tactic_request(job: &AiJob, model: &str) -> Value {
+    if job.prompt_version == TRAINING_TACTIC_VERSION {
+        let mut previous = job.clone();
+        previous.prompt_version = CURRENT_COUNTERPLAY_PROMPT_VERSION.into();
+        let mut body = chat_tactic_request(&previous, model);
+        body["messages"].as_array_mut().expect("messages").push(json!({"role":"user","content":format!("Turn-based training turn {:?}: choose one legal action. Physics runs for 120 simulated ticks after each actor action and is frozen while drawing/thinking. No wall-clock attack cadence or extra actions. Return only the existing tactic JSON.",job.observation.training_turn)}));
+        return body;
+    }
     json!({"model": model, "max_tokens": 32, "temperature": 0,
     "response_format": {"type":"json_schema", "json_schema":{"name":"rival_tactic", "strict":true,
         "schema":{"type":"object", "properties":{"tactic":{"type":"string", "enum":job.observation.legal_tactics}},

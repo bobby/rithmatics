@@ -40,6 +40,14 @@ The first slice uses a small authored hub and arena. A geographic world is a lat
 
 The implemented local adaptation now has a [criterion-by-criterion combat and scripted-loop audit](docs/LOCAL_DEMO_ACCEPTANCE.md). Native smoke verifies an earned breach, study unlock and paid rematch surviving a fresh Godot process with the exact saved projection. This is software integration evidence; actual Quest/Aura presentation/input and live rival semantic quality remain required for the first-playable release.
 
+### Learning lifecycle and combat timing
+
+The current playable demo is scoped to **turn-based training**. Ordinary launch enters safe green Practice; Start duel resets practice material and enters amber timed preparation (default 30 seconds, selectable duration). At zero, a valid completed circle starts red combat automatically; an unfinished/invalid defense offers retry without a loss. The player has one successful action and explicit End turn/Pass, with unlimited drawing/reading time. Each actor's action/pass advances a bounded two-second simulation window; Sera's thinking freezes physics and is bounded by fallback. State-specific controls, explicit actor labels, local accepted-effect feedback and interruption/restart recovery are required. See [the versioned contract](docs/TRAINING_LIFECYCLE.md); timing/budgets are provisional numerical adaptations, not source rules.
+
+New training histories and tactic requests are explicitly versioned; existing real-time saves/requests retain their original rules. The ordinary client uses a separate training save without silently importing old progression. No hosted turn-mode assessment or headset usability result is established by historical real-time evidence.
+
+Future onboarding: **turn-based tutorial → controlled slow real-time matches → dangerous exploration with real-time wild chalkling encounters**. Completion gates belong to accepted progression state; generated dialogue alone cannot unlock dangerous areas. Full story, graduation gates and wild encounters remain follow-on work.
+
 ### Persistent rival
 
 One recognizable rival has a name, motives, relationship state, a remembered history, and a bounded construction vocabulary. They observe player habits, adapt between encounters, converse about actual events, and offer lessons or rematches. Long-term knowledge and what the rival could observe during combat are separate. The rival must not inspect hidden inventory or privileged state to choose an attack.

@@ -1,12 +1,18 @@
 extends Node3D
 ## Input/presentation only. Geometry, resources and combat resolve in the Rust authority.
 
+const TOOL_LABELS = ["1 · Circle (simple boundary)", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)", "8 · Binding tether (point guides)"]
 const SpatialMenu = preload("res://scripts/spatial_menu.gd")
 const SessionDiagnostics = preload("res://scripts/session_diagnostics.gd")
 var session_diagnostics := SessionDiagnostics.new()
 
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
+var lifecycle: RefCounted
+var lifecycle_buttons: Dictionary = {}
+var training_mode := false
+var training_smoke := false
+var training_driver: RefCounted
 var campaign_dialogue := false
 var rival_conversation := false
 var provider_session: RefCounted
@@ -102,6 +108,8 @@ func _ready() -> void:
 		push_error("Choose --rival-conversation or the older --campaign-dialogue, not both.")
 		get_tree().quit(1)
 		return
+	training_smoke = "--training-smoke" in OS.get_cmdline_user_args()
+	training_mode = training_smoke or not ("--legacy-realtime" in OS.get_cmdline_user_args() or "--smoke" in OS.get_cmdline_user_args() or _capture_requested() or spatial_preview_requested or walkthrough_requested or provider_session_requested or campaign_dialogue or rival_conversation or Array(OS.get_cmdline_user_args()).any(func(a: String): return a.begins_with("--pose-replay")))
 	game.set_campaign_dialogue(campaign_dialogue)
 	game.set_rival_conversation(rival_conversation)
 	var replay_path := ""
@@ -125,6 +133,14 @@ func _ready() -> void:
 			push_error("Isolated provider session could not open: " + error)
 			get_tree().quit(1)
 			return
+	elif training_smoke:
+		assert(game.action("enroll").is_empty())
+		assert(game.enable_training().is_empty())
+	elif training_mode:
+		var error := game.open_training_journal(ProjectSettings.globalize_path("user://training-history-v1.json"))
+		if not error.is_empty():
+			persistence_ok = false
+			push_error("Training journal could not open: " + error)
 	elif not "--smoke" in OS.get_cmdline_user_args() and not _capture_requested() and not pose_replay_requested and not spatial_preview_requested and not walkthrough_requested:
 		# v2 introduces persistent scouts and changed combat timing. Preserve v1 journals.
 		var error := game.open_journal(ProjectSettings.globalize_path("user://demo-history-v2.json"))
@@ -138,6 +154,10 @@ func _ready() -> void:
 	_build_room()
 	_build_ui()
 	_refresh()
+	if training_smoke:
+		training_driver = preload("res://scripts/training_smoke.gd").new()
+		training_driver.run(self)
+		return
 	if provider_session_requested:
 		provider_session.start(self)
 		return
@@ -236,6 +256,9 @@ func _build_ui() -> void:
 	title.text = "RITHMATICS  /  CHALK LABORATORY"
 	title.add_theme_font_size_override("font_size", 24)
 	column.add_child(title)
+	if training_mode:
+		lifecycle = preload("res://scripts/training_ui.gd").new()
+		lifecycle.build(column)
 	status = Label.new()
 	column.add_child(status)
 	message = Label.new()
@@ -256,9 +279,9 @@ func _build_ui() -> void:
 	binding_picker.item_selected.connect(_select_binding_pattern)
 	column.add_child(binding_picker)
 	tool_picker = OptionButton.new()
-	for text in ["1 · Circle (simple boundary)", "2 · Diameter brace", "3 · Repair", "4 · Round wave", "5 · Saw wave", "6 · Chalkling", "7 · Erase (preparation)", "8 · Binding tether (point guides)"]:
-		tool_picker.add_item(text)
-	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = index)
+	for index in range(TOOL_LABELS.size()):
+		tool_picker.add_item(TOOL_LABELS[index], index)
+	tool_picker.item_selected.connect(func(index: int): _finish_stroke(); tool = tool_picker.get_item_id(index))
 	column.add_child(tool_picker)
 	inspect_toggle = CheckButton.new()
 	inspect_toggle.text = "Inspect circle arcs (no chalk)"
@@ -280,9 +303,10 @@ func _build_ui() -> void:
 	column.add_child(inspect_label)
 	var row := HBoxContainer.new()
 	column.add_child(row)
-	for entry in [["Begin duel", "begin"], ["Rematch", "rematch"], ["Refill chalk", "refill"], ["Pause", "pause"], ["Resume", "resume"]]:
+	for entry in [["Begin duel", "begin"], ["Rematch", "rematch"], ["Refill chalk", "refill"], ["Pause", "pause"], ["Resume", "resume"]] + ([["End turn", "end_turn"], ["Practice", "practice"]] if training_mode else []):
 		var button := Button.new()
 		button.text = entry[0]
+		lifecycle_buttons[entry[1]] = button
 		button.pressed.connect(_action.bind(entry[1]))
 		row.add_child(button)
 	var scouts := HBoxContainer.new()
@@ -290,6 +314,7 @@ func _build_ui() -> void:
 	for entry in [["Scouts: attack / release [A]", "scouts_attack"], ["Scouts: hold [H]", "scouts_hold"]]:
 		var button := Button.new()
 		button.text = entry[0]
+		lifecycle_buttons[entry[1]] = button
 		button.pressed.connect(_action.bind(entry[1]))
 		scouts.add_child(button)
 	var review_row := HBoxContainer.new()
@@ -297,6 +322,7 @@ func _build_ui() -> void:
 	for entry in [["Review: before hit", "review_before"], ["After breach", "review_after"], ["Return", "return_live"], ["Concede", "concede"]]:
 		var button := Button.new()
 		button.text = entry[0]
+		lifecycle_buttons[entry[1]] = button
 		button.pressed.connect(_action.bind(entry[1]))
 		review_row.add_child(button)
 	study_button = Button.new()
@@ -502,6 +528,7 @@ func _refresh() -> void:
 		message.text = "%s decisive %s · Tick %d · %s arc %d\nQuality %.0f%% · Remaining strength %.2f · %s %.2f" % ["After" if review_after else "Before", "junction" if junction else "impact", breach_review.tick, breach_review.actor, breach_review.arc, breach_review.geometric_quality * 100, breach_review.before_resistance, "Capacity lost" if junction else "Incoming damage", breach_review.damage]
 	_render_inspection()
 	_update_placement_ui()
+	if lifecycle != null: lifecycle.refresh(self, live)
 
 func _conversation_button_text(live: Dictionary = {}) -> String:
 	var current: Dictionary = state if live.is_empty() else live
@@ -563,13 +590,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
 			if not game.tool_available(event.keycode - KEY_1):
+				if training_mode:
+					message.text = "That tool is unavailable in this phase. Use the highlighted controls."
+					return
 				message.text = "Choose a binding profile in empty preparation to use tethers." if event.keycode == KEY_8 else ("Diameter bracing belongs to the separate training profile." if state.get("binding_pattern") != null else "Diameter bracing is locked. Complete a breach duel, then study its outcome.")
 				return
 			_finish_stroke()
 			tool = event.keycode - KEY_1
-			tool_picker.select(tool)
+			tool_picker.select(tool_picker.get_item_index(tool))
 		elif event.keycode == KEY_SPACE:
-			_action("begin")
+			if training_mode:
+				if state.paused: _action("resume")
+				elif state.training.stage == "PlayerTurn": _action("end_turn")
+				elif state.training.stage in ["Practice", "PreparationFailed", "Outcome"]: _action("begin")
+			else: _action("begin")
 		elif event.keycode == KEY_A:
 			_action("scouts_attack")
 		elif event.keycode == KEY_H:
@@ -619,12 +653,13 @@ func _update_help() -> void:
 
 func _refresh_progression() -> void:
 	var progress = state.get("apprenticeship")
-	var unlocked := game.tool_available(1)
-	tool_picker.set_item_disabled(1, not unlocked)
-	tool_picker.set_item_disabled(7, not game.tool_available(7))
-	if not game.tool_available(tool):
-		tool = 0
-		tool_picker.select(0)
+	if not training_mode:
+		var unlocked := game.tool_available(1)
+		tool_picker.set_item_disabled(1, not unlocked)
+		tool_picker.set_item_disabled(7, not game.tool_available(7))
+		if not game.tool_available(tool):
+			tool = 0
+			tool_picker.select(0)
 	enroll_button.visible = progress == null
 	enroll_button.disabled = pose_replay_requested or state.phase != "Preparing" or state.player.defense != null or not state.chalklings.is_empty()
 	study_button.visible = progress != null
@@ -719,6 +754,9 @@ func _pointer(screen: Vector2) -> void:
 	_append_point(point)
 
 func _begin_contact() -> bool:
+	if training_mode and not game.tool_available(tool):
+		stroke_blocked = true
+		return false
 	if last_input_valid or state.get("pending_stroke") != null:
 		if not _finish_stroke(true, true):
 			return false
@@ -809,6 +847,9 @@ func _finish_stroke(cancelled: bool = false, released: bool = false) -> bool:
 	_clear(preview)
 	return accepted
 
+func _active_session(live: Dictionary) -> bool:
+	return live.phase == "Dueling" or (live.get("training") != null and live.training.stage == "Preparation")
+
 func _interrupt_play(reason: String) -> void:
 	session_diagnostics.interruption()
 	offhand_available = false
@@ -824,7 +865,7 @@ func _interrupt_play(reason: String) -> void:
 		return
 	# Pause the live authority, even while the display shows a historical breach.
 	var live: Dictionary = JSON.parse_string(game.snapshot_json())
-	if persistence_ok and live.phase == "Dueling" and not live.paused:
+	if persistence_ok and _active_session(live) and not live.paused:
 		var error := game.action("pause")
 		_refresh()
 		if not error.is_empty():
@@ -838,7 +879,7 @@ func _observe_xr_input(available: bool) -> void:
 	xr_input_available = available
 	if not available and persistence_ok:
 		var live: Dictionary = JSON.parse_string(game.snapshot_json())
-		if was_available or (live.phase == "Dueling" and not live.paused):
+		if was_available or (_active_session(live) and not live.paused):
 			_interrupt_play("XR input unavailable; training paused.")
 
 func _xr_session_interrupted() -> void:
@@ -847,18 +888,19 @@ func _xr_session_interrupted() -> void:
 func _notification(what: int) -> void:
 	if not is_instance_valid(message) or pose_replay_requested or walkthrough_requested or provider_session_requested:
 		return
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and application_focused:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and application_focused:
 		application_focused = false
 		xr_input_available = false
 		_interrupt_play("Application lost focus; training paused.")
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED]:
 		application_focused = true
 
 func _action(action: String) -> void:
 	if action in ["begin", "resume"] and (not application_focused or (xr_active and not xr_input_available)):
 		message.text = "Restore application focus and tracked XR input before starting or resuming."
 		return
-	_finish_stroke(action in ["pause", "concede"])
+	if not _finish_stroke(action in ["pause", "concede", "begin", "rematch", "practice"]): return
+	tick_accumulator = 0
 	if action in ["review_before", "review_after"]:
 		breach_review = JSON.parse_string(game.breach_review_json())
 		if breach_review.is_empty():
@@ -874,12 +916,14 @@ func _action(action: String) -> void:
 		return
 	if not persistence_ok:
 		return
-	var error := game.action(action)
+	var error := game.prepare_training(lifecycle.preparation_seconds()) if training_mode and action in ["begin", "rematch"] else game.action(action)
 	_refresh()
 	if not error.is_empty():
 		message.text = error
 
 func _process(delta: float) -> void:
+	if lifecycle != null: lifecycle.animate(state)
+	if training_smoke: return
 	if session_diagnostics.active: session_diagnostics.frame(Time.get_ticks_usec(), xr_active)
 	if provider_session_requested:
 		if provider_session == null: return
@@ -917,14 +961,28 @@ func _process(delta: float) -> void:
 				message.text = "AI synchronization failed; reopen the laboratory: " + ai_error
 				return
 			_refresh()
-	if state.phase != "Dueling" or state.paused:
+	var ticking: bool = state.phase == "Dueling"
+	if training_mode: ticking = state.training.stage in ["Preparation", "RivalTurn", "Resolution"]
+	if not ticking or state.paused:
 		tick_accumulator = 0
 		return
-	tick_accumulator += minf(delta, 0.25)
+	if training_mode and delta > 0.5:
+		_interrupt_play("Application stalled or suspended; training paused.")
+		return
+	tick_accumulator += delta if training_mode else minf(delta, 0.25)
 	if tick_accumulator >= 0.1:
 		var ticks := mini(int(tick_accumulator * 60), 15)
 		tick_accumulator -= ticks / 60.0
+		var previous_stage: String = (str(state.training.stage) if state.get("training") != null else "")
 		var error := game.advance(ticks)
+		var now: Dictionary = JSON.parse_string(game.snapshot_json())
+		if training_mode and previous_stage == "Preparation" and now.training.stage != "Preparation":
+			# The authority already closed the paid contact; discard only its local preview.
+			drawing = false
+			stroke_blocked = true
+			last_input_valid = false
+			stroke.clear()
+			_clear(preview)
 		_refresh()
 		if not error.is_empty():
 			message.text = error

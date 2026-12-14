@@ -4,6 +4,7 @@ use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
 use game_core::binding::BindingPattern;
 use game_core::chalk::TrainingLoadout;
 use game_core::chalkling::{ScoutMode, ScoutOrder};
+use game_core::training::{self, Stage, TrainingCommand};
 use game_core::{Vec2, Vec3, drawing::*, simulation::*};
 use godot::classes::{INode, Node};
 use godot::prelude::*;
@@ -91,6 +92,33 @@ impl RithmaticsGame {
             }
             Err(error) => error.to_string().as_str().into(),
         }
+    }
+
+    /// A separate save profile pins training rules without reinterpreting old duels.
+    #[func]
+    fn open_training_journal(&mut self, path: GString) -> GString {
+        let error = self.open_journal(path);
+        if !error.is_empty() {
+            return error;
+        }
+        let error = self.enable_training();
+        if !error.is_empty() {
+            return error;
+        }
+        if self.authority.state().training.as_ref().is_some_and(|t| {
+            matches!(
+                t.stage,
+                Stage::Preparation | Stage::PlayerTurn | Stage::RivalTurn | Stage::Resolution
+            )
+        }) {
+            return self.dispatch(Actor::System, Command::SetPaused { paused: true });
+        }
+        GString::new()
+    }
+
+    #[func]
+    fn enable_training(&mut self) -> GString {
+        self.dispatch(Actor::Player, Command::TrainingV1(TrainingCommand::Enable))
     }
 
     #[func]
@@ -260,7 +288,19 @@ impl RithmaticsGame {
 
     #[func]
     fn action(&mut self, action: GString) -> GString {
-        match action.to_string().as_str() {
+        let action = action.to_string();
+        if self.authority.state().training.is_some() {
+            let command = match action.as_str() {
+                "begin" | "rematch" => Some(TrainingCommand::StartPreparation { seconds: 30 }),
+                "practice" => Some(TrainingCommand::Practice),
+                "end_turn" => Some(TrainingCommand::EndTurn),
+                _ => None,
+            };
+            if let Some(command) = command {
+                return self.dispatch(Actor::Player, Command::TrainingV1(command));
+            }
+        }
+        match action.as_str() {
             "enroll" => self.dispatch(Actor::Player, Command::BeginApprenticeship),
             "study_breach" => {
                 let Some(source) = self
@@ -317,8 +357,22 @@ impl RithmaticsGame {
     }
 
     #[func]
+    fn prepare_training(&mut self, seconds: i32) -> GString {
+        if !(5..=120).contains(&seconds) {
+            return "Preparation must be 5..120 seconds.".into();
+        }
+        self.dispatch(
+            Actor::Player,
+            Command::TrainingV1(TrainingCommand::StartPreparation {
+                seconds: seconds as u32,
+            }),
+        )
+    }
+
+    #[func]
     fn tool_available(&self, tool: i32) -> bool {
-        tool_from_id(tool).is_some_and(|tool| self.authority.state().can_use_tool(tool))
+        tool_from_id(tool)
+            .is_some_and(|tool| training::tool_available(self.authority.state(), tool))
     }
 
     #[func]
@@ -328,8 +382,14 @@ impl RithmaticsGame {
         }
         self.dispatch(
             Actor::System,
-            Command::Advance {
-                ticks: ticks as u32,
+            if self.authority.state().training.is_some() {
+                Command::TrainingV1(TrainingCommand::Advance {
+                    ticks: ticks as u32,
+                })
+            } else {
+                Command::Advance {
+                    ticks: ticks as u32,
+                }
             },
         )
     }
@@ -403,6 +463,7 @@ impl RithmaticsGame {
                 | Command::QueueRivalConversationV1 { .. }
                 | Command::ExpireAi { .. }
                 | Command::Rematch
+                | Command::TrainingV1(_)
         );
         match self.authority.command(actor, command) {
             Ok(_) => {

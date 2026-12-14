@@ -90,6 +90,7 @@ impl RivalProfile {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Command {
+    TrainingV1(crate::training::TrainingCommand),
     Draw {
         tool: Tool,
         points: Vec<Vec2>,
@@ -204,6 +205,8 @@ pub struct RivalMemory {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct State {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training: Option<crate::training::Training>,
     pub schema_version: u32,
     pub ruleset: String,
     pub revision: u64,
@@ -249,6 +252,7 @@ pub struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
+            training: None,
             schema_version: SCHEMA_VERSION,
             ruleset: RULESET.into(),
             revision: 0,
@@ -297,6 +301,12 @@ impl Default for State {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Event {
+    TrainingChangedV1 {
+        training: crate::training::Training,
+    },
+    TrainingBoardResetV1 {
+        next_encounter: bool,
+    },
     StrokeChunkAccepted {
         stroke_id: u64,
         tool: Tool,
@@ -374,7 +384,7 @@ pub enum Event {
     ChalkRefilled,
     Rematched,
     AiRequested {
-        job: AiJob,
+        job: Box<AiJob>,
     },
     AiCompleted {
         result: ModelResult,
@@ -419,12 +429,12 @@ pub enum CommandError {
     TechniqueLocked,
 }
 
-struct Transaction {
-    state: State,
-    events: Vec<Event>,
+pub(crate) struct Transaction {
+    pub(crate) state: State,
+    pub(crate) events: Vec<Event>,
 }
 impl Transaction {
-    fn emit(&mut self, event: Event) {
+    pub(crate) fn emit(&mut self, event: Event) {
         if matches!(
             event,
             Event::EncounterEnded { .. }
@@ -442,7 +452,7 @@ impl Transaction {
         self.state.apply(&event);
         self.events.push(event);
     }
-    fn message(&mut self, text: impl Into<String>) {
+    pub(crate) fn message(&mut self, text: impl Into<String>) {
         self.emit(Event::Message { text: text.into() });
     }
 }
@@ -515,6 +525,13 @@ impl State {
     }
 
     pub fn decide(&self, request: &Request) -> Result<Vec<Event>, CommandError> {
+        if self.training.is_some() || matches!(request.command, Command::TrainingV1(_)) {
+            return crate::training::decide(self, request);
+        }
+        self.decide_legacy(request)
+    }
+
+    pub(crate) fn decide_legacy(&self, request: &Request) -> Result<Vec<Event>, CommandError> {
         if request.expected_revision != self.revision {
             return Err(CommandError::Stale);
         }
@@ -584,6 +601,7 @@ impl State {
             events: Vec::new(),
         };
         match &request.command {
+            Command::TrainingV1(_) => return Err(CommandError::WrongPhase),
             Command::BeginApprenticeship => {
                 if self.phase != Phase::Preparing {
                     return Err(CommandError::WrongPhase);
@@ -955,6 +973,22 @@ impl State {
 
     pub fn apply(&mut self, event: &Event) {
         match event {
+            Event::TrainingChangedV1 { training } => self.training = Some(training.clone()),
+            Event::TrainingBoardResetV1 { next_encounter } => {
+                *self = Self {
+                    revision: self.revision,
+                    encounter: self.encounter + u32::from(*next_encounter),
+                    memory: self.memory.clone(),
+                    last_streamed_stroke_id: self.last_streamed_stroke_id,
+                    last_model_tactic: self.last_model_tactic,
+                    apprenticeship: self.apprenticeship.clone(),
+                    training_loadout: self.training_loadout,
+                    binding_pattern: self.binding_pattern,
+                    training: self.training.clone(),
+                    ..Self::default()
+                };
+                self.player.chalk = self.training_chalk_capacity();
+            }
             Event::ApprenticeshipStarted => self.apprenticeship = Some(Apprenticeship::default()),
             Event::TechniqueLearned {
                 technique: Technique::DiameterBracing,
@@ -1022,7 +1056,7 @@ impl State {
             }
             Event::AiRequested { job } => {
                 self.ai_jobs_requested += 1;
-                self.pending_ai.push(job.clone());
+                self.pending_ai.push((**job).clone());
                 if job.revision.is_some() {
                     self.dialogue = "Sera is revising her lesson.".into();
                     self.dialogue_source = None;
@@ -1050,6 +1084,7 @@ impl State {
                     .and_then(|job| job.proposal.clone());
                 self.pending_ai.retain(|j| j.id != result.job_id);
                 if (result.prompt_version == CURRENT_COUNTERPLAY_PROMPT_VERSION
+                    || result.prompt_version == crate::training::TACTIC_VERSION
                     || spatial_tactic_version(&result.prompt_version))
                     && let ModelOutput::Tactic { tactic } = result.output
                 {
@@ -1243,6 +1278,7 @@ impl State {
             last_model_tactic: self.last_model_tactic,
             dialogue_context: None,
             spatial: None,
+            training_turn: None,
         }
     }
 
@@ -1288,6 +1324,8 @@ pub struct RivalObservation {
     pub dialogue_context: Option<DialogueContext>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spatial: Option<Box<SpatialTacticObservation>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training_turn: Option<u64>,
 }
 
 /// Visible logical slate geometry at the observation tick, never room/location data.
@@ -1478,7 +1516,7 @@ impl Transaction {
                 "encounter AI request cap reached".into(),
             ));
         }
-        self.emit(Event::AiRequested { job });
+        self.emit(Event::AiRequested { job: Box::new(job) });
         Ok(())
     }
 
@@ -2010,7 +2048,7 @@ impl Transaction {
         });
     }
 
-    fn advance(&mut self, ticks: u32) {
+    pub(crate) fn advance(&mut self, ticks: u32) {
         let end = self.state.tick.saturating_add(ticks as u64);
         // Evaluate collisions and attack timers at the fixed 60 Hz timebase. Positions
         // derive from immutable routes, avoiding integration drift and per-frame events.
@@ -2127,7 +2165,7 @@ impl Transaction {
         self.move_clock(end);
     }
 
-    fn rival_attack(&mut self, tactic: Tactic) -> Result<(), CommandError> {
+    pub(crate) fn rival_attack(&mut self, tactic: Tactic) -> Result<(), CommandError> {
         let path = self
             .state
             .rival_tactic_path(tactic)

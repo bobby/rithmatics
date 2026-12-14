@@ -2,6 +2,10 @@
 
 Implementation ledger for [DESIGN.md](../DESIGN.md), not a claim that these numerical rules appear in the novel. The current laboratory is an implementation foundation, not the completed milestone.
 
+## Default learning mode
+
+Ordinary launch now uses [turn-based training v1](TRAINING_LIFECYCLE.md): safe green practice, timed amber preparation, red player/rival turns and finite resolution windows. One successful action per untimed player turn; 120 simulation ticks per actor resolution; 90–600 anticipation ticks for Sera. All are gameplay adaptations. Geometry, local damage, chalk and earned Study rules below are shared; their original real-time timing remains available with `--legacy-realtime`. New histories preserve old command decisions/request bytes rather than reinterpreting them. Onboarding graduation into slow real-time and wild encounters is deferred.
+
 ## Provenance
 
 Authoritative diagram reference: the owner-downloaded [local original JPGs](DIAGRAM_REFERENCES.md), especially [two-/four-point circles](the-rithmatist-interior-art_files/298px-Rithmatist_-_Circles.jpg), [advanced bind points](the-rithmatist-interior-art_files/298px-Rithmatist_-_Advanced_Bind_Points.jpg) and [chalkling binding](the-rithmatist-interior-art_files/298px-Binding_Chalklings.jpg). Open the images directly; do not use the saved HTML or depend on remote gallery access. Inspected source concepts remain distinct from gameplay tolerances and formulas.

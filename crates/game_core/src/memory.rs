@@ -117,7 +117,10 @@ impl RivalMemorySummary {
                     encounter: summary.current_encounter,
                 })
             }
-            Event::Rematched => {
+            Event::Rematched
+            | Event::TrainingBoardResetV1 {
+                next_encounter: true,
+            } => {
                 summary.current_encounter += 1;
                 None
             }
