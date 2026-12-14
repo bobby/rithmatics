@@ -8,6 +8,15 @@ var session_diagnostics := SessionDiagnostics.new()
 
 const PinchGate = preload("res://scripts/pinch_gate.gd")
 var pinch_gate := PinchGate.new()
+var journal_override := "" # Explicit isolated native test profile; ordinary launch leaves this empty.
+var managed_models := false
+var managed_state := ""
+var managed_helper := ""
+var managed_config := ""
+var managed_poll := 0.0
+var models_toggle: CheckButton
+var models_status: Label
+var models_reconnect: Button
 var lifecycle: RefCounted
 var lifecycle_buttons: Dictionary = {}
 var training_mode := false
@@ -137,7 +146,7 @@ func _ready() -> void:
 		assert(game.action("enroll").is_empty())
 		assert(game.enable_training().is_empty())
 	elif training_mode:
-		var error := game.open_training_journal(ProjectSettings.globalize_path("user://training-history-v1.json"))
+		var error := game.open_training_journal(journal_override if not journal_override.is_empty() else ProjectSettings.globalize_path("user://training-history-v1.json"))
 		if not error.is_empty():
 			persistence_ok = false
 			push_error("Training journal could not open: " + error)
@@ -256,6 +265,16 @@ func _build_ui() -> void:
 	title.text = "RITHMATICS  /  CHALK LABORATORY"
 	title.add_theme_font_size_override("font_size", 24)
 	column.add_child(title)
+	models_status = Label.new()
+	models_status.custom_minimum_size.x = 560
+	models_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	models_status.visible = false
+	column.add_child(models_status)
+	models_reconnect = Button.new()
+	models_reconnect.text = "Reconnect AI"
+	models_reconnect.visible = false
+	models_reconnect.pressed.connect(_reconnect_models)
+	column.add_child(models_reconnect)
 	if training_mode:
 		lifecycle = preload("res://scripts/training_ui.gd").new()
 		lifecycle.build(column, layer)
@@ -357,8 +376,12 @@ func _build_ui() -> void:
 			placement_buttons.append(button)
 			placement_row.add_child(button)
 	var models := CheckButton.new()
+	models_toggle = models
 	models.text = "Use model rival (worker required)"
 	models.toggled.connect(func(enabled: bool):
+		if managed_models and managed_state != "ready":
+			models.set_pressed_no_signal(false)
+			return
 		if not persistence_ok:
 			models.set_pressed_no_signal(not enabled)
 			return
@@ -426,7 +449,7 @@ func _refresh() -> void:
 		if job.kind in ["Dialogue", "DialogueReview"]:
 			dialogue_pending = true
 	talk.text = "Cancel Sera request" if dialogue_pending else _conversation_button_text(live)
-	talk.disabled = not persistence_ok or pose_replay_requested
+	talk.disabled = not persistence_ok or pose_replay_requested or (managed_models and managed_state != "ready" and not dialogue_pending)
 	engagement_picker.disabled = not persistence_ok or pose_replay_requested
 	engagement_picker.select(1 if offhand_pinch else 0)
 	_update_engagement_hint()
@@ -929,7 +952,55 @@ func _action(action: String) -> void:
 	if not error.is_empty():
 		message.text = error
 
+func start_packaged_models(helper: String, config: String) -> void:
+	# Diagnostic and replay paths never start an ordinary provider worker.
+	if not persistence_ok or training_smoke or provider_session_requested or walkthrough_requested or pose_replay_requested or spatial_preview_requested or _capture_requested() or "--smoke" in OS.get_cmdline_user_args(): return
+	managed_models = true
+	managed_helper = helper
+	managed_config = config
+	# Use accepted-history conversation for the app's post-duel reflection.
+	if not campaign_dialogue:
+		rival_conversation = true
+		game.set_rival_conversation(true)
+	_reconnect_models()
+
+func _reconnect_models() -> void:
+	if not managed_models or not persistence_ok: return
+	var error := game.start_model_worker(managed_helper, managed_config)
+	if not error.is_empty():
+		models_status.text = error
+		models_status.visible = true
+		models_reconnect.visible = true
+		return
+	managed_state = "starting"
+	models_status.text = "Starting model worker…"
+	models_status.visible = true
+	models_reconnect.visible = false
+
+func _poll_managed_models() -> void:
+	var parsed = JSON.parse_string(game.model_worker_status_json())
+	if not parsed is Dictionary or parsed.is_empty(): return
+	var worker: Dictionary = parsed
+	var next: String = worker.get("state", "stopped")
+	models_status.text = str(worker.get("message", "Model worker unavailable."))
+	models_reconnect.visible = next not in ["ready", "starting"]
+	models_toggle.disabled = next != "ready"
+	if next != managed_state:
+		var error := game.set_ai_enabled(next == "ready")
+		if not error.is_empty():
+			persistence_ok = false
+			models_status.text = "Cannot synchronize model state; reopen after resolving storage."
+		models_toggle.set_pressed_no_signal(next == "ready" and error.is_empty())
+		managed_state = next
+		_refresh()
+
 func _process(delta: float) -> void:
+	# Supervision continues while focus/training is paused.
+	if managed_models:
+		managed_poll += delta
+		if managed_poll >= 0.25:
+			managed_poll = 0
+			_poll_managed_models()
 	if lifecycle != null: lifecycle.animate(state)
 	if training_smoke: return
 	if session_diagnostics.active: session_diagnostics.frame(Time.get_ticks_usec(), xr_active)

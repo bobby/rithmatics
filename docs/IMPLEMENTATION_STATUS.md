@@ -1,5 +1,8 @@
 # First playable demo implementation evidence
 
+The #105 desktop launch follow-up embeds the model worker in the Mac app, loads private user settings only inside that worker, and manages readiness/failure/shutdown from the native adapter. Normal app launch enables model tactics and accepted-history post-duel dialogue; explicit diagnostics remain isolated. Managed startup and three mock HTTP jobs are tested without hosted inference; actual provider quality and device validation remain separate gates.
+
+
 The #103 follow-up adds [versioned turn-based training](TRAINING_LIFECYCLE.md) as the ordinary demo profile: safe practice, configurable preparation countdown, authoritative turns/actions, bounded resolution/thinking, phase-specific controls and accepted local-effect feedback. Separate saves preserve the old real-time foundations. Offline authority/native tests exercise the new flow; hosted turn-mode quality and actual hardware input/readability/comfort remain unverified. Future real-time graduation/exploration gates are deferred.
 
 

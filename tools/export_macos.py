@@ -236,6 +236,12 @@ def main():
     run([args.godot,'--headless','--path',project,'--editor','--import','--quit'],output/'import.log',environment)
     payload=output/'Rithmatics Local Demo';payload.mkdir();app=payload/'Rithmatics.app'
     run([args.godot,'--headless','--path',project,'--export-debug',PRESET,app],output/'export.log',environment)
+    # The app must work when moved without its surrounding ZIP folder.
+    worker=app/'Contents/Helpers/rithmatics-ai-worker';worker.parent.mkdir()
+    shutil.copy2(built['worker'],worker)
+    run(['/usr/bin/codesign','--force','--sign','-','--timestamp=none',worker],output/'sign-worker.log',environment)
+    dependencies(worker,output/'worker-dependencies.log',environment)
+    run(['/usr/bin/codesign','--force','--sign','-','--timestamp=none',app],output/'sign-app-with-worker.log',environment)
     exe,inspection=inspect_bundle(app,engine_sections,ext_sections,output,environment)
     info_path=output/'package-info.json'
     run([exe,'--headless','--',f'--package-info={info_path}'],output/'package-info.log',environment,timeout=30,cwd=output)
@@ -249,14 +255,11 @@ def main():
     notices=package_info['godot_license']+'\n\n'+json.dumps({'components':package_info['copyright_info'],'license_texts':package_info['license_texts']},indent=2)
     (payload/'GODOT_NOTICES.txt').write_text(notices+'\n')
     (payload/'RUST_NOTICES.txt').write_text(rust_notices(output,environment)+'\n')
-    worker=payload/'rithmatics-ai-worker';shutil.copy2(built['worker'],worker)
-    run(['/usr/bin/codesign','--force','--sign','-','--timestamp=none',worker],output/'sign-worker.log',environment)
-    dependencies(worker,output/'worker-dependencies.log',environment)
     manifest={'source_commit':source,'source_dirty':dirty,'version':'0.1.0','godot':version,'template_sha256':TEMPLATE_SHA256,'derived_template_sha256':sha(derived),'target':'aarch64-apple-darwin','builder_sha256':sha(Path(__file__)),'preset_sha256':sha(ROOT/'tools/macos_export_presets.cfg'),'entry_sha256':sha(ROOT/'tools/macos_package_entry.gd'),'cargo_lock_sha256':sha(ROOT/'Cargo.lock'),'engine_profile':'debug (assertions enabled)','rust_profile':'release','staged_extension_sha256':sha(library),'built_extension_sha256':sha(built['extension']),'worker_sha256':sha(worker),'inspection':inspection,'user_profile':PROFILE,'engine_sections_sha256':hashlib.sha256(json.dumps(engine_sections,sort_keys=True).encode()).hexdigest(),'extension_sections_sha256':hashlib.sha256(json.dumps(ext_sections,sort_keys=True).encode()).hexdigest(),'resource_paths':package_info['resources'],'scope':'Local development package. No notarization, hosted inference, hardware or semantic-quality completion.'}
     (payload/'BUILD_INFO.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (payload/'README.txt').write_text("""Rithmatics local demo — Apple Silicon
 
-Open Rithmatics.app. No Godot/Rust installation or credentials are needed for the scripted rival.
+Open Rithmatics.app. It starts its embedded worker and model connections using your private models.json (one-time setup in MODEL_WORKER.txt). No installed Godot/Rust or worker terminal is needed. Missing configuration is shown clearly; scripted play remains available.
 
 Start in safe green Practice. Left-click/drag a closed circle around the near cross; release to finish. Start duel resets practice chalk and begins amber preparation (default30s, adjustable). Finish a defense before zero; combat starts automatically. Red Your turn permits one successful action, then End turn/Space or Pass. Both actors' effects resolve for two seconds per action; nothing attacks while you draw/think. Sera acts once after bounded anticipation. Missing defense offers retry, not a loss. Focus loss/restart waits for Resume. Keys1–8 select tools;4/5 draw round/saw waves toward the far circle;3 repairs damaged arcs. A/H release/hold scouts. Esc cancels unfinished chalk without refund. Inspect circle arcs shows local integrity. A breach ends the duel; Study its breach to learn training bracing, then Rematch. Concede ends early without a Study reward. Scroll the sidebar for lower controls.
 
@@ -269,13 +272,20 @@ For an isolated scripted demonstration, in Terminal from this folder:
 
 Optional experimental campaign AI: close the app, then launch:
 ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --campaign-dialogue
-Configure the separate rithmatics-ai-worker in another terminal using MODEL_WORKER.txt. Never put credentials inside the app/folder. No model runs automatically on startup. Provider use can incur charges; semantic quality is still experimental.
+The app manages the worker for this profile too. Configure private models.json as described in MODEL_WORKER.txt. Never put credentials inside the app/folder. Provider use can incur charges; semantic quality is still experimental.
 
 This is a local ad-hoc signed development build, not notarized. It uses a debug Godot runtime (assertions enabled) with optimized Rust. Apple Silicon only; hardware/XR and live-model quality remain unverified. Build provenance: BUILD_INFO.json, also embedded in the app. Known license notices: GODOT_NOTICES.txt and RUST_NOTICES.txt. Public-release planning remains separate.
 """)
-    worker_doc=(ROOT/'docs/NATIVE_CAMPAIGN_DIALOGUE.md').read_text()
-    exports=worker_doc[worker_doc.index('export RITHMATICS_LLM_PROFILE='):worker_doc.index('cargo run --locked -p ai_worker')]
-    (payload/'MODEL_WORKER.txt').write_text('Experimental Snap/Savant worker — separate from the game.\nSet SUBQ_API_KEY only in this terminal, then configure:\n\n'+exports+"./rithmatics-ai-worker --watch \"$HOME/Library/Application Support/Rithmatics Local Demo/training-history-v1.ai\"\n\nFor ordinary turn-based training, open the app and enable model tactics. For the preserved real-time dialogue experiment, change the watch path to demo-history-v2.ai and launch from this folder with ./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --rival-conversation for explicit reflection/rematch intent. The older --campaign-dialogue selects v15 teaching instead; do not combine the flags. Tactics use a separate checkbox. Existing limits:24 calls/spool, two attempts/job, one-hour watch. No dollar billing cap. Do not reset exhausted budgets to repeat work. The shipped executable needs no Rust installation. This configuration is experimental; hosted quality/hardware are not established.\n\nSource documentation: https://github.com/bobby/rithmatics/blob/"+source+'/docs/NATIVE_CAMPAIGN_DIALOGUE.md\n')
+    (payload/'MODEL_WORKER.txt').write_text("""The app embeds and manages its own worker. No separate terminal/server is needed for the Snap/Savant hosted profile.
+
+One-time private settings: ~/Library/Application Support/Rithmatics Local Demo/models.json
+Contents: {"SUBQ_API_KEY":"your-key"}
+Set file permissions to user-only (chmod 600). Never put this file in the app or ZIP. On this development checkout, use python3 tools/configure_macos_models.py --from-env .env to copy only the existing SubQ key.
+
+Opening the app starts the worker for the selected save, enables model tactics and accepted-history post-duel dialogue. Requests are made only for gameplay/conversation jobs, not a launch warmup. The app shows setup/failure/budget status and Reconnect AI; scripted play remains available if models are unavailable. Closing the app stops its worker. Existing limits remain 24 physical attempts per save spool, two attempts/job and one hour/session; restarting never resets spent calls. Provider usage can incur charges. No new research assessment allowance is granted.
+
+Advanced explicit endpoint settings use the same RITHMATICS_* and TYPESAFE_* names as the README, as string-valued JSON fields; omit SUBQ_API_KEY when using other providers. Local model servers must already be running. The default hosted profile needs no local model runtime. Manual CLI worker use remains available at Rithmatics.app/Contents/Helpers/rithmatics-ai-worker.
+""")
     archive=output/f'rithmatics-0.1.0-{source[:7]}-macos-arm64.zip'
     run(['/usr/bin/ditto','-c','-k','--norsrc','--noextattr','--keepParent',payload,archive],output/'zip.log',environment)
     relocated=output/'relocated';relocated.mkdir();run(['/usr/bin/ditto','-x','-k',archive,relocated],output/'extract.log',environment)
@@ -285,15 +295,21 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
     moved_payload=relocated/PROFILE
     for path in payload.iterdir():
         if path.is_file() and sha(path)!=sha(moved_payload/path.name):raise ValueError('Archive changed standalone payload')
-    run(['/usr/bin/codesign','--verify','--strict',moved_payload/'rithmatics-ai-worker'],validation/'verify-worker.log',environment)
+    run(['/usr/bin/codesign','--verify','--strict',moved_app/'Contents/Helpers/rithmatics-ai-worker'],validation/'verify-worker.log',environment)
 
     profile_saves=[Path(package_info['user_data_dir'])/name for name in ['training-history-v1.json','demo-history-v2.json']]
     before_profile=[sha(path) if path.is_file() else None for path in profile_saves]
     worker_probe_env=dict(environment,RITHMATICS_LLM_PROFILE='experimental-subq-v1',RITHMATICS_LLM_URL='http://127.0.0.1:9/chat',RITHMATICS_LLM_MODEL='subq-savant-1.4',RITHMATICS_LLM_PROVIDER_ID='mock-package',RITHMATICS_LLM_API_KEY='unused-offline',TYPESAFE_ENDPOINT='http://127.0.0.1:9/choice',TYPESAFE_MODEL='subq-snap-1.3',TYPESAFE_PROVIDER_ID='mock-package',TYPESAFE_API_KEY='unused-offline',RITHMATICS_REVIEW_PROVIDER='typesafe')
     worker_spool=validation/'empty-worker-spool'
-    run([relocated/'Rithmatics Local Demo/rithmatics-ai-worker','--once',worker_spool],validation/'worker-startup.log',worker_probe_env,timeout=30,cwd=validation)
+    run([moved_app/'Contents/Helpers/rithmatics-ai-worker','--once',worker_spool],validation/'worker-startup.log',worker_probe_env,timeout=30,cwd=validation)
     if sorted(p.name for p in worker_spool.iterdir())!=['worker.lock']:raise ValueError('Empty packaged worker consumed budget or created jobs')
     snapshots=runtime_check(moved_exe,validation,environment,args.rendered_walkthrough)
+    alone=validation/'app-alone';alone.mkdir()
+    alone_app=alone/'Rithmatics.app';shutil.copytree(moved_app,alone_app)
+    alone_exe,_=inspect_bundle(alone_app,engine_sections,ext_sections,alone,environment)
+    import test_app_worker
+    test_app_worker.exercise(alone_exe)
+    snapshots['managed_models']={'app_moved_alone':True,'mock_http_calls':3,'hosted_calls':0}
     missing=validation/'missing.json'
     refused=subprocess.run([str(moved_exe),'--headless','--',f'--package-reopen={missing}'],env=environment,cwd=validation,text=True,capture_output=True,timeout=30)
     (validation/'missing-restore.log').write_text(refused.stdout+refused.stderr)
@@ -301,6 +317,6 @@ This is a local ad-hoc signed development build, not notarized. It uses a debug 
     after_profile=[sha(path) if path.is_file() else None for path in profile_saves]
     if before_profile!=after_profile:raise ValueError('Validation altered the ordinary package save')
     if subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()!=source or (not dirty and subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()):raise ValueError('Source changed during clean export')
-    report={**manifest,'artifact':str(archive),'artifact_sha256':sha(archive),'artifact_bytes':archive.stat().st_size,'relocated_app':str(moved_app),'restarts':snapshots,'provider_calls':0,'ordinary_save_unchanged':True,'packaged_worker_empty_startup':True,'missing_restore_refused':True}
+    report={**manifest,'artifact':str(archive),'artifact_sha256':sha(archive),'artifact_bytes':archive.stat().st_size,'relocated_app':str(moved_app),'restarts':snapshots,'provider_calls':3,'hosted_provider_calls':0,'ordinary_save_unchanged':True,'packaged_worker_empty_startup':True,'missing_restore_refused':True}
     (output/'report.json').write_text(json.dumps(report,indent=2)+'\n');print('RITHMATICS_MACOS_EXPORT_OK',archive)
 if __name__=='__main__':main()

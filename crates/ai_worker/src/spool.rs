@@ -83,6 +83,15 @@ impl Spool {
     /// Reserve calls before provider I/O, retire exhausted jobs, and return whether
     /// the spool's total budget is exhausted. Provider injection keeps failures testable offline.
     pub fn run_pass(&mut self, provider: &impl Provider) -> Result<bool, SpoolError> {
+        self.run_pass_while(provider, || true)
+    }
+
+    /// Check session ownership before reserving each physical attempt.
+    pub fn run_pass_while(
+        &mut self,
+        provider: &impl Provider,
+        active: impl Fn() -> bool,
+    ) -> Result<bool, SpoolError> {
         let mut requests: Vec<_> = fs::read_dir(&self.directory)?
             .filter_map(Result::ok)
             .map(|e| e.path())
@@ -113,6 +122,9 @@ impl Spool {
         // A review round trip must not jump ahead of a ready tactical request.
         jobs.sort_by_key(|(_, job)| (job.kind != game_core::ai::JobKind::Tactic, job.id));
         for (path, job) in jobs {
+            if !active() {
+                break;
+            }
             let output = self.directory.join(format!("{}.result.json", job.id));
             let cancelled = self.directory.join(format!("{}.cancelled.json", job.id));
             if !path.exists() || cancelled.exists() || output.exists() {

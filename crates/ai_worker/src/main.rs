@@ -6,6 +6,12 @@ use std::time::{Duration, Instant};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == "--managed") {
+        if args.len() != 5 {
+            return Err("Usage: ai_worker --managed SPOOL CONFIG STATUS PARENT_PID".into());
+        }
+        return ai_worker::managed::run(&args[1], &args[2], &args[3], args[4].parse()?);
+    }
     if args.len() != 2 || !matches!(args[0].as_str(), "--once" | "--watch") {
         return Err("Usage: ai_worker --once|--watch SPOOL_DIRECTORY. Requires explicit provider environment; max 24 calls/spool and 2 attempts/job.".into());
     }

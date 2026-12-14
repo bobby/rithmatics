@@ -48,6 +48,10 @@ New training histories and tactic requests are explicitly versioned; existing re
 
 Future onboarding: **turn-based tutorial → controlled slow real-time matches → dangerous exploration with real-time wild chalkling encounters**. Completion gates belong to accepted progression state; generated dialogue alone cannot unlock dangerous areas. Full story, graduation gates and wild encounters remain follow-on work.
 
+### Desktop app lifecycle
+
+The macOS demo's primary entry is the self-contained `.app`, which embeds and supervises its worker. Only the worker reads private provider settings outside the bundle. Ordinary app play uses configured Snap/Savant tactics and accepted-history post-duel conversation by default; the explicit Godot development path and historical prompt/rule versions remain available. Startup/configuration/failure/exhausted-call status is visible, and scripted play remains available. The owner process stops its child on exit; an orphan must not begin further provider calls. Durable per-spool budgets are never reset by launch/reconnect. Automated package validation uses mock endpoints and excludes ordinary credentials/saves; hosted semantic and hardware claims require separate evidence.
+
 ### Persistent rival
 
 One recognizable rival has a name, motives, relationship state, a remembered history, and a bounded construction vocabulary. They observe player habits, adapt between encounters, converse about actual events, and offer lessons or rematches. Long-term knowledge and what the rival could observe during combat are separate. The rival must not inspect hidden inventory or privileged state to choose an attack.

@@ -1,4 +1,5 @@
 mod dialogue_wait;
+mod model_worker;
 
 use game_core::ai::{CURRENT_REVIEWED_DIALOGUE_VERSION, JobKind};
 use game_core::binding::BindingPattern;
@@ -21,6 +22,7 @@ unsafe impl ExtensionLibrary for RithmaticsExtension {}
 #[class(base=Node)]
 struct RithmaticsGame {
     authority: LocalAuthority,
+    model_worker: model_worker::ModelWorker,
     drawing: FingerDrawing,
     ai_spool: Option<PathBuf>,
     ai_enabled: bool,
@@ -33,9 +35,13 @@ struct RithmaticsGame {
 
 #[godot_api]
 impl INode for RithmaticsGame {
+    fn exit_tree(&mut self) {
+        self.model_worker.stop();
+    }
     fn init(base: Base<Node>) -> Self {
         Self {
             authority: LocalAuthority::memory(),
+            model_worker: model_worker::ModelWorker::default(),
             drawing: FingerDrawing::default(),
             ai_spool: None,
             ai_enabled: false,
@@ -119,6 +125,22 @@ impl RithmaticsGame {
     #[func]
     fn enable_training(&mut self) -> GString {
         self.dispatch(Actor::Player, Command::TrainingV1(TrainingCommand::Enable))
+    }
+
+    #[func]
+    fn start_model_worker(&mut self, executable: GString, config: GString) -> GString {
+        let Some(spool) = &self.ai_spool else {
+            return "Open a durable save before starting the model worker.".into();
+        };
+        match self.model_worker.start(std::path::Path::new(&executable.to_string()), std::path::Path::new(&config.to_string()), spool) {
+            Ok(()) => GString::new(),
+            Err(_) => "Cannot start the bundled model worker. Check the app installation or close another session.".into(),
+        }
+    }
+
+    #[func]
+    fn model_worker_status_json(&mut self) -> GString {
+        self.model_worker.poll().to_string().as_str().into()
     }
 
     #[func]
