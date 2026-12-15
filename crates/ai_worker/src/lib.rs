@@ -2,6 +2,7 @@
 mod atomic_review;
 mod compact_tactic;
 mod config;
+pub mod managed;
 pub mod memory;
 pub use atomic_review::{atomic_review_request, parse_atomic_review_response};
 pub mod spool;
@@ -42,6 +43,10 @@ pub struct HttpProvider {
 
 impl HttpProvider {
     pub fn from_env() -> Result<Self, WorkerError> {
+        Self::configured(Config::read(|name| std::env::var(name).ok())?)
+    }
+
+    fn configured(config: Config) -> Result<Self, WorkerError> {
         Ok(Self {
             client: Client::builder()
                 .timeout(Duration::from_secs(8))
@@ -51,7 +56,7 @@ impl HttpProvider {
                 .retry(reqwest::retry::never())
                 .build()
                 .map_err(|_| WorkerError::Transport)?,
-            config: Config::read(|name| std::env::var(name).ok())?,
+            config,
         })
     }
 

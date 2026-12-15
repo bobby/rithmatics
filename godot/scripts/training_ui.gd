@@ -1,5 +1,6 @@
 extends RefCounted
 ## Presentation from accepted lifecycle state; clocks and permissions belong to Rust.
+var action_slot: VBoxContainer
 var arranged := false
 var sticky: VBoxContainer
 var sticky_heading: Label
@@ -39,6 +40,8 @@ func build(column: VBoxContainer, layer: CanvasLayer) -> void:
 	guidance.custom_minimum_size.x = 560
 	guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(guidance)
+	action_slot = VBoxContainer.new()
+	column.add_child(action_slot)
 	effects = Label.new()
 	effects.custom_minimum_size.x = 560
 	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -67,7 +70,7 @@ func refresh(demo: Node, live: Dictionary) -> void:
 	duration.visible = t.stage in ["Practice", "PreparationFailed", "Outcome"]
 	if not arranged:
 		var row: Node = demo.lifecycle_buttons.begin.get_parent()
-		row.get_parent().move_child(row, 5)
+		row.reparent(action_slot)
 		arranged = true
 	var stage: String = t.stage
 	if not demo.review_active:

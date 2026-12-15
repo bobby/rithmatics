@@ -1,16 +1,20 @@
 extends Node
 ## Staged only in the local package; exported templates disable the editor's --script option.
 
+var worker_probe: RefCounted
 func _ready() -> void:
 	var probes: Array[String] = []
 	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--package-info") or argument.begins_with("--package-reopen"):
+		if argument.begins_with("--package-info") or argument.begins_with("--package-reopen") or argument.begins_with("--package-worker-probe"):
 			probes.append(argument)
 	if probes.size() > 1:
 		_fail("Specify one package diagnostic")
 		return
 	if probes.is_empty():
-		add_child(load("res://main.tscn").instantiate())
+		var demo: Variant = load("res://main.tscn").instantiate()
+		add_child(demo)
+		var helper := OS.get_executable_path().get_base_dir().get_base_dir().path_join("Helpers/rithmatics-ai-worker")
+		demo.start_packaged_models(helper, OS.get_user_data_dir().path_join("models.json"))
 		return
 	var argument := probes[0]
 	if argument.begins_with("--package-info="):
@@ -30,6 +34,13 @@ func _ready() -> void:
 		output.close()
 		print("RITHMATICS_PACKAGE_INFO_OK")
 		get_tree().quit()
+	elif argument.begins_with("--package-worker-probe="):
+		var path := argument.trim_prefix("--package-worker-probe=")
+		if not path.is_absolute_path() or not FileAccess.file_exists(path):
+			_fail("Worker probe requires an existing absolute manifest")
+			return
+		worker_probe = preload("res://scripts/app_worker_probe.gd").new()
+		worker_probe.run(self,path,OS.get_executable_path().get_base_dir().get_base_dir().path_join("Helpers/rithmatics-ai-worker"))
 	elif argument.begins_with("--package-reopen="):
 		var path := argument.trim_prefix("--package-reopen=")
 		if not path.is_absolute_path() or not FileAccess.file_exists(path):

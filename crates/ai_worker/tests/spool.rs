@@ -205,3 +205,25 @@ fn a_killed_worker_can_restart_without_deleting_lock_files() {
     drop(Spool::open(&dir, Limits::default()).unwrap());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn session_ownership_is_checked_before_each_attempt_without_spending_cancelled_work() {
+    let path = directory("owner-check");
+    queue(&path, 1);
+    queue(&path, 2);
+    let provider = Success(Cell::new(0));
+    let mut spool = Spool::open(&path, Limits::default()).unwrap();
+    spool
+        .run_pass_while(&provider, || provider.0.get() < 1)
+        .unwrap();
+    assert_eq!(provider.0.get(), 1);
+    assert!(path.join("1.result.json").exists());
+    assert!(!path.join("2.result.json").exists());
+    let budget: serde_json::Value =
+        serde_json::from_slice(&fs::read(path.join("budget.json")).unwrap()).unwrap();
+    assert_eq!(budget["calls"], 1);
+    spool.run_pass_while(&provider, || false).unwrap();
+    assert_eq!(provider.0.get(), 1);
+    spool.run_pass(&provider).unwrap();
+    assert_eq!(provider.0.get(), 2);
+}

@@ -4,29 +4,21 @@ This advances the desktop artifact portion of [#15](https://github.com/bobby/rit
 
 ## Play without a toolchain
 
-Extract the versioned ZIP and open **Rithmatics Local Demo / Rithmatics.app**. The scripted rival needs no Godot, Rust, model runtime or credentials. `README.txt` in that folder lists mouse/keyboard controls and the isolated scripted walkthrough.
+Extract the ZIP and open **Rithmatics Local Demo / Rithmatics.app**. Fresh builds embed the engine, Rust extension and model worker inside the app, so moving the `.app` alone works. Opening it starts the worker and enables model tactics plus accepted-history post-duel conversation; no separate worker terminal is required. Older recorded artifacts below retain their original startup behavior.
 
-Fresh builds use the [turn-based lifecycle](TRAINING_LIFECYCLE.md). Retained ZIP artifacts recorded below predate it and keep their shipped real-time interface/instructions; they are not silently upgraded.
-
-A fresh package has its own ordinary save profile:
+One-time private settings live at:
 
 ```text
-~/Library/Application Support/Rithmatics Local Demo/training-history-v1.json
+~/Library/Application Support/Rithmatics Local Demo/models.json
 ```
 
-The explicit `--legacy-realtime`, `--rival-conversation` and `--campaign-dialogue` modes keep a separate `demo-history-v2.json` / `demo-history-v2.ai` profile. Point the worker at the chosen mode’s spool; ordinary training uses `training-history-v1.ai`. Progression is not automatically migrated.
+For the default Snap/Savant hosted profile, the file contains `{"SUBQ_API_KEY":"your-key"}` and must have mode `600`. On this checkout, `python3 tools/configure_macos_models.py --from-env .env` copies only that key and refuses to overwrite existing settings. The app and ZIP never contain credentials. Explicit alternative provider fields use the README's configuration names as JSON strings; omit SUBQ_API_KEY for other providers. Custom local servers must already be running; the hosted default needs none.
 
-Its `.history/` directory belongs with the save; `.ai/` is the separate worker transport. Development-project saves remain in Godot's existing application profile. Moving/updating the app does not move either profile. No saves or model results are shipped in the ZIP.
+The app shows worker startup, setup errors, exhausted limits and failure, with **Reconnect AI** and scripted play available. It owns the child process and stops it on exit. Parent death prevents further provider attempts; an in-flight orphaned HTTP request is bounded by the existing timeout. Limits remain 24 physical attempts/save spool, two attempts/job and one hour/session. Reconnect does not reset the durable budget. Worker readiness means valid configuration and spool ownership, not a completed provider health/inference request.
 
-The adjacent **rithmatics-ai-worker** also runs without Rust installed. Optional model configuration is in `MODEL_WORKER.txt`; credentials stay in that worker's terminal. To select sourced campaign dialogue, close the app and run from the extracted folder:
+Ordinary turn-based saves use `training-history-v1.json` with sibling `.history/` and `.ai/` directories in that same user profile. Explicit `--legacy-realtime`, `--rival-conversation` and `--campaign-dialogue` retain `demo-history-v2.json`; the managed worker follows the selected save. Existing progression is not migrated. Development-project saves remain separate; moving/updating the app does not move either profile. No saves, private settings or results ship in the ZIP.
 
-```sh
-./Rithmatics.app/Contents/MacOS/'Rithmatics Local Demo' --xr-mode off -- --campaign-dialogue
-```
-
-New builds containing [v16 conversation](RIVAL_CONVERSATION.md) also accept `--rival-conversation` for explicit reflection/rematch intent; the earlier `d1b21a6` ZIP predates it. Select one profile flag, not both.
-
-Then configure/run the worker in another terminal and click Ask Sera. This remains experimental; see [native campaign dialogue](NATIVE_CAMPAIGN_DIALOGUE.md). No model runs simply from opening the app. Worker use can incur charges and retains its existing finite attempt budgets; no new allowance is granted here.
+The app's normal training profile supports v16 accepted-history reflection after an outcome. Explicit conversation flags still select their preserved real-time profiles. Generation/review remain experimental. No model warmup runs at launch, but accepted pending jobs can resume. Actual gameplay requests can incur charges; previous research allowances stay closed.
 
 This is **Apple Silicon only**, ad-hoc signed and **not notarized**. It is a local development artifact, not an App Store/distribution build. Godot documents the distinction between local ad-hoc signing and notarized distribution in its [macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html).
 
@@ -39,7 +31,7 @@ The existing official export archive is pinned in [template provenance](../fixtu
 ```sh
 python3 tools/export_macos.py \
   --template /tmp/rithmatics-godot-export-4.7.2/macos.zip \
-  --output build/exports/macos-local-demo \
+  --output build/exports/macos-model-demo \
   --rendered-walkthrough
 ```
 
@@ -48,6 +40,8 @@ Each output directory must be new. Partial logs/artifacts remain on failure. `RI
 The helper builds optimized ARM64 engine/worker artifacts using explicit Cargo target metadata, independently of ambient target/output-directory defaults. It does not overwrite the development project's loaded extension. The app uses a **debug Godot template**, retaining the assertions required by its native development smoke; Rust is optimized. This is not a production performance claim.
 
 Godot4.7.2's official template includes universal executables, while its exporter requests a named ARM64 executable for an ARM64 preset. The helper extracts the official debug binary's ARM64 slice using `lipo` and records the derived template hash. No engine source compilation or unverified replacement binary is used. The [pinned exporter source](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/macos/export/export_plugin.cpp) and [architecture options](https://docs.godotengine.org/en/stable/classes/class_editorexportplatformmacos.html#class-editorexportplatformmacos-property-binary-format-architecture) explain that selection.
+
+The worker is signed inside `Contents/Helpers`; the outer app is then re-signed and verified after embedding it. Package checks relocate the app alone and exercise owned-worker startup, duplicate rejection, three mock HTTP requests, reconnect and shutdown.
 
 Staging copies declared game resources and tracked scripts only, a Mac-only extension descriptor, and an isolated package entry. Android presets/plugins are unchanged. `.env*`, export credentials, saves, journals, downloaded source diagrams, user plugins, foreign binaries and editor caches are outside the stage. Provider/signing variables and dynamic-loader overrides are removed from child environments. Signing uses the local `-` ad-hoc identity and no notarization; it never imports a certificate or purchases service access.
 

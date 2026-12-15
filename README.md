@@ -12,20 +12,36 @@ A first-person chalk-combat RPG inspired by Brandon Sanderson's *The Rithmatist*
 
 ## Play on macOS
 
-A self-contained Apple Silicon local package is also available through the [macOS packaging path](docs/MACOS_EXPORT.md): extract its ZIP and open Rithmatics.app. Retained ZIPs predate the new training lifecycle; fresh builds follow the current instructions below. It includes a separate worker, needs no installed Godot/Rust to run, and keeps its save profile separate from development. It is an ad-hoc signed development build; XR and live-model quality gates remain open.
+### Open the built app
 
-### Launch on this MacBook Pro
-
-Use the installed Homebrew Godot **4.7.2**, Rust **1.99.0** (selected by `rust-toolchain.toml`) and Python 3. In Terminal:
+Open **Rithmatics.app** in Finder. On this checkout, the default build location is:
 
 ```sh
-cd /Users/bobby/code/github/bobby/rithmatics
-python3 tools/build.py
-godot --headless --path godot --editor --import --quit
-godot --path godot --xr-mode off
+open "build/exports/macos-model-demo/Rithmatics Local Demo/Rithmatics.app"
 ```
 
-Close the game before rebuilding its extension. If `godot` is not on your shell's path, use `/opt/homebrew/bin/godot`. Launching alone needs no model service or credentials: Sera initially uses a **scripted opponent**. Ordinary play saves progress automatically; reopening resumes it. To restart an unfinished duel, choose **Concede**, then **Rematch**; an active restored session waits for **Resume**. See [saves and optional live models](#saves-and-model-worker) for storage and the separate worker. Live-model dialogue remains experimental.
+For a ZIP build, extract it and open the app inside. The Apple Silicon bundle contains Godot, the Rust extension and its model worker; no installed Godot/Rust, separate worker terminal or local model server is needed for the default hosted Snap/Savant profile. The app starts and supervises the worker, enables model tactics and offers accepted-history post-duel dialogue. Closing the app stops its worker. Gameplay saves automatically; reopening an active training session waits for **Resume**.
+
+**One-time AI setup:** the app reads private settings from `~/Library/Application Support/Rithmatics Local Demo/models.json`. On this Mac, copy only the existing SubQ key from the ignored repository env file:
+
+```sh
+python3 tools/configure_macos_models.py --from-env .env
+```
+
+The helper creates a user-only file and refuses to overwrite existing settings. Credentials stay outside the app/ZIP. If configuration is missing, a worker stops, or the saved call limit is exhausted, the app reports it; use **Reconnect AI** after resolving the cause. Scripted play remains available. Model requests can incur charges: the existing limits are 24 physical attempts per save spool, two attempts/job and one hour per worker session; reopening never resets spent calls. No inference is needed merely to reach Practice, but accepted pending jobs can resume when the worker starts.
+
+### Build a fresh app
+
+Use the pinned Rust/Godot toolchain and verified export template described in [macOS packaging](docs/MACOS_EXPORT.md). From the repository root:
+
+```sh
+python3 tools/export_macos.py \
+  --template /tmp/rithmatics-godot-export-4.7.2/macos.zip \
+  --output build/exports/macos-model-demo \
+  --rendered-walkthrough
+```
+
+The output directory must be new. The helper builds, signs, packages and verifies the app; `RITHMATICS_MACOS_EXPORT_OK` confirms completion. It uses local mock providers for validation, never your credentials. This is an ad-hoc signed development app, not notarized. Older ZIPs retain their shipped startup behavior; rebuild for managed models. [Development](#development) below covers the Godot CLI and headless checks.
 
 ### Draw, duel, learn, rematch
 
@@ -50,7 +66,7 @@ Bracing starts locked for new apprentices and is unavailable in binding profiles
 
 ### Try the XR-style interface without a headset
 
-Run **one command at a time**, after the build/import above; close its window before trying another:
+These developer previews require the extension build/import in [Development](#development). Run **one command at a time**; close its window before trying another:
 
 ```sh
 # Interactive world-space sidebar/slate; mouse operates the controls:
@@ -127,6 +143,8 @@ For a repeatable, credential-free [native scene + HTTP worker session](docs/NATI
 The completed [native hosted assessment](docs/NATIVE_RIVAL_ASSESSMENT.md#actual-result-and-decision) records 12 requests, four approved lines and on-time round→saw counterplay across a rematch. Its allowance is closed. Offline preparation/mocks remain available; further hosted execution needs a fresh approved scope.
 
 ## Saves and model worker
+
+The packaged app starts its embedded worker automatically using private `models.json`; its save profile is **Rithmatics Local Demo**, separate from the Godot development profile. Snap/Savant is the app's default configured pair; endpoint overrides use the same configuration names below as string-valued JSON fields. Omit `SUBQ_API_KEY` when supplying another provider. Custom local model servers must already be running. The remaining terminal commands describe manual development workers, not normal app launch.
 
 The [completed SubQ assessment](docs/SUBQ_EVALUATION.md) records fast legal Snap choices and working Savant dialogue/memory, plus fresh grounding/ownership failures that prevent semantic-quality promotion. Native defaults and ordinary worker settings remain unchanged.
 

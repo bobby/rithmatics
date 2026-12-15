@@ -7,6 +7,7 @@ name = "ai_worker"
 version = "0.1.0"
 dependencies = [
  "game_core",
+ "libc",
  "reqwest",
  "serde",
  "serde_json",
